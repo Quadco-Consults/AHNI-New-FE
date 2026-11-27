@@ -109,13 +109,15 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
       return (a.activity_code || '').localeCompare(b.activity_code || '');
     });
 
-    return sortedActivities.map(({ activity_code, activity_description, id, work_plan_activity_identifier, is_memo_required }: any) => {
-      const activityNumber = work_plan_activity_identifier || '';
-      const label = activityNumber
-        ? `${activityNumber} | ${activity_code} - ${activity_description}${is_memo_required ? ' ✓' : ''}`
-        : `${activity_code} - ${activity_description}${is_memo_required ? ' ✓' : ''}`;
-
-      return { label, value: id };
+    // "BL 290.1 · Drop In Clinics operational cost · GC-7 NTHRIP – 2025/2026": the same activity number
+    // exists in several work plans, so the project and year are part of the label (and searchable).
+    return sortedActivities.map((a: any) => {
+      const parts = [
+        a.work_plan_activity_identifier || a.activity_code,
+        a.work_plan_activity_name || a.activity_name || a.activity_description,
+        a.work_plan_title,
+      ].filter(Boolean);
+      return { label: `${parts.join(' · ')}${a.is_memo_required ? ' ✓' : ''}`, value: a.id };
     });
   }, [activites]);
 

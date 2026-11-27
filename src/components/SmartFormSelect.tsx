@@ -184,7 +184,12 @@ const SmartFormSelect = forwardRef<HTMLButtonElement, SmartFormSelectProps>(
                   </FormControl>
                 </PopoverTrigger>
                 <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                  <Command>
+                  {/* Plain "contains" search (the default fuzzy match lets a few letters match almost any long label) */}
+                  <Command
+                    filter={(itemValue, search) =>
+                      itemValue.toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0
+                    }
+                  >
                     <CommandInput placeholder={searchPlaceholder} />
                     <CommandList>
                       <CommandEmpty>{emptyMessage}</CommandEmpty>
@@ -192,7 +197,8 @@ const SmartFormSelect = forwardRef<HTMLButtonElement, SmartFormSelectProps>(
                         {filteredOptions.map((option) => (
                           <CommandItem
                             key={option.value}
-                            value={option.label}
+                            // label + id keeps items with the same label distinct
+                            value={`${option.label} ${option.value}`}
                             onSelect={() => {
                               handleValueChange(option.value);
                               setOpen(false);
