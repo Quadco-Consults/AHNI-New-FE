@@ -16,10 +16,12 @@ import {
 } from "@/components/ui/table";
 
 import logoPng from "assets/imgs/logo.png";
+import { memoDisplay } from "@/features/procurement/utils/memoDisplay";
+import { groupPrItems } from "@/features/procurement/utils/prItemGroups";
 import { FileText, Download } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
-import { useRef } from "react";
+import React, { useRef } from "react";
 
 const PurchaseRequesttDetails = () => {
   const params = useParams();
@@ -102,6 +104,8 @@ const PurchaseRequesttDetails = () => {
 
   // Fetch activity memo data if we have the ID
   const { data: activityMemoData } = useGetActivityMemo(activityMemoId as string, !!activityMemoId);
+  const memo: any = (activityMemoData as any)?.data ?? activityMemoData;
+  const md = memoDisplay(memo);
 
   // Debug console.log commented to prevent render loops
   // console.log("=== PURCHASE REQUEST DEBUG ===");
@@ -212,6 +216,7 @@ const PurchaseRequesttDetails = () => {
       {/* Logo and Title Section */}
       <div className='bg-white border border-gray-200 rounded-lg p-4 mb-4 page-break-avoid print:p-1 print:mb-1 print:border-0'>
         <div className='flex justify-center items-center flex-col'>
+          <img src={(logoPng as any).src ?? (logoPng as any)} alt='AHNi' className='h-12 w-auto mb-1 print:h-10' />
           <h1 className='text-lg font-bold text-gray-800 mb-1 print:text-sm print:mb-0'>Achieving Health Nigeria Initiative (AHNI)</h1>
           <p className='text-gray-600 text-xs text-center print:text-[10px]'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
           <p className='text-gray-600 text-xs print:text-[10px]'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
@@ -238,6 +243,28 @@ const PurchaseRequesttDetails = () => {
               <td className='font-bold p-1'>Deliver to:</td>
               <td className='p-1'>{safeRender(data?.data?.location_detail?.name)}</td>
             </tr>
+            <tr>
+              <td className='font-bold p-1'>PR No.:</td>
+              <td className='p-1'>{data?.data?.ref_number || 'N/A'}</td>
+              <td className='font-bold p-1'>Activity Memo:</td>
+              <td className='p-1'>{memo?.ref_number || (activityMemoId ? 'Linked memo' : 'None (standalone PR)')}</td>
+            </tr>
+            {memo && (
+              <>
+                <tr>
+                  <td className='font-bold p-1'>Activity:</td>
+                  <td className='p-1'>{md.activity}</td>
+                  <td className='font-bold p-1'>Project:</td>
+                  <td className='p-1'>{md.project || 'N/A'}</td>
+                </tr>
+                <tr>
+                  <td className='font-bold p-1'>Budget Line:</td>
+                  <td className='p-1'>{md.budgetLine}</td>
+                  <td className='font-bold p-1'>Funding Source:</td>
+                  <td className='p-1'>{md.fundingSource}</td>
+                </tr>
+              </>
+            )}
           </tbody>
         </table>
       </div>
@@ -263,13 +290,18 @@ const PurchaseRequesttDetails = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {/* @ts-ignore */}
-              {data?.data?.items.map((row, index) => (
+              {groupPrItems((data?.data?.items || []) as any[]).map((group, g) => (
+                <React.Fragment key={group.heading}>
+                <TableRow className='bg-gray-100'>
+                  <TableCell className='text-center font-bold text-xs border border-black print:text-[9px] print:p-1'>{g + 1}</TableCell>
+                  <TableCell colSpan={6} className='font-bold text-xs border border-black print:text-[9px] print:p-1'>{group.heading}</TableCell>
+                </TableRow>
+              {group.items.map((row: any, index: number) => (
                 <TableRow
                   className={`hover:bg-gray-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}
-                  key={index}
+                  key={row?.id || index}
                 >
-                  <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>{index + 1}</TableCell>
+                  <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'></TableCell>
                   <TableCell className='text-left font-medium text-xs border border-black print:text-[9px] print:p-1'>
                     {row.item_detail?.name || row.item_detail?.description || 'N/A'}
                   </TableCell>
@@ -277,11 +309,11 @@ const PurchaseRequesttDetails = () => {
                     {/* Display FCO/Activity No from activity memo data or item data */}
                     {(() => {
                       // First try: FCO details from activity memo
-                      if (activityMemoData?.data?.fconumber_details && activityMemoData.data.fconumber_details.length > 0) {
-                        return activityMemoData.data.fconumber_details.map((fco: any, idx: number) => (
+                      if (memo?.fconumber_details && memo.fconumber_details.length > 0) {
+                        return memo.fconumber_details.map((fco: any, idx: number) => (
                           <span key={idx} className="font-medium">
                             {fco?.module_name || fco?.module_code || fco?.name || fco?.code || `FCO-${idx + 1}`}
-                            {idx + 1 < (activityMemoData.data.fconumber_details?.length || 0) && ", "}
+                            {idx + 1 < (memo.fconumber_details?.length || 0) && ", "}
                           </span>
                         ));
                       }
@@ -297,8 +329,8 @@ const PurchaseRequesttDetails = () => {
                       }
 
                       // Third try: Activity detail from activity memo
-                      if (activityMemoData?.data?.activity_detail?.code) {
-                        return <span className="font-medium">{activityMemoData.data.activity_detail.code}</span>;
+                      if (memo?.activity_detail?.code) {
+                        return <span className="font-medium">{memo.activity_detail.code}</span>;
                       }
 
                       // Fourth try: fco_number array (if it contains IDs, show count)
@@ -332,6 +364,8 @@ const PurchaseRequesttDetails = () => {
                   </TableCell>
                 </TableRow>
               ))}
+                </React.Fragment>
+              ))}
             </TableBody>
           </Table>
         </div>
@@ -351,7 +385,7 @@ const PurchaseRequesttDetails = () => {
         {/* Special Instructions Section */}
         <div className='mt-2 p-2 border border-black print:p-1 print:mt-1 print:text-[10px]'>
           <div className='text-xs print:text-[10px]'>
-            <span className='font-bold'>Special instructions/specification:</span>{data?.data?.special_instruction || 'All items required for Q1 HIV testing campaign. Delivery required by January 10, 2026. Campaign runs Jan 15-19, 2026 in Adamawa and Borno states.'}
+            <span className='font-bold'>Special instructions/specification:</span>{' '}{data?.data?.special_instruction || ''}
           </div>
         </div>
       </div>

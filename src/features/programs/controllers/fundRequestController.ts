@@ -183,6 +183,40 @@ export const useGetSingleFundRequest = (
   });
 };
 
+export interface TWorkPlanActivityBalance {
+  work_plan_activity_id: string;
+  activity_number: string | null;
+  activity: string | null;
+  unit_cost_ngn: string;
+  budget_ngn: string;
+  period_budget_ngn: string;
+  requested_ngn: string;
+  spent_ngn: string;
+  remaining_ngn: string;
+  available_ngn: string;
+}
+
+// Per work plan activity: budget, planned for the period, requested, spent and available (NGN)
+export const useGetFundRequestWorkPlanBalance = (params: {
+  project?: string;
+  financial_year?: string;
+  month?: string;
+  period_months?: string | number;
+  exclude?: string;
+}) => {
+  return useQuery<{ period_label: string; work_plans: string[]; activities: TWorkPlanActivityBalance[] }>({
+    queryKey: ["fund-request-work-plan-balance", params],
+    queryFn: async () => {
+      const response = await AxiosWithToken.get(`${BASE_URL}work-plan-balance/`, {
+        params: Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== "")),
+      });
+      return response.data?.data ?? response.data;
+    },
+    enabled: !!params.project,
+    refetchOnWindowFocus: false,
+  });
+};
+
 // Get Pending Fund Requests (for project office review)
 export const useGetPendingFundRequests = ({
   page = 1,

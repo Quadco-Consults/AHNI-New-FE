@@ -50,7 +50,7 @@ export default function DashboardLayout({
         <div className="flex">
             <div
                 className={cn(
-                    "hidden md:block",
+                    "hidden md:block print:hidden",
                     sidebarWidth ? "w-[5%]" : "w-[19%]"
                 )}
             >
@@ -61,17 +61,21 @@ export default function DashboardLayout({
             </div>
             <div
                 className={cn(
-                    "w-full",
+                    "w-full print:!w-full",
                     sidebarWidth ? "md:w-[95%]" : "md:w-[81%]"
                 )}
             >
-                <Header sidebarWidth={sidebarWidth} />
+                <div className="print:hidden">
+                    <Header sidebarWidth={sidebarWidth} />
+                </div>
                 <Suspense>
-                    <main className="p-5 mt-20">
+                    <main className="p-5 mt-20 print:p-0 print:mt-0">
                         {children}
                     </main>
                 </Suspense>
-                <Footer />
+                <div className="print:hidden">
+                    <Footer />
+                </div>
             </div>
         </div>
     );

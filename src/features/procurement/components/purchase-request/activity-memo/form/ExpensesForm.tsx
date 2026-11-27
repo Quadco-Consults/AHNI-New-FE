@@ -24,18 +24,61 @@ import { useGetAllItems } from "@/features/modules/controllers/config/itemContro
 import { InfoTip } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
+export type SheetLine = {
+  id: string;
+  description: string;
+  units: string;
+  days: string;
+  frequency: string;
+  rate_ngn: string;
+  total_cost_ngn: string;
+  remaining_ngn: string;
+};
+
+const naira = (v: any) => `₦${(Number(v) || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
+
 const ExpensesForm = ({
   fields,
   watch,
   remove,
   setValue,
+  costSheetLines,
 }: {
   fields: any;
   remove: any;
   watch: any;
   setValue: any;
+  // The chosen activity's cost sheet. When present, every line is one of these: what the cost sheet
+  // says the activity needs is what is bought (procurement item) or done directly (activity item).
+  costSheetLines?: SheetLine[];
 }) => {
   const { control } = useFormContext();
+  const fromSheet = !!costSheetLines && costSheetLines.length > 0;
+
+  // Copy a cost sheet line's figures into the expense so its total matches the sheet
+  // (units x days x frequency x rate): per-unit types multiply out into the quantity.
+  const fillFromSheet = (index: number, line: SheetLine, type: string) => {
+    const units = Number(line.units) || 1;
+    const days = Number(line.days) || 1;
+    const frequency = Number(line.frequency) || 1;
+    setValue(`expenses.${index}.cost_sheet_line`, line.id);
+    setValue(`expenses.${index}.description`, line.description);
+    setValue(`expenses.${index}.unit_cost`, Number(line.rate_ngn) || 0);
+    if (type === "SERVICE") {
+      setValue(`expenses.${index}.is_service`, true);
+      setValue(`expenses.${index}.quantity`, units);
+      setValue(`expenses.${index}.duration`, days);
+      setValue(`expenses.${index}.duration_unit`, "day");
+      setValue(`expenses.${index}.num_of_facility`, 1);
+      setValue(`expenses.${index}.frequency`, frequency);
+    } else {
+      setValue(`expenses.${index}.is_service`, false);
+      setValue(`expenses.${index}.quantity`, units * days * frequency);
+      setValue(`expenses.${index}.duration`, 1);
+      setValue(`expenses.${index}.num_of_facility`, 1);
+      setValue(`expenses.${index}.frequency`, 1);
+    }
+  };
 
   // Fetch service items (category__job_category = "SERVICE")
   const { data: serviceItems, isLoading: servicesLoading, error: servicesError } = useGetAllItems({
@@ -108,12 +151,13 @@ const ExpensesForm = ({
       let totalCost = 0;
 
       if (isService) {
-        // For services: Total = Quantity × Duration × # of Facilities × Unit Cost
+        // For services: Total = Quantity × Days × # of Facilities × Frequency × Unit Cost
         const quantity = parseFloat(expense?.quantity || 0);
         const duration = parseFloat(expense?.duration || 1);
         const numOfFacility = parseFloat(expense?.num_of_facility || 1);
+        const frequency = parseFloat(expense?.frequency || 1);
         const unitCost = parseFloat(expense?.unit_cost || 0);
-        totalCost = quantity * duration * numOfFacility * unitCost;
+        totalCost = quantity * duration * numOfFacility * frequency * unitCost;
       } else {
         // For regular items: Total = Quantity × Unit Cost
         const quantity = parseFloat(expense?.quantity || 0);
@@ -126,7 +170,9 @@ const ExpensesForm = ({
         setValue(`expenses.${index}.total_cost`, totalCost || 0);
       }
     });
-  }, [watchedExpenses, setValue]);
+    // watch() hands back the same array object as fields change, so key the effect on its contents
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(watchedExpenses), setValue]);
 
   // optimization for number spliting is required use: .toLocaleString()
   return (
@@ -138,10 +184,67 @@ const ExpensesForm = ({
         const isServiceLegacy = watch(`expenses.${index}.is_service`);
         const expenseType: 'GOODS' | 'SERVICE' | 'WORK' = expenseTypeValue || (isServiceLegacy ? 'SERVICE' : 'GOODS');
         const isService = expenseType === 'SERVICE';
+        const isProcurement = watch(`expenses.${index}.is_procurement`) !== false;
+        const sheetLineId = watch(`expenses.${index}.cost_sheet_line`);
+        const sheetLine = costSheetLines?.find((l) => l.id === sheetLineId);
 
         return (
           <div key={`expense-${field.id}-${index}`} className='border rounded-lg p-4 mt-5 bg-gray-50'>
             <div className='grid grid-cols-2 gap-5'>
+              {fromSheet && (
+                <>
+                  <div className='flex flex-col gap-1.5 mb-1.5'>
+                    <span className='text-sm font-medium'>
+                      Cost sheet line<span className='text-red-500' title='required'>*</span>
+                    </span>
+                    <Select
+                      value={sheetLineId || undefined}
+                      onValueChange={(id) => {
+                        const line = costSheetLines!.find((l) => l.id === id);
+                        if (line) fillFromSheet(index, line, isProcurement ? expenseType : "SERVICE");
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pick from the activity's cost sheet" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {costSheetLines!.map((l) => (
+                          <SelectItem key={l.id} value={l.id}>
+                            {l.description} ({naira(l.remaining_ngn)} left of {naira(l.total_cost_ngn)})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className='flex flex-col gap-1.5 mb-1.5'>
+                    <span className='text-sm font-medium'>How is it fulfilled?</span>
+                    <Select
+                      value={isProcurement ? "PROCUREMENT" : "ACTIVITY"}
+                      onValueChange={(v) => {
+                        const procure = v === "PROCUREMENT";
+                        setValue(`expenses.${index}.is_procurement`, procure);
+                        if (!procure) {
+                          setValue(`expenses.${index}.item`, "");
+                          setValue(`expenses.${index}.uom`, "");
+                          setValue(`expenses.${index}.expense_type`, "SERVICE");
+                        }
+                        if (sheetLine) fillFromSheet(index, sheetLine, procure ? expenseType : "SERVICE");
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="PROCUREMENT">Procurement item (bought; goes on the purchase request)</SelectItem>
+                        <SelectItem value="ACTIVITY">Activity item (done/paid directly)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
+              )}
+
+              {isProcurement && (<>
               {/* Expense Type - First field for better UX */}
               <FormField
                 control={control}
@@ -157,6 +260,7 @@ const ExpensesForm = ({
                         field.onChange(value);
                         // Also update is_service for backward compatibility
                         setValue(`expenses.${index}.is_service`, value === 'SERVICE');
+                        if (sheetLine) fillFromSheet(index, sheetLine, value);
 
                         // Clear selected item when expense type changes
                         setValue(`expenses.${index}.item`, '');
@@ -286,6 +390,8 @@ const ExpensesForm = ({
                 }}
               />
 
+              </>)}
+
               {/* Common Fields */}
               <FormInput
                 label={isService ? '# of Persons' : 'Quantity'}
@@ -346,6 +452,13 @@ const ExpensesForm = ({
                     type='number'
                     placeholder='Default: 1'
                   />
+
+                  <FormInput
+                    label='# Frequency'
+                    name={`expenses.${index}.frequency`}
+                    type='number'
+                    placeholder='How many times (default: 1)'
+                  />
                 </>
               )}
 
@@ -380,7 +493,7 @@ const ExpensesForm = ({
             {/* Calculation Info */}
             <div className='mt-2 text-xs text-gray-600 italic'>
               {expenseType === 'SERVICE'
-                ? '💡 Calculation: # of Persons × Duration × # of Facilities × Unit Cost'
+                ? '💡 Calculation: Quantity × # of days × # of Facilities × # Frequency × Unit Cost'
                 : '💡 Calculation: Quantity × Unit Cost'}
             </div>
           </div>

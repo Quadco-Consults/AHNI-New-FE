@@ -27,6 +27,8 @@ export interface FundRequestPaginatedData {
     updated_datetime: string;
     year: string;
     month: string;
+    period_months?: number;
+    period_label?: string;
     currency: string;
     total_amount: string;
     type: string;

@@ -121,7 +121,7 @@ export const ChatWindow = ({ isOpen, onClose }: ChatWindowProps) => {
 
   if (!isAuthenticated) {
     return (
-      <div className="fixed bottom-6 right-6 z-50 w-96 h-[400px]">
+      <div className="fixed bottom-6 right-6 z-50 print:hidden w-96 h-[400px]">
         <Card className="h-full flex flex-col shadow-xl justify-center items-center p-6">
           <p className="text-center text-muted-foreground mb-4">
             Please log in to use the chat feature
@@ -136,7 +136,7 @@ export const ChatWindow = ({ isOpen, onClose }: ChatWindowProps) => {
 
   return (
     <ChatErrorBoundary>
-      <div className="fixed bottom-6 right-6 z-50 w-96 h-[600px] max-h-[80vh]">
+      <div className="fixed bottom-6 right-6 z-50 print:hidden w-96 h-[600px] max-h-[80vh]">
         <Card className="h-full flex flex-col shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">

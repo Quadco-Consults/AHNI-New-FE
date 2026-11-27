@@ -212,6 +212,7 @@ export const StakeholderSchema = z.object({
 export const FundRequestSchema = z.object({
   project: z.string().min(1, "Field is required"),
   month: z.string().min(1, "Field is required"),
+  period_months: z.enum(["1", "3"]).optional(),
   year: z
     .string()
     .min(4, "Field is required")
@@ -255,6 +256,7 @@ export const FundRequestActivitySchema = z.object({
         }, {
           message: "Please select a valid category",
         }),
+      work_plan_activity: z.string().optional(),
     })
   ),
 });
@@ -286,6 +288,7 @@ export const FundRequestWithActivitiesSchema = z.object({
         }, {
           message: "Please select a valid category",
         }),
+      work_plan_activity: z.string().optional(),
     })
   ),
 });

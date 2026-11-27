@@ -1,5 +1,6 @@
 "use client";
 
+import { formatFundRequestPeriod } from "@/utils/fundRequestPeriod";
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -415,7 +416,7 @@ const ProjectBatchApproval: React.FC<ProjectBatchApprovalProps> = ({
                 <div>
                   <p className='font-medium'>{request.location.name}</p>
                   <p className='text-sm text-gray-600'>
-                    {request.month} - {request.uuid_code}
+                    {formatFundRequestPeriod(request.month, (request as any).period_months)} - {request.uuid_code}
                   </p>
                 </div>
               </div>

@@ -7,18 +7,16 @@ import { Edit, Download, AlertCircle, Loader2, FileText } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import { useGetActivityMemo } from "@/features/procurement/controllers/activityMemoController";
 import { format } from "date-fns";
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import logoPng from "assets/imgs/logo.png";
 import GoBack from "@/components/GoBack";
 import ActivityMemoApprovalWorkflow from "@/features/procurement/components/activity-memo/ActivityMemoApprovalWorkflow";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
-import { useGetAllBudgetLinesQuery } from "@/features/modules/controllers/finance/budgetLineController";
-import { useGetAllModules } from "@/features/modules/controllers/project/moduleController";
-import { useGetAllInterventionAreaQuery } from "@/features/modules/controllers/program/interventionAreaController";
-import { useGetAllCostCategoriesQuery } from "@/features/modules/controllers/finance/costCategoryController";
-import { useGetAllCostInputsQuery } from "@/features/modules/controllers/finance/costInputController";
-import { useGetAllFundingSources } from "@/features/modules/controllers/project/fundingSourceController";
-import { useGetAllFCONumbersQuery } from "@/features/modules/controllers/finance/fcoNumberController";
+import MemoSignOff from "@/features/procurement/components/activity-memo/MemoSignOff";
+import { memoDisplay, amountInWords } from "@/features/procurement/utils/memoDisplay";
+import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeople";
+import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
+import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
 
 const ActivityMemoView = () => {
   const params = useParams();
@@ -27,6 +25,7 @@ const ActivityMemoView = () => {
   const printRef = useRef<HTMLDivElement>(null);
 
   const { data: memoData, isLoading, error, refetch } = useGetActivityMemo(memoId);
+  const md = memoDisplay(memoData);
   const { data: currentUser } = useGetUserProfile();
 
   // Debug: Log memo data to see structure
@@ -37,41 +36,6 @@ const ActivityMemoView = () => {
       console.log("📋 Through IDs:", memoData.through);
     }
   }, [memoData]);
-
-  // Fetch reference data for lookups
-  const { data: budgetLinesData } = useGetAllBudgetLinesQuery({ page: 1, size: 2000000 });
-  const { data: modulesData } = useGetAllModules({ page: 1, size: 2000000 });
-  const { data: interventionsData } = useGetAllInterventionAreaQuery({ page: 1, size: 2000000 });
-  const { data: costCategoriesData } = useGetAllCostCategoriesQuery({ page: 1, size: 2000000 });
-  const { data: costInputsData } = useGetAllCostInputsQuery({ page: 1, size: 2000000 });
-  const { data: fundingSourcesData } = useGetAllFundingSources({ page: 1, size: 2000000 });
-  const { data: fcoNumbersData } = useGetAllFCONumbersQuery({ page: 1, size: 2000000 });
-
-  // Create lookup functions
-  const lookupName = useMemo(() => {
-    const budgetLines = (budgetLinesData as any)?.results || (budgetLinesData as any)?.data?.results || [];
-    const modules = (modulesData as any)?.results || (modulesData as any)?.data?.results || [];
-    const interventions = (interventionsData as any)?.results || (interventionsData as any)?.data?.results || [];
-    const costCategories = (costCategoriesData as any)?.results || (costCategoriesData as any)?.data?.results || [];
-    const costInputs = (costInputsData as any)?.results || (costInputsData as any)?.data?.results || [];
-    const fundingSources = (fundingSourcesData as any)?.results || (fundingSourcesData as any)?.data?.results || [];
-    const fcoNumbers = (fcoNumbersData as any)?.results || (fcoNumbersData as any)?.data?.results || [];
-
-    const allItems = [
-      ...budgetLines.map((item: any) => ({ id: item.id, name: item.name || item.code, code: item.code })),
-      ...modules.map((item: any) => ({ id: item.id, name: item.name || item.code, code: item.code })),
-      ...interventions.map((item: any) => ({ id: item.id, name: item.description || item.code, code: item.code })),
-      ...costCategories.map((item: any) => ({ id: item.id, name: item.name || item.code, code: item.code })),
-      ...costInputs.map((item: any) => ({ id: item.id, name: item.name || item.code, code: item.code })),
-      ...fundingSources.map((item: any) => ({ id: item.id, name: item.name || item.code, code: item.code })),
-      ...fcoNumbers.map((item: any) => ({ id: item.id, name: item.fco_number || item.code || item.name, code: item.code })),
-    ];
-
-    return (id: string) => {
-      const item = allItems.find((i: any) => i.id === id);
-      return item?.name || item?.code || id;
-    };
-  }, [budgetLinesData, modulesData, interventionsData, costCategoriesData, costInputsData, fundingSourcesData, fcoNumbersData]);
 
   const [currentStage, setCurrentStage] = useState(1); // 1 = Memo, 2 = Expense Breakdown, 3 = Approval Workflow
 
@@ -124,25 +88,33 @@ const ActivityMemoView = () => {
   }
 
   const expensesData = memoData.expenses || [];
-  const grandTotal = expensesData.reduce((sum, expense) => {
-    const cost = typeof expense.total_cost === 'string'
-      ? parseFloat(expense.total_cost)
-      : (expense.total_cost || 0);
-    return sum + (isNaN(cost) ? 0 : cost);
-  }, 0);
-
+  const linesTotal = expensesData.reduce((sum: number, e: any) => sum + (Number(e?.total_cost) || 0), 0);
+  const memoTotal = linesTotal || Number(memoData.activity_budget) || 0;
   return (
     <div className="bg-white p-6 max-w-7xl mx-auto print:p-0 print:max-w-full">
       {/* Back Button and Download Button - Hidden on Print */}
       <div className="mb-6 flex items-center justify-between print:hidden">
         <GoBack />
-        <Button
-          onClick={handleDownloadPDF}
-          className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
-        >
-          <Download size={16} />
-          Download PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          {(() => {
+            // An approved memo's procurement items are bought through a purchase request.
+            const memo: any = (memoData as any)?.data ?? memoData;
+            const toBuy = (memo?.expenses || []).filter((e: any) => e?.is_procurement !== false);
+            if (memo?.status !== "APPROVED" || !toBuy.length) return null;
+            return (
+              <Button onClick={() => router.push(`/dashboard/procurement/purchase-request/create?request=${memoId}`)}>
+                Create Purchase Request ({toBuy.length} item{toBuy.length > 1 ? "s" : ""})
+              </Button>
+            );
+          })()}
+          <Button
+            onClick={handleDownloadPDF}
+            className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+          >
+            <Download size={16} />
+            Download PDF
+          </Button>
+        </div>
       </div>
 
       <section className="min-h-screen space-y-8 print:space-y-4 print:min-h-0">
@@ -238,8 +210,8 @@ const ActivityMemoView = () => {
 
         {/* Printable Content */}
         <div ref={printRef}>
-        {/* Stage 1: Internal Memo Format */}
-        {currentStage === 1 && (
+        {/* Stage 1: Internal Memo Format (always in the printed/PDF copy) */}
+        <div className={currentStage === 1 ? "" : "hidden print:block"}>
           <>
             {/* Memo Header */}
             <div className="bg-white border border-gray-200 rounded-lg p-8 page-break-avoid print:p-4 print:border-0">
@@ -253,84 +225,25 @@ const ActivityMemoView = () => {
               </div>
 
               {/* Memo Header Information */}
-              <div className="space-y-3 mb-6">
-                {/* To */}
-                <div className="flex">
-                  <span className="font-bold w-20 text-base">To:</span>
-                  <div className="flex-1">
-                    <div className="text-base">
-                      {memoData?.approved_by_details?.name || memoData?.approved_by || 'Approver'} (MD, AHNI)
-                      <span className="ml-20 text-sm text-gray-600">
-                        {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : new Date().toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* CC (Reviewers) */}
-                <div className="flex">
-                  <span className="font-bold w-20 text-base">CC:</span>
-                  <div className="flex-1">
-                    {memoData?.reviewed_by_details && memoData.reviewed_by_details.length > 0 ? (
-                      memoData.reviewed_by_details.map((user: any, index: number) => (
-                        <div key={index} className="text-base">
-                          {user.name || `${user.first_name} ${user.last_name}`} ({user.position || user.designation || 'Staff'}, AHNI)
-                          <span className="ml-8 text-sm text-gray-600">
-                            {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : new Date().toLocaleDateString()}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-base text-gray-400">No reviewers assigned</div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Through (Authorizers) */}
-                <div className="flex">
-                  <span className="font-bold w-20 text-base">Through:</span>
-                  <div className="flex-1">
-                    {memoData?.authorised_by_details && memoData.authorised_by_details.length > 0 ? (
-                      memoData.authorised_by_details.map((user: any, index: number) => (
-                        <div key={index} className="text-base">
-                          {user.name || `${user.first_name} ${user.last_name}`} ({user.position || user.designation || 'Staff'}, AHNI)
-                          <span className="ml-8 text-sm text-gray-600">
-                            {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : new Date().toLocaleDateString()}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-base text-gray-400">No authorizers assigned</div>
-                    )}
-                  </div>
-                </div>
-
-                {/* From */}
-                <div className="flex">
-                  <span className="font-bold w-20 text-base">From:</span>
-                  <div className="flex-1">
-                    <div className="text-base">
-                      {memoData?.created_by_details?.name || memoData?.created_by || 'Creator'} (STA, CCF, AHNI)
-                      <span className="ml-20 text-sm text-gray-600">
-                        {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : new Date().toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              <div className="mb-6">
+                <MemoPeople memo={memoData} />
               </div>
 
               {/* Budget Information */}
               <div className="grid grid-cols-2 gap-8 mb-6 text-sm">
                 <div className="space-y-2">
-                  <div><span className="font-semibold">Budget Line #:</span> {memoData?.budget_line_details?.[0] ? (memoData.budget_line_details[0].module_name || memoData.budget_line_details[0].module_code) : "-"}</div>
-                  <div><span className="font-semibold">Module:</span> {memoData?.modules_details?.[0] ? (memoData.modules_details[0].name || memoData.modules_details[0].code) : "-"}</div>
-                  <div><span className="font-semibold">Intervention:</span> {memoData?.intervention_areas_details?.[0] ? (memoData.intervention_areas_details[0].description || memoData.intervention_areas_details[0].code) : "-"}</div>
-                  <div><span className="font-semibold">Cost Grouping #:</span> {memoData?.cost_categories_details?.[0] ? (memoData.cost_categories_details[0].module_name || memoData.cost_categories_details[0].module_code) : "-"}</div>
+                  <div><span className="font-semibold">Budget Line #:</span> {md.budgetLine}</div>
+                  <div><span className="font-semibold">Module:</span> {md.module}</div>
+                  <div><span className="font-semibold">Intervention:</span> {md.intervention}</div>
+                  <div><span className="font-semibold">Cost Category:</span> {md.costCategory}</div>
+                  <div><span className="font-semibold">Cost Grouping #:</span> {md.costGrouping}</div>
                 </div>
                 <div className="space-y-2">
-                  <div><span className="font-semibold">FCO#:</span> {memoData?.fconumber_details?.[0] ? (memoData.fconumber_details[0].module_name || memoData.fconumber_details[0].module_code) : "-"}</div>
-                  <div><span className="font-semibold">Cost Input #:</span> {memoData?.cost_inputs_details?.[0] ? (memoData.cost_inputs_details[0].module_name || memoData.cost_inputs_details[0].module_code) : "-"}</div>
-                  <div><span className="font-semibold">Funding Source:</span> {memoData?.funding_sources_details?.[0] ? memoData.funding_sources_details[0].module_name : "-"}</div>
+                  <div><span className="font-semibold">FCO#:</span> {md.fco}</div>
+                  <div><span className="font-semibold">Cost Input #:</span> {md.costInput}</div>
+                  <div><span className="font-semibold">Funding Source:</span> {md.fundingSource}</div>
+                  <div><span className="font-semibold">Activity:</span> {md.activity}</div>
+                  {md.project && <div><span className="font-semibold">Project:</span> {md.project}</div>}
                 </div>
               </div>
 
@@ -352,52 +265,36 @@ const ActivityMemoView = () => {
               {/* Memo Content */}
               <div className="space-y-4 mb-8 text-justify leading-relaxed text-base">
                 {memoData.comment ? (
-                  <>
-                    {/* Custom activity description from comment field */}
-                    <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
-
-                    {/* Standard approval request text */}
-                    <p className="mt-4">
-                      This is therefore a request to approve the sum of
-                      <span className="font-bold"> ₦{(memoData.activity_budget ? parseFloat(memoData.activity_budget.toString()).toLocaleString() : grandTotal.toLocaleString())}.00</span> only
-                      to be charged to budget line {memoData.budget_line_details?.[0]?.code || memoData.budget_line_details?.[0]?.name || 'N/A'} for immediate procurement of listed items/execution of activities for effective operations in the state.
-                    </p>
-
-                    <p>
-                      Please, attached is the activity budget for your review and approval.
-                    </p>
-
-                    <p className="mt-3">
-                      Thank you.
-                    </p>
-                  </>
+                  <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
                 ) : (
-                  <>
-                    <p>
-                      To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
-                    </p>
-
-                    <p>
-                      This is therefore a request to approve
-                      <span className="font-bold"> ₦{grandTotal.toLocaleString()}.00</span> for the items listed in the expense breakdown.
-                    </p>
-
-                    <p>
-                      Please find attached the activity budget for your review and approval.
-                    </p>
-
-                    <p className="mt-3">
-                      Thank you.
-                    </p>
-                  </>
+                  <p>
+                    To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
+                  </p>
                 )}
+
+                <p className="mt-4">
+                  This is therefore a request to approve the sum of{" "}
+                  <span className="font-bold">{amountInWords(memoTotal)} (₦{memoTotal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>{" "}
+                  only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
+                </p>
+
+                <p>Please, attached is the activity budget for your review and approval.</p>
+
+                <p className="mt-3">Thank you.</p>
               </div>
             </div>
           </>
-        )}
+        </div>
 
-        {/* Stage 2: Expense Breakdown Table */}
-        {currentStage === 2 && (
+        {/* Budget page (Programs/Finance): under the letter on screen, its own page in the PDF */}
+        <div className={currentStage === 1 ? "mt-6" : "hidden print:block"}>
+          <div className="bg-white border border-gray-200 rounded-lg p-8 print:p-4 print:border-0 print:break-before-page">
+            <MemoBudgetCheck memo={memoData} />
+          </div>
+        </div>
+
+        {/* Stage 2: Expense Breakdown Table (always in the printed/PDF copy, on its own page) */}
+        <div className={currentStage === 2 ? "" : "hidden print:block print:break-before-page"}>
           <>
             <div className="bg-white border-2 border-black rounded-lg overflow-hidden print:border print:rounded-none">
               {/* Organization Header */}
@@ -418,7 +315,7 @@ const ActivityMemoView = () => {
               {/* Activity Header */}
               <div className="border-b border-black p-3 bg-blue-200">
                 <div className="font-bold text-base">
-                  Activity: {memoData.subject || "Activity Memo"}
+                  Activity: {md.activity}
                 </div>
               </div>
 
@@ -433,11 +330,21 @@ const ActivityMemoView = () => {
                   </tr>
                   <tr className="border-b border-black">
                     <td className="border-r border-black p-4 bg-blue-100 font-semibold">Location:</td>
-                    <td className="p-4">{memoData.location || "N/A"}</td>
+                    <td className="p-4">{md.location}</td>
                   </tr>
                   <tr className="border-b border-black">
+                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">Duration:</td>
+                    <td className="p-4">{md.period}</td>
+                  </tr>
+                  {md.project && (
+                    <tr className="border-b border-black">
+                      <td className="border-r border-black p-4 bg-blue-100 font-semibold">Project:</td>
+                      <td className="p-4">{md.project}</td>
+                    </tr>
+                  )}
+                  <tr className="border-b border-black">
                     <td className="border-r border-black p-4 bg-blue-100 font-semibold">FCO #:</td>
-                    <td className="p-4">{memoData.fconumber_details?.[0] ? (memoData.fconumber_details[0].module_name || memoData.fconumber_details[0].module_code) : "N/A"}</td>
+                    <td className="p-4">{md.fco}</td>
                   </tr>
                 </tbody>
               </table>
@@ -447,227 +354,47 @@ const ActivityMemoView = () => {
                 <tbody>
                   <tr className="border-b border-black">
                     <td className="border-r border-black p-3 bg-blue-100 font-semibold w-1/2">
-                      Budget Line #: {memoData?.budget_line_details?.[0] ? (memoData.budget_line_details[0].module_name || memoData.budget_line_details[0].module_code) : "-"}
+                      Budget Line #: {md.budgetLine}
                     </td>
                     <td className="p-3 bg-blue-100 font-semibold">
-                      Module: {memoData?.modules_details?.[0] ? (memoData.modules_details[0].name || memoData.modules_details[0].code) : "-"}
+                      Module: {md.module}
                     </td>
                   </tr>
                   <tr className="border-b border-black">
                     <td className="border-r border-black p-3 bg-blue-100 font-semibold">
-                      Intervention: {memoData?.intervention_areas_details?.[0] ? (memoData.intervention_areas_details[0].description || memoData.intervention_areas_details[0].code) : "-"}
+                      Intervention: {md.intervention}
                     </td>
                     <td className="p-3 bg-blue-100 font-semibold">
-                      Cost Grouping #: {memoData?.cost_categories_details?.[0] ? (memoData.cost_categories_details[0].module_name || memoData.cost_categories_details[0].module_code) : "-"}
+                      Cost Grouping #: {md.costGrouping}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-3 bg-blue-100 font-semibold" colSpan={2}>
+                      Cost Category: {md.costCategory}
                     </td>
                   </tr>
                   <tr className="border-b border-black">
                     <td className="border-r border-black p-3 bg-blue-100 font-semibold">
-                      Cost Input #: {memoData?.cost_inputs_details?.[0] ? (memoData.cost_inputs_details[0].module_name || memoData.cost_inputs_details[0].module_code) : "-"}
+                      Cost Input #: {md.costInput}
                     </td>
                     <td className="p-3 bg-blue-100 font-semibold">
-                      Funding Source: {memoData?.funding_sources_details?.[0] ? memoData.funding_sources_details[0].module_name : "-"}
+                      Funding Source: {md.fundingSource}
                     </td>
                   </tr>
                 </tbody>
               </table>
 
-              {(() => {
-                // Detect if this is personnel expenses
-                const isPersonnelExpenses = expensesData.some(
-                  (expense: any) => expense.num_of_persons || expense.num_of_months || expense.num_of_facilities ||
-                  expense.expense_type === 'personnel'
-                );
-
-                return isPersonnelExpenses ? (
-                  /* Personnel Payment Table Format */
-                  <>
-                    {/* Personnel Expense Table Header */}
-                    <div className="bg-orange-200 border-b border-black">
-                      <table className="w-full border-collapse text-sm">
-                        <thead>
-                          <tr>
-                            <th className="border-r border-black p-3 font-bold text-left" style={{width: '30%'}}>Expense Item</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '15%'}}>Quantity/<br/># of Persons</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '10%'}}># of<br/>months</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '10%'}}># of<br/>Facilities</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '15%'}}>Unit cost<br/>₦</th>
-                            <th className="p-3 font-bold text-center" style={{width: '20%'}}>Total Cost<br/>₦</th>
-                          </tr>
-                        </thead>
-                      </table>
-                    </div>
-
-                    {/* Expense Rows */}
-                    <table className="w-full border-collapse text-sm">
-                      <tbody>
-                        {expensesData.map((row: any, index: number) => (
-                          <tr key={index} className="border-b border-black">
-                            <td className="border-r border-black p-3" style={{width: '30%'}}>
-                              {row?.item_detail?.name || row?.item || "N/A"}
-                            </td>
-                            <td className="border-r border-black p-3 text-center" style={{width: '15%'}}>
-                              {row.num_of_persons || row.quantity || "1"}
-                            </td>
-                            <td className="border-r border-black p-3 text-center" style={{width: '10%'}}>
-                              {row.num_of_months || "1"}
-                            </td>
-                            <td className="border-r border-black p-3 text-center" style={{width: '10%'}}>
-                              {row.num_of_facilities || "1"}
-                            </td>
-                            <td className="border-r border-black p-3 text-right" style={{width: '15%'}}>
-                              {Number(row.unit_cost || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </td>
-                            <td className="p-3 text-right" style={{width: '20%'}}>
-                              {Number(row.total_cost || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-
-                    {/* Overall Total Row */}
-                    <div className="bg-green-200 border-b border-black">
-                      <table className="w-full border-collapse text-base">
-                        <tbody>
-                          <tr>
-                            <td className="p-4 text-center font-bold" style={{width: '80%'}}>OVERALL TOTAL</td>
-                            <td className="p-4 text-right font-bold" style={{width: '20%'}}>{grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                ) : (
-                  /* Services/Items Table Format */
-                  <>
-                    {/* Expense Table Header */}
-                    <div className="bg-orange-200 border-b border-black">
-                      <table className="w-full border-collapse text-sm">
-                        <thead>
-                          <tr>
-                            <th className="border-r border-black p-3 font-bold text-left" style={{width: '40%'}}>Description/Item Name</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '15%'}}>UOM</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '15%'}}>Quantity</th>
-                            <th className="border-r border-black p-3 font-bold text-center" style={{width: '15%'}}>Unit Cost</th>
-                            <th className="p-3 font-bold text-center" style={{width: '15%'}}>Total Cost</th>
-                          </tr>
-                        </thead>
-                      </table>
-                    </div>
-
-                    {/* Currency Header Row */}
-                    <div className="border-b border-black">
-                      <table className="w-full border-collapse text-sm">
-                        <tbody>
-                          <tr>
-                            <td className="border-r border-black p-2" style={{width: '40%'}}></td>
-                            <td className="border-r border-black p-2" style={{width: '15%'}}></td>
-                            <td className="border-r border-black p-2" style={{width: '15%'}}></td>
-                            <td className="border-r border-black p-2 text-center font-bold" style={{width: '15%'}}>₦</td>
-                            <td className="p-2 text-center font-bold" style={{width: '15%'}}>₦</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* Expense Rows */}
-                    <table className="w-full border-collapse text-sm">
-                      <tbody>
-                        {expensesData.map((row: any, index: number) => (
-                          <tr key={index} className="border-b border-black">
-                            <td className="border-r border-black p-3" style={{width: '40%'}}>
-                              {row?.item_detail?.name || row?.item || "N/A"}
-                            </td>
-                            <td className="border-r border-black p-3 text-center" style={{width: '15%'}}>
-                              {row?.item_detail?.uom || row?.uom || "Each"}
-                            </td>
-                            <td className="border-r border-black p-3 text-center" style={{width: '15%'}}>
-                              {row.quantity || "1"}
-                            </td>
-                            <td className="border-r border-black p-3 text-right" style={{width: '15%'}}>
-                              {Number(row.unit_cost || 0).toLocaleString()}
-                            </td>
-                            <td className="p-3 text-right" style={{width: '15%'}}>
-                              {Number(row.total_cost || 0).toLocaleString()}.00
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-
-                    {/* Overall Total Row */}
-                    <div className="bg-green-200 border-b border-black">
-                      <table className="w-full border-collapse text-base">
-                        <tbody>
-                          <tr>
-                            <td className="p-4 text-center font-bold" style={{width: '85%'}}>OVERALL TOTAL</td>
-                            <td className="p-4 text-right font-bold" style={{width: '15%'}}>₦ {grandTotal.toLocaleString()}.00</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                );
-              })()}
+              <MemoExpenseTable expenses={expensesData} />
 
               {/* Signature Section */}
-              <table className="w-full border-collapse text-sm">
-                <tbody>
-                  <tr>
-                    <td className="border-r border-black p-6 align-top" style={{width: '33.33%'}}>
-                      <div className="mb-3">
-                        <span className="font-bold text-base">
-                          Prepared by: {memoData?.created_by_details?.name || memoData?.created_by || 'Creator'}
-                        </span>
-                      </div>
-                      <div className="mb-3">
-                        <span className="font-bold text-base">Sign:</span>
-                        <div className="h-16 mt-3"></div>
-                      </div>
-                      <div>
-                        <span className="font-bold text-base">Date:</span>
-                        <span className="ml-2">
-                          {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : "___________"}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="border-r border-black p-6 align-top" style={{width: '33.33%'}}>
-                      <div className="mb-3">
-                        <span className="font-bold text-base">Reviewed by:</span>
-                      </div>
-                      <div className="mb-3">
-                        <span className="font-bold text-base">Sign:</span>
-                        <div className="h-16 mt-3"></div>
-                      </div>
-                      <div>
-                        <span className="font-bold text-base">Date:</span> ___________
-                      </div>
-                    </td>
-                    <td className="p-6 align-top" style={{width: '33.33%'}}>
-                      <div className="mb-3">
-                        <span className="font-bold text-base">
-                          Approved by: {memoData?.approved_by_details?.name || memoData?.approved_by || 'Approver'}
-                        </span>
-                      </div>
-                      <div className="mb-3">
-                        <span className="font-bold text-base">Sign:</span>
-                        <div className="h-16 mt-3"></div>
-                      </div>
-                      <div>
-                        <span className="font-bold text-base">Date:</span> ___________
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <MemoSignOff memo={memoData} />
             </div>
           </>
-        )}
+        </div>
 
-        {/* Stage 3: Approval Workflow */}
+        {/* Stage 3: Approval Workflow (interactive; not part of the printed memo) */}
         {currentStage === 3 && memoData && (
-          <div className="bg-white p-6 rounded-lg">
+          <div className="bg-white p-6 rounded-lg print:hidden">
             <ActivityMemoApprovalWorkflow
               activityMemoData={{ data: memoData }}
               currentUser={currentUser}

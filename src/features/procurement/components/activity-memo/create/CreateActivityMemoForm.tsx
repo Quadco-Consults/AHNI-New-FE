@@ -6,11 +6,11 @@ import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelect";
 import FormTextArea from "@/components/FormTextArea";
 import Card from "@/components/Card";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import MultiSelectFormField from "@/components/ui/multiselect";
 import { useFieldArray, useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { z } from "zod";
@@ -30,7 +30,6 @@ import { SampleMemoSchema } from "@/features/procurement/types/procurement-valid
 import ExpensesForm from "@/features/procurement/components/purchase-request/activity-memo/form/ExpensesForm";
 import CostSheetPanel, { CostSheetLine } from "./CostSheetPanel";
 import { useGetAllModules } from "@/features/modules/controllers/project/moduleController";
-import { useGetSingleProject } from "@/features/projects/controllers/projectController";
 
 // Import master config API hooks (unrestricted)
 import {
@@ -53,7 +52,11 @@ interface CreateActivityMemoFormProps {
 
 const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: CreateActivityMemoFormProps = {}) => {
   const router = useRouter();
+  // Started from "Create with Activity Memo": the memo comes with a purchase request for its
+  // procurement items, filled straight after the memo is saved.
+  const withPurchaseRequest = useSearchParams()?.get("with_pr") === "1" && !editMode;
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [costSheetLines, setCostSheetLines] = useState<CostSheetLine[]>([]);
 
   // Fetch all required data
   const { data: users } = useGetAllUsers({ page: 1, size: 2000000 });
@@ -264,8 +267,10 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     return null;
   };
 
-  // Don't load saved form data in edit mode
-  const savedFormData = editMode ? null : loadSavedFormData();
+  // A draft left from an earlier visit is only restored when the user asks for it.
+  const [pendingDraft, setPendingDraft] = useState<any>(() => (editMode ? null : loadSavedFormData()));
+  // Set once the memo is saved, so a pending auto-save can't bring the draft back.
+  const savedRef = React.useRef(false);
 
   const form = useForm<z.infer<typeof SampleMemoSchema>>({
     resolver: zodResolver(SampleMemoSchema),
@@ -278,6 +283,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
       intervention_areas: existingData.intervention_areas || [],
       budget_line: existingData.budget_line || [],
       cost_categories: existingData.cost_categories || [],
+      cost_grouping: (existingData as any).cost_grouping || [],
       cost_input: existingData.cost_input || [],
       funding_source: existingData.funding_source || [],
       comment: existingData.comment || "",
@@ -292,16 +298,21 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         : (existingData as any).authorised_by_details?.map((a: any) => a.user_id) || [],
       expenses: existingData.expenses?.map((exp: any) => ({
         item: exp.item_detail?.id || exp.item || "",
+        description: exp.description || "",
+        cost_sheet_line: exp.cost_sheet_line || "",
+        is_procurement: exp.is_procurement !== false,
+        expense_type: exp.is_service ? "SERVICE" : "GOODS",
         is_service: exp.is_service || false,
         quantity: exp.quantity || "",
         unit_cost: exp.unit_cost || "",
         duration: exp.duration || 1,
         duration_unit: exp.duration_unit || "month",
         num_of_facility: exp.num_of_facility || 1,
+        frequency: exp.frequency || 1,
         uom: exp.uom || exp.item_detail?.uom || "",
         total_cost: exp.total_cost || 0,
       })) || [],
-    } : savedFormData || {
+    } : {
       activity: "",
       subject: "",
       requested_date: "",
@@ -310,6 +321,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
       intervention_areas: [],
       budget_line: [],
       cost_categories: [],
+      cost_grouping: [],
       cost_input: [],
       funding_source: [],
       comment: "",
@@ -323,6 +335,42 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const { control, handleSubmit, watch, setValue } = form;
   const watchedValues = watch();
+
+  // Config hierarchy: the budget line is the parent of its modules and intervention areas, and the
+  // cost grouping of its cost inputs. Once a parent is chosen, only its children are offered (when it
+  // has links configured); anything already selected stays visible.
+  const ids = (xs: any[] | undefined) => (xs || []).map((x: any) => String(x?.id ?? x));
+  const selectedBudgetLines: string[] = watch("budget_line") || [];
+  const selectedGroupings: string[] = (watch("cost_grouping") as string[]) || [];
+  const linkedTo = (parents: any[] | undefined, selected: string[], rel: string): Set<string> | null => {
+    if (!selected.length) return null;
+    const chosen = (parents || []).filter((p: any) => selected.includes(String(p.id)));
+    const linked = new Set(chosen.flatMap((p: any) => ids(p[rel])));
+    return linked.size ? linked : null;
+  };
+  const narrow = (options: any[], allowed: Set<string> | null, selected: string[]) =>
+    allowed ? options.filter((o: any) => allowed.has(String(o.id)) || selected.includes(String(o.id))) : options;
+
+  const blKey = selectedBudgetLines.join(",");
+  const groupingKey = selectedGroupings.join(",");
+  const moduleScope = React.useMemo(() => linkedTo(budgetLines, selectedBudgetLines, "modules"), [budgetLines, blKey]);
+  const areaScope = React.useMemo(() => linkedTo(budgetLines, selectedBudgetLines, "intervention_areas"), [budgetLines, blKey]);
+  const inputScope = React.useMemo(() => {
+    if (!selectedGroupings.length) return null;
+    const linked = new Set<string>((costInput || []).filter((ci: any) => selectedGroupings.includes(String(ci.cost_grouping))).map((ci: any) => String(ci.id)));
+    return linked.size ? linked : null;
+  }, [costInput, groupingKey]);
+  const visibleModules = narrow(modulesOptions, moduleScope, watch("modules") || []);
+
+  // A budget line with a single linked module decides the module.
+  useEffect(() => {
+    if (moduleScope && moduleScope.size === 1 && !(form.getValues("modules") || []).length) {
+      setValue("modules", Array.from(moduleScope));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moduleScope]);
+  const visibleAreas = narrow(interventionsOptions, areaScope, watch("intervention_areas") || []);
+  const visibleCostInputs = narrow(costInputOptions, inputScope, watch("cost_input") || []);
 
   // Clean up invalid cost_categories on mount
   useEffect(() => {
@@ -340,16 +388,17 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     }
   }, [costCategoriesOptions]); // Run when cost categories are loaded
 
-  // Auto-save (disabled in edit mode)
+  // Auto-save (disabled in edit mode, and while an older draft is waiting for restore/discard)
   useEffect(() => {
-    if (editMode) return; // Don't auto-save in edit mode
+    if (editMode || pendingDraft || savedRef.current) return;
 
     const timeoutId = setTimeout(() => {
       // Only run on client side
-      if (typeof window === 'undefined') return;
+      if (typeof window === 'undefined' || savedRef.current) return;
 
       try {
-        const hasContent = Object.values(watchedValues).some(value => {
+        const { created_by, ...userEntered } = watchedValues as any;
+        const hasContent = Object.values(userEntered).some(value => {
           if (Array.isArray(value)) return value.length > 0;
           if (typeof value === 'string') return value.trim().length > 0;
           return false;
@@ -364,7 +413,18 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     }, 1000);
 
     return () => clearTimeout(timeoutId);
-  }, [watchedValues, editMode]);
+  }, [watchedValues, editMode, pendingDraft]);
+
+  const restoreDraft = () => {
+    prevActivityIdRef.current = pendingDraft?.activity || null;
+    form.reset({ ...form.getValues(), ...pendingDraft, created_by: form.getValues("created_by") });
+    setPendingDraft(null);
+  };
+
+  const discardDraft = () => {
+    if (typeof window !== 'undefined') localStorage.removeItem(FORM_STORAGE_KEY);
+    setPendingDraft(null);
+  };
 
   const { fields, append, remove, replace } = useFieldArray({
     control,
@@ -383,7 +443,8 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         quantity: Number(l.units) || 1,
         duration: Number(l.days) || 1,
         duration_unit: "day",
-        num_of_facility: Number(l.frequency) || 1,
+        num_of_facility: 1,
+        frequency: Number(l.frequency) || 1,
         unit_cost: Number(l.rate_ngn) || 0,
         uom: "",
         total_cost: Number(l.remaining_ngn) > 0 ? Math.min(Number(l.total_cost_ngn), Number(l.remaining_ngn)) : Number(l.total_cost_ngn),
@@ -402,12 +463,13 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
       let totalCost = 0;
 
       if (isService) {
-        // For services: Total = Quantity × Duration × # of Facilities × Unit Cost
+        // For services: Total = Quantity × Days × # of Facilities × Frequency × Unit Cost
         const quantity = parseFloat(expense?.quantity || 0);
         const duration = parseFloat(expense?.duration || 1);
         const numOfFacility = parseFloat(expense?.num_of_facility || 1);
+        const frequency = parseFloat(expense?.frequency || 1);
         const unitCost = parseFloat(expense?.unit_cost || 0);
-        totalCost = quantity * duration * numOfFacility * unitCost;
+        totalCost = quantity * duration * numOfFacility * frequency * unitCost;
       } else {
         // For regular items: Total = Quantity × Unit Cost
         const quantity = parseFloat(expense?.quantity || 0);
@@ -426,196 +488,61 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     }
   }, [profile, setValue]);
 
-  // Auto-populate financial fields when activity is selected
   const selectedActivityId = watch('activity');
-  const prevActivityIdRef = React.useRef<string | null>(null);
+  // In edit mode the saved values stand until the user picks a different activity.
+  const prevActivityIdRef = React.useRef<string | null>(editMode ? (existingData?.activity || null) : null);
 
-  // Get selected activity's project ID
-  const selectedActivity = React.useMemo(() => {
-    if (selectedActivityId && activites) {
-      return (activites as any)?.data?.results?.find(
-        (activity: any) => activity.id === selectedActivityId
-      );
-    }
-    return null;
-  }, [selectedActivityId, activites]);
-
-  // Everything the chosen activity implies, by link: its project's FCO, budget line, cost
-  // category / input, intervention area, module and funding sources. Overrides the name matching
-  // below, which failed whenever a name differed slightly, and fills the FCO from the project.
+  // Everything the chosen activity implies, by link (not by name): its project's FCO, budget line,
+  // cost category / grouping / input, intervention area, module and funding sources.
   useEffect(() => {
-    if (!selectedActivityId) return;
+    if (!selectedActivityId || selectedActivityId === prevActivityIdRef.current) return;
     let cancelled = false;
     AxiosWithToken.get(`programs/plans/activity/${selectedActivityId}/context/`)
       .then((res) => {
         if (cancelled) return;
         const c = res.data?.data ?? res.data;
         if (!c) return;
-        const one = (x: any) => (x?.id ? [x.id] : []);
-        if (c.fco?.id) setValue("fconumber", [c.fco.id]);
-        if (c.budget_line?.id) setValue("budget_line", one(c.budget_line));
-        if (c.module?.id) setValue("modules", one(c.module));
-        if (c.intervention_area?.id) setValue("intervention_areas", one(c.intervention_area));
-        if (c.cost_category?.id) setValue("cost_categories", one(c.cost_category));
-        if (c.cost_input?.id) setValue("cost_input", one(c.cost_input));
-        if (Array.isArray(c.funding_sources) && c.funding_sources.length)
-          setValue("funding_source", c.funding_sources.map((f: any) => f.id));
+        prevActivityIdRef.current = selectedActivityId;
+        // Fill what the activity defines; a field it leaves empty keeps what the user picked.
+        const fill = (field: any, ids: string[]) => ids.length && setValue(field, ids);
+        const one = (x: any) => (x?.id ? [String(x.id)] : []);
+        fill("fconumber", one(c.fco));
+        fill("budget_line", one(c.budget_line));
+        fill("modules", one(c.module));
+        fill("intervention_areas", one(c.intervention_area));
+        fill("cost_categories", one(c.cost_category));
+        fill("cost_grouping", one(c.cost_grouping));
+        fill("cost_input", one(c.cost_input));
+        fill("funding_source", (c.funding_sources || []).map((f: any) => String(f.id)));
+        // Subject as AHNi writes it: activity number and name (the user can still change it).
+        if (!form.getValues("subject") && (c.activity_number || c.activity)) {
+          setValue("subject", [c.activity_number, c.activity].filter(Boolean).join(" "));
+        }
+        toast.success("Filled from the activity", {
+          description: `${c.project?.title ? c.project.title + ": " : ""}FCO, budget line and cost details. Check them before submitting.`,
+          duration: 4000,
+        });
       })
       .catch(() => {
-        /* older activities without a context fall back to the name matching below */
+        if (!cancelled) toast.error("Couldn't load this activity's details. Fill the financial fields manually.");
       });
     return () => {
       cancelled = true;
     };
   }, [selectedActivityId, setValue]);
 
-  const projectId = selectedActivity?.project || null;
-
-  // Fetch project details when activity has a project
-  const { data: projectData } = useGetSingleProject(projectId as string, !!projectId);
-
-  useEffect(() => {
-    if (selectedActivityId && activites) {
-      const selectedActivity = (activites as any)?.data?.results?.find(
-        (activity: any) => activity.id === selectedActivityId
-      );
-
-      if (selectedActivity) {
-        // Check if this is a new activity selection (activity changed)
-        const isActivityChange = prevActivityIdRef.current !== null && prevActivityIdRef.current !== selectedActivityId;
-
-        if (isActivityChange) {
-          console.log("🔄 Activity changed - clearing old financial fields before auto-populating new ones...");
-          // Clear all financial fields when activity changes
-          setValue('budget_line', []);
-          setValue('modules', []);
-          setValue('intervention_areas', []);
-          setValue('cost_categories', []);
-          setValue('cost_input', []);
-          setValue('funding_source', []); // Clear funding source too
-        }
-
-        // Update the ref to track the current activity
-        prevActivityIdRef.current = selectedActivityId;
-
-        console.log("🎯 Auto-populating financial fields from activity...");
-        let fieldsPopulated = 0;
-
-        // Helper function to find option ID by name (case-insensitive match)
-        const findOptionIdByName = (options: any[], searchName: string) => {
-          if (!searchName) return null;
-          const option = options.find(opt =>
-            opt.name?.toLowerCase().trim() === searchName.toLowerCase().trim()
-          );
-          return option?.id || null;
-        };
-
-        // 1. Budget Line (string → array of IDs)
-        if (selectedActivity.budget_line && budgetLinesOptions.length > 0) {
-          const budgetLineId = findOptionIdByName(budgetLinesOptions, selectedActivity.budget_line);
-          if (budgetLineId) {
-            setValue('budget_line', [budgetLineId]);
-            fieldsPopulated++;
-            console.log(`✅ Budget Line: "${selectedActivity.budget_line}" → ID: ${budgetLineId}`);
-          } else {
-            console.log(`⚠️ Budget Line "${selectedActivity.budget_line}" not found in options`);
-          }
-        }
-
-        // 2. Module (string → array of IDs) - only if activity has module field
-        if (selectedActivity.module && modulesOptions.length > 0) {
-          const moduleId = findOptionIdByName(modulesOptions, selectedActivity.module);
-          if (moduleId) {
-            setValue('modules', [moduleId]);
-            fieldsPopulated++;
-            console.log(`✅ Module: "${selectedActivity.module}" → ID: ${moduleId}`);
-          } else {
-            console.log(`⚠️ Module "${selectedActivity.module}" not found in options`);
-          }
-        }
-
-        // 3. Intervention Area (string → array of IDs)
-        if (selectedActivity.intervention_area && interventionsOptions.length > 0) {
-          const interventionId = findOptionIdByName(interventionsOptions, selectedActivity.intervention_area);
-          if (interventionId) {
-            setValue('intervention_areas', [interventionId]);
-            fieldsPopulated++;
-            console.log(`✅ Intervention Area: "${selectedActivity.intervention_area}" → ID: ${interventionId}`);
-          } else {
-            console.log(`⚠️ Intervention Area "${selectedActivity.intervention_area}" not found in options`);
-          }
-        }
-
-        // 4. Cost Grouping (string → array of IDs)
-        // Note: Activity has both cost_category (old/test data) and cost_grouping (correct field)
-        const costGroupingValue = selectedActivity.cost_grouping || selectedActivity.cost_category;
-        if (costGroupingValue && costGroupingsOptions.length > 0) {
-          const costGroupingId = findOptionIdByName(costGroupingsOptions, costGroupingValue);
-          if (costGroupingId) {
-            setValue('cost_categories', [costGroupingId]);
-            fieldsPopulated++;
-            console.log(`✅ Cost Grouping: "${costGroupingValue}" → ID: ${costGroupingId}`);
-          } else {
-            console.log(`⚠️ Cost Grouping "${costGroupingValue}" not found in options`);
-            console.log("Available cost grouping names:", costGroupingsOptions.map((opt: any) => opt.name).join(", "));
-          }
-        }
-
-        // 5. Cost Input (string → array of IDs)
-        if (selectedActivity.cost_input && costInputOptions.length > 0) {
-          const costInputId = findOptionIdByName(costInputOptions, selectedActivity.cost_input);
-          if (costInputId) {
-            setValue('cost_input', [costInputId]);
-            fieldsPopulated++;
-            console.log(`✅ Cost Input: "${selectedActivity.cost_input}" → ID: ${costInputId}`);
-          } else {
-            console.log(`⚠️ Cost Input "${selectedActivity.cost_input}" not found in options`);
-            console.log("Available cost input names:", costInputOptions.map((opt: any) => opt.name).join(", "));
-            console.log("💡 Note: Activity has cost_input = '" + selectedActivity.cost_input + "' which may be a Cost Grouping, not a Cost Input");
-          }
-        }
-
-        // 6. Funding Source from Project (if activity is linked to a project)
-        if (projectData && fundingSourceOptions.length > 0) {
-          const project = (projectData as any)?.data || projectData;
-          console.log("🏢 Activity is linked to project:", project?.title);
-
-          // Project funding_sources is an array of objects with { id, name }
-          const projectFundingSources = project?.funding_sources || [];
-          console.log("💰 Project funding sources:", projectFundingSources);
-
-          if (projectFundingSources.length > 0) {
-            // Extract IDs from the project's funding sources
-            const fundingSourceIds = projectFundingSources.map((fs: any) => fs.id);
-            setValue('funding_source', fundingSourceIds);
-            fieldsPopulated++;
-            console.log(`✅ Funding Source(s) from project: ${projectFundingSources.map((fs: any) => fs.name).join(', ')} → IDs: ${fundingSourceIds.join(', ')}`);
-          } else {
-            console.log("⚠️ Project has no funding sources configured");
-          }
-        } else if (selectedActivity.project) {
-          console.log("⚠️ Activity has project ID but project data not loaded yet");
-        }
-
-        // Show feedback to user
-        if (fieldsPopulated > 0) {
-          toast.success("Filled from the activity", {
-            description: "FCO (from the project), budget line and cost details. Check them before submitting.",
-            duration: 3000,
-          });
-        } else {
-          toast.info("Activity selected", {
-            description: "FCO, budget line and cost details are filled from the activity's project and work plan.",
-            duration: 3000,
-          });
-        }
-
-        console.log(`📊 Auto-population complete: ${fieldsPopulated} fields populated`);
+  const onSubmit = async (data: z.infer<typeof SampleMemoSchema>) => {
+    if (costSheetLines.length) {
+      const problems = (data.expenses || []).flatMap((e: any, i: number) => {
+        if (!e.cost_sheet_line) return [`Line ${i + 1}: pick it from the activity's cost sheet.`];
+        if (e.is_procurement !== false && !e.item) return [`Line ${i + 1}: choose the item to buy, or mark it as an activity item.`];
+        return [];
+      });
+      if (problems.length) {
+        toast.error("Check the expense lines", { description: problems.join(" "), duration: 8000 });
+        return;
       }
     }
-  }, [selectedActivityId, activites, budgetLinesOptions, modulesOptions, interventionsOptions, costCategoriesOptions, costGroupingsOptions, costInputOptions, projectData, fundingSourceOptions, setValue]);
-
-  const onSubmit = async (data: z.infer<typeof SampleMemoSchema>) => {
     try {
       setIsSubmitting(true);
 
@@ -630,6 +557,8 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
       });
 
       const activityMemoData = {
+        // the memo's link to its activity (and through it the project, work plan and cost sheet)
+        ...(data.activity ? { activity: data.activity } : {}),
         subject: data.subject,
         requested_date: data.requested_date,
         comment: data.comment,
@@ -642,6 +571,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         intervention_areas: data.intervention_areas,
         budget_line: data.budget_line,
         cost_categories: validCostCategories, // Use filtered cost categories
+        cost_grouping: data.cost_grouping || [],
         cost_input: data.cost_input,
         funding_source: data.funding_source,
         through: data.through, // Keep original field for backend compatibility
@@ -654,16 +584,31 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         toast.success("Activity Memo updated successfully!");
         router.push(`/dashboard/procurement/activity-memo/${memoId}`);
       } else {
-        await createActivityMemo(activityMemoData);
-        toast.success("Activity Memo created successfully!");
+        const created: any = await createActivityMemo(activityMemoData);
+        savedRef.current = true;
+        const newMemoId = created?.data?.id ?? created?.id;
+        const toBuy = (data.expenses || []).filter((e: any) => e?.is_procurement !== false).length;
         if (typeof window !== 'undefined') {
           localStorage.removeItem(FORM_STORAGE_KEY);
         }
-        router.push("/dashboard/procurement/activity-memo");
+        if (withPurchaseRequest && newMemoId && toBuy > 0) {
+          toast.success("Activity Memo saved. Now the purchase request for its procurement items.");
+          router.push(`/dashboard/procurement/purchase-request/create?request=${newMemoId}`);
+        } else {
+          toast.success(withPurchaseRequest && !toBuy
+            ? "Activity Memo saved. It has no procurement items, so no purchase request is needed."
+            : "Activity Memo created successfully!");
+          router.push("/dashboard/procurement/activity-memo");
+        }
       }
     } catch (error) {
       console.error(`Error ${editMode ? 'updating' : 'creating'} activity memo:`, error);
-      toast.error(`Failed to ${editMode ? 'update' : 'create'} activity memo`);
+      const body = (error as any)?.response?.data;
+      const lineErrors = body?.expenses ?? body?.errors?.expenses ?? body?.data?.expenses;
+      toast.error(`Failed to ${editMode ? 'update' : 'create'} activity memo`, {
+        description: Array.isArray(lineErrors) ? lineErrors.join(" ") : (error as any)?.message || undefined,
+        duration: 8000,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -683,13 +628,48 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
           </div>
         )}
 
+        {withPurchaseRequest && (
+          <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+            This activity memo comes with a purchase request. After you save it, the purchase request form
+            opens for its procurement items (activity items stay on the memo).
+          </div>
+        )}
+
+        {pendingDraft && (
+          <div className="mb-4 flex items-center justify-between gap-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+            <p className="text-sm text-amber-800">
+              You have an unsent memo draft from an earlier visit
+              {pendingDraft.subject ? <>: <strong>{pendingDraft.subject}</strong></> : null}.
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={discardDraft}>Discard</Button>
+              <Button type="button" size="sm" onClick={restoreDraft}>Restore draft</Button>
+            </div>
+          </div>
+        )}
+
         <Form {...form}>
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+          <form
+            onSubmit={handleSubmit(onSubmit, (errs) => {
+              const names: Record<string, string> = {
+                copy: "CC (Reviewer)", through: "Through (Authorizer)", approved_by: "TO (Approver)",
+                subject: "Subject", requested_date: "Requested Date", comment: "Comment",
+                fconumber: "FCO Number", budget_line: "Budget Line", cost_categories: "Cost Category",
+                cost_input: "Cost Input", funding_source: "Funding Source", intervention_areas: "Intervention Area",
+                expenses: "Expense lines",
+              };
+              toast.error("Some required fields are missing", {
+                description: Object.keys(errs).map((k) => names[k] || k).join(", "),
+                duration: 8000,
+              });
+            })}
+            className="flex flex-col gap-6"
+          >
 
             {/* TO, Through, and CC */}
             <div className="grid grid-cols-3 gap-5">
               <div>
-                <Label className="font-semibold">Through</Label>
+                <Label className="font-semibold">Through (Authorizer) <span className="text-red-500">*</span></Label>
                 <FormField
                   control={control}
                   name="through"
@@ -704,12 +684,13 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                           variant="inverted"
                         />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
               <div>
-                <Label className="font-semibold">CC</Label>
+                <Label className="font-semibold">CC (Reviewer) <span className="text-red-500">*</span></Label>
                 <FormField
                   control={control}
                   name="copy"
@@ -724,6 +705,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                           variant="inverted"
                         />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -832,7 +814,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                         <FormItem>
                           <FormControl>
                             <MultiSelectFormField
-                              options={modulesOptions}
+                              options={visibleModules}
                               defaultValue={field.value}
                               onValueChange={field.onChange}
                               placeholder={modulesOptions.length === 0 ? 'No modules available' : 'Select Module'}
@@ -851,7 +833,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-5">
+              <div className="grid grid-cols-3 gap-5">
                 <div>
                   <FieldLabel className="font-semibold" info={procurementFormHelp.costCategory}>Cost Category</FieldLabel>
                   <FormField
@@ -874,6 +856,27 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
+                  <FieldLabel className="font-semibold">Cost Grouping</FieldLabel>
+                  <FormField
+                    control={control}
+                    name="cost_grouping"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <MultiSelectFormField
+                            options={costGroupingsOptions}
+                            defaultValue={field.value}
+                            onValueChange={field.onChange}
+                            placeholder="Select Cost Grouping"
+                            variant="inverted"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div>
                   <FieldLabel className="font-semibold" info={procurementFormHelp.costInput}>Cost Input</FieldLabel>
                   <FormField
                     control={control}
@@ -882,7 +885,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                       <FormItem>
                         <FormControl>
                           <MultiSelectFormField
-                            options={costInputOptions}
+                            options={visibleCostInputs}
                             defaultValue={field.value}
                             onValueChange={field.onChange}
                             placeholder="Select Cost Input"
@@ -926,7 +929,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                       <FormItem>
                         <FormControl>
                           <MultiSelectFormField
-                            options={interventionsOptions}
+                            options={visibleAreas}
                             defaultValue={field.value}
                             onValueChange={field.onChange}
                             placeholder="Select Intervention Area"
@@ -950,6 +953,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                   memoId={memoId}
                   expenses={(watch("expenses") as any[]) || []}
                   onUse={applyCostSheet}
+                  onLoaded={setCostSheetLines}
                 />
               </div>
 
@@ -958,6 +962,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 watch={watch}
                 remove={remove}
                 setValue={setValue}
+                costSheetLines={costSheetLines}
               />
 
               <div className="flex justify-between items-center mt-4">
@@ -1009,8 +1014,8 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
               >
                 Cancel
               </Button>
-              <FormButton loading={isSubmitting || isCreating}>
-                Create Activity Memo
+              <FormButton loading={isSubmitting || isCreating || isUpdating}>
+                {editMode ? 'Update Activity Memo' : withPurchaseRequest ? 'Save Memo & Continue to Purchase Request' : 'Create Activity Memo'}
               </FormButton>
             </div>
           </form>

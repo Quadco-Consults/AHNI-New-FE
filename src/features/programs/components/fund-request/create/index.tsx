@@ -84,12 +84,18 @@ const getMonthOptions = () => {
   return months;
 };
 
+const PERIOD_OPTIONS = [
+  { label: "1 month", value: "1" },
+  { label: "3 months", value: "3" },
+];
+
 const CreateFundRequest = () => {
   const form = useForm<TFundRequestFormValues>({
     resolver: zodResolver(FundRequestSchema),
     defaultValues: {
       project: "",
       month: "",
+      period_months: "1",
       year: "",
       available_balance: "",
       currency: "",
@@ -357,13 +363,20 @@ const CreateFundRequest = () => {
               options={projectOptions}
             />
 
-            <div className='grid grid-cols-2 gap-3 items-center'>
+            <div className='grid grid-cols-1 gap-3 items-center md:grid-cols-3'>
               <FormSelect
-                label='Month'
+                label='Start Month'
                 name='month'
                 placeholder='Select Month'
                 required
                 options={getMonthOptions()}
+              />
+              <FormSelect
+                label='Period'
+                name='period_months'
+                placeholder='Select Period'
+                required
+                options={PERIOD_OPTIONS}
               />
               <FormSelect
                 label='Year'

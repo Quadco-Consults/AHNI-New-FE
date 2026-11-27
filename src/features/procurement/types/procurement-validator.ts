@@ -138,16 +138,18 @@ export const SampleMemoSchema = z.object({
   cost_input: z.array(z.string().min(1, "Field is required")),
   funding_source: z.array(z.string().min(1, "Field is required")),
   comment: z.string().min(1, "Field is required"),
-  copy: z.array(z.string().min(1, "Field is required")), // CC = Reviewers
+  copy: z.array(z.string().min(1, "Field is required")).min(1, "Choose at least one reviewer (CC)"), // CC = Reviewers
   created_by: z.string().min(1, "Field is required"),
   approved_by: z.string().min(1, "Field is required"), // TO = Approver
-  through: z.array(z.string().min(1, "Field is required")), // Through = Authorizers
+  through: z.array(z.string().min(1, "Field is required")).min(1, "Choose at least one authorizer (Through)"), // Through = Authorizers
   expenses: z.array(
     z.object({
       item: z.string().optional(),
       uom: z.string().optional(),
       description: z.string().optional(),
       cost_sheet_line: z.string().optional(),
+      // true: bought through procurement (goes on the PR); false: activity expense done directly
+      is_procurement: z.boolean().optional(),
       // service lines: total = quantity x duration x facilities x unit cost (these were stripped on submit)
       is_service: z.boolean().optional(),
       duration: z.union([z.string(), z.number()]).optional(),

@@ -23,6 +23,11 @@ import { useGetActivityMemo } from "@/features/procurement/controllers/activityM
 import { useGetAllConfigDropdown } from "@/features/modules/controllers/config/allConfigController";
 import { useSearchParams } from "next/navigation";
 import { skipToken } from "@reduxjs/toolkit/query";
+import MemoSignOff from "@/features/procurement/components/activity-memo/MemoSignOff";
+import { memoDisplay, amountInWords } from "@/features/procurement/utils/memoDisplay";
+import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeople";
+import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
+import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
 
 const Preview = () => {
   const router = useRouter();
@@ -192,114 +197,6 @@ const Preview = () => {
   const interventionArea = findInterventionArea(interventionAreaId);
   const fundingSource = findFundingSource(fundingSourceId);
 
-  // Helper function for CC section (reviewers)
-  const getCCSection = () => {
-    const ccList: string[] = [];
-
-    // Check if this is Activity Memo (has array fields) or Purchase Request (has object fields)
-    const isActivityMemo = Array.isArray(requestsDetails?.copy_details) || Array.isArray(requestsDetails?.data?.copy_details) || Array.isArray(requestsDetails?.reviewed_by_details);
-
-    if (isActivityMemo) {
-      // Activity Memo - Multiple reviewers (ManyToMany)
-      // CORRECT MAPPING: CC uses reviewers (reviewed_by_details)
-      const reviewersArray = requestsDetails?.copy_details || requestsDetails?.reviewed_by_details || requestsDetails?.data?.copy_details || requestsDetails?.data?.reviewed_by_details;
-
-      if (reviewersArray && reviewersArray.length > 0) {
-        const reviewers = reviewersArray.map((user: any) => {
-          const userName = user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim();
-          const userPosition = user.position || 'N/A';
-          return `${userName} (${userPosition})`;
-        });
-        ccList.push(...reviewers);
-      }
-    } else {
-      // Purchase Request - Single reviewer (ForeignKey)
-      const reviewerObject = requestsDetails?.reviewed_by_detail || requestsDetails?.data?.reviewed_by_detail;
-
-      if (reviewerObject) {
-        const reviewerName = reviewerObject.name || `${reviewerObject.first_name || ''} ${reviewerObject.last_name || ''}`.trim();
-        const reviewerPosition = reviewerObject.position || 'N/A';
-        ccList.push(`${reviewerName} (${reviewerPosition})`);
-      }
-    }
-
-    return {
-      ccList,
-      hasAnyCC: ccList.length > 0
-    };
-  };
-
-  // Helper function for Through section (authorizers)
-  const getThroughSection = () => {
-    const throughList: string[] = [];
-
-    // Check if this is Activity Memo (has array fields) or Purchase Request (has object fields)
-    const isActivityMemo = Array.isArray(requestsDetails?.through_details) || Array.isArray(requestsDetails?.data?.through_details) || Array.isArray(requestsDetails?.authorised_by_details);
-
-    if (isActivityMemo) {
-      // Activity Memo - Multiple authorizers (ManyToMany)
-      // CORRECT MAPPING: Through uses authorizers (authorised_by_details)
-      const authorizersArray = requestsDetails?.through_details || requestsDetails?.authorised_by_details || requestsDetails?.data?.through_details || requestsDetails?.data?.authorised_by_details;
-
-      if (authorizersArray && authorizersArray.length > 0) {
-        const authorizers = authorizersArray.map((user: any) => {
-          const userName = user.name || `${user.first_name || ''} ${user.last_name || ''}`.trim();
-          const userPosition = user.position || 'N/A';
-          return `${userName} (${userPosition})`;
-        });
-        throughList.push(...authorizers);
-      }
-    } else {
-      // Purchase Request - Single authorizer (ForeignKey)
-      const authorizerObject = requestsDetails?.authorized_by_detail || requestsDetails?.authorised_by_detail || requestsDetails?.data?.authorized_by_detail || requestsDetails?.data?.authorised_by_detail;
-
-      if (authorizerObject) {
-        const authorizerName = authorizerObject.name || `${authorizerObject.first_name || ''} ${authorizerObject.last_name || ''}`.trim();
-        const authorizerPosition = authorizerObject.position || 'N/A';
-        throughList.push(`${authorizerName} (${authorizerPosition})`);
-      }
-    }
-
-    const result = {
-      throughList,
-      isActivityMemo,
-      hasAnyThrough: throughList.length > 0
-    };
-
-    return result;
-  };
-
-  // Helper function to get reviewer for signature section
-  // Signature "Reviewed by" should show the reviewer from CC (reviewed_by field)
-  const getReviewerForSignature = () => {
-    // Check if this is Activity Memo (has array fields) or Purchase Request (has object fields)
-    const isActivityMemo = Array.isArray(requestsDetails?.reviewed_by_details) || Array.isArray(requestsDetails?.data?.reviewed_by_details);
-
-    if (isActivityMemo) {
-      // Activity Memo - Multiple reviewers (take first one for signature)
-      // Use reviewed_by_details (the CC field which contains reviewers)
-      const reviewersArray = requestsDetails?.reviewed_by_details || requestsDetails?.data?.reviewed_by_details;
-
-      if (reviewersArray && reviewersArray.length > 0) {
-        const reviewer = reviewersArray[0];
-        const reviewerName = reviewer.name || `${reviewer.first_name || ''} ${reviewer.last_name || ''}`.trim();
-        return reviewerName;
-      }
-    } else {
-      // Purchase Request - Single reviewer
-      const reviewerObject = requestsDetails?.reviewed_by_detail || requestsDetails?.data?.reviewed_by_detail;
-
-      if (reviewerObject) {
-        const reviewerName = reviewerObject.name ||
-               `${reviewerObject.first_name || ''} ${reviewerObject.last_name || ''}`.trim();
-        return reviewerName;
-      }
-    }
-
-    // Fallback if no reviewer is found
-    return 'Please select reviewer in form';
-  };
-
   // Helper function to get duration/period display
   const getDurationDisplay = () => {
     // Check various possible duration fields
@@ -367,6 +264,21 @@ const Preview = () => {
 
   // More robust data extraction
   const memoData = (requestsDetails?.data || requestsDetails || reduxMemoData || {}) as any;
+
+  // A saved memo carries *_details from the API; an unsaved preview only has IDs, looked up in config.
+  const md = memoDisplay(memoData);
+  const saved = !!(memoData?.budget_line_details || memoData?.fconumber_details || memoData?.activity_details);
+  const v = {
+    budgetLine: saved ? md.budgetLine : budgetLine?.name || "N/A",
+    budgetLineCode: saved ? md.budgetLineCode : budgetLine?.code || budgetLine?.name || "N/A",
+    module: saved ? md.module : getModuleDisplay() || "N/A",
+    intervention: saved ? md.intervention : interventionArea?.name || interventionArea?.description || "N/A",
+    costCategory: saved ? md.costCategory : costCategory?.name || "N/A",
+    costGrouping: saved ? md.costGrouping : "N/A",
+    costInput: saved ? md.costInput : costInput?.name || "N/A",
+    fco: saved ? md.fco : getFCODisplay() || "N/A",
+    fundingSource: saved ? md.fundingSource : fundingSource?.name || "N/A",
+  };
 
   /*
   // MASSIVE DEBUG BLOCK - COMMENTED OUT TO PREVENT RENDER LOOPS
@@ -456,12 +368,11 @@ const Preview = () => {
   console.log("Funding Sources available:", allConfigData?.data?.funding_sources?.length || 0);
   */
 
-  // @ts-ignore
-  const grandTotal = expensesData.reduce(
-    // @ts-ignore
-    (sum, row) => sum + Number(row.total_cost),
-    0
-  );
+  // The saved memo (API) when there is one; the in-progress form data otherwise.
+  const savedMemo: any = (requestsDetails as any)?.data ?? requestsDetails ?? memoData;
+  const memoTotal =
+    (expensesData as any[]).reduce((sum: number, row: any) => sum + (Number(row?.total_cost) || 0), 0) ||
+    Number(memoData?.activity_budget) || 0;
 
   // Debug console.log commented to prevent render loops
   // console.log({ expense: expensesData });
@@ -557,103 +468,31 @@ const Preview = () => {
               </div>
 
               {/* Memo Header Information */}
-              <div className='space-y-5 mb-8 print:space-y-4 print:mb-6'>
-                {/* To */}
-                <div className='flex gap-2'>
-                  <span className='font-bold min-w-[100px] text-lg print:text-base'>To:</span>
-                  <div className='flex-1'>
-                    {/* Display approved_by (primary recipient only) */}
-                    {requestsDetails?.approved_by_details?.name ? (
-                      <div className='text-lg leading-relaxed print:text-base'>
-                        {requestsDetails.approved_by_details.name} ({requestsDetails.approved_by_details.position || 'N/A'})
-                      </div>
-                    ) : (
-                      <div className='text-lg leading-relaxed print:text-base text-gray-500 italic'>Please select recipient in form</div>
-                    )}
-                  </div>
-                </div>
-
-                {/* CC (Reviewers) */}
-                <div className='flex gap-2'>
-                  <span className='font-bold min-w-[100px] text-lg print:text-base'>CC:</span>
-                  <div className='flex-1 space-y-2'>
-                    {(() => {
-                      const ccSection = getCCSection();
-
-                      if (ccSection.hasAnyCC) {
-                        return ccSection.ccList.map((ccText: string, index: number) => (
-                          <div key={`cc-${index}`} className='text-lg leading-relaxed print:text-base'>
-                            {ccText}
-                          </div>
-                        ));
-                      } else {
-                        return (
-                          <div className='text-lg leading-relaxed print:text-base text-gray-500 italic'>
-                            Please select reviewers in form
-                          </div>
-                        );
-                      }
-                    })()}
-                  </div>
-                </div>
-
-                {/* Through (Authorizers) */}
-                <div className='flex gap-2'>
-                  <span className='font-bold min-w-[100px] text-lg print:text-base'>Through:</span>
-                  <div className='flex-1 space-y-2'>
-                    {(() => {
-                      const throughSection = getThroughSection();
-
-                      if (throughSection.hasAnyThrough) {
-                        return throughSection.throughList.map((throughText: string, index: number) => (
-                          <div key={`through-${index}`} className='text-lg leading-relaxed print:text-base'>
-                            {throughText}
-                          </div>
-                        ));
-                      } else {
-                        return (
-                          <div className='text-lg leading-relaxed print:text-base text-gray-500 italic'>
-                            Please select authorizers in form
-                          </div>
-                        );
-                      }
-                    })()}
-                  </div>
-                </div>
-
-                {/* From */}
-                <div className='flex gap-2'>
-                  <span className='font-bold min-w-[100px] text-lg print:text-base'>From:</span>
-                  <div className='flex-1'>
-                    <div className='text-lg leading-relaxed print:text-base'>
-                      {requestsDetails?.created_by_details?.name ||
-                       (memoData?.created_by?.first_name && memoData?.created_by?.last_name
-                         ? `${memoData.created_by.first_name} ${memoData.created_by.last_name}`
-                         : <span className="text-gray-500 italic">Creator information unavailable</span>)}
-                      {' '}({requestsDetails?.created_by_details?.position || memoData?.created_by?.position || 'N/A'})
-                    </div>
-                  </div>
-                </div>
+              <div className='mb-8 print:mb-6'>
+                <MemoPeople memo={savedMemo} />
               </div>
 
               {/* Budget Information */}
               <div className='grid grid-cols-2 gap-10 mb-8 mt-8 text-base print:gap-8 print:mb-6 print:mt-6 print:text-sm'>
                 <div className='space-y-2'>
-                  <div><span className='font-semibold'>Budget Line #:</span> {budgetLine?.name || <span className="text-gray-500 italic">Budget line not specified</span>}</div>
-                  <div><span className='font-semibold'>Module:</span> {getModuleDisplay() || <span className="text-gray-500 italic">Module not specified</span>}</div>
-                  <div><span className='font-semibold'>Intervention:</span> {interventionArea?.name || interventionArea?.description || <span className="text-gray-500 italic">Please select intervention area</span>}</div>
-                  <div><span className='font-semibold'>Cost Grouping #:</span> {costCategory?.code || costCategory?.name || <span className="text-gray-500 italic">Cost category not specified</span>}</div>
+                  <div><span className='font-semibold'>Budget Line #:</span> {v.budgetLine}</div>
+                  <div><span className='font-semibold'>Module:</span> {v.module}</div>
+                  <div><span className='font-semibold'>Intervention:</span> {v.intervention}</div>
+                  <div><span className='font-semibold'>Cost Category:</span> {v.costCategory}</div>
+                  <div><span className='font-semibold'>Cost Grouping #:</span> {v.costGrouping}</div>
                 </div>
                 <div className='space-y-2'>
-                  <div><span className='font-semibold'>FCO#:</span> {getFCODisplay() || <span className="text-gray-500 italic">FCO number not specified</span>}</div>
-                  <div><span className='font-semibold'>Cost Input #:</span> {costInput?.name || <span className="text-gray-500 italic">Cost input not specified</span>}</div>
-                  <div><span className='font-semibold'>Funding Source:</span> {fundingSource?.name || <span className="text-gray-500 italic">Funding source not specified</span>}</div>
+                  <div><span className='font-semibold'>FCO#:</span> {v.fco}</div>
+                  <div><span className='font-semibold'>Cost Input #:</span> {v.costInput}</div>
+                  <div><span className='font-semibold'>Funding Source:</span> {v.fundingSource}</div>
+                  <div><span className='font-semibold'>Activity:</span> {md.activity}</div>
+                  {md.project && <div><span className='font-semibold'>Project:</span> {md.project}</div>}
                 </div>
               </div>
 
               {/* Date */}
               <div className='mb-6 print:mb-4'>
-                <span className='font-semibold text-lg print:text-base'>Date:</span> <span className='text-lg print:text-base ml-2'>{memoData?.requested_date || "15/07/2024"}</span>
+                <span className='font-semibold text-lg print:text-base'>Date:</span> <span className='text-lg print:text-base ml-2'>{memoData?.requested_date || "N/A"}</span>
               </div>
 
               {/* Subject */}
@@ -664,46 +503,28 @@ const Preview = () => {
               {/* Memo Content */}
               <div className='space-y-6 mb-10 text-justify leading-loose text-lg print:space-y-4 print:mb-8 print:leading-relaxed print:text-base'>
                 {memoData?.comment ? (
-                  <>
-                    {/* Custom activity description from comment field */}
-                    <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
-
-                    {/* Standard approval request text */}
-                    <p className='mt-4'>
-                      This is therefore a request to approve the sum of
-                      <span className='font-bold'> ₦{formatCurrency(memoData.activity_budget) || grandTotal?.toLocaleString() || '0'}.00</span> only
-                      to be charged to budget line {budgetLine?.code || budgetLine?.name || 'N/A'} for immediate procurement of listed items/execution of activities for effective operations in the state.
-                    </p>
-
-                    <p>
-                      Please, attached is the activity budget for your review and approval.
-                    </p>
-
-                    <p className='mt-3'>
-                      Thank you.
-                    </p>
-                  </>
+                  <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
                 ) : (
-                  <>
-                    <p>
-                      To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
-                    </p>
-
-                    <p>
-                      This is therefore a request to approve
-                      <span className='font-bold'> ₦{grandTotal?.toLocaleString() || '0'}.00</span> for the items listed in the expense breakdown.
-                    </p>
-
-                    <p>
-                      Please find attached the activity budget for your review and approval.
-                    </p>
-
-                    <p className='mt-3'>
-                      Thank you.
-                    </p>
-                  </>
+                  <p>
+                    To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
+                  </p>
                 )}
+
+                <p className='mt-4'>
+                  This is therefore a request to approve the sum of{" "}
+                  <span className='font-bold'>{amountInWords(memoTotal)} (₦{formatCurrency(memoTotal)})</span>{" "}
+                  only to be charged to {v.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
+                </p>
+
+                <p>Please, attached is the activity budget for your review and approval.</p>
+
+                <p className='mt-3'>Thank you.</p>
               </div>
+            </div>
+
+            {/* Budget page (Programs/Finance) */}
+            <div className='bg-white border border-gray-200 rounded-lg p-12 mt-6 print:p-8 print:border-0 print:break-before-page'>
+              <MemoBudgetCheck memo={savedMemo} />
             </div>
           </>
         )}
@@ -721,7 +542,7 @@ const Preview = () => {
               {/* Activity Header */}
               <div className='border-b border-black p-4 bg-blue-200 print:p-3'>
                 <div className='font-bold text-lg print:text-base'>
-                  Activity: {memoData?.subject || "9.2.2 Anambra State Office Admin Cost Q3(July - September 2024)"}
+                  Activity: {md.activity}
                 </div>
               </div>
 
@@ -730,20 +551,26 @@ const Preview = () => {
                 <tbody>
                   <tr className='border-b border-black'>
                     <td className='border-r border-black p-5 bg-blue-100 font-semibold w-1/4 print:p-3'>Request Date:</td>
-                    <td className='p-5 print:p-3'>{memoData?.requested_date || "15/07/2024"}</td>
+                    <td className='p-5 print:p-3'>{memoData?.requested_date || "N/A"}</td>
                   </tr>
                   <tr className='border-b border-black'>
                     <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>Location:</td>
-                    <td className='p-5 print:p-3'>{memoData?.location || "Anambra"}</td>
+                    <td className='p-5 print:p-3'>{md.location}</td>
                   </tr>
                   <tr className='border-b border-black'>
                     <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>Duration:</td>
-                    <td className='p-5 print:p-3'>{getDurationDisplay()}</td>
+                    <td className='p-5 print:p-3'>{memoData?.activity_details ? md.period : getDurationDisplay()}</td>
                   </tr>
                   <tr className='border-b border-black'>
                     <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>FCO #:</td>
-                    <td className='p-5 print:p-3'>{getFCODisplay() || <span className="text-gray-500 italic">FCO number not specified</span>}</td>
+                    <td className='p-5 print:p-3'>{v.fco}</td>
                   </tr>
+                  {md.project && (
+                    <tr className='border-b border-black'>
+                      <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>Project:</td>
+                      <td className='p-5 print:p-3'>{md.project}</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
 
@@ -751,269 +578,27 @@ const Preview = () => {
               <table className='w-full border-collapse text-base print:text-sm'>
                 <tbody>
                   <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/2 print:p-3'>Module: {getModuleDisplay() || <span className="text-gray-500 italic font-normal">Module not specified</span>}</td>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Intervention: {interventionArea?.name || interventionArea?.description || <span className="text-gray-500 italic font-normal">Please select intervention area</span>}</td>
+                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/2 print:p-3'>Module: {v.module}</td>
+                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Intervention: {v.intervention}</td>
                   </tr>
                   <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Budget Line #: {budgetLine?.name || <span className="text-gray-500 italic font-normal">Budget line not specified</span>}</td>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Cost Grouping #: {costCategory?.code || costCategory?.name || <span className="text-gray-500 italic font-normal">Cost category not specified</span>}</td>
+                    <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Budget Line #: {v.budgetLine}</td>
+                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Cost Grouping #: {v.costGrouping}</td>
                   </tr>
                   <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Cost Input #: {costInput?.name || <span className="text-gray-500 italic font-normal">Cost input not specified</span>}</td>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Funding Source: {fundingSource?.name || <span className="text-gray-500 italic font-normal">Funding source not specified</span>}</td>
+                    <td className='p-4 bg-blue-100 font-semibold print:p-3' colSpan={2}>Cost Category: {v.costCategory}</td>
+                  </tr>
+                  <tr className='border-b border-black'>
+                    <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Cost Input #: {v.costInput}</td>
+                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Funding Source: {v.fundingSource}</td>
                   </tr>
                 </tbody>
               </table>
 
-              {/* Separate expenses by type */}
-              {(() => {
-                const goodsWorkExpenses = expensesData.filter((exp: any) =>
-                  exp.expense_type === 'GOODS' || exp.expense_type === 'WORK' || (!exp.expense_type && !exp.is_service)
-                );
-                const serviceExpenses = expensesData.filter((exp: any) =>
-                  exp.expense_type === 'SERVICE' || exp.is_service
-                );
-
-                const goodsWorkTotal = goodsWorkExpenses.reduce((sum: number, row: any) => sum + Number(row.total_cost || 0), 0);
-                const serviceTotal = serviceExpenses.reduce((sum: number, row: any) => sum + Number(row.total_cost || 0), 0);
-
-                return (
-                  <>
-                    {/* GOODS/WORK Section */}
-                    {goodsWorkExpenses.length > 0 && (
-                      <>
-                        {/* Section Title (if mixed) */}
-                        {serviceExpenses.length > 0 && (
-                          <div className='bg-blue-300 border-b border-black p-3'>
-                            <h3 className='font-bold text-lg'>GOODS / WORK ITEMS</h3>
-                          </div>
-                        )}
-
-                        {/* GOODS/WORK Table Header */}
-                        <div className='bg-orange-200 border-b border-black'>
-                          <table className='w-full border-collapse text-base print:text-sm'>
-                            <thead>
-                              <tr>
-                                <th className='border-r border-black p-4 font-bold text-left print:p-3' style={{width: '40%'}}>Description/Item Name</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '15%'}}>UOM</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '15%'}}>QTY</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '15%'}}>Unit cost</th>
-                                <th className='p-4 font-bold text-center print:p-3' style={{width: '15%'}}>Total Cost</th>
-                              </tr>
-                            </thead>
-                          </table>
-                        </div>
-
-                        {/* Currency Header */}
-                        <div className='border-b border-black'>
-                          <table className='w-full border-collapse text-base print:text-sm'>
-                            <tbody>
-                              <tr>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '40%'}}></td>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '15%'}}></td>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '15%'}}></td>
-                                <td className='border-r border-black p-3 text-center font-bold print:p-2' style={{width: '15%'}}>₦</td>
-                                <td className='p-3 text-center font-bold print:p-2' style={{width: '15%'}}>₦</td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
-
-                        {/* GOODS/WORK Expense Rows */}
-                        <table className='w-full border-collapse text-base print:text-sm'>
-                          <tbody>
-                            {goodsWorkExpenses.map((row: any, index: number) => (
-                              <tr key={`goods-${index}`} className='border-b border-black'>
-                                <td className='border-r border-black p-4 print:p-2' style={{width: '40%'}}>
-                                  {row?.item_detail?.name || row?.item || "N/A"}
-                                </td>
-                                <td className='border-r border-black p-4 text-center print:p-2' style={{width: '15%'}}>
-                                  {row?.item_detail?.uom || row?.uom || "Unit"}
-                                </td>
-                                <td className='border-r border-black p-4 text-center print:p-2' style={{width: '15%'}}>
-                                  {row.quantity || "1"}
-                                </td>
-                                <td className='border-r border-black p-4 text-right print:p-2' style={{width: '15%'}}>
-                                  {Number(row.unit_cost || 0).toLocaleString()}
-                                </td>
-                                <td className='p-4 text-right print:p-2' style={{width: '15%'}}>
-                                  {Number(row.total_cost || 0).toLocaleString()}.00
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-
-                        {/* Subtotal for GOODS/WORK (if mixed) */}
-                        {serviceExpenses.length > 0 && (
-                          <div className='bg-yellow-100 border-b border-black'>
-                            <table className='w-full border-collapse'>
-                              <tbody>
-                                <tr>
-                                  <td className='p-4 text-right font-semibold' style={{width: '85%'}}>GOODS/WORK SUBTOTAL</td>
-                                  <td className='p-4 text-right font-semibold' style={{width: '15%'}}>₦ {goodsWorkTotal.toLocaleString()}.00</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </>
-                    )}
-
-                    {/* SERVICE Section */}
-                    {serviceExpenses.length > 0 && (
-                      <>
-                        {/* Section Title (if mixed) */}
-                        {goodsWorkExpenses.length > 0 && (
-                          <div className='bg-blue-300 border-b border-black p-3 mt-6'>
-                            <h3 className='font-bold text-lg'>SERVICE ITEMS (Personnel/Events)</h3>
-                          </div>
-                        )}
-
-                        {/* SERVICE Table Header */}
-                        <div className='bg-orange-200 border-b border-black'>
-                          <table className='w-full border-collapse text-base print:text-sm'>
-                            <thead>
-                              <tr>
-                                <th className='border-r border-black p-4 font-bold text-left print:p-3' style={{width: '30%'}}>Expense Item</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '15%'}}>Quantity/ # of Persons</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '10%'}}># of months</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '12%'}}># of Facilities</th>
-                                <th className='border-r border-black p-4 font-bold text-center print:p-3' style={{width: '15%'}}>Unit cost</th>
-                                <th className='p-4 font-bold text-center print:p-3' style={{width: '18%'}}>Total Cost</th>
-                              </tr>
-                            </thead>
-                          </table>
-                        </div>
-
-                        {/* Currency Header for SERVICE */}
-                        <div className='border-b border-black'>
-                          <table className='w-full border-collapse text-base print:text-sm'>
-                            <tbody>
-                              <tr>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '30%'}}></td>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '15%'}}></td>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '10%'}}></td>
-                                <td className='border-r border-black p-3 print:p-2' style={{width: '12%'}}></td>
-                                <td className='border-r border-black p-3 text-center font-bold print:p-2' style={{width: '15%'}}>₦</td>
-                                <td className='p-3 text-center font-bold print:p-2' style={{width: '18%'}}>₦</td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
-
-                        {/* SERVICE Expense Rows */}
-                        <table className='w-full border-collapse text-base print:text-sm'>
-                          <tbody>
-                            {serviceExpenses.map((row: any, index: number) => (
-                              <tr key={`service-${index}`} className='border-b border-black'>
-                                <td className='border-r border-black p-4 print:p-2' style={{width: '30%'}}>
-                                  {row?.item_detail?.name || row?.item || "N/A"}
-                                </td>
-                                <td className='border-r border-black p-4 text-center print:p-2' style={{width: '15%'}}>
-                                  {row.quantity || "1"}
-                                </td>
-                                <td className='border-r border-black p-4 text-center print:p-2' style={{width: '10%'}}>
-                                  {row.duration || "1"}
-                                </td>
-                                <td className='border-r border-black p-4 text-center print:p-2' style={{width: '12%'}}>
-                                  {row.num_of_facility || "1"}
-                                </td>
-                                <td className='border-r border-black p-4 text-right print:p-2' style={{width: '15%'}}>
-                                  {Number(row.unit_cost || 0).toLocaleString()}
-                                </td>
-                                <td className='p-4 text-right print:p-2' style={{width: '18%'}}>
-                                  {Number(row.total_cost || 0).toLocaleString()}.00
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-
-                        {/* Subtotal for SERVICE (if mixed) */}
-                        {goodsWorkExpenses.length > 0 && (
-                          <div className='bg-yellow-100 border-b border-black'>
-                            <table className='w-full border-collapse'>
-                              <tbody>
-                                <tr>
-                                  <td className='p-4 text-right font-semibold' style={{width: '82%'}}>SERVICE SUBTOTAL</td>
-                                  <td className='p-4 text-right font-semibold' style={{width: '18%'}}>₦ {serviceTotal.toLocaleString()}.00</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </>
-                );
-              })()}
-
-              {/* Overall Total Row */}
-              <div className='bg-green-200 border-b border-black'>
-                <table className='w-full border-collapse text-lg print:text-base'>
-                  <tbody>
-                    <tr>
-                      <td className='p-5 text-center font-bold print:p-3' style={{width: '85%'}}>OVERALL TOTAL</td>
-                      <td className='p-5 text-right font-bold print:p-3' style={{width: '15%'}}>₦ {grandTotal?.toLocaleString()}.00</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <MemoExpenseTable expenses={expensesData} />
 
               {/* Signature Section */}
-              <table className='w-full border-collapse text-sm'>
-                <tbody>
-                  <tr>
-                    <td className='border-r border-black p-6 align-top' style={{width: '33.33%'}}>
-                      <div className='mb-3'>
-                        <span className='font-bold text-base'>Prepared by: {
-                          requestsDetails?.created_by_details?.name ||
-                          (memoData?.created_by?.first_name && memoData?.created_by?.last_name
-                            ? `${memoData.created_by.first_name} ${memoData.created_by.last_name}`
-                            : 'Request Creator')
-                        }</span>
-                      </div>
-                      <div className='mb-3'>
-                        <span className='font-bold text-base'>Sign:</span>
-                        <div className='h-16 mt-3'></div>
-                      </div>
-                      <div>
-                        <span className='font-bold text-base'>Date: {memoData?.requested_date || new Date().toLocaleDateString()}</span>
-                      </div>
-                    </td>
-                    <td className='border-r border-black p-6 align-top' style={{width: '33.33%'}}>
-                      <div className='mb-3'>
-                        <span className='font-bold text-base'>Reviewed by: {getReviewerForSignature()}</span>
-                      </div>
-                      <div className='mb-3'>
-                        <span className='font-bold text-base'>Sign:</span>
-                        <div className='h-16 mt-3'></div>
-                      </div>
-                      <div>
-                        <span className='font-bold text-base'>Date: {memoData?.requested_date || new Date().toLocaleDateString()}</span>
-                      </div>
-                    </td>
-                    <td className='p-6 align-top' style={{width: '33.33%'}}>
-                      <div className='mb-3'>
-                        <span className='font-bold text-base'>Approved by: {
-                          requestsDetails?.approved_by_details?.name ||
-                          (memoData?.approved_by?.first_name && memoData?.approved_by?.last_name
-                            ? `${memoData.approved_by.first_name} ${memoData.approved_by.last_name}`
-                            : 'Approver')
-                        }</span>
-                      </div>
-                      <div className='mb-3'>
-                        <span className='font-bold text-base'>Sign:</span>
-                        <div className='h-16 mt-3'></div>
-                      </div>
-                      <div>
-                        <span className='font-bold text-base'>Date: {memoData?.requested_date || new Date().toLocaleDateString()}</span>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <MemoSignOff memo={savedMemo} />
             </div>
           </>
         )}

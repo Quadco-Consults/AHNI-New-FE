@@ -1,5 +1,6 @@
 "use client";
 
+import { formatFundRequestPeriod } from "@/utils/fundRequestPeriod";
 import { useRouter } from "next/navigation";
 import FundRequstLayout from "./create/Layout";
 import DataTable from "@/components/Table/DataTable";
@@ -158,8 +159,10 @@ export default function Summary() {
             <p className='text-sm text-gray-500'>{programFundRequest?.uuid_code || 'Auto-generated on submit'}</p>
           </div>
           <div className='space-y-3'>
-            <h3 className='font-semibold'>Month</h3>
-            <p className='text-sm text-gray-500'>{programFundRequest?.month}</p>
+            <h3 className='font-semibold'>Period</h3>
+            <p className='text-sm text-gray-500'>
+              {formatFundRequestPeriod(programFundRequest?.month, programFundRequest?.period_months, programFundRequest?.year)}
+            </p>
           </div>
           <div className='space-y-3'>
             <h3 className='font-semibold'>Project Start Date</h3>

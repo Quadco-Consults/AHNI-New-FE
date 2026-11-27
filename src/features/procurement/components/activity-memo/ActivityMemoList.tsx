@@ -18,6 +18,11 @@ import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { toast } from "sonner";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import logoPng from "assets/imgs/logo.png";
+import MemoSignOff from "@/features/procurement/components/activity-memo/MemoSignOff";
+import { memoDisplay, amountInWords } from "@/features/procurement/utils/memoDisplay";
+import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeople";
+import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
+import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
 
 interface ActivityMemoListProps {
   status: 'pending' | 'approved';
@@ -28,6 +33,10 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
   const [page, setPage] = useState(1);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [selectedMemoForDetails, setSelectedMemoForDetails] = useState<ActivityMemo | null>(null);
+  const md = memoDisplay(selectedMemoForDetails);
+  const quickTotal =
+    ((selectedMemoForDetails?.expenses || []) as any[]).reduce((sum: number, e: any) => sum + (Number(e?.total_cost) || 0), 0) ||
+    Number((selectedMemoForDetails as any)?.activity_budget) || 0;
   const [activeTab, setActiveTab] = useState(0); // 0: Activity Memo, 1: Expense Table
 
   // Fetch activity memos from API
@@ -452,116 +461,49 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
 
                     {/* Memo Content */}
                     <div className="space-y-4">
-                      {/* To/Through/From Section */}
-                      <div className="space-y-3">
-                        <div className="flex items-start gap-4">
-                          <span className="font-bold w-16">To:</span>
-                          <div className="flex-1">
-                            <div className="border-b border-black pb-1">
-                              {selectedMemoForDetails.approved_by_details ? (
-                                `${selectedMemoForDetails.approved_by_details.name ||
-                                  `${selectedMemoForDetails.approved_by_details.first_name || ''} ${selectedMemoForDetails.approved_by_details.last_name || ''}`.trim() ||
-                                  selectedMemoForDetails.approved_by_details.email || 'Approver'
-                                } (MD, AHNI)`
-                              ) : (
-                                'Please select approver in form'
-                              )}
-                            </div>
-                          </div>
-                          <div className="text-right text-sm w-24">
-                            <div>{selectedMemoForDetails.requested_date || new Date().toLocaleDateString()}</div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-start gap-4">
-                          <span className="font-bold w-16">Through:</span>
-                          <div className="flex-1">
-                            <div className="border-b border-black pb-1">
-                              {selectedMemoForDetails.through_details?.length > 0 ?
-                                selectedMemoForDetails.through_details.map((person, idx) => {
-                                  const personName = person.name ||
-                                    `${person.first_name || ''} ${person.last_name || ''}`.trim() ||
-                                    person.email ||
-                                    'Personnel';
-                                  return `${personName} (${person.designation || 'Staff'})`;
-                                }).join(', ') :
-                                'Please select through personnel in form'
-                              }
-                            </div>
-                          </div>
-                          <div className="text-right text-sm w-24">
-                            <div>{selectedMemoForDetails.requested_date || new Date().toLocaleDateString()}</div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-start gap-4">
-                          <span className="font-bold w-16">From:</span>
-                          <div className="flex-1">
-                            <div className="border-b border-black pb-1">
-                              {selectedMemoForDetails.created_by_details ? (
-                                `${selectedMemoForDetails.created_by_details.name ||
-                                  `${selectedMemoForDetails.created_by_details.first_name || ''} ${selectedMemoForDetails.created_by_details.last_name || ''}`.trim() ||
-                                  selectedMemoForDetails.created_by_details.email ||
-                                  'Creator'
-                                } (${selectedMemoForDetails.created_by_details.designation || 'Staff'})`
-                              ) : (
-                                'Creator'
-                              )}
-                            </div>
-                          </div>
-                          <div className="text-right text-sm w-24">
-                            <div>{selectedMemoForDetails.requested_date || selectedMemoForDetails.created_date}</div>
-                          </div>
-                        </div>
-                      </div>
+                      {/* To / Through / From */}
+                      <MemoPeople memo={selectedMemoForDetails} />
 
                       {/* Budget and Administrative Details */}
                       <div className="grid grid-cols-2 gap-8 mt-6">
                         <div className="space-y-2">
                           <div className="flex gap-4">
                             <span className="font-bold">Budget Line #:</span>
-                            <span>
-                              {selectedMemoForDetails.budget_line_details?.map(bl => bl.name || bl.module_name || bl.code || bl.module_code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span>{md.budgetLine}</span>
                           </div>
                           <div className="flex gap-4">
                             <span className="font-bold">Module:</span>
-                            <span>
-                              {selectedMemoForDetails.modules_details?.map(m => m.name || m.code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span>{md.module}</span>
                           </div>
                           <div className="flex gap-4">
                             <span className="font-bold">Intervention:</span>
-                            <span>
-                              {selectedMemoForDetails.intervention_areas_details?.map(ia => ia.description || ia.code || ia.name).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span>{md.intervention}</span>
+                          </div>
+                          <div className="flex gap-4">
+                            <span className="font-bold">Cost Category:</span>
+                            <span>{md.costCategory}</span>
                           </div>
                           <div className="flex gap-4">
                             <span className="font-bold">Cost Grouping #:</span>
-                            <span>
-                              {selectedMemoForDetails.cost_categories_details?.map(cc => cc.module_name || cc.name || cc.code || cc.module_code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span>{md.costGrouping}</span>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex gap-4">
                             <span className="font-bold">FCO#:</span>
-                            <span>
-                              {selectedMemoForDetails.fconumber_details?.map(fco => fco.module_name || fco.name || fco.module_code || fco.code).filter(Boolean).join(', ') ||
-                               selectedMemoForDetails.activity_detail?.code ||
-                               'N/A'}
-                            </span>
+                            <span>{md.fco}</span>
+                          </div>
+                          <div className="flex gap-4">
+                            <span className="font-bold">Cost Input #:</span>
+                            <span>{md.costInput}</span>
                           </div>
                           <div className="flex gap-4">
                             <span className="font-bold">Funding Source:</span>
-                            <span>
-                              {selectedMemoForDetails.funding_sources_details?.map(fs => fs.name || fs.module_name).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span>{md.fundingSource}</span>
+                          </div>
+                          <div className="flex gap-4">
+                            <span className="font-bold">Activity:</span>
+                            <span>{md.activity}</span>
                           </div>
                         </div>
                       </div>
@@ -581,24 +523,16 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                       {/* Main Content */}
                       <div className="mt-6 leading-relaxed text-justify">
                         <p>{selectedMemoForDetails.comment || `
-                          This memo seeks approval for the procurement implementation of activities under the ${selectedMemoForDetails.activity || 'program implementation'}.
+                          This memo seeks approval for the procurement implementation of activities under the ${md.activity}.
                           The activities are requesting approval to implement operational activities as approved in budget line ${
-                            selectedMemoForDetails.budget_line_details?.map(bl => bl.module_code).join(', ') ||
-                            selectedMemoForDetails.budget_line?.join(', ') || '916'
+                            md.budgetLineCode
                           } for effective operations in the state for the current reporting period.
                         `}</p>
 
                         <p className="mt-4">
-                          This is therefore a request to approve the sum of
-                          <strong> ₦{selectedMemoForDetails.activity_budget?.toLocaleString() ||
-                            selectedMemoForDetails.expenses?.reduce((sum, expense) => {
-                              const cost = parseFloat(expense.total_cost?.toString() || '0') || 0;
-                              return sum + cost;
-                            }, 0).toLocaleString() || '0'}</strong> only
-                          to be charged to budget line {
-                            selectedMemoForDetails.budget_line_details?.map(bl => bl.module_code).join(', ') ||
-                            selectedMemoForDetails.budget_line?.join(', ') || '916'
-                          } for immediate procurement of listed items/execution of activities for effective operations in the state.
+                          This is therefore a request to approve the sum of{" "}
+                          <strong>{amountInWords(quickTotal)} (₦{quickTotal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</strong>{" "}
+                          only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
                         </p>
 
                         <p className="mt-4">
@@ -607,6 +541,11 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
 
                         <p className="mt-4">Thank you.</p>
                       </div>
+                    </div>
+
+                    {/* Budget page (Programs/Finance) */}
+                    <div className="mt-8 pt-6 border-t border-gray-300 print:break-before-page">
+                      <MemoBudgetCheck memo={selectedMemoForDetails} />
                     </div>
                   </div>
                 )}
@@ -618,9 +557,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                     <div className="border border-black p-4 mb-4">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 border border-black flex items-center justify-center font-bold text-xs">
-                            AHNI
-                          </div>
+                          <img src={(logoPng as any).src || logoPng} alt="AHNi" className="h-12 w-auto" />
                           <div>
                             <h1 className="text-sm font-bold">Achieving Health Nigeria Initiative</h1>
                           </div>
@@ -629,7 +566,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
 
                       {/* Activity Header */}
                       <div className="bg-blue-200 p-2 text-center font-bold text-sm mb-4">
-                        Activity: {selectedMemoForDetails.activity || selectedMemoForDetails.subject || 'Activity Memo'}
+                        Activity: {md.activity}
                       </div>
 
                       {/* Request Details Grid */}
@@ -637,39 +574,29 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                         <div className="space-y-2">
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Request Date:</span>
-                            <span className="flex-1 p-1 border border-black">{selectedMemoForDetails.requested_date || '15/07/2024'}</span>
+                            <span className="flex-1 p-1 border border-black">{selectedMemoForDetails.requested_date || 'N/A'}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Location:</span>
-                            <span className="flex-1 p-1 border border-black">{selectedMemoForDetails.location || 'N/A'}</span>
+                            <span className="flex-1 p-1 border border-black">{md.location}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Duration:</span>
-                            <span className="flex-1 p-1 border border-black">Q3 (July - September 2024)</span>
+                            <span className="flex-1 p-1 border border-black">{md.period}</span>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">FCO #:</span>
-                            <span className="flex-1 p-1 border border-black">
-                              {selectedMemoForDetails.fconumber_details?.map(fco => fco.module_name || fco.name || fco.module_code || fco.code).filter(Boolean).join(', ') ||
-                               selectedMemoForDetails.activity_detail?.code ||
-                               'N/A'}
-                            </span>
+                            <span className="flex-1 p-1 border border-black">{md.fco}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Module:</span>
-                            <span className="flex-1 p-1 border border-black">
-                              {selectedMemoForDetails.modules_details?.map(m => m.name || m.code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span className="flex-1 p-1 border border-black">{md.module}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Budget Line #:</span>
-                            <span className="flex-1 p-1 border border-black">
-                              {selectedMemoForDetails.budget_line_details?.map(bl => bl.name || bl.module_name || bl.code || bl.module_code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span className="flex-1 p-1 border border-black">{md.budgetLine}</span>
                           </div>
                         </div>
                       </div>
@@ -677,169 +604,37 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                       <div className="grid grid-cols-2 gap-4 text-sm mt-2">
                         <div className="flex">
                           <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Input #:</span>
-                          <span className="flex-1 p-1 border border-black">
-                            {selectedMemoForDetails.cost_inputs_details?.map(ci => ci.module_name || ci.name || ci.code || ci.module_code).filter(Boolean).join(', ') ||
-                             'N/A'}
-                          </span>
+                          <span className="flex-1 p-1 border border-black">{md.costInput}</span>
                         </div>
                         <div className="flex">
                           <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Funding Source:</span>
-                          <span className="flex-1 p-1 border border-black">
-                            {selectedMemoForDetails.funding_sources_details?.map(fs => fs.name || fs.module_name).filter(Boolean).join(', ') ||
-                             'N/A'}
-                          </span>
+                          <span className="flex-1 p-1 border border-black">{md.fundingSource}</span>
                         </div>
+                        <div className="flex">
+                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Grouping #:</span>
+                          <span className="flex-1 p-1 border border-black">{md.costGrouping}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Intervention:</span>
+                          <span className="flex-1 p-1 border border-black">{md.intervention}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Category:</span>
+                          <span className="flex-1 p-1 border border-black">{md.costCategory}</span>
+                        </div>
+                        {md.project && (
+                          <div className="flex col-span-2">
+                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Project:</span>
+                            <span className="flex-1 p-1 border border-black">{md.project}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    {selectedMemoForDetails.expenses && selectedMemoForDetails.expenses.length > 0 ? (
-                      (() => {
-                        // Detect if this is personnel expenses
-                        const isPersonnelExpenses = selectedMemoForDetails.expenses.some(
-                          expense => expense.num_of_persons || expense.num_of_months || expense.num_of_facilities ||
-                          expense.expense_type === 'personnel'
-                        );
-
-                        return isPersonnelExpenses ? (
-                          /* Personnel Payment Table Format */
-                          <div>
-                            <table className="w-full border-collapse border border-black text-xs">
-                              <thead>
-                                <tr className="bg-blue-200">
-                                  <th className="border border-black px-2 py-2 text-center">Expense Item</th>
-                                  <th className="border border-black px-2 py-2 text-center">Quantity/<br/># of Persons</th>
-                                  <th className="border border-black px-2 py-2 text-center"># of<br/>months</th>
-                                  <th className="border border-black px-2 py-2 text-center"># of<br/>Facilities</th>
-                                  <th className="border border-black px-2 py-2 text-center">Unit cost<br/>₦</th>
-                                  <th className="border border-black px-2 py-2 text-center">Total Cost<br/>₦</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {selectedMemoForDetails.expenses.map((expense, index) => (
-                                  <tr key={index}>
-                                    <td className="border border-black px-2 py-1">
-                                      {expense.item_detail?.name || expense.item || 'N/A'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      {expense.num_of_persons || expense.quantity || '1'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      {expense.num_of_months || '1'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      {expense.num_of_facilities || '1'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-right">
-                                      {expense.unit_cost ? parseFloat(expense.unit_cost.toString()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-right font-semibold">
-                                      {expense.total_cost ? parseFloat(expense.total_cost.toString()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'}
-                                    </td>
-                                  </tr>
-                                ))}
-
-                                {/* Overall Total Row */}
-                                <tr className="bg-green-200 font-bold">
-                                  <td colSpan={5} className="border border-black px-2 py-2 text-center">OVERALL TOTAL</td>
-                                  <td className="border border-black px-2 py-2 text-right">
-                                    {selectedMemoForDetails.expenses.reduce((sum, expense) => {
-                                      const cost = parseFloat(expense.total_cost?.toString() || '0') || 0;
-                                      return sum + cost;
-                                    }, 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        ) : (
-                          /* Services/Items Table Format */
-                          <div>
-                            <table className="w-full border-collapse border border-black text-xs">
-                              <thead>
-                                <tr className="bg-blue-200">
-                                  <th className="border border-black px-1 py-2 text-center w-8">#</th>
-                                  <th className="border border-black px-2 py-2 text-center">Description/Item Name</th>
-                                  <th className="border border-black px-1 py-2 text-center w-16">UOM</th>
-                                  <th className="border border-black px-1 py-2 text-center w-16">QTY</th>
-                                  <th className="border border-black px-2 py-2 text-center w-20">Unit cost</th>
-                                  <th className="border border-black px-2 py-2 text-center w-24">Total Cost</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {selectedMemoForDetails.expenses.map((expense, index) => (
-                                  <tr key={index}>
-                                    <td className="border border-black px-1 py-1 text-center">{index + 1}</td>
-                                    <td className="border border-black px-2 py-1">
-                                      {expense.item_detail?.name || expense.item || 'N/A'}
-                                    </td>
-                                    <td className="border border-black px-1 py-1 text-center">
-                                      {expense.item_detail?.uom || 'Unit'}
-                                    </td>
-                                    <td className="border border-black px-1 py-1 text-center">{expense.quantity || '1'}</td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      ₦{expense.unit_cost ? parseFloat(expense.unit_cost.toString()).toLocaleString() : '0'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center font-semibold">
-                                      ₦{expense.total_cost ? parseFloat(expense.total_cost.toString()).toLocaleString() : '0'}
-                                    </td>
-                                  </tr>
-                                ))}
-
-                                {/* Overall Total Row */}
-                                <tr className="bg-green-200 font-bold">
-                                  <td colSpan={5} className="border border-black px-2 py-2 text-right">OVERALL TOTAL</td>
-                                  <td className="border border-black px-2 py-2 text-center">
-                                    ₦{selectedMemoForDetails.expenses.reduce((sum, expense) => {
-                                      const cost = parseFloat(expense.total_cost?.toString() || '0') || 0;
-                                      return sum + cost;
-                                    }, 0).toLocaleString()}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        );
-                      })()
-                    ) : (
-                      /* No expense data */
-                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
-                        <p className="text-center text-yellow-800">No expense data available for this activity memo.</p>
-                      </div>
-                    )}
+                    <MemoExpenseTable expenses={(selectedMemoForDetails.expenses || []) as any[]} />
 
                     {/* Signature Section */}
-                    <div className="mt-6 space-y-4">
-                      <div className="grid grid-cols-3 gap-8 text-sm">
-                        <div>
-                          <p className="font-bold">Prepared by: {
-                            selectedMemoForDetails.created_by_details?.name ||
-                            'N/A'
-                          }</p>
-                          <div className="mt-2">
-                            <p>Sign: _________________________</p>
-                            <p className="mt-1">Date: {selectedMemoForDetails.created_date || selectedMemoForDetails.requested_date}</p>
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-bold">Reviewed by: {
-                            selectedMemoForDetails.through_details?.[0]?.name || 'N/A'
-                          }</p>
-                          <div className="mt-2">
-                            <p>Sign: _________________________</p>
-                            <p className="mt-1">Date: {selectedMemoForDetails.reviewed_date || ''}</p>
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-bold">Approved by: {
-                            selectedMemoForDetails.approved_by_details?.name || 'N/A'
-                          }</p>
-                          <div className="mt-2">
-                            <p>Sign: _________________________</p>
-                            <p className="mt-1">Date: {selectedMemoForDetails.approved_date || ''}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <div className="mt-6 border border-black"><MemoSignOff memo={selectedMemoForDetails} /></div>
                   </div>
                 )}
               </div>
@@ -872,28 +667,30 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                       if (content) {
                         const printWindow = window.open('', '_blank');
                         if (printWindow) {
+                          // Same styles and base URL as the app, so the layout, borders and logo print as on screen.
+                          const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+                            .map((node) => node.outerHTML)
+                            .join('');
                           printWindow.document.write(`
                             <html>
                               <head>
-                                <title>Print Document</title>
+                                <title>Activity Memo</title>
+                                <base href="${window.location.origin}/" />
+                                ${styles}
                                 <style>
-                                  body { font-family: Arial, sans-serif; margin: 20px; }
-                                  table { border-collapse: collapse; width: 100%; }
-                                  th, td { border: 1px solid black; padding: 8px; text-align: left; }
-                                  .text-center { text-align: center; }
-                                  .font-bold { font-weight: bold; }
-                                  .underline { text-decoration: underline; }
-                                  .border-b { border-bottom: 1px solid black; }
-                                  .bg-gray-50 { background-color: #f9fafb; }
-                                  .bg-gray-100 { background-color: #f3f4f6; }
-                                  @media print { body { margin: 0; } }
+                                  @page { size: A4 portrait; margin: 1cm; }
+                                  body { background: white; margin: 0; }
+                                  button { display: none !important; }
                                 </style>
                               </head>
-                              <body>${content.innerHTML}</body>
+                              <body><div style="padding: 16px">${content.innerHTML}</div></body>
                             </html>
                           `);
                           printWindow.document.close();
-                          printWindow.print();
+                          printWindow.onload = () => {
+                            printWindow.focus();
+                            printWindow.print();
+                          };
                         }
                       }
                     }}

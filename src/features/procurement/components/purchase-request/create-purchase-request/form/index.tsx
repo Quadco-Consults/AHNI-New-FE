@@ -15,6 +15,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import MultiSelectFormField from "@/components/ui/multiselect";
 import { SelectContent, SelectItem } from "@/components/ui/select";
 import { RouteEnum } from "@/constants/RouterConstants";
+import { memoDisplay, expenseName } from "@/features/procurement/utils/memoDisplay";
 import { PurchaseRequestSchema } from "@/features/procurement/types/procurement-validator";
 import { MinusCircle } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -63,13 +64,13 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   //   console.log("📊 All keys in latest entry:", Object.keys(latestEntry || {}));
   // }
 
-  // Get the memo ID from Redux if not in URL
-  const memoIdFromRedux = activityMemoData.length > 0 ? activityMemoData[activityMemoData.length - 1]?.createdMemoId : null;
-  const finalMemoId = request || memoIdFromRedux;
+  // The memo comes from the URL (?request=<memo id>) and is always loaded from the API: Redux keeps
+  // memos from earlier sessions (persisted), which must never stand in for the requested one.
+  const finalMemoId = request;
   // console.log("Final memo ID to use:", finalMemoId);
 
   // If Redux is empty but we have a memo ID, try to fetch from API
-  const shouldFetchApi = !!finalMemoId && activityMemoData.length === 0;
+  const shouldFetchApi = !!finalMemoId;
   // console.log("🔧 API fetch decision:", {
   //   finalMemoId,
   //   activityMemoDataLength: activityMemoData.length,
@@ -77,29 +78,17 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   // });
 
   const { data: apiMemoData, isLoading: apiMemoLoading, error: apiMemoError } = useGetActivityMemo(finalMemoId as string, shouldFetchApi);
+  // The memo endpoint returns the memo itself (older code expected it wrapped in { data }).
+  const apiMemo: any = (apiMemoData as any)?.data ?? apiMemoData;
   // console.log("🌐 API memo data:", apiMemoData);
   // console.log("🌐 API memo loading:", apiMemoLoading);
   // console.log("🌐 API memo error:", apiMemoError);
 
-  // Alert user about port issue if they're on wrong port
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.port === '3000') {
-      console.warn("⚠️ WARNING: You're accessing the app on port 3000, but it should be running on port 3001!");
-      toast.warning("App should be accessed on localhost:3001, not localhost:3000");
+    if (finalMemoId && !apiMemoLoading && !apiMemo) {
+      toast.warning("Activity memo not found. Open the purchase request from an approved activity memo.");
     }
-  }, []);
-
-  // Alert user about missing Redux data
-  useEffect(() => {
-    if (finalMemoId && activityMemoData.length === 0 && !apiMemoLoading) {
-      console.warn("⚠️ WARNING: Redux store is empty - activity memo data not found");
-      if (!apiMemoData?.data) {
-        toast.warning("Activity memo data not found. Please ensure you created the activity memo first.");
-      } else {
-        toast.success("Loaded activity memo data from API");
-      }
-    }
-  }, [finalMemoId, activityMemoData.length, apiMemoLoading, apiMemoData]);
+  }, [finalMemoId, apiMemoLoading, apiMemoData]);
   const { data: departments, isLoading: departmentsIsLoading } =
     useGetDepartmentPaginate({
       page: 1,
@@ -191,8 +180,9 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
       role_approved_by: "",
       // Procurement Plan Tracking Fields
       procurement_plan_reference: "",
-      mode_of_procurement: "",
-      procurement_method: "",
+      // optional choices: unset until picked ("" isn't one of the allowed values)
+      mode_of_procurement: undefined,
+      procurement_method: undefined,
       procurement_start_date: "",
     },
   });
@@ -460,7 +450,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     }
 
     // If creating new request from activity memo, try Redux data first
-    if (finalMemoId && activityMemoData && activityMemoData.length > 0) {
+    if (finalMemoId && !apiMemo && activityMemoData?.length > 0 && activityMemoData[activityMemoData.length - 1]?.createdMemoId === finalMemoId) {
       // Find the latest activity memo data (most recently added)
       const latestActivityMemo = activityMemoData[activityMemoData.length - 1];
       // console.log("Using activity memo data from Redux:", latestActivityMemo);
@@ -469,14 +459,15 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         // console.log("🔄 Processing expenses from Redux:", latestActivityMemo.expenses);
         // console.log("🔄 FCO numbers from Redux:", latestActivityMemo?.fconumber);
 
-        const mappedExpenses = latestActivityMemo.expenses.map((exp: any, index: number) => {
+        // Activity items (done/paid directly) stay on the memo; only procurement items are bought.
+        const mappedExpenses = latestActivityMemo.expenses.filter((exp: any) => exp?.is_procurement !== false).map((exp: any, index: number) => {
           const mappedItem = {
             quantity: exp?.quantity ? Number(exp.quantity) : 1,
             unit_cost: exp?.unit_cost ? Number(exp.unit_cost) : 0,
             amount: exp?.total_cost ? Number(exp.total_cost) : 0,
             item: typeof exp?.item === 'object' ? (exp?.item?.id || "") : (exp?.item || ""), // Ensure we get the ID, not the object
             fco_number: Array.isArray(latestActivityMemo?.fconumber) ? latestActivityMemo.fconumber : [], // FCO numbers from memo level
-            uom: exp?.uom || exp?.unit || "pieces", // Get UOM from expense, default to "pieces"
+            uom: exp?.uom || exp?.item_detail?.uom || exp?.unit || "pieces", // Get UOM from expense, default to "pieces"
             // ✅ SERVICE SUPPORT: Preserve service-specific fields
             is_service: exp?.is_service || false,
             duration: exp?.duration || 1,
@@ -493,21 +484,22 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     }
 
     // If Redux is empty but we have API data as fallback
-    if (finalMemoId && apiMemoData?.data) {
-      // console.log("📡 Using activity memo data from API as fallback:", apiMemoData.data);
+    if (finalMemoId && apiMemo) {
+      // console.log("📡 Using activity memo data from API as fallback:", apiMemo);
 
-      if (apiMemoData.data.expenses && apiMemoData.data.expenses.length > 0) {
-        // console.log("🔄 Processing expenses from API:", apiMemoData.data.expenses);
-        // console.log("🔄 FCO numbers from API:", apiMemoData.data?.fconumber);
+      if (apiMemo.expenses && apiMemo.expenses.length > 0) {
+        // console.log("🔄 Processing expenses from API:", apiMemo.expenses);
+        // console.log("🔄 FCO numbers from API:", apiMemo?.fconumber);
 
-        const mappedExpenses = apiMemoData.data.expenses.map((exp: any, index: number) => {
+        // Activity items (done/paid directly) stay on the memo; only procurement items are bought.
+        const mappedExpenses = apiMemo.expenses.filter((exp: any) => exp?.is_procurement !== false).map((exp: any, index: number) => {
           const mappedItem = {
             quantity: exp?.quantity ? Number(exp.quantity) : 1,
             unit_cost: exp?.unit_cost ? Number(exp.unit_cost) : 0,
             amount: exp?.total_cost ? Number(exp.total_cost) : 0,
             item: typeof exp?.item === 'object' ? (exp?.item?.id || "") : (exp?.item || ""), // Ensure we get the ID, not the object
-            fco_number: Array.isArray(apiMemoData.data?.fconumber) ? apiMemoData.data.fconumber : [], // FCO numbers from memo level
-            uom: exp?.uom || exp?.unit || "pieces", // Get UOM from expense, default to "pieces"
+            fco_number: Array.isArray(apiMemo?.fconumber) ? apiMemo.fconumber : [], // FCO numbers from memo level
+            uom: exp?.uom || exp?.item_detail?.uom || exp?.unit || "pieces", // Get UOM from expense, default to "pieces"
             // ✅ SERVICE SUPPORT: Preserve service-specific fields
             is_service: exp?.is_service || false,
             duration: exp?.duration || 1,
@@ -581,8 +573,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     if (activityMemoData.length > 0) {
       memoData = activityMemoData[activityMemoData.length - 1];
       console.log("👥 Using approval data from Redux:", memoData);
-    } else if (apiMemoData?.data) {
-      memoData = apiMemoData.data;
+    } else if (apiMemo) {
+      memoData = apiMemo;
       console.log("👥 Using approval data from API:", memoData);
     }
 
@@ -859,10 +851,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
       if (finalMemoId) {
         toast.success(`Loaded ${expensesData.length} items from activity memo`);
       }
-    } else if (finalMemoId && !expensesLoadedRef.current && expensesData.length === 0) {
-      console.warn("No expenses data found for memo ID:", finalMemoId);
-      toast.warning("No items found from activity memo. You may need to add items manually.");
-      expensesLoadedRef.current = true; // Mark as loaded even if no data to prevent repeated warnings
+    } else if (finalMemoId && apiMemo && !expensesLoadedRef.current && expensesData.length === 0) {
+      // Only once the memo has loaded: before that the list is empty because nothing has arrived yet.
+      toast.warning("This activity memo has no procurement items to buy (its lines are activity items).");
+      expensesLoadedRef.current = true;
     }
     // CRITICAL: Only depend on expensesData, NOT on finalMemoId to prevent duplicate runs
   }, [expensesData]); // Removed finalMemoId, fields.length, append, remove from dependencies
@@ -870,7 +862,19 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   return (
     <div className='pt-5'>
       <Form {...form}>
-        <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-6'>
+        <form
+          onSubmit={handleSubmit(onSubmit, (errs: any) => {
+            const itemErrs = Array.isArray(errs?.items)
+              ? errs.items.map((e: any, i: number) => e && `item ${i + 1}: ${Object.keys(e).join(", ")}`).filter(Boolean)
+              : [];
+            const fields = Object.keys(errs || {}).filter((k) => k !== "items");
+            toast.error("Some required fields are missing or invalid", {
+              description: [...fields, ...itemErrs].join("; "),
+              duration: 8000,
+            });
+          })}
+          className='flex flex-col gap-6'
+        >
 
           {/* Header Info Banner */}
           {!finalMemoId && (
@@ -890,6 +894,38 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
               </div>
             </div>
           )}
+
+          {finalMemoId && apiMemo && (() => {
+            const memo: any = apiMemo;
+            const d = memoDisplay(memo);
+            const activityItems = (memo.expenses || []).filter((e: any) => e?.is_procurement === false);
+            const rows: [string, string][] = [
+              ["Activity", d.activity], ["Project", d.project || "N/A"], ["FCO", d.fco],
+              ["Budget Line", d.budgetLine], ["Module", d.module], ["Intervention Area", d.intervention],
+              ["Cost Category", d.costCategory], ["Cost Grouping", d.costGrouping], ["Cost Input", d.costInput],
+              ["Funding Source", d.fundingSource], ["Location", d.location], ["Period", d.period],
+            ];
+            return (
+              <div className='p-4 bg-green-50 border-2 border-green-200 rounded-lg'>
+                <h3 className='font-semibold text-green-900 mb-2'>
+                  From activity memo {memo.ref_number || ""}: {memo.subject}
+                </h3>
+                <dl className='grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-1 text-sm'>
+                  {rows.map(([k, v]) => (
+                    <div key={k} className='flex gap-2'>
+                      <dt className='font-medium text-green-900 shrink-0'>{k}:</dt>
+                      <dd className='text-green-800'>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {activityItems.length > 0 && (
+                  <p className='mt-2 text-xs text-green-800'>
+                    Not on this purchase request (activity items, done/paid directly): {activityItems.map(expenseName).join(", ")}.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Basic Information Section */}
           <div className='p-6 bg-white border-2 border-gray-200 rounded-lg shadow-sm'>
@@ -1632,17 +1668,6 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
             </Button>
 
             <div className='flex gap-4'>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={() => {
-                  const currentValues = watch();
-                  console.log("🔍 Current form state for debugging:", currentValues);
-                  toast.info("Form state logged to console - check developer tools");
-                }}
-              >
-                Debug Form
-              </Button>
               <FormButton
                 loading={isLoading}
                 disabled={isLoading}

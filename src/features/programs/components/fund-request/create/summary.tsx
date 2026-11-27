@@ -6,7 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import FormButton from "@/components/FormButton";
 import { Button } from "@/components/ui/button";
 import FundRequstLayout from "./Layout";
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { SubmitHandler, useFieldArray, useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form";
 import {
@@ -25,6 +25,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelect";
 import { useGetAllCostCategoriesManager } from "@/features/modules/controllers/finance/costCategoryController";
+import { useGetFundRequestWorkPlanBalance } from "@/features/programs/controllers/fundRequestController";
 import ActivityBulkImport from "../ActivityBulkImport";
 import { Copy, Trash2 } from "lucide-react";
 
@@ -46,27 +47,46 @@ const FundSummary: React.FC = () => {
     size: 2000000,
   });
 
-  // Fallback categories if API fails
-  const fallbackCategories = [
-    { id: "27d47188-300e-426c-a66f-96595edf7614", name: "TEST CATEGORY" },
-    { id: "5c976aa2-bd63-4b17-9c6d-6c32c501f9d0", name: "mby" }
-  ];
-
   const categoriesData = (costCategory as any)?.data?.results || (costCategory as any)?.results || [];
-  const categoriesToUse = categoriesData.length > 0 ? categoriesData : fallbackCategories;
 
-  const costCategoryOptions = categoriesToUse.map(
+  const costCategoryOptions = categoriesData.map(
     ({ name, id }: any) => ({
       label: name,
       value: id,
     })
   );
 
-  // Debug logging
-  console.log("Cost category raw data:", costCategory);
-  console.log("Categories data extracted:", categoriesData);
-  console.log("Using fallback?", categoriesData.length === 0);
-  console.log("Final cost category options:", costCategoryOptions);
+  // Header saved by step 1 (project, financial year, start month, period, currency)
+  const header = useMemo(
+    () => JSON.parse(typeof window !== "undefined" ? localStorage.getItem("programFundRequest") || "{}" : "{}"),
+    []
+  );
+  const { data: workPlanBalance, isLoading: isBalanceLoading } = useGetFundRequestWorkPlanBalance({
+    project: header.project,
+    financial_year: header.financial_year,
+    month: header.month,
+    period_months: header.period_months || "1",
+  });
+  const workPlanActivities = workPlanBalance?.activities || [];
+  const balanceById = useMemo(
+    () => new Map(workPlanActivities.map((a) => [a.work_plan_activity_id, a])),
+    [workPlanActivities]
+  );
+  const workPlanOptions = workPlanActivities.map((a) => ({
+    label: `${a.activity_number ?? ""} ${a.activity ?? ""}`.trim(),
+    value: a.work_plan_activity_id,
+  }));
+  const naira = (v: string | number) =>
+    `₦${Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+
+  const onPickWorkPlanActivity = (index: number, id: string) => {
+    const a = balanceById.get(id);
+    if (!a) return;
+    form.setValue(`activities.${index}.activity_description`, `${a.activity_number ?? ""} ${a.activity ?? ""}`.trim());
+    if (!header.currency || header.currency === "NGN") {
+      form.setValue(`activities.${index}.unit_cost`, Number(a.unit_cost_ngn) || 0);
+    }
+  };
 
   const { handleSubmit } = form;
 
@@ -99,9 +119,19 @@ const FundSummary: React.FC = () => {
     <FundRequstLayout>
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)}>
+          <div className='mb-4 rounded-lg border bg-gray-50 p-3 text-sm text-gray-700'>
+            {isBalanceLoading
+              ? "Loading the project's work plan…"
+              : workPlanActivities.length > 0
+                ? <>Period: <strong>{workPlanBalance?.period_label}</strong>. Pick a work plan activity on each line to draw on its budget; the line cannot exceed what that activity has available for the period (planned for these months, less what is already requested or spent).</>
+                : "No work plan found for this project and financial year — lines are entered without a work plan activity."}
+          </div>
           <Table className='border rounded-xl'>
             <TableHeader>
               <TableRow>
+                {workPlanActivities.length > 0 && (
+                  <TableHead className='w-[260px]'>Work Plan Activity</TableHead>
+                )}
                 <TableHead className='w-[300px]'>
                   Description of Activity
                 </TableHead>
@@ -132,6 +162,29 @@ const FundSummary: React.FC = () => {
             <TableBody>
               {fields.map((field, index) => (
                 <TableRow key={field.id}>
+                  {workPlanActivities.length > 0 && (
+                    <TableCell>
+                      <FormSelect
+                        name={`activities.${index}.work_plan_activity`}
+                        placeholder='Not from work plan'
+                        options={workPlanOptions}
+                        onValueChange={(v) => onPickWorkPlanActivity(index, v)}
+                      />
+                      {(() => {
+                        const a = balanceById.get(form.watch(`activities.${index}.work_plan_activity`) || "");
+                        if (!a) return null;
+                        const row = form.watch(`activities.${index}`);
+                        const asked = (Number(row?.unit_cost) || 0) * (Number(row?.quantity) || 0) * (Number(row?.frequency) || 0);
+                        const over = (!header.currency || header.currency === "NGN") && asked > Number(a.available_ngn);
+                        return (
+                          <p className={`mt-1 text-xs ${over ? "text-red-600" : "text-gray-500"}`}>
+                            Available {naira(a.available_ngn)} · planned {naira(a.period_budget_ngn)} · requested {naira(a.requested_ngn)} · spent {naira(a.spent_ngn)}
+                            {over && " — this line exceeds the available balance"}
+                          </p>
+                        );
+                      })()}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <FormInput
                       id='activity_description'
@@ -193,6 +246,7 @@ const FundSummary: React.FC = () => {
                             frequency: Number(currentActivity.frequency) || 1,
                             comment: currentActivity.comment,
                             category: currentActivity.category,
+                            work_plan_activity: currentActivity.work_plan_activity,
                           });
                         }}
                         title="Duplicate activity"

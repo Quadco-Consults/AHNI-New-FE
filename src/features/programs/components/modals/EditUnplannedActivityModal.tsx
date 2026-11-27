@@ -22,7 +22,7 @@ import { useGetAllCostCategories } from "@/features/modules/controllers/finance/
 import { useGetAllCostGroupingsQuery } from "@/features/modules/controllers/finance/costGroupingController";
 import { useGetAllCostInputs } from "@/features/modules/controllers/finance/costInputController";
 import { useGetAllInterventionAreas } from "@/features/modules/controllers/program/interventionAreaController";
-// Note: Budget lines API is returning 404, we'll need to use the working dropdown endpoint or fallback data
+import { useGetBudgetLinesDropdown } from "@/features/modules/controllers/config/allConfigController";
 import { useEditActivityPlan } from "@/features/programs/controllers/activityPlanController";
 import {
     useGetAllActivityTrackers,
@@ -83,8 +83,8 @@ export default function EditUnplannedActivityModal() {
     const { data: departments } = useGetAllDepartments({ size: 100 });
     const { data: locations } = useGetAllLocations({ size: 100 });
     const { data: users } = useGetAllUsers({ size: 100 });
-    // Budget lines API returns 404, so we'll use the working dropdown endpoint or fallback data
-    const budgetLines = null; // Will use fallback data until dropdown endpoint is implemented
+    const { data: budgetLineList } = useGetBudgetLinesDropdown();
+    const budgetLines: any = { data: budgetLineList || [] };
     const { data: costCategories } = useGetAllCostCategories({ size: 100 });
     const { data: costGroupings } = useGetAllCostGroupingsQuery({ size: 100 });
     const { data: costInputs } = useGetAllCostInputs({ size: 100 });
@@ -99,42 +99,6 @@ export default function EditUnplannedActivityModal() {
         costInputs: { raw: costInputs, hasResults: !!costInputs?.data?.results },
         interventionAreas: { raw: interventionAreas, hasResults: !!interventionAreas?.data?.results }
     });
-
-    // Fallback data - use if API returns empty or fails
-    const fallbackBudgetLines = [
-        { id: 'bl1', name: 'New BL' },
-        { id: 'bl2', name: 'BL003' },
-        { id: 'bl3', name: 'bl1' },
-        { id: 'bl4', name: 'N/A' }
-    ];
-
-    const fallbackCostCategories = [
-        { id: 'cat1', name: 'TEST CATEGORY' },
-        { id: 'cat2', name: 'Operations' },
-        { id: 'cat3', name: 'Program Activities' },
-        { id: 'cat4', name: 'Administrative' }
-    ];
-
-    const fallbackCostGroupings = [
-        { id: 'group1', name: 'GROIP 1' },
-        { id: 'group2', name: 'Personnel' },
-        { id: 'group3', name: 'Equipment' },
-        { id: 'group4', name: 'Travel' }
-    ];
-
-    const fallbackCostInputs = [
-        { id: 'input1', name: 'INPUT 1' },
-        { id: 'input2', name: 'Salaries' },
-        { id: 'input3', name: 'Consultancy' },
-        { id: 'input4', name: 'Supplies' }
-    ];
-
-    const fallbackInterventionAreas = [
-        { id: 'area1', name: '000088.999./kkks' },
-        { id: 'area2', name: 'Health' },
-        { id: 'area3', name: 'Education' },
-        { id: 'area4', name: 'Agriculture' }
-    ];
 
     // Helper function to find user ID from name
     const findUserIdByName = (userName: string) => {
@@ -384,7 +348,7 @@ export default function EditUnplannedActivityModal() {
                                 <SelectContent>
                                     {((budgetLines?.data?.results || budgetLines?.results || budgetLines?.data || [])?.length > 0
                                         ? (budgetLines?.data?.results || budgetLines?.results || budgetLines?.data)
-                                        : fallbackBudgetLines
+                                        : []
                                     )?.map((budgetLine: any) => (
                                         <SelectItem key={budgetLine.id} value={budgetLine.name}>
                                             {budgetLine.name}
@@ -513,7 +477,7 @@ export default function EditUnplannedActivityModal() {
                             <SelectContent>
                                 {((costCategories?.data?.results || costCategories?.results || costCategories?.data || [])?.length > 0
                                     ? (costCategories?.data?.results || costCategories?.results || costCategories?.data)
-                                    : fallbackCostCategories
+                                    : []
                                 )?.map((category: any) => (
                                     <SelectItem key={category.id} value={category.name}>
                                         {category.name}
@@ -533,7 +497,7 @@ export default function EditUnplannedActivityModal() {
                             <SelectContent>
                                 {((costGroupings?.data?.results || costGroupings?.results || costGroupings?.data || [])?.length > 0
                                     ? (costGroupings?.data?.results || costGroupings?.results || costGroupings?.data)
-                                    : fallbackCostGroupings
+                                    : []
                                 )?.map((grouping: any) => (
                                     <SelectItem key={grouping.id} value={grouping.name}>
                                         {grouping.name}
@@ -553,7 +517,7 @@ export default function EditUnplannedActivityModal() {
                             <SelectContent>
                                 {((costInputs?.data?.results || costInputs?.results || costInputs?.data || [])?.length > 0
                                     ? (costInputs?.data?.results || costInputs?.results || costInputs?.data)
-                                    : fallbackCostInputs
+                                    : []
                                 )?.map((input: any) => (
                                     <SelectItem key={input.id} value={input.name}>
                                         {input.name}
@@ -573,7 +537,7 @@ export default function EditUnplannedActivityModal() {
                             <SelectContent>
                                 {((interventionAreas?.data?.results || interventionAreas?.results || interventionAreas?.data || [])?.length > 0
                                     ? (interventionAreas?.data?.results || interventionAreas?.results || interventionAreas?.data)
-                                    : fallbackInterventionAreas
+                                    : []
                                 )?.map((area: any) => (
                                     <SelectItem key={area.id} value={area.name}>
                                         {area.name}

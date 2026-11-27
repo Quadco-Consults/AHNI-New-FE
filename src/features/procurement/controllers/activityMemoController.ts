@@ -140,6 +140,9 @@ export interface ActivityMemo {
   }>;
   expenses: Array<{
     item?: string;
+    description?: string;
+    cost_sheet_line?: string;
+    is_procurement?: boolean;
     item_detail?: {
       id?: string;
       name?: string;

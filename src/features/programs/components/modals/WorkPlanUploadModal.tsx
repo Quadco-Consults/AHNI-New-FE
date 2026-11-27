@@ -123,6 +123,18 @@ const WorkPlanUploadModal = () => {
                   `Work Plan uploaded successfully! ${result.created_count || 'Records'} created.`
                 );
 
+                // Names the config didn't have yet were added from the sheet; list them so typos are caught.
+                const created = (result?.created_config ?? result?.data?.created_config ?? {}) as Record<string, string[]>;
+                const summary = Object.entries(created)
+                  .filter(([, names]) => names?.length)
+                  .map(([kind, names]) => `${kind}: ${names.join(", ")}`);
+                if (summary.length) {
+                  toast.info("New config added from this work plan", {
+                    description: `${summary.join(" · ")}. Check the spelling; fix or merge any typos in the Finance/Programs modules.`,
+                    duration: 15000,
+                  });
+                }
+
                 // Let user review results before manually closing
               }}
               onError={(error) => {

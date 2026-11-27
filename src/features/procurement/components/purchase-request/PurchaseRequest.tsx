@@ -22,8 +22,14 @@ import ApprovalWorkflow from "./ApprovalWorkflow";
 import ApprovalHistory from "./ApprovalHistory";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { useGetActivityMemo, useGetAllActivityMemos } from "@/features/procurement/controllers/activityMemoController";
-import { useState } from "react";
+import React, { useState } from "react";
 import logoPng from "assets/imgs/logo.png";
+import MemoSignOff from "@/features/procurement/components/activity-memo/MemoSignOff";
+import { memoDisplay, personLabel, amountInWords } from "@/features/procurement/utils/memoDisplay";
+import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeople";
+import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
+import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
+import { groupPrItems } from "@/features/procurement/utils/prItemGroups";
 
 function PurchaseRequest({
   status = "pending",
@@ -67,6 +73,12 @@ function PurchaseRequest({
     detailsActivityMemoId !== 'null' &&
     detailsActivityMemoId.toString().trim().length > 0;
   const { data: detailsActivityMemoData, isLoading: isLoadingActivityMemo, error: activityMemoError } = useGetActivityMemo(detailsActivityMemoId as string, !!isValidDetailsActivityMemoId);
+  const md = memoDisplay(detailsActivityMemoData);
+  const memoTotal =
+    (((detailsActivityMemoData as any)?.expenses || []) as any[]).reduce((sum: number, e: any) => sum + (Number(e?.total_cost) || 0), 0) ||
+    Number((detailsActivityMemoData as any)?.activity_budget) || 0;
+  const prTotal = ((selectedPRForDetails?.items || []) as any[]).reduce(
+    (sum: number, item: any) => sum + (parseFloat(item?.sub_total_amount?.toString() || item?.amount?.toString() || "0") || 0), 0);
 
   // Also get all activity memos to see what's available in the system (for debugging)
   const { data: allActivityMemos } = useGetAllActivityMemos({ size: 5 });
@@ -272,7 +284,7 @@ function PurchaseRequest({
               {/* View Activity Memo - Navigate to dedicated page */}
               {data?.request_memo && (
                 <Link
-                  href={`/dashboard/procurement/purchase-request/final-preview?id=${data.request_memo}`}
+                  href={`/dashboard/procurement/activity-memo/${data.request_memo}`}
                 >
                   <Button
                     className='flex w-full items-center justify-start gap-2'
@@ -379,7 +391,7 @@ function PurchaseRequest({
               Create Purchase Request
             </Button>
           </Link>
-          <Link className='w-fit' href="/dashboard/procurement/purchase-request/activity-memo">
+          <Link className='w-fit' href="/dashboard/procurement/activity-memo/create?with_pr=1">
             <Button className='flex gap-2 py-6'>
               <AddSquareIcon />
               Create with Activity Memo
@@ -457,23 +469,39 @@ function PurchaseRequest({
                 margin: 15mm;
               }
 
-              /* Hide modal overlay and navigation elements */
-              .print-hide,
-              .fixed.inset-0,
-              button,
-              nav,
-              header,
-              aside {
-                display: none !important;
+              /* Print only the selected tab's document: everything else on the page (the list
+                 behind the dialog, the dialog chrome) is hidden, and the dialog's fixed position
+                 and scroll limits are released so the whole document prints. */
+              body * {
+                visibility: hidden !important;
               }
-
-              /* Show only the tab content */
+              #tab-content,
+              #tab-content * {
+                visibility: visible !important;
+              }
+              .pr-details-overlay,
+              .pr-details-overlay > div,
+              .pr-details-overlay :has(> #tab-content) {
+                position: static !important;
+                inset: auto !important;
+                overflow: visible !important;
+                max-height: none !important;
+                background: none !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+              }
               #tab-content {
+                position: absolute !important;
+                left: 0;
+                top: 0;
                 display: block !important;
                 width: 100%;
                 max-width: 100%;
                 padding: 0 !important;
                 margin: 0 !important;
+              }
+              #tab-content button {
+                display: none !important;
               }
 
               /* Professional document styling */
@@ -542,7 +570,7 @@ function PurchaseRequest({
             }
           `}</style>
 
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 print-hide">
+          <div className="pr-details-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg shadow-xl w-full max-w-7xl max-h-[95vh] overflow-y-auto m-4">
             {/* Modal Header */}
             <div className="p-4 border-b flex items-center justify-between bg-gray-50 print-hide">
@@ -610,137 +638,49 @@ function PurchaseRequest({
                     {detailsActivityMemoData ? (
                       /* Real Activity Memo Content */
                       <div className="space-y-4">
-                        {/* To/CC/Through/From Section - Using Activity Memo Staff */}
-                        <div className="space-y-3">
-                          <div className="flex items-start gap-4">
-                            <span className="font-bold w-16">To:</span>
-                            <div className="flex-1">
-                              <div className="border-b border-black pb-1">
-                                {detailsActivityMemoData.approved_by_details ? (
-                                  `${detailsActivityMemoData.approved_by_details.name ||
-                                    `${detailsActivityMemoData.approved_by_details.first_name || ''} ${detailsActivityMemoData.approved_by_details.last_name || ''}`.trim() ||
-                                    detailsActivityMemoData.approved_by_details.email || 'Approver'
-                                  } (${detailsActivityMemoData.approved_by_details.position || 'MD'}, AHNI)`
-                                ) : (
-                                  'Please select approver in form'
-                                )}
-                              </div>
-                            </div>
-                            <div className="text-right text-sm w-24">
-                              <div>{detailsActivityMemoData.requested_date || new Date().toLocaleDateString()}</div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-start gap-4">
-                            <span className="font-bold w-16">CC:</span>
-                            <div className="flex-1">
-                              <div className="border-b border-black pb-1">
-                                {detailsActivityMemoData.reviewed_by_details && detailsActivityMemoData.reviewed_by_details.length > 0 ? (
-                                  detailsActivityMemoData.reviewed_by_details.map((reviewer, idx) => {
-                                    const name = reviewer.name ||
-                                      `${reviewer.first_name || ''} ${reviewer.last_name || ''}`.trim() ||
-                                      reviewer.email || 'Reviewer';
-                                    return `${name} (${reviewer.position || 'Staff'}, AHNI)`;
-                                  }).join(', ')
-                                ) : (
-                                  'Please select reviewer in form'
-                                )}
-                              </div>
-                            </div>
-                            <div className="text-right text-sm w-24">
-                              <div>{detailsActivityMemoData.requested_date || new Date().toLocaleDateString()}</div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-start gap-4">
-                            <span className="font-bold w-16">Through:</span>
-                            <div className="flex-1">
-                              <div className="border-b border-black pb-1">
-                                {detailsActivityMemoData.authorised_by_details && detailsActivityMemoData.authorised_by_details.length > 0 ? (
-                                  detailsActivityMemoData.authorised_by_details.map((authorizer, idx) => {
-                                    const name = authorizer.name ||
-                                      `${authorizer.first_name || ''} ${authorizer.last_name || ''}`.trim() ||
-                                      authorizer.email || 'Authorizer';
-                                    return `${name} (${authorizer.position || 'Staff'}, AHNI)`;
-                                  }).join(', ')
-                                ) : (
-                                  'Please select authorizer in form'
-                                )}
-                              </div>
-                            </div>
-                            <div className="text-right text-sm w-24">
-                              <div>{detailsActivityMemoData.requested_date || new Date().toLocaleDateString()}</div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-start gap-4">
-                            <span className="font-bold w-16">From:</span>
-                            <div className="flex-1">
-                              <div className="border-b border-black pb-1">
-                                {detailsActivityMemoData.created_by_details ? (
-                                  `${detailsActivityMemoData.created_by_details.name ||
-                                    `${detailsActivityMemoData.created_by_details.first_name || ''} ${detailsActivityMemoData.created_by_details.last_name || ''}`.trim() ||
-                                    detailsActivityMemoData.created_by_details.email ||
-                                    'Requester'
-                                  } (${detailsActivityMemoData.created_by_details.position || detailsActivityMemoData.created_by_details.designation || 'Staff'})`
-                                ) : (
-                                  'Requester (Staff)'
-                                )}
-                              </div>
-                            </div>
-                            <div className="text-right text-sm w-24">
-                              <div>{detailsActivityMemoData.requested_date || new Date().toLocaleDateString()}</div>
-                            </div>
-                          </div>
-                        </div>
+                        {/* To / Through / From */}
+                        <MemoPeople memo={detailsActivityMemoData} />
 
                         {/* Budget and Administrative Details */}
                         <div className="grid grid-cols-2 gap-8 mt-6">
                           <div className="space-y-2">
                             <div className="flex gap-4">
                               <span className="font-bold">Budget Line #:</span>
-                              <span>
-                                {detailsActivityMemoData.budget_line_details?.map(bl => bl.name || bl.module_name || bl.code || bl.module_code).filter(Boolean).join(', ') ||
-                                 'N/A'}
-                              </span>
+                              <span>{md.budgetLine}</span>
                             </div>
                             <div className="flex gap-4">
                               <span className="font-bold">Module:</span>
-                              <span>
-                                {detailsActivityMemoData.modules_details?.map(m => m.name || m.code).filter(Boolean).join(', ') ||
-                                 'N/A'}
-                              </span>
+                              <span>{md.module}</span>
                             </div>
                             <div className="flex gap-4">
                               <span className="font-bold">Intervention:</span>
-                              <span>
-                                {detailsActivityMemoData.intervention_areas_details?.map(ia => ia.description || ia.code || ia.name).filter(Boolean).join(', ') ||
-                                 'N/A'}
-                              </span>
+                              <span>{md.intervention}</span>
+                            </div>
+                            <div className="flex gap-4">
+                              <span className="font-bold">Cost Category:</span>
+                              <span>{md.costCategory}</span>
                             </div>
                             <div className="flex gap-4">
                               <span className="font-bold">Cost Grouping #:</span>
-                              <span>
-                                {detailsActivityMemoData.cost_categories_details?.map(cc => cc.module_name || cc.name || cc.code || cc.module_code).filter(Boolean).join(', ') ||
-                                 'N/A'}
-                              </span>
+                              <span>{md.costGrouping}</span>
                             </div>
                           </div>
                           <div className="space-y-2">
                             <div className="flex gap-4">
                               <span className="font-bold">FCO#:</span>
-                              <span>
-                                {detailsActivityMemoData.fconumber_details?.map(fco => fco.module_name || fco.name || fco.module_code || fco.code).filter(Boolean).join(', ') ||
-                                 detailsActivityMemoData.activity_detail?.code ||
-                                 'N/A'}
-                              </span>
+                              <span>{md.fco}</span>
+                            </div>
+                            <div className="flex gap-4">
+                              <span className="font-bold">Cost Input #:</span>
+                              <span>{md.costInput}</span>
                             </div>
                             <div className="flex gap-4">
                               <span className="font-bold">Funding Source:</span>
-                              <span>
-                                {detailsActivityMemoData.funding_sources_details?.map(fs => fs.name || fs.module_name).filter(Boolean).join(', ') ||
-                                 'N/A'}
-                              </span>
+                              <span>{md.fundingSource}</span>
+                            </div>
+                            <div className="flex gap-4">
+                              <span className="font-bold">Activity:</span>
+                              <span>{md.activity}</span>
                             </div>
                           </div>
                         </div>
@@ -760,24 +700,16 @@ function PurchaseRequest({
                         {/* Main Content */}
                         <div className="mt-6 leading-relaxed text-justify">
                           <p>{detailsActivityMemoData.comment || `
-                            This memo seeks approval for the procurement implementation of activities under the ${detailsActivityMemoData.activity || 'program implementation'}.
+                            This memo seeks approval for the procurement implementation of activities under the ${md.activity}.
                             The activities are requesting approval to implement operational activities as approved in budget line ${
-                              detailsActivityMemoData.budget_line_details?.map(bl => bl.module_code).join(', ') ||
-                              detailsActivityMemoData.budget_line?.join(', ') || '916'
+                              md.budgetLineCode
                             } for effective operations in the state for the current reporting period.
                           `}</p>
 
                           <p className="mt-4">
-                            This is therefore a request to approve the sum of
-                            <strong> ₦{formatCurrency(detailsActivityMemoData.activity_budget) ||
-                              formatCurrency(detailsActivityMemoData.expenses?.reduce((sum, expense) => {
-                                const cost = parseFloat(expense.total_cost?.toString() || '0') || 0;
-                                return sum + cost;
-                              }, 0)) || '0.00'}</strong> only
-                            to be charged to budget line {
-                              detailsActivityMemoData.budget_line_details?.map(bl => bl.module_code).join(', ') ||
-                              detailsActivityMemoData.budget_line?.join(', ') || '916'
-                            } for immediate procurement of listed items/execution of activities for effective operations in the state.
+                            This is therefore a request to approve the sum of{" "}
+                            <strong>{amountInWords(memoTotal)} (₦{formatCurrency(memoTotal)})</strong>{" "}
+                            only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
                           </p>
 
                           <p className="mt-4">
@@ -785,6 +717,11 @@ function PurchaseRequest({
                           </p>
 
                           <p className="mt-4">Thank you.</p>
+                        </div>
+
+                        {/* Budget page (Programs/Finance) */}
+                        <div className="mt-8 pt-6 border-t border-gray-300 print:break-before-page">
+                          <MemoBudgetCheck memo={detailsActivityMemoData} />
                         </div>
                       </div>
                     ) : (
@@ -804,81 +741,34 @@ function PurchaseRequest({
                               <span className="font-bold w-16">To:</span>
                               <div className="flex-1">
                                 <div className="border-b border-black pb-1">
-                                  {selectedPRForDetails.approved_by_detail ? (
-                                    `${selectedPRForDetails.approved_by_detail.name ||
-                                      `${selectedPRForDetails.approved_by_detail.first_name || ''} ${selectedPRForDetails.approved_by_detail.last_name || ''}`.trim() ||
-                                      selectedPRForDetails.approved_by_detail.email || 'Approver'
-                                    } (MD, AHNI)`
-                                  ) : (
-                                    'Please select approver in form'
-                                  )}
-                                </div>
-                                <div className="border-b border-black pb-1 mt-2">
-                                  {selectedPRForDetails.authorised_by_detail ? (
-                                    `${selectedPRForDetails.authorised_by_detail.name ||
-                                      `${selectedPRForDetails.authorised_by_detail.first_name || ''} ${selectedPRForDetails.authorised_by_detail.last_name || ''}`.trim() ||
-                                      selectedPRForDetails.authorised_by_detail.email || 'Authorizer'
-                                    } (Director of Operations, AHNI)`
-                                  ) : (
-                                    'Please select authorizer in form'
-                                  )}
-                                </div>
-                                <div className="border-b border-black pb-1 mt-2">
-                                  {selectedPRForDetails.reviewed_by_detail ? (
-                                    `${selectedPRForDetails.reviewed_by_detail.name ||
-                                      `${selectedPRForDetails.reviewed_by_detail.first_name || ''} ${selectedPRForDetails.reviewed_by_detail.last_name || ''}`.trim() ||
-                                      selectedPRForDetails.reviewed_by_detail.email || 'Reviewer'
-                                    } (Director of Finance, AHNI)`
-                                  ) : (
-                                    'Please select reviewer in form'
-                                  )}
+                                  {personLabel(selectedPRForDetails.approved_by_detail, 'Please select approver in form')}
                                 </div>
                               </div>
                               <div className="text-right text-sm w-24">
                                 <div>{selectedPRForDetails.approved_date || selectedPRForDetails.date_of_request}</div>
-                                <div className="mt-6">{selectedPRForDetails.authorised_date || selectedPRForDetails.date_of_request}</div>
-                                <div className="mt-6">{selectedPRForDetails.reviewed_date || selectedPRForDetails.date_of_request}</div>
                               </div>
                             </div>
-
                             <div className="flex items-start gap-4">
                               <span className="font-bold w-16">Through:</span>
-                              <div className="flex-1">
+                              <div className="flex-1 space-y-1">
+                                {/* reviewer, then authoriser, in the order they sign */}
                                 <div className="border-b border-black pb-1">
-                                  {selectedPRForDetails.authorised_by_detail ? (
-                                    `${selectedPRForDetails.authorised_by_detail.name ||
-                                      `${selectedPRForDetails.authorised_by_detail.first_name || ''} ${selectedPRForDetails.authorised_by_detail.last_name || ''}`.trim() ||
-                                      selectedPRForDetails.authorised_by_detail.email || 'Authorizer'
-                                    } (${selectedPRForDetails.authorised_by_detail.position || 'Authorizer'})`
-                                  ) : (
-                                    'Please select authorizer in form'
-                                  )}
+                                  {personLabel(selectedPRForDetails.reviewed_by_detail, 'Please select reviewer in form')}
+                                </div>
+                                <div className="border-b border-black pb-1">
+                                  {personLabel((selectedPRForDetails as any).authorised_by_detail, 'Please select authorizer in form')}
                                 </div>
                               </div>
-                              <div className="text-right text-sm w-24">
-                                <div>{selectedPRForDetails.date_of_request}</div>
+                              <div className="text-right text-sm w-24 space-y-1">
+                                <div>{(selectedPRForDetails as any).reviewed_date || ''}</div>
+                                <div>{(selectedPRForDetails as any).authorised_date || ''}</div>
                               </div>
                             </div>
-
                             <div className="flex items-start gap-4">
                               <span className="font-bold w-16">From:</span>
                               <div className="flex-1">
                                 <div className="border-b border-black pb-1">
-                                  {selectedPRForDetails.requested_by ? (
-                                    `${selectedPRForDetails.requested_by.name ||
-                                      `${selectedPRForDetails.requested_by.first_name || ''} ${selectedPRForDetails.requested_by.last_name || ''}`.trim() ||
-                                      selectedPRForDetails.requested_by.email ||
-                                      'Requester'
-                                    } (${selectedPRForDetails.requested_by.designation || 'Staff'})`
-                                  ) : selectedPRForDetails.requested_by_detail ? (
-                                    `${selectedPRForDetails.requested_by_detail.name ||
-                                      `${selectedPRForDetails.requested_by_detail.first_name || ''} ${selectedPRForDetails.requested_by_detail.last_name || ''}`.trim() ||
-                                      selectedPRForDetails.requested_by_detail.email ||
-                                      'Requester'
-                                    } (Staff)`
-                                  ) : (
-                                    'Please select requester in form'
-                                  )}
+                                  {personLabel(selectedPRForDetails.requested_by_detail || (typeof selectedPRForDetails.requested_by === 'object' ? selectedPRForDetails.requested_by : null), 'Please select requester in form')}
                                 </div>
                               </div>
                               <div className="text-right text-sm w-24">
@@ -929,11 +819,9 @@ function PurchaseRequest({
                             </p>
 
                             <p className="mt-4">
-                              This is therefore a request to approve the sum of
-                              <strong> ₦{selectedPRForDetails.items?.reduce((sum: number, item: any) => {
-                                const amount = parseFloat(item.sub_total_amount?.toString() || item.amount?.toString() || "0");
-                                return sum + amount;
-                              }, 0).toLocaleString()}</strong> for immediate procurement of listed items.
+                              This is therefore a request to approve the sum of{" "}
+                              <strong>{amountInWords(prTotal)} (₦{formatCurrency(prTotal)})</strong>{" "}
+                              only for immediate procurement of listed items.
                             </p>
 
                             <p className="mt-4">
@@ -956,9 +844,7 @@ function PurchaseRequest({
                     <div className="border border-black p-4 mb-4">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 border border-black flex items-center justify-center font-bold text-xs">
-                            AHNI
-                          </div>
+                          <img src={(logoPng as any).src || logoPng} alt="AHNi" className="h-12 w-auto" />
                           <div>
                             <h1 className="text-sm font-bold">Achieving Health Nigeria Initiative</h1>
                           </div>
@@ -967,7 +853,7 @@ function PurchaseRequest({
 
                       {/* Activity Header */}
                       <div className="bg-blue-200 p-2 text-center font-bold text-sm mb-4">
-                        Activity: {detailsActivityMemoData?.activity_reference_number || detailsActivityMemoData?.subject || selectedPRForDetails.title || '9.2.2 Anambra State Office Admin Cost Q3(July - September 2024)'}
+                        Activity: {md.activity !== "N/A" ? md.activity : selectedPRForDetails.title || "N/A"}
                       </div>
 
                       {/* Request Details Grid */}
@@ -975,39 +861,29 @@ function PurchaseRequest({
                         <div className="space-y-2">
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Request Date:</span>
-                            <span className="flex-1 p-1 border border-black">{detailsActivityMemoData?.requested_date || selectedPRForDetails.date_of_request || '15/07/2024'}</span>
+                            <span className="flex-1 p-1 border border-black">{detailsActivityMemoData?.requested_date || selectedPRForDetails.date_of_request || 'N/A'}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Location:</span>
-                            <span className="flex-1 p-1 border border-black">{detailsActivityMemoData?.location || selectedPRForDetails.location_detail?.name || 'Anambra'}</span>
+                            <span className="flex-1 p-1 border border-black">{md.location !== "N/A" ? md.location : selectedPRForDetails.location_detail?.name || "N/A"}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Duration:</span>
-                            <span className="flex-1 p-1 border border-black">Q3 (July - September 2024)</span>
+                            <span className="flex-1 p-1 border border-black">{md.period}</span>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">FCO #:</span>
-                            <span className="flex-1 p-1 border border-black">
-                              {detailsActivityMemoData?.fconumber_details?.map(fco => fco.module_name || fco.name || fco.module_code || fco.code).filter(Boolean).join(', ') ||
-                               detailsActivityMemoData?.activity_detail?.code ||
-                               'N/A'}
-                            </span>
+                            <span className="flex-1 p-1 border border-black">{md.fco}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Module:</span>
-                            <span className="flex-1 p-1 border border-black">
-                              {detailsActivityMemoData?.modules_details?.map(m => m.name || m.code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span className="flex-1 p-1 border border-black">{md.module}</span>
                           </div>
                           <div className="flex">
                             <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Budget Line #:</span>
-                            <span className="flex-1 p-1 border border-black">
-                              {detailsActivityMemoData?.budget_line_details?.map(bl => bl.name || bl.module_name || bl.code || bl.module_code).filter(Boolean).join(', ') ||
-                               'N/A'}
-                            </span>
+                            <span className="flex-1 p-1 border border-black">{md.budgetLine}</span>
                           </div>
                         </div>
                       </div>
@@ -1015,253 +891,37 @@ function PurchaseRequest({
                       <div className="grid grid-cols-2 gap-4 text-sm mt-2">
                         <div className="flex">
                           <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Input #:</span>
-                          <span className="flex-1 p-1 border border-black">
-                            {detailsActivityMemoData?.cost_inputs_details?.map(ci => ci.module_name || ci.name || ci.code || ci.module_code).filter(Boolean).join(', ') ||
-                             'N/A'}
-                          </span>
+                          <span className="flex-1 p-1 border border-black">{md.costInput}</span>
                         </div>
                         <div className="flex">
                           <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Funding Source:</span>
-                          <span className="flex-1 p-1 border border-black">
-                            {detailsActivityMemoData?.funding_sources_details?.map(fs => fs.name || fs.module_name).filter(Boolean).join(', ') ||
-                             'N/A'}
-                          </span>
+                          <span className="flex-1 p-1 border border-black">{md.fundingSource}</span>
                         </div>
+                        <div className="flex">
+                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Grouping #:</span>
+                          <span className="flex-1 p-1 border border-black">{md.costGrouping}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Intervention:</span>
+                          <span className="flex-1 p-1 border border-black">{md.intervention}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Category:</span>
+                          <span className="flex-1 p-1 border border-black">{md.costCategory}</span>
+                        </div>
+                        {md.project && (
+                          <div className="flex col-span-2">
+                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Project:</span>
+                            <span className="flex-1 p-1 border border-black">{md.project}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    {detailsActivityMemoData?.expenses && detailsActivityMemoData.expenses.length > 0 ? (
-                      (() => {
-                        // Detect if this is personnel expenses
-                        const isPersonnelExpenses = detailsActivityMemoData.expenses.some(
-                          expense => expense.num_of_persons || expense.num_of_months || expense.num_of_facilities ||
-                          expense.expense_type === 'personnel'
-                        );
-
-                        return isPersonnelExpenses ? (
-                          /* Personnel Payment Table Format */
-                          <div>
-                            <table className="w-full border-collapse border border-black text-xs">
-                              <thead>
-                                <tr className="bg-blue-200">
-                                  <th className="border border-black px-2 py-2 text-center">Expense Item</th>
-                                  <th className="border border-black px-2 py-2 text-center">Quantity/<br/># of Persons</th>
-                                  <th className="border border-black px-2 py-2 text-center"># of<br/>months</th>
-                                  <th className="border border-black px-2 py-2 text-center"># of<br/>Facilities</th>
-                                  <th className="border border-black px-2 py-2 text-center">Unit cost<br/>₦</th>
-                                  <th className="border border-black px-2 py-2 text-center">Total Cost<br/>₦</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {detailsActivityMemoData.expenses.map((expense, index) => (
-                                  <tr key={index}>
-                                    <td className="border border-black px-2 py-1">
-                                      {expense.item_detail?.name || expense.item || 'N/A'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      {expense.num_of_persons || expense.quantity || '1'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      {expense.num_of_months || '1'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      {expense.num_of_facilities || '1'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-right">
-                                      {expense.unit_cost ? parseFloat(expense.unit_cost.toString()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-right font-semibold">
-                                      {expense.total_cost ? parseFloat(expense.total_cost.toString()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'}
-                                    </td>
-                                  </tr>
-                                ))}
-
-                                {/* Overall Total Row */}
-                                <tr className="bg-green-200 font-bold">
-                                  <td colSpan={5} className="border border-black px-2 py-2 text-center">OVERALL TOTAL</td>
-                                  <td className="border border-black px-2 py-2 text-right">
-                                    {detailsActivityMemoData.expenses.reduce((sum, expense) => {
-                                      const cost = parseFloat(expense.total_cost?.toString() || '0') || 0;
-                                      return sum + cost;
-                                    }, 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        ) : (
-                          /* Services/Items Table Format */
-                          <div>
-                            <table className="w-full border-collapse border border-black text-xs">
-                              <thead>
-                                <tr className="bg-blue-200">
-                                  <th className="border border-black px-1 py-2 text-center w-8">#</th>
-                                  <th className="border border-black px-2 py-2 text-center">Description/Item Name</th>
-                                  <th className="border border-black px-1 py-2 text-center w-16">UOM</th>
-                                  <th className="border border-black px-1 py-2 text-center w-16">QTY</th>
-                                  <th className="border border-black px-2 py-2 text-center w-20">Unit cost</th>
-                                  <th className="border border-black px-2 py-2 text-center w-24">Total Cost</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {detailsActivityMemoData.expenses.map((expense, index) => (
-                                  <tr key={index}>
-                                    <td className="border border-black px-1 py-1 text-center">{index + 1}</td>
-                                    <td className="border border-black px-2 py-1">
-                                      {expense.item_detail?.name || expense.item || 'N/A'}
-                                    </td>
-                                    <td className="border border-black px-1 py-1 text-center">
-                                      {expense.item_detail?.uom || 'Unit'}
-                                    </td>
-                                    <td className="border border-black px-1 py-1 text-center">{expense.quantity || '1'}</td>
-                                    <td className="border border-black px-2 py-1 text-center">
-                                      ₦{expense.unit_cost ? parseFloat(expense.unit_cost.toString()).toLocaleString() : '0'}
-                                    </td>
-                                    <td className="border border-black px-2 py-1 text-center font-semibold">
-                                      ₦{expense.total_cost ? parseFloat(expense.total_cost.toString()).toLocaleString() : '0'}
-                                    </td>
-                                  </tr>
-                                ))}
-
-                                {/* Overall Total Row */}
-                                <tr className="bg-green-200 font-bold">
-                                  <td colSpan={5} className="border border-black px-2 py-2 text-right">OVERALL TOTAL</td>
-                                  <td className="border border-black px-2 py-2 text-center">
-                                    ₦{detailsActivityMemoData.expenses.reduce((sum, expense) => {
-                                      const cost = parseFloat(expense.total_cost?.toString() || '0') || 0;
-                                      return sum + cost;
-                                    }, 0).toLocaleString()}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        );
-                      })()
-                    ) : (
-                      /* Fallback with sample AHNI expense data */
-                      <div>
-                        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
-                          <div className="text-center mb-4">
-                            <p className="text-yellow-800 mb-2">No Expense data available</p>
-                            <p className="text-sm text-yellow-600">No expenses found in the linked Activity Memo. Showing sample AHNI expense structure.</p>
-                          </div>
-                        </div>
-
-                        <table className="w-full border-collapse border border-black text-xs opacity-75">
-                          <thead>
-                            <tr className="bg-blue-200">
-                              <th className="border border-black px-1 py-2 text-center w-8">#</th>
-                              <th className="border border-black px-2 py-2 text-center">Description/Item Name</th>
-                              <th className="border border-black px-1 py-2 text-center w-16">UOM</th>
-                              <th className="border border-black px-1 py-2 text-center w-16">QTY</th>
-                              <th className="border border-black px-2 py-2 text-center w-20">Unit cost</th>
-                              <th className="border border-black px-2 py-2 text-center w-24">Total Cost</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr>
-                              <td className="border border-black px-1 py-1 text-center">1</td>
-                              <td className="border border-black px-2 py-1">Driver (ACD)</td>
-                              <td className="border border-black px-1 py-1 text-center">Unit</td>
-                              <td className="border border-black px-1 py-1 text-center">1000</td>
-                              <td className="border border-black px-2 py-1 text-center">1,500</td>
-                              <td className="border border-black px-2 py-1 text-center">1,500,000.00</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-1 py-1 text-center">2</td>
-                              <td className="border border-black px-2 py-1">Generator Maintenance</td>
-                              <td className="border border-black px-1 py-1 text-center">Unit</td>
-                              <td className="border border-black px-1 py-1 text-center">1</td>
-                              <td className="border border-black px-2 py-1 text-center">186,500</td>
-                              <td className="border border-black px-2 py-1 text-center">186,500.00</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-1 py-1 text-center">3</td>
-                              <td className="border border-black px-2 py-1">Office Generator Maintenance (25 units)</td>
-                              <td className="border border-black px-1 py-1 text-center">Unit</td>
-                              <td className="border border-black px-1 py-1 text-center">25</td>
-                              <td className="border border-black px-2 py-1 text-center">6,752</td>
-                              <td className="border border-black px-2 py-1 text-center">168,810.00</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-1 py-1 text-center">4</td>
-                              <td className="border border-black px-2 py-1">Office Support</td>
-                              <td className="border border-black px-1 py-1 text-center">Unit</td>
-                              <td className="border border-black px-1 py-1 text-center">3</td>
-                              <td className="border border-black px-2 py-1 text-center">3,000</td>
-                              <td className="border border-black px-2 py-1 text-center">9,000.00</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-1 py-1 text-center">5</td>
-                              <td className="border border-black px-2 py-1">Janitorial Services</td>
-                              <td className="border border-black px-1 py-1 text-center">Unit</td>
-                              <td className="border border-black px-1 py-1 text-center">3</td>
-                              <td className="border border-black px-2 py-1 text-center">180,483</td>
-                              <td className="border border-black px-2 py-1 text-center">541,449.00</td>
-                            </tr>
-
-                            {/* Overall Total Row */}
-                            <tr className="bg-green-200 font-bold">
-                              <td colSpan={5} className="border border-black px-2 py-2 text-right">OVERALL TOTAL</td>
-                              <td className="border border-black px-2 py-2 text-center">₦ 2,405,759.00</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
+                    <MemoExpenseTable expenses={(detailsActivityMemoData?.expenses || []) as any[]} />
 
                     {/* Signature Section */}
-                    <div className="mt-6 space-y-4">
-                      <div className="grid grid-cols-3 gap-8 text-sm">
-                        <div>
-                          <p className="font-bold">Prepared by: {
-                            detailsActivityMemoData?.created_by_details?.name ||
-                            (selectedPRForDetails.requested_by ? (
-                              selectedPRForDetails.requested_by.name ||
-                              `${selectedPRForDetails.requested_by.first_name || ''} ${selectedPRForDetails.requested_by.last_name || ''}`.trim() ||
-                              selectedPRForDetails.requested_by.email ||
-                              'N/A'
-                            ) : selectedPRForDetails.requested_by_detail ? (
-                              selectedPRForDetails.requested_by_detail.name ||
-                              `${selectedPRForDetails.requested_by_detail.first_name || ''} ${selectedPRForDetails.requested_by_detail.last_name || ''}`.trim() ||
-                              selectedPRForDetails.requested_by_detail.email ||
-                              'N/A'
-                            ) : 'N/A')
-                          }</p>
-                          <div className="mt-2">
-                            <p>Sign: _________________________</p>
-                            <p className="mt-1">Date: {detailsActivityMemoData?.created_date || selectedPRForDetails.date_of_request}</p>
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-bold">Reviewed by: {
-                            detailsActivityMemoData?.reviewed_by_details?.[0]?.name ||
-                            (selectedPRForDetails.reviewed_by_detail?.name) ||
-                            (selectedPRForDetails.reviewed_by_detail?.first_name && selectedPRForDetails.reviewed_by_detail?.last_name ?
-                              `${selectedPRForDetails.reviewed_by_detail.first_name} ${selectedPRForDetails.reviewed_by_detail.last_name}` :
-                              selectedPRForDetails.reviewed_by_detail?.email || 'N/A')
-                          }</p>
-                          <div className="mt-2">
-                            <p>Sign: _________________________</p>
-                            <p className="mt-1">Date: {detailsActivityMemoData?.reviewed_date || selectedPRForDetails.reviewed_date}</p>
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-bold">Approved by: {
-                            detailsActivityMemoData?.approved_by_details?.name ||
-                            (selectedPRForDetails.approved_by_detail?.name) ||
-                            (selectedPRForDetails.approved_by_detail?.first_name && selectedPRForDetails.approved_by_detail?.last_name ?
-                              `${selectedPRForDetails.approved_by_detail.first_name} ${selectedPRForDetails.approved_by_detail.last_name}` :
-                              selectedPRForDetails.approved_by_detail?.email || 'N/A')
-                          }</p>
-                          <div className="mt-2">
-                            <p>Sign: _________________________</p>
-                            <p className="mt-1">Date: {detailsActivityMemoData?.approved_date || selectedPRForDetails.approved_date}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <div className="mt-6 border border-black"><MemoSignOff memo={detailsActivityMemoData} /></div>
 
                   </div>
                 )}
@@ -1294,7 +954,7 @@ function PurchaseRequest({
                           <div className="flex items-center gap-2">
                             <span className="font-bold">Date of Request:</span>
                             <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.date_of_request || selectedPRForDetails.request_date || '4/27/2023'}
+                              {selectedPRForDetails.date_of_request || selectedPRForDetails.request_date || 'N/A'}
                             </span>
                           </div>
                         </div>
@@ -1302,7 +962,7 @@ function PurchaseRequest({
                           <div className="flex items-center gap-2">
                             <span className="font-bold">Required Date:</span>
                             <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.date_required || selectedPRForDetails.required_date || '16-May-23'}
+                              {selectedPRForDetails.date_required || selectedPRForDetails.required_date || 'N/A'}
                             </span>
                           </div>
                         </div>
@@ -1313,7 +973,7 @@ function PurchaseRequest({
                           <div className="flex items-center gap-2">
                             <span className="font-bold">Requesting Dept.:</span>
                             <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.requesting_department_detail?.name || 'Admin'}
+                              {selectedPRForDetails.requesting_department_detail?.name || 'N/A'}
                             </span>
                           </div>
                         </div>
@@ -1321,10 +981,24 @@ function PurchaseRequest({
                           <div className="flex items-center gap-2">
                             <span className="font-bold">Deliver to:</span>
                             <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.location_detail?.name || 'AHNI HQ-Abuja'}
+                              {selectedPRForDetails.location_detail?.name || 'N/A'}
                             </span>
                           </div>
                         </div>
+                      </div>
+
+                      {/* Where this PR comes from: its number and, for a memo PR, the memo and what it is charged to */}
+                      <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm border border-black p-2">
+                        <div><span className="font-bold">PR No.:</span> {selectedPRForDetails.ref_number || 'N/A'}</div>
+                        <div><span className="font-bold">Activity Memo:</span> {detailsActivityMemoData?.ref_number || (selectedPRForDetails.request_memo ? 'Linked memo' : 'None (standalone PR)')}</div>
+                        {detailsActivityMemoData && (
+                          <>
+                            <div><span className="font-bold">Activity:</span> {md.activity}</div>
+                            <div><span className="font-bold">Project:</span> {md.project || 'N/A'}</div>
+                            <div><span className="font-bold">Budget Line:</span> {md.budgetLine}</div>
+                            <div><span className="font-bold">Funding Source:</span> {md.fundingSource}</div>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -1343,9 +1017,15 @@ function PurchaseRequest({
                       </thead>
                       <tbody>
                         {selectedPRForDetails.items && selectedPRForDetails.items.length > 0 ? (
-                          selectedPRForDetails.items.map((item: any, index: number) => (
-                            <tr key={index}>
-                              <td className="border border-black px-2 py-2 text-center">{index + 1}</td>
+                          groupPrItems(selectedPRForDetails.items as any[]).map((group, g) => (
+                            <React.Fragment key={group.heading}>
+                              <tr className="bg-gray-100">
+                                <td className="border border-black px-2 py-2 text-center font-bold">{g + 1}</td>
+                                <td className="border border-black px-4 py-2 font-bold" colSpan={6}>{group.heading}</td>
+                              </tr>
+                              {group.items.map((item: any, index: number) => (
+                                <tr key={item?.id || index}>
+                                  <td className="border border-black px-2 py-2 text-center"></td>
                               <td className="border border-black px-4 py-2">
                                 {item.item?.name || item.item_detail?.name || item.description}
                               </td>
@@ -1372,134 +1052,14 @@ function PurchaseRequest({
                                 {item.sub_total_amount ? parseFloat(item.sub_total_amount.toString()).toLocaleString() :
                                  item.amount ? parseFloat(item.amount.toString()).toLocaleString() : '0'}
                               </td>
-                            </tr>
+                                </tr>
+                              ))}
+                            </React.Fragment>
                           ))
                         ) : (
-                          /* Sample data when no items - AHNI BOT Retreat Example */
-                          <>
-                            {/* FEEDING Category */}
-                            <tr className="bg-gray-100">
-                              <td className="border border-black px-2 py-2 text-center font-bold">1</td>
-                              <td className="border border-black px-4 py-2 font-bold" colSpan={6}>FEEDING</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Dinner (Day 1)</td>
-                              <td className="border border-black px-2 py-2 text-center">004-HOPM</td>
-                              <td className="border border-black px-2 py-2 text-center">25</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-right">12,000</td>
-                              <td className="border border-black px-2 py-2 text-right">300,000</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Tea Break (AM & PM) - Day 2</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">17</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-right">4,500</td>
-                              <td className="border border-black px-2 py-2 text-right">76,500</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Lunch - Day 2</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">17</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-right">8,000</td>
-                              <td className="border border-black px-2 py-2 text-right">136,000</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Tea Break (AM & PM) - Day 3</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">12</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-right">4,500</td>
-                              <td className="border border-black px-2 py-2 text-right">54,000</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Lunch - Day 3</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">12</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-right">8,000</td>
-                              <td className="border border-black px-2 py-2 text-right">96,000</td>
-                            </tr>
-
-                            {/* ACCOMMODATION Category */}
-                            <tr className="bg-gray-100">
-                              <td className="border border-black px-2 py-2 text-center font-bold">2</td>
-                              <td className="border border-black px-4 py-2 font-bold" colSpan={6}>ACCOMMODATION</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Accommodation</td>
-                              <td className="border border-black px-2 py-2 text-center">004-HOPM</td>
-                              <td className="border border-black px-2 py-2 text-center">6</td>
-                              <td className="border border-black px-2 py-2 text-center">3</td>
-                              <td className="border border-black px-2 py-2 text-right">45,000</td>
-                              <td className="border border-black px-2 py-2 text-right">810,000</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Accommodation</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-center">3</td>
-                              <td className="border border-black px-2 py-2 text-right">60,000</td>
-                              <td className="border border-black px-2 py-2 text-right">180,000</td>
-                            </tr>
-
-                            {/* HALL RENTAL Category */}
-                            <tr className="bg-gray-100">
-                              <td className="border border-black px-2 py-2 text-center font-bold">3</td>
-                              <td className="border border-black px-4 py-2 font-bold" colSpan={6}>HALL RENTAL</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Hall Rental</td>
-                              <td className="border border-black px-2 py-2 text-center">004-HOPM</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-center">3</td>
-                              <td className="border border-black px-2 py-2 text-right">200,000</td>
-                              <td className="border border-black px-2 py-2 text-right">600,000</td>
-                            </tr>
-
-                            {/* MEETING MATERIALS Category */}
-                            <tr className="bg-gray-100">
-                              <td className="border border-black px-2 py-2 text-center font-bold">4</td>
-                              <td className="border border-black px-4 py-2 font-bold" colSpan={6}>MEETING MATERIALS</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Writing Material</td>
-                              <td className="border border-black px-2 py-2 text-center">004-HOPM</td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-center">11</td>
-                              <td className="border border-black px-2 py-2 text-right">5,000</td>
-                              <td className="border border-black px-2 py-2 text-right">55,000</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Branded bags</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-center">11</td>
-                              <td className="border border-black px-2 py-2 text-right">45,000</td>
-                              <td className="border border-black px-2 py-2 text-right">495,000</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2 pl-8">Printed Annual Report</td>
-                              <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-2 py-2 text-center">1</td>
-                              <td className="border border-black px-2 py-2 text-center">12</td>
-                              <td className="border border-black px-2 py-2 text-right">10,000</td>
-                              <td className="border border-black px-2 py-2 text-right">120,000</td>
-                            </tr>
-                          </>
+                          <tr>
+                            <td colSpan={7} className="border border-black px-4 py-3 text-center text-gray-600">No items on this purchase request.</td>
+                          </tr>
                         )}
 
                         {/* Total Row */}
@@ -1513,7 +1073,7 @@ function PurchaseRequest({
                                 }, 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                               : selectedPRForDetails.total_amount
                                 ? parseFloat(selectedPRForDetails.total_amount.toString()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                                : '2,922,500.00'
+                                : '0.00'
                             }
                           </td>
                         </tr>
@@ -1541,7 +1101,7 @@ function PurchaseRequest({
                               <div>
                                 <span className="font-bold">Name:</span>
                                 <span className="ml-2">
-                                  {selectedPRForDetails.requested_by ? (
+                                  {(typeof selectedPRForDetails.requested_by === 'object' && selectedPRForDetails.requested_by) ? (
                                     selectedPRForDetails.requested_by.name ||
                                     `${selectedPRForDetails.requested_by.first_name || ''} ${selectedPRForDetails.requested_by.last_name || ''}`.trim() ||
                                     selectedPRForDetails.requested_by.email ||

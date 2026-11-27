@@ -1,17 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const CreateActivityMemo = dynamic(
-  () =>
-    import("@/features/procurement/components/purchase-request/activity-memo"),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
+// The old memo form didn't inherit FCO/budget line from the activity; everything uses the new form.
 export default function ActivityMemoPage() {
-  return <CreateActivityMemo />;
+  redirect("/dashboard/procurement/activity-memo/create?with_pr=1");
 }

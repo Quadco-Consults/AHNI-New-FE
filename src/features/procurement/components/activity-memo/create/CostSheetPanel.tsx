@@ -28,11 +28,13 @@ export default function CostSheetPanel({
   memoId,
   expenses,
   onUse,
+  onLoaded,
 }: {
   activityId?: string | null;
   memoId?: string | null;
   expenses: any[];
   onUse: (lines: CostSheetLine[]) => void;
+  onLoaded?: (lines: CostSheetLine[]) => void;
 }) {
   const [data, setData] = useState<{ source: string; lines: CostSheetLine[]; remaining_ngn: string } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -40,13 +42,21 @@ export default function CostSheetPanel({
   useEffect(() => {
     if (!activityId) {
       setData(null);
+      onLoaded?.([]);
       return;
     }
     setLoading(true);
     const q = memoId ? `?exclude_memo=${memoId}` : "";
     AxiosWithToken.get(`programs/plans/activity/${activityId}/cost-sheet/${q}`)
-      .then((r) => setData(r.data?.data ?? r.data))
-      .catch(() => setData(null))
+      .then((r) => {
+        const d = r.data?.data ?? r.data;
+        setData(d);
+        onLoaded?.(d?.lines || []);
+      })
+      .catch(() => {
+        setData(null);
+        onLoaded?.([]);
+      })
       .finally(() => setLoading(false));
   }, [activityId, memoId]);
 

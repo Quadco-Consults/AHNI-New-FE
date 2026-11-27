@@ -16,6 +16,7 @@ export interface TFundRequestBackendPayload {
   // Basic fund request details
   project: string;
   month: string;
+  period_months: number;
   year: string;
   currency: "USD" | "NGN";
   available_balance: string;
@@ -47,6 +48,7 @@ export interface TFundRequestActivityBackendPayload {
   comment: string;
   category: string; // Cost category ID (UUID)
   amount: string; // Calculated field as string
+  work_plan_activity?: string | null;
 }
 
 // Response types from backend
@@ -82,6 +84,8 @@ export interface TFundRequestBackendResponse {
   updated_datetime: string;
   year: string;
   month: string;
+  period_months?: number;
+  period_label?: string;
   currency: "USD" | "NGN";
   type: "MAIN" | "SUPPLEMENTARY";
   status: FundRequestStatus;
@@ -115,6 +119,8 @@ export interface TFundRequestActivityBackendResponse {
     category_name?: string;
   };
   fund_request: string;
+  work_plan_activity?: string | null;
+  work_plan_activity_number?: string | null;
   created_datetime: string;
   updated_datetime: string;
 }
@@ -244,6 +250,7 @@ export const transformFormDataToBackendPayload = (
       comment: activity.comment,
       category: categoryValue,
       amount: amount.toString(),
+      work_plan_activity: activity.work_plan_activity || null,
     };
   });
 
@@ -256,6 +263,7 @@ export const transformFormDataToBackendPayload = (
   return {
     project: formData.project,
     month: formData.month,
+    period_months: Number(formData.period_months) === 3 ? 3 : 1,
     year: formData.year,
     currency: formData.currency as "USD" | "NGN",
     available_balance: formData.available_balance,

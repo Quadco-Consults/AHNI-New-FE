@@ -1,5 +1,6 @@
 "use client";
 
+import { formatFundRequestPeriod } from "@/utils/fundRequestPeriod";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Card from "@/components/Card";
@@ -222,8 +223,8 @@ export default function SingleFundRequestDetails() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Month/Year</p>
-                    <p className="font-medium">{fundRequest.month}/{fundRequest.year}</p>
+                    <p className="text-sm text-gray-600">Period</p>
+                    <p className="font-medium">{formatFundRequestPeriod(fundRequest.month, (fundRequest as any).period_months, fundRequest.year)}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Currency</p>
