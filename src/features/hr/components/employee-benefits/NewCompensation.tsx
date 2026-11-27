@@ -15,6 +15,7 @@ import { useGetPayGroups } from "@/features/hr/controllers/payGroupController";
 import { useCreateCompensation } from "@/features/hr/controllers/compensationController";
 import { toast } from "sonner";
 import { Grade } from "@/features/hr/types/pay-group";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 const COMPENSATION_TYPES = [
   "Housing",
@@ -128,7 +129,7 @@ const NewCompensation = () => {
                     )}
                   </SelectContent>
                 </FormSelect>
-                <FormSelect name='type' label='Type'>
+                <FormSelect name='type' label='Type' info={hrFormHelp.compensationType}>
                   <SelectContent>
                     {["Deduction", "Earning"].map(
                       (value: string, index: number) => (
@@ -163,6 +164,7 @@ const NewCompensation = () => {
                   label='Percentage'
                   name='percentage'
                   type='number'
+                  info={hrFormHelp.compensationPercentage}
                   // control={control}
                 />
               )}
@@ -171,6 +173,7 @@ const NewCompensation = () => {
                   label='Amount'
                   name='amount'
                   type='number'
+                  info={hrFormHelp.compensationAmount}
                   // control={control}
                 />
               )}
@@ -194,10 +197,11 @@ const NewCompensation = () => {
                     label='Pay Group'
                     placeholder='Select Position'
                     name='position'
+                    info={hrFormHelp.compensationPayGroup}
                     required
                     options={positionOptions}
                   />
-                  <FormSelect name='period' label='Period'>
+                  <FormSelect name='period' label='Period' info={hrFormHelp.compensationPeriod}>
                     <SelectContent>
                       {[
                         "Daily",

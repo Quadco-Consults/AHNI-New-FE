@@ -1,30 +1,28 @@
 "use client";
 
 export const dynamic = "force-dynamic";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Axios from "@/constants/api_management/MyHttpHelper";
 import { AxiosError } from "axios";
-import BackNavigation from "@/components/BackNavigation";
-import Card from "@/components/Card";
-import { LoadingSpinner } from "@/components/Loading";
+import Link from "next/link";
 import { format } from "date-fns";
 import {
   CalendarDays,
   Mail,
-  AlertCircle,
   Upload,
-  User,
-  Phone,
   FileText,
+  MapPin,
+  Clock,
+  Users,
+  Briefcase,
+  FolderKanban,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AHNI_NAME, PublicCard, PublicLoading, PublicMessage, PublicShell } from "@/components/public/PublicShell";
 import { ApplicationFormFields } from "./ApplicationForm";
 
 interface JobAdvertisement {
@@ -55,6 +53,8 @@ interface JobAdvertisement {
   project_scope?: string;
   donor_name?: string;
   application_deadline?: string;
+  /** From the backend: published and not past the deadline */
+  is_active?: boolean;
   application_email?: string;
   application_method?: string;
   application_instructions?: string;
@@ -90,12 +90,28 @@ const getLocationName = (ad: JobAdvertisement): string => {
   return "Not specified";
 };
 
+// Adverts store the old e-mail-only wording by default ("…as a single MS Word document",
+// "Only applications sent electronically (i.e., by e-mail)… will be considered"),
+// which contradicts the Apply Online button. Show wording that covers both routes;
+// custom wording written by HR is shown as-is.
+const isLegacyInstruction = (t?: string) =>
+  !t || /^interested and qualified candidates should forward/i.test(t.trim());
+const applicationInstructions = (t?: string) =>
+  isLegacyInstruction(t)
+    ? "Apply online using the Apply Online button below (attach your CV and a suitability statement), or e-mail your suitability statement and CV as a single document to:"
+    : t;
+const emailSubjectNote = (t?: string) =>
+  !t || /^only applications sent electronically/i.test(t.trim())
+    ? "If you apply by e-mail, put the JOB TITLE and LOCATION in the subject line. Only shortlisted candidates will be contacted."
+    : t;
+
 export default function JobAdvertisementPage() {
   const params = useParams();
-  const router = useRouter();
   const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
 
   const [showApplicationForm, setShowApplicationForm] = useState(false);
+  // Set once the application is in; holds the tracking reference the API returns (if any).
+  const [applicationDone, setApplicationDone] = useState<{ reference?: string; email: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     // Applicant Information
@@ -275,8 +291,12 @@ export default function JobAdvertisementPage() {
         },
       });
 
-      if (response.data.status === "success" || response.data.status === true) {
+      // The API answers 201 with {message, data} (no `status` key), so the old check
+      // never matched: no confirmation was shown and the form stayed filled in.
+      if (response.status >= 200 && response.status < 300) {
         toast.success("Application submitted successfully! We'll contact you soon.");
+        setApplicationDone({ reference: response.data?.data?.reference, email: formData.email });
+        window.scrollTo({ top: 0 });
         setFormData({
           surname: "",
           firstName: "",
@@ -332,34 +352,30 @@ export default function JobAdvertisementPage() {
   };
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <PublicShell>
+        <PublicLoading />
+      </PublicShell>
+    );
   }
 
   // The response is: { status: "success", data: { status: true, data: {...} } }
   // So we need to access: data.data.data
   if (error || !data?.data?.data) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card>
-          <div className="p-8 text-center">
-            <AlertCircle className="h-16 w-16 mx-auto mb-4 text-gray-300" />
-            <h2 className="text-xl font-semibold mb-2">Job Advertisement Not Found</h2>
-            <p className="text-muted-foreground mb-4">
-              The job position you're looking for could not be found or may have expired.
-            </p>
-            <Button onClick={() => router.push('/opportunities')}>
-              View All Opportunities
-            </Button>
-          </div>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicMessage
+          title="Job advertisement not found"
+          message="The position you are looking for could not be found. It may have been withdrawn or the link may be incomplete."
+        />
+      </PublicShell>
     );
   }
 
   const ad = data.data.data;
 
   // Default values
-  const orgName = ad.organization_name || "Achieving Health Nigeria Initiative (AHNi)";
+  const orgName = ad.organization_name || AHNI_NAME;
   const orgBackground = ad.organization_background || "Achieving Health Nigeria Initiative (AHNi) is an indigenous non-governmental organization that promotes socio-economic development by supporting a broad range of global health interventions, education, and economic initiatives in Nigeria. AHNi is an organization with robust interest in advancing the collective goals of the people and communities served. AHNi currently has its headquarters in Abuja, Nigeria.";
   const projectName = ad.project_name;
   const projectDuration = ad.project_duration;
@@ -370,317 +386,251 @@ export default function JobAdvertisementPage() {
   const applicationEmail = ad.application_email || "careers@ahnigeria.org.ng";
   const equalOpportunity = ad.equal_opportunity_statement || "AHNi is an Equal Opportunity Employer.";
   const disclaimer = ad.disclaimer || "AHNi does not charge Candidates a fee for a test or interview";
+  const positionName = getPositionName(ad);
+  // Codes like FULL_TIME / STAFF read as words
+  const words = (v?: string | null) =>
+    v ? v.replace(/_/g, ' ').toLowerCase().replace(/^./, (c: string) => c.toUpperCase()) : '';
+  const contractLabel = words(ad.contract_type) || 'Fixed term';
+  const deadlineLabel = applicationDeadline ? format(new Date(applicationDeadline), "EEEE, d MMMM yyyy") : null;
+
+  const requirements: string[] = [
+    ad.education_requirements,
+    ad.professional_certifications,
+    Number(ad.experience_years_min) > 0
+      ? `Minimum of ${ad.experience_years_min} years relevant experience${ad.experience_requirements ? ` ${ad.experience_requirements}` : ""}`
+      : "",
+    ad.donor_experience ? `Demonstrated experience working on ${ad.donor_experience}.` : "",
+    ad.technical_skills,
+    ad.soft_skills,
+    ad.location_context_requirement,
+  ].filter(Boolean) as string[];
+
+  if (applicationDone) {
+    return (
+      <PublicShell>
+        <PublicMessage
+          tone="success"
+          title="Thank you, your application has been received"
+          message={
+            <>
+              Your application for <b>{positionName}</b> has been submitted
+              {applicationDone.email ? <> and a confirmation will be sent to <b>{applicationDone.email}</b></> : null}.
+            </>
+          }
+          action={applicationDone.reference ? { label: "Track your application", href: "/opportunities/track" } : undefined}
+        >
+          {applicationDone.reference && (
+            <div className="mx-auto mt-5 max-w-sm rounded-lg border border-primary/30 bg-primary/5 p-4">
+              <p className="text-xs uppercase tracking-wide text-gray-500">Your application reference</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-gray-900">{applicationDone.reference}</p>
+              <p className="mt-1 text-xs text-gray-500">Please keep it and quote it if you contact AHNi HR.</p>
+            </div>
+          )}
+          {applicationDone.reference && (
+            <p className="mt-4 text-sm text-gray-600">
+              You can check the progress of your application at{" "}
+              <Link href="/opportunities/track" className="text-primary hover:underline">/opportunities/track</Link>{" "}
+              using your e-mail address and this reference.
+            </p>
+          )}
+          <p className="mt-4 text-sm text-gray-600">
+            We&apos;ll review it and only shortlisted candidates will be contacted by e-mail. Please keep an eye on your
+            inbox (and spam folder).
+          </p>
+        </PublicMessage>
+      </PublicShell>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header with Logo and Back Navigation */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between mb-4">
-            <BackNavigation />
-          </div>
-          <div className="flex items-center gap-6">
-            <img
-              src="/imgs/logo.png"
-              alt="AHNi Logo"
-              className="h-16 w-auto"
-            />
-            <div>
-              <h1 className="font-bold text-3xl text-blue-900">JOB VACANCY</h1>
-              <p className="text-sm text-gray-600">Achieving Health Nigeria Initiative</p>
-            </div>
-          </div>
-        </div>
+    <PublicShell>
+      <div className="mb-4 text-sm">
+        <Link href="/opportunities" className="text-primary hover:underline">
+          ← All opportunities
+        </Link>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+      {/* Job summary */}
+      <PublicCard>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">Job vacancy</Badge>
+          {ad.is_active === false && <Badge variant="outline" className="border-gray-300 text-gray-600">Closed</Badge>}
+        </div>
+        <h1 className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">{positionName}</h1>
+        <p className="mt-1 text-gray-600">{orgName}</p>
 
-        {/* Job Summary Banner */}
-        <div className="bg-blue-600 text-white p-6 rounded-lg shadow-lg">
-          <h2 className="text-2xl font-bold mb-2">{getPositionName(ad)}</h2>
-          <p className="text-blue-100">
-            {ad.contract_type?.replace('_', ' ') || 'Fixed Term'} • {getLocationName(ad)}
-          </p>
-          {applicationDeadline && (
-            <p className="text-blue-100 mt-2 flex items-center gap-2">
-              <CalendarDays size={16} />
-              Deadline: {format(new Date(applicationDeadline), "MMMM d, yyyy")}
-            </p>
-          )}
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Fact icon={MapPin} label="Location(s)" value={getLocationName(ad)} />
+          <Fact icon={CalendarDays} label="Apply by" value={deadlineLabel ?? "Rolling basis"} />
+          <Fact icon={Clock} label="Contract" value={contractLabel} />
+          <Fact icon={Users} label="Positions" value={ad.number_of_positions || 1} />
+          <Fact icon={Briefcase} label="Type" value={[ad.position_type, ad.position_category].filter(Boolean).map((v: string) => words(v)).join(" · ")} />
+          <Fact icon={FolderKanban} label="Project" value={ad.project_tag} />
+        </div>
+      </PublicCard>
+
+      {/* Advert body */}
+      <PublicCard className="mt-6 space-y-6">
+        <div>
+          <h2 className="mb-2 text-lg font-semibold text-gray-900">About {orgName}</h2>
+          <p className="whitespace-pre-line leading-relaxed text-gray-700">{orgBackground}</p>
         </div>
 
-        {/* Organization Background */}
-        <Card className="p-8 shadow-sm">
-          <h3 className="font-bold text-xl text-blue-900 mb-4">{orgName}</h3>
-          <p className="text-gray-700 leading-relaxed whitespace-pre-line">{orgBackground}</p>
-        </Card>
-
-        {/* Project Information */}
         {projectName && (
-          <Card className="p-8 shadow-sm bg-blue-50 border-blue-200">
-            <h3 className="font-bold text-lg text-blue-900 mb-3">Project Context</h3>
-            <div className="space-y-3">
-              <p className="text-gray-700 leading-relaxed">
-                {orgName} is proposing to implement a {projectDuration} {projectName}
-                {projectLocation && ` in ${projectLocation}`}.
-                {projectObjectives && ` ${projectObjectives}`}
-              </p>
-
-              {projectScope && (
-                <p className="text-gray-700 leading-relaxed whitespace-pre-line mt-3">{projectScope}</p>
-              )}
-            </div>
-          </Card>
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <h2 className="mb-2 text-lg font-semibold text-gray-900">Project context</h2>
+            <p className="leading-relaxed text-gray-700">
+              {orgName} is proposing to implement a {projectDuration} {projectName}
+              {projectLocation && ` in ${projectLocation}`}.
+              {projectObjectives && ` ${projectObjectives}`}
+            </p>
+            {projectScope && (
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-gray-700">{projectScope}</p>
+            )}
+          </div>
         )}
 
-        {/* Position Summary Table */}
-        <Card className="p-8 shadow-sm">
-          <h3 className="font-bold text-lg text-blue-900 mb-4">Position Summary</h3>
-          <p className="text-gray-700 mb-4">We are seeking qualified candidates for the following position:</p>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse bg-white">
-              <thead>
-                <tr className="bg-blue-900 text-white">
-                  <th className="text-left p-3 font-semibold">POSITION</th>
-                  <th className="text-left p-3 font-semibold">CONTRACT</th>
-                  <th className="text-left p-3 font-semibold">TYPE</th>
-                  <th className="text-left p-3 font-semibold">CATEGORY</th>
-                  <th className="text-left p-3 font-semibold">PROJECT</th>
-                  <th className="text-left p-3 font-semibold">NO.</th>
-                  <th className="text-left p-3 font-semibold">LOCATION(S)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b border-gray-200 hover:bg-gray-50">
-                  <td className="p-3 font-medium">{getPositionName(ad)}</td>
-                  <td className="p-3">{ad.contract_type?.replace('_', ' ') || 'Fixed Term'}</td>
-                  <td className="p-3">{ad.position_type || 'N/A'}</td>
-                  <td className="p-3">{ad.position_category || ''}</td>
-                  <td className="p-3">{ad.project_tag || ''}</td>
-                  <td className="p-3">{ad.number_of_positions || 1}</td>
-                  <td className="p-3">{getLocationName(ad)}</td>
-                </tr>
-              </tbody>
-            </table>
+        {(ad.role_description || ad.background) && (
+          <div>
+            <h2 className="mb-2 text-lg font-semibold text-gray-900">Role description</h2>
+            <p className="whitespace-pre-line leading-relaxed text-gray-700">{ad.role_description || ad.background}</p>
           </div>
-        </Card>
+        )}
 
-        {/* Position Details */}
-        <Card className="p-8 shadow-sm">
-          <h3 className="font-bold text-2xl text-blue-900 mb-6 uppercase">{getPositionName(ad)}</h3>
-
-          {/* Role Description */}
-          {(ad.role_description || ad.background) && (
-            <div className="mb-8">
-              <h4 className="font-bold text-lg text-blue-900 mb-3">Role Description</h4>
-              <div className="text-gray-700 leading-relaxed whitespace-pre-line bg-gray-50 p-4 rounded-lg">
-                {ad.role_description || ad.background}
-              </div>
-            </div>
-          )}
-
-          {/* Requirements */}
-          <div className="space-y-4">
-            <h4 className="font-bold text-lg text-blue-900 mb-4">Minimum Recruitment Requirements:</h4>
-
-            <ul className="list-none space-y-3">
-              {ad.education_requirements && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">{ad.education_requirements}</span>
+        {/* Requirements (hidden when the advert lists none, instead of an empty heading) */}
+        {requirements.length > 0 && (
+          <div>
+            <h2 className="mb-2 text-lg font-semibold text-gray-900">Minimum requirements</h2>
+            <ul className="space-y-2">
+              {requirements.map((r, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                  <span className="text-gray-700">{r}</span>
                 </li>
-              )}
-
-              {ad.professional_certifications && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">{ad.professional_certifications}</span>
-                </li>
-              )}
-
-              {ad.experience_years_min && ad.experience_years_min > 0 && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">Minimum of {ad.experience_years_min} years relevant experience{ad.experience_requirements && ` ${ad.experience_requirements}`}</span>
-                </li>
-              )}
-
-              {ad.donor_experience && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">Demonstrated experience working on {ad.donor_experience}.</span>
-                </li>
-              )}
-
-              {ad.technical_skills && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">{ad.technical_skills}</span>
-                </li>
-              )}
-
-              {ad.soft_skills && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">{ad.soft_skills}</span>
-                </li>
-              )}
-
-              {ad.location_context_requirement && (
-                <li className="flex gap-3">
-                  <span className="text-blue-600 font-bold">•</span>
-                  <span className="text-gray-700">{ad.location_context_requirement}</span>
-                </li>
-              )}
+              ))}
             </ul>
           </div>
-        </Card>
+        )}
+      </PublicCard>
 
-        {/* Application Section */}
-        <Card id="apply-section" className="p-8 shadow-lg bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200">
-          <h3 className="font-bold text-2xl text-blue-900 mb-6">
-            {showApplicationForm ? "Submit Your Application" : "How to Apply"}
-          </h3>
+      {/* Application section */}
+      <PublicCard className="mt-6">
+        <div id="apply-section" />
+        {!showApplicationForm ? (
+          <div className="space-y-5">
+            <h2 className="text-lg font-semibold text-gray-900">How to apply</h2>
+            <p className="leading-relaxed text-gray-700">{applicationInstructions(ad.application_instructions)}</p>
 
-          {!showApplicationForm ? (
-            <>
-              <div className="bg-white p-6 rounded-lg shadow-sm mb-6">
-                <p className="text-gray-700 leading-relaxed mb-4">
-                  {ad.application_instructions || "Interested and qualified Candidates should forward a suitability statement (application) and resume (CV) as a single MS Word document to:"}
-                </p>
-
-                <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                  <p className="font-bold text-blue-900 mb-2">{getPositionName(ad)}</p>
-                  <div className="flex items-center gap-3">
-                    <Mail className="h-5 w-5 text-blue-600" />
-                    <a
-                      href={`mailto:${applicationEmail}?subject=Application for ${getPositionName(ad)}`}
-                      className="text-blue-600 hover:text-blue-800 font-semibold text-lg hover:underline"
-                    >
-                      {applicationEmail}
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {applicationDeadline ? (
-                <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
-                  <div className="flex items-center gap-3">
-                    <CalendarDays className="text-red-600" size={24} />
-                    <div>
-                      <p className="font-bold text-gray-900">Application Deadline</p>
-                      <p className="text-red-600 font-bold text-lg">
-                        {format(new Date(applicationDeadline), "EEEE, MMMM d, yyyy")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-6">
-                  <p className="font-semibold text-gray-900">
-                    Applications will be received and reviewed on a rolling basis
-                  </p>
-                </div>
-              )}
-
-              <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
-                <p className="text-gray-700 text-sm leading-relaxed">
-                  <strong>Important:</strong> {ad.subject_line_format || "Only applications sent electronically (i.e., by e-mail) with the JOB TITLE and LOCATION clearly indicated as the subject of the mail will be considered and only short-listed candidates will be contacted."}
-                </p>
-              </div>
-
-              {ad.shortlist_notification && (
-                <p className="text-gray-600 text-sm italic mt-4">
-                  {ad.shortlist_notification}
-                </p>
-              )}
-
-              <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  size="lg"
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-12 py-6 text-lg"
-                  onClick={() => setShowApplicationForm(true)}
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+              <p className="mb-1 font-medium text-gray-900">{positionName}</p>
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 shrink-0 text-primary" />
+                <a
+                  href={`mailto:${applicationEmail}?subject=Application for ${positionName}`}
+                  className="break-all font-medium text-primary hover:underline"
                 >
-                  <FileText className="mr-2 h-5 w-5" />
-                  Apply Online
-                </Button>
+                  {applicationEmail}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <div>
+                <p className="text-xs uppercase tracking-wide text-gray-500">Application deadline</p>
+                <p className="font-medium text-gray-900">
+                  {deadlineLabel ?? "Applications will be received and reviewed on a rolling basis"}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm leading-relaxed text-gray-700">
+              <strong>Important:</strong> {emailSubjectNote(ad.subject_line_format)}
+            </div>
+
+            {ad.shortlist_notification && !/short-?listed candidates will be contacted/i.test(ad.shortlist_notification) && (
+              <p className="text-sm text-gray-600">{ad.shortlist_notification}</p>
+            )}
+
+            {ad.is_active === false ? (
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-5 text-center">
+                <p className="font-semibold text-gray-900">Applications for this position are closed.</p>
+                <p className="mt-1 text-sm text-gray-600">Thank you for your interest in AHNi. Please check back for future vacancies.</p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 border-t pt-5 sm:flex-row sm:justify-end">
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-bold px-12 py-6 text-lg"
                   onClick={() => {
-                    window.location.href = `mailto:${applicationEmail}?subject=Application for ${getPositionName(ad)}`;
+                    window.location.href = `mailto:${applicationEmail}?subject=Application for ${positionName}`;
                   }}
                 >
-                  <Mail className="mr-2 h-5 w-5" />
-                  Apply via Email
+                  <Mail className="mr-2 h-4 w-4" />
+                  Apply by e-mail
+                </Button>
+                <Button size="lg" onClick={() => setShowApplicationForm(true)}>
+                  <FileText className="mr-2 h-4 w-4" />
+                  Apply online
                 </Button>
               </div>
-            </>
-          ) : (
-            <form onSubmit={handleSubmitApplication} className="bg-white p-8 rounded-lg shadow-sm">
-              {/* Comprehensive Employment Application Form */}
-              <ApplicationFormFields
-                formData={formData}
-                setFormData={setFormData}
-                positionName={getPositionName(ad)}
-              />
-
-              {/* Submit and Cancel Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 mt-8">
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-6 text-lg"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <LoadingSpinner />
-                      Submitting...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="mr-2 h-5 w-5" />
-                      Submit Application
-                    </>
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  className="border-2 border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold py-6 text-lg"
-                  onClick={() => setShowApplicationForm(false)}
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          )}
-        </Card>
-
-        {/* Footer Statements */}
-        <Card className="p-8 shadow-sm bg-gray-50">
-          <div className="text-center space-y-4">
-            <p className="text-base font-bold text-blue-900">{equalOpportunity}</p>
-            <p className="text-sm text-gray-600 italic">
-              <strong>Disclaimer:</strong> {disclaimer}
-            </p>
+            )}
           </div>
-        </Card>
-      </div>
+        ) : (
+          <form onSubmit={handleSubmitApplication}>
+            <div className="mb-6 border-b pb-4">
+              <h2 className="text-xl font-bold text-gray-900">Apply: {positionName}</h2>
+              <p className="text-sm text-gray-600">Fields marked * are required.</p>
+            </div>
 
-      {/* Footer */}
-      <div className="bg-blue-900 text-white mt-12 py-8">
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <p className="text-sm">
-            © {new Date().getFullYear()} Achieving Health Nigeria Initiative (AHNi). All rights reserved.
+            {/* Comprehensive Employment Application Form */}
+            <ApplicationFormFields formData={formData} setFormData={setFormData} positionName={positionName} />
+
+            <p className="mt-8 rounded-md bg-gray-50 p-3 text-xs text-gray-600">
+              By submitting, you confirm the information is true. AHNi does not charge any fee at any stage of recruitment.
+            </p>
+
+            {/* Submit and Cancel Buttons */}
+            <div className="mt-6 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => setShowApplicationForm(false)} disabled={isSubmitting}>
+                Back to the advert
+              </Button>
+              <Button type="submit" size="lg" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  "Submitting…"
+                ) : (
+                  <>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Submit application
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        )}
+      </PublicCard>
+
+      {/* Advert statements */}
+      <div className="mt-6 space-y-1 text-center text-sm text-gray-600">
+        <p className="font-medium text-gray-900">{equalOpportunity}</p>
+        {disclaimer && !/fee/i.test(disclaimer) && (
+          <p>
+            <strong>Disclaimer:</strong> {disclaimer}
           </p>
-        </div>
+        )}
+      </div>
+    </PublicShell>
+  );
+}
+
+function Fact({ icon: Icon, label, value }: { icon: typeof MapPin; label: string; value?: string | number | null }) {
+  if (value === undefined || value === null || value === "") return null;
+  return (
+    <div className="flex items-start gap-3">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+      <div>
+        <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
+        <p className="font-medium text-gray-900">{value}</p>
       </div>
     </div>
   );

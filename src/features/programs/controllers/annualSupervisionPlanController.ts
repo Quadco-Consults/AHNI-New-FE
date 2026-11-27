@@ -75,7 +75,12 @@ const createFallbackTemplate = (): ITemplateDownloadResult => {
 
 // Base URLs for API endpoints (matching backend implementation)
 const ANNUAL_PLAN_BASE_URL = "programs/plans/annual-supervision-plans/";
+// NOTE: no flat planned-visits route exists in the backend; only the nested
+// `annual-supervision-plans/{annual_plan_pk}/planned-visits/` route (modules/programs/urls.py).
+// Calls still using this flat base (available/, my-visits/, link-site-visit/) need backend support.
 const PLANNED_VISIT_BASE_URL = "programs/plans/planned-visits/";
+const nestedPlannedVisitUrl = (annualPlanId: string) =>
+  `${ANNUAL_PLAN_BASE_URL}${annualPlanId}/planned-visits/`;
 
 // ===== ANNUAL SUPERVISION PLAN ENDPOINTS =====
 
@@ -751,7 +756,7 @@ export const useSubmitForReview = (id: string) => {
   return useMutation({
     mutationFn: async () => {
       try {
-        const response = await AxiosWithToken.post(`${ANNUAL_PLAN_BASE_URL}${id}/submit-for-review/`);
+        const response = await AxiosWithToken.post(`${ANNUAL_PLAN_BASE_URL}${id}/submit_for_review/`);
         return response.data;
       } catch (error: any) {
         console.error("Submit for review error:", error);
@@ -1048,9 +1053,8 @@ export const useGetPlannedVisits = (annualPlanId: string, params: {
     queryKey: ["planned-visits", annualPlanId, page, page_size, status, location, quarter],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(PLANNED_VISIT_BASE_URL, {
+        const response = await AxiosWithToken.get(nestedPlannedVisitUrl(annualPlanId), {
           params: {
-            annual_plan: annualPlanId,
             page,
             page_size,
             status,
@@ -1093,13 +1097,13 @@ export const useGetAvailablePlannedVisits = (locationId?: string, visitType?: st
 };
 
 // Update Planned Visit with Site Visit Details
-export const useUpdatePlannedVisit = (id: string) => {
+export const useUpdatePlannedVisit = (id: string, annualPlanId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: IUpdatePlannedVisitRequest) => {
       try {
-        const response = await AxiosWithToken.put(`${PLANNED_VISIT_BASE_URL}${id}/`, data);
+        const response = await AxiosWithToken.put(`${nestedPlannedVisitUrl(annualPlanId)}${id}/`, data);
         return response.data;
       } catch (error: any) {
         console.error("Planned visit update error:", error);
@@ -1149,14 +1153,14 @@ export const useLinkSiteVisitToPlannedVisit = () => {
 };
 
 // Complete Planned Visit
-export const useCompletePlannedVisit = (id: string) => {
+export const useCompletePlannedVisit = (id: string, annualPlanId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: { evaluation_required?: boolean; evaluation_categories?: string[] }) => {
       try {
         const response = await AxiosWithToken.post(
-          `${PLANNED_VISIT_BASE_URL}${id}/complete/`,
+          `${nestedPlannedVisitUrl(annualPlanId)}${id}/complete/`,
           data
         );
         return response.data;

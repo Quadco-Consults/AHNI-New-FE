@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -199,7 +200,7 @@ const LeaveDetailView: React.FC<LeaveDetailViewProps> = ({ id }) => {
   };
 
   const handleCancel = async () => {
-    if (!confirm("Are you sure you want to cancel this leave request?")) return;
+    if (!(await confirmDialog({ title: "Cancel this leave request?", confirmText: "Cancel request", cancelText: "Keep", destructive: true }))) return;
 
     try {
       setIsProcessing(true);

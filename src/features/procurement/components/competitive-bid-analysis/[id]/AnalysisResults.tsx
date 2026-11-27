@@ -6,7 +6,7 @@ import { Loading } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Card from "@/components/Card";
-import { FileText, AlertTriangle, ClipboardCheck, CheckCircle, Download, ShoppingCart } from 'lucide-react';
+import { FileText, AlertTriangle, ClipboardCheck, ClipboardList, CheckCircle, Download, ShoppingCart } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import CbaAPI from "@/features/procurement/controllers/cbaController";
 import { toast } from "sonner";

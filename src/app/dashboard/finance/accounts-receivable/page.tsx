@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -75,6 +77,31 @@ export default function AccountsReceivablePage() {
     page: 1,
     page_size: 20,
   });
+
+  // issued invoices that have no receivable yet (made before receivables were kept automatically)
+  const queryClient = useQueryClient();
+  const [unsynced, setUnsynced] = useState<number>(0);
+  const [syncing, setSyncing] = useState(false);
+  const loadUnsynced = () =>
+    AxiosWithToken.get("finance/accounts-receivable/sync-invoices/")
+      .then((r) => setUnsynced(Number(r.data?.data?.count || 0)))
+      .catch(() => setUnsynced(0));
+  useEffect(() => {
+    loadUnsynced();
+  }, []);
+  const syncInvoices = async () => {
+    setSyncing(true);
+    try {
+      const r = await AxiosWithToken.post("finance/accounts-receivable/sync-invoices/");
+      toast.success(r.data?.message || "Receivables created");
+      queryClient.invalidateQueries();
+      loadUnsynced();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "The receivables could not be created.");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const [activeTab, setActiveTab] = useState("overview");
   const [showPaymentForm, setShowPaymentForm] = useState(false);
@@ -327,6 +354,17 @@ export default function AccountsReceivablePage() {
 
   return (
     <div className="space-y-6">
+      {unsynced > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span>
+            {unsynced} issued invoice(s) have no receivable yet. Creating them records what each customer owes and
+            posts Dr Accounts Receivable / Cr Income.
+          </span>
+          <Button size="sm" onClick={syncInvoices} disabled={syncing}>
+            {syncing ? "Creating…" : "Create receivables"}
+          </Button>
+        </div>
+      )}
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>

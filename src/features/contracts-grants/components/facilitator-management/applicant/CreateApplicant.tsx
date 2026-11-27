@@ -57,7 +57,7 @@ export default function CreateFacilitatorApplicant() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold">Register New Facilitator</h1>
         <p className="text-gray-600">Add a new facilitator to the system</p>
@@ -67,7 +67,7 @@ export default function CreateFacilitatorApplicant() {
         <div className="p-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput
                   label="First Name"
                   name="first_name"
@@ -83,7 +83,7 @@ export default function CreateFacilitatorApplicant() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput
                   label="Email Address"
                   name="email"

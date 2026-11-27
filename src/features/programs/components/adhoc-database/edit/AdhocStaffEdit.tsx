@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
+import { adhocStaffBase } from "@/features/programs/utils/adhocStaffBase";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Card from "@/components/Card";
@@ -219,7 +220,7 @@ export default function AdhocStaffEdit() {
       // Note: The success toast is shown by the mutation's onSuccess handler
       // Wait a bit for cache invalidation to complete before redirecting
       setTimeout(() => {
-        router.push(`/dashboard/programs/adhoc-database`);
+        router.push(adhocStaffBase());
       }, 500);
     } catch (error) {
       console.error("Update error:", error);

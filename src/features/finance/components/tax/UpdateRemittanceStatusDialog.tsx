@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,15 +50,16 @@ const updateStatusSchema = z.object({
   chart_account_id: z.string().optional(),
 }).refine(
   (data) => {
-    // If status is PAID, all fields are required
+    // Marking PAID raises a draft payment voucher. Only the date is needed: the bank defaults to the
+    // project's account and the debit to the tax payable account.
     if (data.status === "PAID") {
-      return !!data.remittance_date && !!data.payment_reference && !!data.bank_account_id && !!data.chart_account_id;
+      return !!data.remittance_date;
     }
     return true;
   },
   {
-    message: "Remittance date, payment reference, bank account, and chart of account are required when marking as PAID",
-    path: ["payment_reference"],
+    message: "Enter the remittance date",
+    path: ["remittance_date"],
   }
 );
 
@@ -121,11 +124,13 @@ export default function UpdateRemittanceStatusDialog({
         chart_account_id: data.chart_account_id,
       };
 
-      await updateStatus(payload);
-
-      toast.success(`Remittance status updated to ${data.status}`, {
-        description: `Remittance ${remittance.remittance_number} has been updated successfully.`,
-      });
+      const res: any = await updateStatus(payload);
+      // the server's own message (e.g. which payment voucher was raised) is one level down
+      const message = res?.data?.message || res?.message;
+      toast.success(
+        data.status === "PAID" && message ? message : `Remittance status updated to ${data.status}`,
+        { description: `Remittance ${remittance.remittance_number}` },
+      );
 
       form.reset();
       onOpenChange(false);
@@ -201,7 +206,10 @@ export default function UpdateRemittanceStatusDialog({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Status *</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>New Status *</FormLabel>
+                    <InfoTip label="New Status" content={financeFormHelp.remittanceStatus} />
+                  </div>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
@@ -259,7 +267,7 @@ export default function UpdateRemittanceStatusDialog({
                   name="payment_reference"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Reference *</FormLabel>
+                      <FormLabel>Payment Reference</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="e.g., TRX123456, CHQ001"
@@ -279,7 +287,7 @@ export default function UpdateRemittanceStatusDialog({
                   name="bank_account_id"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Bank Account *</FormLabel>
+                      <FormLabel>Bank Account (blank = the project's account)</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}
@@ -290,7 +298,7 @@ export default function UpdateRemittanceStatusDialog({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {bankAccountsData?.data?.map((account: any) => (
+                          {(Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : ((bankAccountsData?.data as any)?.results || [])).map((account: any) => (
                             <SelectItem key={account.id} value={account.id}>
                               {account.account_name} - {account.account_number}
                             </SelectItem>
@@ -310,7 +318,7 @@ export default function UpdateRemittanceStatusDialog({
                   name="chart_account_id"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Chart of Account *</FormLabel>
+                      <FormLabel>Debit Account (blank = the tax payable account)</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}

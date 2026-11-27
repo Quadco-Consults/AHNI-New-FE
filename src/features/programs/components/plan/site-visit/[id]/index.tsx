@@ -34,6 +34,7 @@ import {
 import { useGetSingleSiteVisit, useGenerateEAsFromSiteVisit } from "@/features/programs/controllers/siteVisitController";
 
 import SiteVisitApprovalStatus from "../SiteVisitApprovalStatus";
+import AssignTravelApproversCard from "../AssignTravelApproversCard";
 import { toast } from "sonner";
 
 const SiteVisitDetail = () => {
@@ -42,7 +43,9 @@ const SiteVisitDetail = () => {
   const id = params?.id as string;
 
   // Fetch travel request data
-  const { data: siteVisitResponse, isFetching, error } = useGetSingleSiteVisit(id, !!id);
+  const { data: siteVisitResponse, isLoading, error } = useGetSingleSiteVisit(id, !!id);
+  // keep the open tab across refreshes (approving or assigning approvers refetches the visit)
+  const [activeTab, setActiveTab] = useState("overview");
   const siteVisit = siteVisitResponse?.data;
 
   // EA Generation
@@ -88,6 +91,7 @@ const SiteVisitDetail = () => {
       [SiteVisitStatus.AUTHORIZED]: "bg-indigo-100 text-indigo-800",
       [SiteVisitStatus.APPROVED]: "bg-green-100 text-green-800",
       [SiteVisitStatus.REJECTED]: "bg-red-100 text-red-800",
+      [SiteVisitStatus.CANCELLED]: "bg-red-100 text-red-800",
       [SiteVisitStatus.EA_CREATED]: "bg-emerald-100 text-emerald-800",
     };
 
@@ -119,7 +123,8 @@ const SiteVisitDetail = () => {
     console.log("Download travel request report");
   };
 
-  if (isFetching) {
+  // spinner only on the first load: a background refetch used to unmount the tabs and jump to Overview
+  if (isLoading) {
     return (
       <div className="p-6">
         <div className="flex justify-center items-center py-8">
@@ -197,7 +202,7 @@ const SiteVisitDetail = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="details">Details</TabsTrigger>
@@ -440,6 +445,7 @@ const SiteVisitDetail = () => {
 
           {/* Approvals Tab */}
           <TabsContent value="approvals" className="space-y-6">
+            <AssignTravelApproversCard siteVisit={siteVisit} />
             <SiteVisitApprovalStatus siteVisit={siteVisit} />
           </TabsContent>
 

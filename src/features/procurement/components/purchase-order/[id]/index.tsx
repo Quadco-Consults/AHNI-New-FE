@@ -138,7 +138,7 @@ const Order = () => {
   }, [data]);
 
   return (
-    <section className='min-h-screen bg-gray-50 p-4 max-w-7xl mx-auto print:p-0 print:max-w-full print:min-h-0 print:bg-white'>
+    <section className='min-h-screen bg-gray-50 p-4 print:p-0 print:max-w-full print:min-h-0 print:bg-white'>
       {/* Back Button and Download Button - Hidden on Print */}
       <div className='mb-4 flex items-center justify-between print:hidden'>
         <Link href='/dashboard/procurement/purchase-order'>

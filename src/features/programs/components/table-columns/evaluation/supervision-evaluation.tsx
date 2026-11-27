@@ -187,12 +187,19 @@ export const createSupervisionEvaluationColumns = ({
               className: "border-green-200 text-green-700 bg-green-50",
               icon: CheckCircle
             };
-          case SupervisionEvaluationStatus.CANCELLED:
+          case SupervisionEvaluationStatus.REVIEWED:
             return {
-              label: "Cancelled",
-              variant: "destructive" as const,
-              className: "border-red-200 text-red-700 bg-red-50",
-              icon: Trash2
+              label: "Reviewed",
+              variant: "secondary" as const,
+              className: "border-purple-200 text-purple-700 bg-purple-50",
+              icon: CheckCircle
+            };
+          case SupervisionEvaluationStatus.APPROVED:
+            return {
+              label: "Approved",
+              variant: "default" as const,
+              className: "border-green-200 text-green-700 bg-green-50",
+              icon: CheckCircle
             };
           default:
             return {

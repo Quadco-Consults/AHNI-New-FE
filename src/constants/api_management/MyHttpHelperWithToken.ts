@@ -266,6 +266,7 @@ AxiosWithToken.interceptors.response.use(
         '/consultant-jobs',
         '/facilitator-jobs',
         '/adhoc-jobs',
+        '/portal-setup',
         '/about',
         '/contact',
         '/focus-areas'

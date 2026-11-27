@@ -61,16 +61,12 @@ export const useSubmitTest = (token: string) => {
   });
 };
 
-// Save progress (auto-save answers without submitting)
-export const useSaveTestProgress = (token: string) => {
+// Save answers on the server while the candidate works (silent; the page shows the save state)
+export const useSaveTestAnswers = (token: string) => {
   return useMutation({
-    mutationFn: async (data: Partial<SubmitTestAnswersForm>) => {
-      const response = await Axios.post(`${BASE_URL}/${token}/save-progress/`, data);
+    mutationFn: async (answers: Record<string, string>) => {
+      const response = await Axios.post(`${BASE_URL}/${token}/save/`, { answers });
       return response.data;
-    },
-    onError: (error: any) => {
-      console.error("Failed to save progress:", error);
-      // Don't show toast for auto-save failures to avoid annoying users
     },
   });
 };

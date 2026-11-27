@@ -205,7 +205,7 @@ export default function AdhocContractAcceptance() {
 
                                         {/* View Details Button */}
                                         <button
-                                            onClick={() => router.push(`/dashboard/programs/adhoc/adhoc-acceptance/details/${advertisement.id}`)}
+                                            onClick={() => router.push(`/dashboard/hr/adhoc/acceptance/details/${advertisement.id}`)}
                                             className="w-full bg-yellow-darker hover:bg-[#C78F03] text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
                                         >
                                             <Eye className="h-4 w-4" />

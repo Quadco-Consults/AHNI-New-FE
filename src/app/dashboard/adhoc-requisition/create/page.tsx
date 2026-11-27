@@ -26,6 +26,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { InfoTip } from "@/components/ui/info-tip";
+import { generalFormHelp } from "@/content/fieldHelp/general";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { useCreateAdhocRequisition } from "@/controllers/adhocRequisitionController";
 import { AdhocRequisitionSchema, TAdhocRequisitionFormData } from "@/types/adhoc-requisition";
@@ -34,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { useGetPositionPaginate, useGetAllPositionsUnrestricted } from "@/features/modules/controllers/config/positionController";
 import { useGetDepartmentPaginate, useGetAllDepartmentsUnrestricted } from "@/features/modules/controllers/config/departmentController";
 import { useGetLocationList } from "@/features/modules/controllers/config/locationController";
+import { useLocationClusters } from "@/features/programs/hooks/useLocationClusters";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 import { useGetAllFCONumbersQuery } from "@/features/modules/controllers/finance/fcoNumberController";
@@ -53,6 +56,7 @@ export default function CreateAdhocRequisitionPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const { mutate: createRequisition, isPending } = useCreateAdhocRequisition();
+  // Clusters of the chosen state office (e.g. Anambra: Aguata, Nnewi, Omambala, Onitsha)
 
   // Fetch real data for dropdowns - try unrestricted APIs first
   const { data: positionsData, isLoading: positionsLoading, error: positionsError } = useGetAllPositionsUnrestricted({ page: 1, size: 1000, search: "" });
@@ -191,7 +195,7 @@ export default function CreateAdhocRequisitionPage() {
     const results = (fcoData as any)?.data?.data?.results || (fcoData as any)?.data?.results || [];
     return results.map((f: any) => ({
       id: f.id,
-      name: f.name || f.fco_number,
+      name: f.display || f.name || f.fco_number,
       code: f.code || f.fco_number
     }));
   }, [fcoData]);
@@ -256,6 +260,8 @@ export default function CreateAdhocRequisitionPage() {
       key_responsibilities: "",
       reporting_to: "",
       location: "",
+      cluster_ref: "",
+      lga: "",
       work_arrangement: "ON_SITE",
 
       // Justification & Approval
@@ -269,8 +275,12 @@ export default function CreateAdhocRequisitionPage() {
     },
   });
 
+  const chosenLocation = form.watch("location");
+  const { data: clusterOptions = [] } = useLocationClusters(chosenLocation);
+
   const onSubmit = useCallback((data: TAdhocRequisitionFormData) => {
-    createRequisition(data, {
+    const payload: any = { ...data, cluster_ref: data.cluster_ref || null, lga: data.lga?.trim() || null };
+    createRequisition(payload, {
       onSuccess: () => {
         router.push(ProgramRoutes.ADHOC_REQUISITION);
       },
@@ -310,7 +320,7 @@ export default function CreateAdhocRequisitionPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -374,7 +384,7 @@ export default function CreateAdhocRequisitionPage() {
             {currentStep === 1 && (
               <Card className="p-6">
                 <h2 className="text-xl font-semibold mb-6">Basic Information</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <FormField
                     control={form.control}
                     name="position_title"
@@ -490,7 +500,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="number_of_positions"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Number of Positions *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Number of Positions *</FormLabel>
+                          <InfoTip label="Number of Positions" content={generalFormHelp.numberOfPositions} />
+                        </div>
                         <FormControl>
                           <Input type="number" min="1" placeholder="1" {...field} />
                         </FormControl>
@@ -504,7 +517,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="priority"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Priority Level *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Priority Level *</FormLabel>
+                          <InfoTip label="Priority Level" content={generalFormHelp.requisitionPriority} />
+                        </div>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -530,7 +546,7 @@ export default function CreateAdhocRequisitionPage() {
             {currentStep === 2 && (
               <Card className="p-6">
                 <h2 className="text-xl font-semibold mb-6">Duration & Budget</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <FormField
                     control={form.control}
                     name="start_date"
@@ -564,7 +580,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="proposed_salary"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Proposed Salary (Monthly) *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Proposed Salary (Monthly) *</FormLabel>
+                          <InfoTip label="Proposed Salary (Monthly)" content={generalFormHelp.proposedMonthlySalary} />
+                        </div>
                         <FormControl>
                           <Input type="number" placeholder="500000" {...field} />
                         </FormControl>
@@ -656,7 +675,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="fco"
                     render={({ field }) => (
                       <FormItem className="flex flex-col">
-                        <FormLabel>FCO (Funding/Cost Object) *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>FCO (Funding/Cost Object) *</FormLabel>
+                          <InfoTip label="FCO" content={generalFormHelp.fco} />
+                        </div>
                         <Popover>
                           <PopoverTrigger asChild>
                             <FormControl>
@@ -714,7 +736,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="budget_line"
                     render={({ field }) => (
                       <FormItem className="flex flex-col">
-                        <FormLabel>Budget Line *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Budget Line *</FormLabel>
+                          <InfoTip label="Budget Line" content={generalFormHelp.budgetLine} />
+                        </div>
                         <Popover>
                           <PopoverTrigger asChild>
                             <FormControl>
@@ -779,7 +804,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="total_budget"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Total Budget (Optional)</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Total Budget (Optional)</FormLabel>
+                          <InfoTip label="Total Budget" content={generalFormHelp.totalBudget} />
+                        </div>
                         <FormControl>
                           <Input type="number" placeholder="Calculated automatically" {...field} />
                         </FormControl>
@@ -832,7 +860,7 @@ export default function CreateAdhocRequisitionPage() {
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <FormField
                       control={form.control}
                       name="experience_years"
@@ -917,7 +945,7 @@ export default function CreateAdhocRequisitionPage() {
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <FormField
                       control={form.control}
                       name="reporting_to"
@@ -1011,6 +1039,7 @@ export default function CreateAdhocRequisitionPage() {
                                       value={loc.name}
                                       onSelect={() => {
                                         form.setValue("location", loc.id);
+                                        form.setValue("cluster_ref", "");
                                       }}
                                     >
                                       <Check
@@ -1026,6 +1055,46 @@ export default function CreateAdhocRequisitionPage() {
                               </Command>
                             </PopoverContent>
                           </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {clusterOptions.length > 0 && (
+                      <FormField
+                        control={form.control}
+                        name="cluster_ref"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Cluster</FormLabel>
+                            <Select onValueChange={(v) => field.onChange(v === "none" ? "" : v)} value={field.value || "none"}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select cluster" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="none">Whole state office (no cluster)</SelectItem>
+                                {clusterOptions.map((c) => (
+                                  <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+
+                    <FormField
+                      control={form.control}
+                      name="lga"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>LGA</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Nnewi North (optional)" {...field} value={field.value ?? ""} />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -1068,7 +1137,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="business_justification"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Business Justification *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Business Justification *</FormLabel>
+                          <InfoTip label="Business Justification" content={generalFormHelp.businessJustification} />
+                        </div>
                         <FormControl>
                           <Textarea
                             placeholder="Explain why this position is needed and the expected impact..."
@@ -1086,7 +1158,10 @@ export default function CreateAdhocRequisitionPage() {
                     name="urgency_reason"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Urgency Reason (Optional)</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Urgency Reason (Optional)</FormLabel>
+                          <InfoTip label="Urgency Reason" content={generalFormHelp.urgencyReason} />
+                        </div>
                         <FormControl>
                           <Textarea
                             placeholder="If urgent, explain why immediate action is needed..."
@@ -1125,7 +1200,10 @@ export default function CreateAdhocRequisitionPage() {
                         name="reviewer_id"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Reviewer *</FormLabel>
+                            <div className="flex items-center gap-1">
+                              <FormLabel info={false}>Reviewer *</FormLabel>
+                              <InfoTip label="Reviewer" content={generalFormHelp.reviewer} />
+                            </div>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>
@@ -1186,7 +1264,10 @@ export default function CreateAdhocRequisitionPage() {
                         name="authorizer_id"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Authorizer *</FormLabel>
+                            <div className="flex items-center gap-1">
+                              <FormLabel info={false}>Authorizer *</FormLabel>
+                              <InfoTip label="Authorizer" content={generalFormHelp.authorizer} />
+                            </div>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>
@@ -1247,7 +1328,10 @@ export default function CreateAdhocRequisitionPage() {
                         name="approver_id"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Final Approver *</FormLabel>
+                            <div className="flex items-center gap-1">
+                              <FormLabel info={false}>Final Approver *</FormLabel>
+                              <InfoTip label="Final Approver" content={generalFormHelp.finalApprover} />
+                            </div>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>

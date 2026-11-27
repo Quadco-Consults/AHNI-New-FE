@@ -47,6 +47,8 @@ import { Button } from "@/components/ui/button";
 import { openDialog } from "@/store/ui";
 import { DialogType } from "@/constants/dialogs";
 import { toast } from "sonner";
+import { FieldLabel } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 interface EditPurchaseRequestFormProps {
   purchaseRequestData?: any;
@@ -165,7 +167,7 @@ const EditPurchaseRequestForm = ({
     const rawResults = (fco as any)?.data?.results || [];
     return rawResults.map((item: any) => ({
       id: item.id,
-      name: item.name || item.number || item.code || 'Unnamed FCO'
+      name: item.display || item.name || item.number || item.code || 'Unnamed FCO'
     }));
   }, [fco]);
 
@@ -321,23 +323,23 @@ const EditPurchaseRequestForm = ({
 
     if (activityMemoData || purchaseRequestData) {
       // Extract user IDs from detail objects
-      // For Through: Use Activity Memo through_details OR fallback to Purchase Request reviewed_by
+      // For Through (Authorisers): Use Activity Memo through_details OR fallback to Purchase Request authorised_by
       let throughIds = activityMemoData?.through_details?.map((user: any) => user.user_id || user.id) || [];
-      if (throughIds.length === 0 && purchaseRequestData?.reviewed_by) {
-        // If no through users in Activity Memo, use Purchase Request reviewed_by
-        const reviewedBy = purchaseRequestData.reviewed_by_detail?.user_id || purchaseRequestData.reviewed_by;
-        if (reviewedBy) throughIds = [reviewedBy];
-      }
-
-      // For Copy/CC: Use Activity Memo copy_details OR fallback to Purchase Request authorized_by
-      let copyIds = activityMemoData?.copy_details?.map((user: any) => user.user_id || user.id) || [];
-      if (copyIds.length === 0 && (purchaseRequestData?.authorized_by || purchaseRequestData?.authorised_by)) {
-        // If no copy users in Activity Memo, use Purchase Request authorized_by (check both spellings)
+      if (throughIds.length === 0 && (purchaseRequestData?.authorized_by || purchaseRequestData?.authorised_by)) {
+        // If no through users in Activity Memo, use Purchase Request authorised_by (check both spellings)
         const authorizedBy = purchaseRequestData.authorized_by_detail?.user_id ||
                             purchaseRequestData.authorised_by_detail?.user_id ||
                             purchaseRequestData.authorized_by ||
                             purchaseRequestData.authorised_by;
-        if (authorizedBy) copyIds = [authorizedBy];
+        if (authorizedBy) throughIds = [authorizedBy];
+      }
+
+      // For Copy/CC (Reviewers): Use Activity Memo copy_details OR fallback to Purchase Request reviewed_by
+      let copyIds = activityMemoData?.copy_details?.map((user: any) => user.user_id || user.id) || [];
+      if (copyIds.length === 0 && purchaseRequestData?.reviewed_by) {
+        // If no copy users in Activity Memo, use Purchase Request reviewed_by
+        const reviewedBy = purchaseRequestData.reviewed_by_detail?.user_id || purchaseRequestData.reviewed_by;
+        if (reviewedBy) copyIds = [reviewedBy];
       }
 
       // Try multiple possible locations for approved_by
@@ -362,8 +364,8 @@ const EditPurchaseRequestForm = ({
       }
 
       console.log("🔍 EXTRACTED USER IDs:");
-      console.log("  through (reviewers):", throughIds);
-      console.log("  copy (authorizers):", copyIds);
+      console.log("  through (authorisers):", throughIds);
+      console.log("  copy (reviewers):", copyIds);
       console.log("  approved_by (raw):", activityMemoData?.approved_by_details);
       console.log("  approved_by (extracted):", approvedById);
       console.log("  created_by (raw):", activityMemoData?.created_by_details);
@@ -383,10 +385,10 @@ const EditPurchaseRequestForm = ({
         funding_source: activityMemoData?.funding_source || [],
         module: activityMemoData?.modules || [],
         comment: activityMemoData?.comment || "",
-        copy: copyIds,  // CC = Authorizers
+        copy: copyIds,  // CC = Reviewers
         approved_by: approvedById,  // To = Final Approver
         created_by: createdById,
-        through: throughIds,  // Through = Reviewers
+        through: throughIds,  // Through = Authorisers
         expenses: expensesToUse,
       });
 
@@ -404,12 +406,12 @@ const EditPurchaseRequestForm = ({
     console.log("Form data received:", data);
     console.log("  📋 Modules from form:", data.module);
     console.log("  👤 Approved By (To) from form:", data.approved_by);
-    console.log("  👥 Through (Reviewers) from form:", data.through);
-    console.log("  📧 Copy/CC (Authorizers) from form:", data.copy);
+    console.log("  👥 Through (Authorisers) from form:", data.through);
+    console.log("  📧 Copy/CC (Reviewers) from form:", data.copy);
     console.log("  💰 Expenses count:", data.expenses?.length);
     console.log("\n🔄 MAPPING STRATEGY:");
-    console.log("  Activity Memo: through (array) + copy (array) → reviewed_by (array) + authorised_by (array)");
-    console.log("  Purchase Request: through[0] → reviewed_by (single), copy[0] → authorized_by (single)");
+    console.log("  Activity Memo: copy (array) → reviewed_by (array), through (array) → authorised_by (array)");
+    console.log("  Purchase Request: copy[0] → reviewed_by (single), through[0] → authorized_by (single)");
 
     setIsSubmitting(true);
 
@@ -437,8 +439,8 @@ const EditPurchaseRequestForm = ({
           modules: data.module, // Send as 'modules' (plural)
           through: data.through,  // Activity Memo routing (array)
           copy: data.copy,        // Activity Memo CC (array)
-          reviewed_by: data.through,    // Also send as reviewed_by for backend sync
-          authorised_by: data.copy,     // Also send as authorised_by for backend sync (British spelling)
+          reviewed_by: data.copy,       // CC = Reviewers (backend: copy -> reviewed_by)
+          authorised_by: data.through,  // Through = Authorisers (backend: through -> authorised_by)
           expenses: data.expenses,
         };
 
@@ -477,10 +479,10 @@ const EditPurchaseRequestForm = ({
             frequency: expense.frequency || 1,
           })),
           // Map Activity Memo fields to Purchase Request approval workflow
-          // Through → Reviewed By (first person in through array)
-          reviewed_by: data.through?.[0] || undefined,
-          // Copy/CC → Authorized By (first person in copy array) - using American spelling
-          authorized_by: data.copy?.[0] || undefined,
+          // Copy/CC → Reviewed By (first person in copy array)
+          reviewed_by: data.copy?.[0] || undefined,
+          // Through → Authorised By (first person in through array) - using American spelling
+          authorized_by: data.through?.[0] || undefined,
           // Approved By (To) → Approved By
           approved_by: data.approved_by,
           // Creator → Requested By
@@ -614,7 +616,7 @@ const EditPurchaseRequestForm = ({
         >
           <div className='grid grid-cols-2 gap-5'>
             <div>
-              <Label className='font-semibold'>Through (Reviewer)</Label>
+              <Label className='font-semibold'>Through (Authoriser)</Label>
               <FormField
                 control={form.control}
                 name='through'
@@ -626,7 +628,7 @@ const EditPurchaseRequestForm = ({
                         options={usersOptions || []}
                         defaultValue={field.value}
                         onValueChange={field.onChange}
-                        placeholder='Select reviewer(s)'
+                        placeholder='Select authoriser(s)'
                         variant='inverted'
                       />
                     </FormControl>
@@ -643,7 +645,7 @@ const EditPurchaseRequestForm = ({
               </small>
             </div>
             <div>
-              <Label className='font-semibold'>CC (Authorizer)</Label>
+              <Label className='font-semibold'>CC (Reviewer)</Label>
               <FormField
                 control={form.control}
                 name='copy'
@@ -655,7 +657,7 @@ const EditPurchaseRequestForm = ({
                         options={usersOptions || []}
                         defaultValue={field.value}
                         onValueChange={field.onChange}
-                        placeholder='Select authorizer(s)'
+                        placeholder='Select reviewer(s)'
                         variant='inverted'
                       />
                     </FormControl>
@@ -680,6 +682,7 @@ const EditPurchaseRequestForm = ({
                   key={`approved_by-${watch("approved_by")}`}
                   label='Approved By (To)'
                   name='approved_by'
+                  info={procurementFormHelp.memoApprover}
                   required
                   options={usersOptionsFn}
                 />
@@ -726,7 +729,7 @@ const EditPurchaseRequestForm = ({
               placeholder='01/01/2024'
             />
             <div>
-              <Label className='font-semibold'>FCO</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.fco}>FCO</FieldLabel>
               {fcoLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading FCO numbers...</div>
               ) : (
@@ -759,7 +762,7 @@ const EditPurchaseRequestForm = ({
 
           <div className='grid gap-5'>
             <div>
-              <Label className='font-semibold'>Intervention Areas</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.interventionArea}>Intervention Areas</FieldLabel>
               {interventionsLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading intervention areas...</div>
               ) : (
@@ -792,7 +795,7 @@ const EditPurchaseRequestForm = ({
 
           <div className='grid gap-5'>
             <div>
-              <Label className='font-semibold'>Budget Line</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.budgetLine}>Budget Line</FieldLabel>
               {budgetLinesLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading budget lines...</div>
               ) : (
@@ -822,7 +825,7 @@ const EditPurchaseRequestForm = ({
               )}
             </div>
             <div>
-              <Label className='font-semibold'>Module</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.module}>Module</FieldLabel>
               {modulesLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading modules...</div>
               ) : (
@@ -855,7 +858,7 @@ const EditPurchaseRequestForm = ({
 
           <div className='grid grid-cols-2 gap-5'>
             <div>
-              <Label className='font-semibold'>Cost Categories</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.costCategory}>Cost Categories</FieldLabel>
               {costCategoriesLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading cost categories...</div>
               ) : (
@@ -885,7 +888,7 @@ const EditPurchaseRequestForm = ({
               )}
             </div>
             <div>
-              <Label className='font-semibold'>Cost Grouping</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.costGrouping}>Cost Grouping</FieldLabel>
               {costGroupingsLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading cost groupings...</div>
               ) : (
@@ -918,7 +921,7 @@ const EditPurchaseRequestForm = ({
 
           <div className='grid grid-cols-2 gap-5'>
             <div>
-              <Label className='font-semibold'>Cost Input</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.costInput}>Cost Input</FieldLabel>
               {costInputLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading cost inputs...</div>
               ) : (
@@ -948,7 +951,7 @@ const EditPurchaseRequestForm = ({
               )}
             </div>
             <div>
-              <Label className='font-semibold'>Funding Sources</Label>
+              <FieldLabel className='font-semibold' info={procurementFormHelp.fundingSource}>Funding Sources</FieldLabel>
               {fundingSourceLoading ? (
                 <div className="p-4 text-center text-gray-500">Loading funding sources...</div>
               ) : (

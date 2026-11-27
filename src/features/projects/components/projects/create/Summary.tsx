@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { projectsFormHelp } from "@/content/fieldHelp/projects";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { SubmitHandler, useForm } from "react-hook-form";
 import Link from "next/link";
@@ -7,7 +9,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ProjectLayout from "./ProjectLayout";
 import { Button } from "@/components/ui/button";
 import FormButton from "@/components/FormButton";
-import { Label } from "@/components/ui/label";
 import { openDialog } from "@/store/ui";
 import { DialogType, mediumDailogScreen } from "@/constants/dialogs";
 import { FormField, FormItem, Form, FormControl } from "@/components/ui/form";
@@ -27,7 +28,6 @@ import {
   removeObjective,
 } from "@/store/formData/project-objective";
 import { addPartner, clearPartners } from "@/store/formData/project-values";
-import use from "@/hooks/use";
 import {
   useAddProject,
   useGetSingleProject,
@@ -537,6 +537,7 @@ export default function ProjectSummaryPage() {
                 <FormTextArea
                   name='narrative'
                   label='Narrative'
+                  info={projectsFormHelp.projectNarrative}
                   placeholder='Enter Narrative'
                   required
                 />
@@ -577,7 +578,7 @@ export default function ProjectSummaryPage() {
                   />
 
                   <div>
-                    <Label className='font-semibold'>Project Managers</Label>
+                    <FieldLabel className='font-semibold' info={projectsFormHelp.projectManagers}>Project Managers</FieldLabel>
 
                     <FormField
                       control={form.control}
@@ -607,7 +608,7 @@ export default function ProjectSummaryPage() {
                 </div>
 
                 <div>
-                  <Label className='font-semibold'>Funding Sources</Label>
+                  <FieldLabel className='font-semibold' info={projectsFormHelp.fundingSources}>Funding Sources</FieldLabel>
                   <FormField
                     control={form.control}
                     name='funding_sources'
@@ -676,9 +677,9 @@ export default function ProjectSummaryPage() {
                 <hr />
 
                 <div className=' mt-10 space-y-3'>
-                  <Label className='font-semibold text-red-600'>
+                  <FieldLabel className='font-semibold text-red-600' infoLabel='Objectives' info={projectsFormHelp.objectives}>
                     Objectives
-                  </Label>
+                  </FieldLabel>
                   <div className='flex flex-wrap gap-3'>
                     {objectives.objectives.map((objective, index) => (
                       <div
@@ -754,7 +755,7 @@ export default function ProjectSummaryPage() {
                 />
 
                 <div className='space-y-1'>
-                  <Label className='font-semibold'>Target population</Label>
+                  <FieldLabel className='font-semibold' info={projectsFormHelp.targetPopulation}>Target population</FieldLabel>
                   <FormField
                     control={form.control}
                     name='beneficiaries'

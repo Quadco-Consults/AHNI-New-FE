@@ -1,7 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { TActivity } from "@/features/programs/types/work-plan";
-import { Button } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 

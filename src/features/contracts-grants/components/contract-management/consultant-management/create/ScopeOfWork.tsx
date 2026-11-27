@@ -35,6 +35,7 @@ import { useCreateFacilitator } from "@/features/contracts-grants/controllers/fa
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useGetSingleAdhocRequisition } from "@/controllers/adhocRequisitionController";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 export default function ScopeOfWork() {
   const pathname = usePathname();
 
@@ -285,6 +286,7 @@ export default function ScopeOfWork() {
             <FormTextArea
               label='Objectives'
               name='objectives'
+              info={contractsGrantsFormHelp.scopeObjectives}
               placeholder='Enter Objectives'
               required
             />

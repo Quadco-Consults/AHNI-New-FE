@@ -15,6 +15,8 @@ interface ApiResponse<TData = unknown> {
 }
 
 const BASE_URL = "/programs/adhoc/interviews/";
+// BE: adhoc_requisitions/urls.py "interview-scores" (AdhocInterviewScoreViewSet; GET/POST only)
+const SCORES_URL = "/programs/adhoc/interview-scores/";
 
 // ===== MULTI-SCORER ADHOC INTERVIEW HOOKS =====
 
@@ -25,7 +27,7 @@ export const useSubmitAdhocInterviewScore = (interviewId: string) => {
     Error,
     Partial<AdhocInterviewScore>
   >({
-    endpoint: `${BASE_URL}${interviewId}/scores/`,
+    endpoint: SCORES_URL,
     queryKey: ["adhoc-interviews", "adhoc-interview-scores"],
     isAuth: true,
     method: "POST",
@@ -35,7 +37,8 @@ export const useSubmitAdhocInterviewScore = (interviewId: string) => {
     try {
       console.log("Submitting adhoc interview score for interview:", interviewId);
       console.log("Score data:", scoreData);
-      const result = await callApi(scoreData);
+      // BE AdhocInterviewScoreSubmitSerializer expects `interview` in the body
+      const result = await callApi({ ...scoreData, interview: interviewId } as Partial<AdhocInterviewScore>);
       console.log("Score submission response:", result);
       return result;
     } catch (error) {
@@ -53,7 +56,9 @@ export const useGetAdhocInterviewScores = (interviewId: string, enabled: boolean
     queryKey: ["adhoc-interview-scores", interviewId],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}${interviewId}/scores/`);
+        const response = await AxiosWithToken.get(SCORES_URL, {
+          params: { interview_id: interviewId },
+        });
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -90,7 +95,7 @@ export const useGetMyAdhocInterviewScore = (interviewId: string, enabled: boolea
     queryKey: ["my-adhoc-interview-score", interviewId],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}${interviewId}/my-score/`);
+        const response = await AxiosWithToken.get(`${SCORES_URL}my-score/${interviewId}/`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -113,7 +118,8 @@ export const useUpdateAdhocInterviewScore = (interviewId: string, scoreId: strin
     Error,
     Partial<AdhocInterviewScore>
   >({
-    endpoint: `${BASE_URL}${interviewId}/scores/${scoreId}/`,
+    // NOTE: BE interview-scores allows only GET/POST (no PATCH) — needs backend support
+    endpoint: `${SCORES_URL}${scoreId}/`,
     queryKey: ["adhoc-interviews", "adhoc-interview-scores"],
     isAuth: true,
     method: "PATCH",
@@ -160,7 +166,7 @@ export const useGetAdhocInterviewSummary = (interviewId: string, enabled: boolea
     queryKey: ["adhoc-interview-summary", interviewId],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}${interviewId}/summary/`);
+        const response = await AxiosWithToken.get(`${SCORES_URL}summary/${interviewId}/`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;

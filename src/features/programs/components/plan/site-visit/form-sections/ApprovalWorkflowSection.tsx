@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { InfoTip } from "@/components/ui/info-tip";
 import React, { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -229,6 +231,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
               <span className="text-xs font-medium text-blue-600">1</span>
             </div>
             Reviewer (Optional)
+            <InfoTip label="Reviewer" content={programsFormHelp.visitReviewer} />
           </label>
           <FormSelect
             name="reviewer"
@@ -254,6 +257,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
               <span className="text-xs font-medium text-orange-600">2</span>
             </div>
             Authorizer (Optional)
+            <InfoTip label="Authorizer" content={programsFormHelp.visitAuthorizer} />
           </label>
           <FormSelect
             name="authorizer"
@@ -279,6 +283,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
               <CheckCircleIcon className="h-4 w-4 text-green-600" />
             </div>
             Final Approver (Optional)
+            <InfoTip label="Final Approver" content={programsFormHelp.visitApprover} />
           </label>
           <FormSelect
             name="approver"

@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 
 import { useParams, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -57,12 +58,12 @@ export default function RFPDocumentCompliancePage() {
 
   const handleSubmitCompliance = () => {
     if (!overallStatus) {
-      alert("Please mark the overall compliance status");
+      toast.error("Please mark the overall compliance status");
       return;
     }
     // TODO: API call to submit compliance status
     console.log("Compliance Status:", { submissionId, rfpId, overallStatus, comments, documents });
-    alert(`Compliance marked as: ${overallStatus}`);
+    toast.success(`Compliance marked as: ${overallStatus}`);
   };
 
   return (

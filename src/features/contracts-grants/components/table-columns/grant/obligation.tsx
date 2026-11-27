@@ -63,16 +63,13 @@ const TableMenu = ({ id, ...rest }: IExpenditurePaginatedData) => {
 
   const { id: grantId } = useParams();
 
-  const { deleteObligation, isLoading } = useDeleteObligation();
+  const { deleteObligation, isLoading } = useDeleteObligation(String(grantId ?? ""), id);
 
   const dispatch = useAppDispatch();
 
   const handleDelete = async () => {
     try {
-      await deleteObligation({
-        grantId: grantId ?? "",
-        obligationId: id,
-      })();
+      await deleteObligation();
       toast.success("Obligation Deleted");
     } catch (error: any) {
       toast.error(error.data.message ?? "Something went wrong");

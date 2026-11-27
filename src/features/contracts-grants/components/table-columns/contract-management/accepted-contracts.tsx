@@ -148,7 +148,7 @@ const TableMenu = ({ id }: IAdhocApplicant) => {
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-fit">
-                    <Link href={`/dashboard/programs/adhoc/adhoc-acceptance/applicant/${id}`}>
+                    <Link href={`/dashboard/hr/adhoc/acceptance/applicant/${id}`}>
                         <Button
                             className="w-full flex items-center justify-start gap-2"
                             variant="ghost"

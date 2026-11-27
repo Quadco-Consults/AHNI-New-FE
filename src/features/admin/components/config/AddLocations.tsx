@@ -22,6 +22,8 @@ import {
   useUpdateLocationMutation,
 } from "@/features/modules/controllers/config/locationController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddLocations = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
 
@@ -88,7 +90,7 @@ const AddLocations = () => {
 
           <FormInput
             label='Code'
-            name='code'
+            name='code' info={adminFormHelp.locationCode}
             required
             placeholder='Enter Location Code (e.g., HQ, ASO, PHO-1)'
             maxLength={10}

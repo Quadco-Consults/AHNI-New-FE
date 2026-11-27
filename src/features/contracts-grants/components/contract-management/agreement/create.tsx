@@ -30,6 +30,7 @@ import { useGetAllCategories } from "@/features/modules/controllers/config/categ
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { useGetAllConsultancyApplicants } from "@/features/contracts-grants/controllers/consultancyApplicantsController";
 
+import { contractsGrantsFormHelp } from '@/content/fieldHelp/contractsGrants';
 const agreementTypeOptions = [
     { label: "Consultant", value: "CONSULTANT", category: "Staff Contracts" },
     { label: "Facilitator", value: "FACILITATOR", category: "Staff Contracts" },
@@ -875,6 +876,7 @@ export default function CreateAgreement() {
                                         <FormSelect
                                             label="1️⃣ Job Category"
                                             name="service_type"
+                                            info={contractsGrantsFormHelp.agreementJobCategory}
                                             placeholder={
                                                 isLoadingJobCategories
                                                     ? "Loading job categories..."
@@ -902,6 +904,7 @@ export default function CreateAgreement() {
                                         <FormSelect
                                             label="2️⃣ Service Category"
                                             name="service"
+                                            info={contractsGrantsFormHelp.agreementServiceCategory}
                                             placeholder={
                                                 isLoadingCategories
                                                     ? "Loading..."
@@ -953,6 +956,7 @@ export default function CreateAgreement() {
                                         <FormSelect
                                             label={subcategoryOptions.length > 0 ? "4️⃣ Agreement Type" : "3️⃣ Agreement Type"}
                                             name="type"
+                                            info={contractsGrantsFormHelp.agreementType}
                                             placeholder={
                                                 selectedService
                                                     ? filteredAgreementTypeOptions.length > 0
@@ -1052,6 +1056,7 @@ export default function CreateAgreement() {
                                         type="date"
                                         label="Start Date"
                                         name="start_date"
+                                        info={contractsGrantsFormHelp.agreementStartDate}
                                         required
                                     />
 
@@ -1059,6 +1064,7 @@ export default function CreateAgreement() {
                                         type="date"
                                         label="End Date"
                                         name="end_date"
+                                        info={contractsGrantsFormHelp.agreementEndDate}
                                         required
                                     />
 
@@ -1316,7 +1322,7 @@ export default function CreateAgreement() {
                                         onClick={() => {
                                             const currentValues = form.getValues();
                                             console.log('🔍 Current Form Values (Debug):', currentValues);
-                                            alert('Check console for current form values');
+                                            toast.info("Current form values logged to the console");
                                         }}
                                     >
                                         Debug Form Values

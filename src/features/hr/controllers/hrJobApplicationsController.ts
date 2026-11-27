@@ -336,6 +336,42 @@ export const useUpdateJobApplicationToInterviewed = (id: string) => {
 
 // ===== BULK OPERATIONS =====
 
+/** Toast for bulk results: "3 updated", plus the first failure reason if any. */
+const toastBulkResult = (data: any, verb: string) => {
+  const r = data?.data ?? data ?? {};
+  const ok = r.updated_count ?? 0;
+  const failed: Array<{ applicant?: string; error?: string }> = r.failed ?? [];
+  if (ok) toast.success(`${ok} applicant${ok === 1 ? "" : "s"} ${verb}`);
+  if (failed.length) {
+    const first = failed[0];
+    toast.error(
+      `${failed.length} not ${verb}${first?.error ? ` — ${first.applicant ? first.applicant + ": " : ""}${first.error}` : ""}`
+    );
+  }
+  if (!ok && !failed.length) toast.info("Nothing to update");
+};
+
+/**
+ * Bulk Long-list Applicants (HR step: APPLIED -> LONGLISTED)
+ */
+export const useBulkLonglistApplicants = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: { application_ids: string[] }) => {
+      const response = await AxiosWithToken.post(`${BASE_URL}bulk-longlist/`, payload);
+      return response.data;
+    },
+    onSuccess: data => {
+      queryClient.invalidateQueries({ queryKey: ["job-applications"] });
+      queryClient.invalidateQueries({ queryKey: ["combined-application-status"] });
+      toastBulkResult(data, "long-listed");
+    },
+    onError: (error: AxiosError) => {
+      toast.error((error.response?.data as any)?.message || "Failed to long-list applicants");
+    },
+  });
+};
+
 /**
  * Bulk Shortlist Applicants
  * @description Moves multiple applicants to shortlisted status
@@ -351,7 +387,7 @@ export const useBulkShortlistApplicants = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["combined-application-status"] });
-      toast.success(data.message || "Applicants shortlisted successfully!");
+      toastBulkResult(data, "shortlisted");
     },
     onError: (error: AxiosError) => {
       const errorMessage =
@@ -376,7 +412,7 @@ export const useBulkRejectApplicants = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["combined-application-status"] });
-      toast.success(data.message || "Applicants rejected successfully!");
+      toastBulkResult(data, "rejected");
     },
     onError: (error: AxiosError) => {
       const errorMessage =
@@ -401,7 +437,7 @@ export const useBulkUpdateStatus = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["job-applications"] });
       queryClient.invalidateQueries({ queryKey: ["combined-application-status"] });
-      toast.success(data.message || "Applications updated successfully!");
+      toastBulkResult(data, "updated");
     },
     onError: (error: AxiosError) => {
       const errorMessage =

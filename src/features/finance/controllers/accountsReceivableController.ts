@@ -182,7 +182,8 @@ export const useRecordPayment = () => {
     }) => {
       const response = await axiosInstance.post(
         `${ACCOUNTS_RECEIVABLE_URL}/${arId}/record_payment/`,
-        data
+        // the API also wants the receivable in the body (it was rejected with "accounts_receivable_id is required")
+        { ...data, accounts_receivable_id: arId }
       );
       return response.data;
     },

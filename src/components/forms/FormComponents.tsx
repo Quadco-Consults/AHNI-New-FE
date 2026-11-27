@@ -53,7 +53,7 @@ export function FormInput({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel info={false}>
             {label}
             {required && <span className="text-red-500 ml-1">*</span>}
           </FormLabel>
@@ -104,7 +104,7 @@ export function FormTextarea({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel info={false}>
             {label}
             {required && <span className="text-red-500 ml-1">*</span>}
           </FormLabel>
@@ -152,7 +152,7 @@ export function FormSelect({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel info={false}>
             {label}
             {required && <span className="text-red-500 ml-1">*</span>}
           </FormLabel>
@@ -203,7 +203,7 @@ export function FormDatePicker({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
+          <FormLabel info={false}>
             {label}
             {required && <span className="text-red-500 ml-1">*</span>}
           </FormLabel>
@@ -248,7 +248,7 @@ export function FormCheckbox({
             />
           </FormControl>
           <div className="space-y-1 leading-none">
-            <FormLabel>{label}</FormLabel>
+            <FormLabel info={false}>{label}</FormLabel>
             {helpText && <FormDescription>{helpText}</FormDescription>}
           </div>
         </FormItem>

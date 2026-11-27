@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 
 import { useParams, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -23,7 +24,7 @@ export default function RFPCommitteeReviewPage() {
   const handleSubmit = () => {
     // TODO: Implement API call to submit committee decision
     console.log("Committee Decision:", { submissionId, rfpId, decision, comments });
-    alert(`Decision: ${decision}\nComments: ${comments}`);
+    toast.success(`Decision: ${decision}`, { description: `Comments: ${comments}` });
   };
 
   return (

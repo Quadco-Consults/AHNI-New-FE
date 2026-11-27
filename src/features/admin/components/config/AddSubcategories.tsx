@@ -23,6 +23,8 @@ import {
 import FormTextArea from "@/components/FormTextArea";
 import { useMemo } from "react";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddSubcategories = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
 
@@ -179,7 +181,7 @@ const AddSubcategories = () => {
           <div className="space-y-2">
             <FormSelect
               label='Parent Category'
-              name='parent'
+              name='parent' info={adminFormHelp.subcategoryParent}
               required
               placeholder={
                 categoriesLoading

@@ -52,7 +52,7 @@ const commitmentLevelOptions = [
   "UNAWARE",
   "AGAINST",
   "NEUTRAL",
-  "PHONE_SUPPORT ",
+  "PHONE_SUPPORT",
   "LEADING",
 ].map((option) => ({
   label: option,

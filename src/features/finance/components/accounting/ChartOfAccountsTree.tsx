@@ -96,7 +96,7 @@ function TreeNode({ account, children, level, onAddAccount, onEditAccount, onDel
 
           <div className="text-right">
             <div className="font-mono text-sm">
-              ${account.balance.toLocaleString()}
+              ₦{Number(account.balance || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 })}
             </div>
           </div>
         </div>
@@ -288,14 +288,14 @@ export default function ChartOfAccountsTree({
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
             {accountTypes.map(type => {
               const typeAccounts = accountsByType[type] || [];
-              const totalBalance = typeAccounts.reduce((sum, account) => sum + account.balance, 0);
+              const totalBalance = typeAccounts.reduce((sum, account) => sum + Number(account.balance || 0), 0);
               return (
                 <div key={type} className="text-center">
                   <div className={cn("text-xs font-medium mb-1", accountTypeColors[type])}>
                     {type}
                   </div>
                   <div className="font-mono font-semibold">
-                    ${totalBalance.toLocaleString()}
+                    ₦{totalBalance.toLocaleString("en-NG", { maximumFractionDigits: 2 })}
                   </div>
                 </div>
               );

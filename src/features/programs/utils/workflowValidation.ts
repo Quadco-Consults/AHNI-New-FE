@@ -299,3 +299,9 @@ export const getWorkflowActionMessage = (
       return `Perform action on "${planTitle}"?`;
   }
 };
+/** Split a "Question? Explanation." message into a dialog title and description. */
+export const splitConfirmMessage = (message: string): { title: string; description?: string } => {
+  const idx = message.indexOf("? ");
+  if (idx === -1) return { title: message };
+  return { title: message.slice(0, idx + 1), description: message.slice(idx + 2) };
+};

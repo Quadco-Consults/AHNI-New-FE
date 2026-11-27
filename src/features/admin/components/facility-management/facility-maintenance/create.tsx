@@ -38,6 +38,8 @@ import {
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { usePermissions } from "@/hooks/usePermissions";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const descOptions = [
   {
     label: "Complaints",
@@ -390,7 +392,7 @@ export default function CreateFacilityManagementTicket() {
               <div className='space-y-2 max-w-md'>
                 <FormSelect
                   label='Description'
-                  name='description'
+                  name='description' info={adminFormHelp.facilityDescription}
                   placeholder='Select Description'
                   required
                   options={descOptions}

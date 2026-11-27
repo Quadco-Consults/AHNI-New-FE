@@ -19,6 +19,7 @@ import { useCreateSolicitation } from "@/features/procurement/controllers/solici
 // Removed unused imports for items and lots
 import { LoadingSpinner } from "@/components/Loading";
 import { useQueryClient } from "@tanstack/react-query";
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 // Schema for RFP Proposal matching backend requirements
 const RFPProposalFormSchema = z.object({
@@ -345,7 +346,7 @@ const Proposal = () => {
               />
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <FormSelect name="tender_type" label="Tender Type">
+                <FormSelect name="tender_type" label="Tender Type" info={procurementFormHelp.rfpTenderType}>
                   <SelectContent>
                     <SelectItem value="NATIONAL OPEN TENDER">National Open Tender</SelectItem>
                     <SelectItem value="LIMITED SOLICITATION">Limited Solicitation</SelectItem>

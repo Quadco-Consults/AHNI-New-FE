@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -109,7 +111,10 @@ export default function FCONumberForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name *</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Name *</FormLabel>
+                    <InfoTip label="FCO Number" content={financeFormHelp.fcoNumber} />
+                  </div>
                   <FormControl>
                     <Input
                       placeholder="Enter FCO number name"
@@ -127,7 +132,10 @@ export default function FCONumberForm({
               name="code"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Code *</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Code *</FormLabel>
+                    <InfoTip label="Code" content={financeFormHelp.fcoCode} />
+                  </div>
                   <FormControl>
                     <Input
                       placeholder="Enter FCO number code"

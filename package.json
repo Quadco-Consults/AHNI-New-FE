@@ -17,7 +17,13 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "storybook:build": "storybook build",
-    "storybook:start": "storybook dev -p 6006"
+    "storybook:start": "storybook dev -p 6006",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "test:ci": "playwright test --reporter=html,json"
   },
   "dependencies": {
     "@actions/core": "1.6.0",
@@ -94,6 +100,7 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@tanstack/react-query-devtools": "^5.85.5",
     "@types/lodash": "^4.17.7",
     "@types/node": "^20.12.7",

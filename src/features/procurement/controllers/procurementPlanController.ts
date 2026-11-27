@@ -123,7 +123,8 @@ export const useGetProcurementPlansByProject = (
       try {
         console.log(`Fetching all procurement plans for project: ${projectId}, year: ${financialYear}`);
 
-        const response = await AxiosWithToken.get(`${BASE_URL}by-project/`, {
+        // procurement-plans-new has no by-project action; its list endpoint filters by project_id & financial_year
+        const response = await AxiosWithToken.get(BASE_URL, {
           params: {
             project_id: projectId,
             financial_year: financialYear,

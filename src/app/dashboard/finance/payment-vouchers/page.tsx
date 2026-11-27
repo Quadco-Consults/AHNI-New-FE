@@ -325,6 +325,10 @@ export default function PaymentVouchersPage() {
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
                   <SelectItem value="DRAFT">Draft</SelectItem>
+                  <SelectItem value="PENDING_REVIEW">Pending Review</SelectItem>
+                  <SelectItem value="PENDING_AUTHORISATION">Pending Authorisation</SelectItem>
+                  <SelectItem value="PENDING_APPROVAL">Pending Approval</SelectItem>
+                  <SelectItem value="APPROVED">Approved</SelectItem>
                   <SelectItem value="ISSUED">Issued</SelectItem>
                   <SelectItem value="PAID">Paid</SelectItem>
                   <SelectItem value="CANCELLED">Cancelled</SelectItem>

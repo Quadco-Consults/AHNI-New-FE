@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { CheckCheckIcon, ListChecks } from "lucide-react";
 import useApiManager from "@/constants/mainController";
+import ApplicationAssessmentCard from "@/features/hr/components/selection/ApplicationAssessmentCard";
 
 const ApplicationDetail = () => {
   const params = useParams();
@@ -24,14 +25,23 @@ const ApplicationDetail = () => {
   const { patchJobApplicationShortlisted } = usePatchJobApplicationShortlisted(applicationId);
 
   // Parse application_notes JSON to get additional data
+  // Public and internal applications store structured JSON here; older internal
+  // applications stored plain text ("...Suitability statement:\n<text>").
   let additionalInfo: any = {};
-  try {
-    if (application?.application_notes) {
-      additionalInfo = JSON.parse(application.application_notes);
+  let plainNotes = "";
+  if (application?.application_notes) {
+    try {
+      additionalInfo = JSON.parse(application.application_notes) || {};
+    } catch {
+      plainNotes = application.application_notes;
     }
-  } catch (error) {
-    console.error("Error parsing application_notes:", error);
   }
+  const suitabilityStatement: string =
+    additionalInfo?.suitability_statement ||
+    (plainNotes.includes("Suitability statement:\n")
+      ? plainNotes.split("Suitability statement:\n")[1].trim()
+      : "");
+  const internalInfo = additionalInfo?.internal_application || {};
 
   const contactInfo = additionalInfo?.contact_information || {};
   const positionDetails = additionalInfo?.position_details || {};
@@ -97,7 +107,22 @@ const ApplicationDetail = () => {
         <div className="space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-semibold">Application Details</h1>
+            <div>
+              <h1 className="text-2xl font-semibold">
+                {[
+                  (application as any).applicant_first_name,
+                  (application as any).applicant_middle_name,
+                  (application as any).applicant_last_name,
+                ]
+                  .filter(Boolean)
+                  .join(" ") ||
+                  application.applicant_name ||
+                  "Application Details"}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Application for {application.position_applied || "this advert"}
+              </p>
+            </div>
             <div className="flex items-center gap-3">
               {/* Longlist button - for APPLIED status */}
               {application.status?.toLowerCase() === "applied" && (
@@ -137,7 +162,10 @@ const ApplicationDetail = () => {
                     : "bg-gray-50 text-gray-500"
                 )}
               >
-                {application.status}
+                {((application as any).status_label || application.status || "")
+                  .replace(/_/g, " ")
+                  .toLowerCase()
+                  .replace(/^./, (x: string) => x.toUpperCase())}
               </Badge>
             </div>
           </div>
@@ -146,40 +174,42 @@ const ApplicationDetail = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <h2 className="text-lg font-medium">Applicant Information</h2>
+              {application.employment_type?.toUpperCase() === "INTERNAL" && internalInfo.has_employee_record === false && (
+                <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  This internal application isn&apos;t linked to a staff record, so phone, address and current
+                  position couldn&apos;t be filled in from HR records.
+                </p>
+              )}
               <div className="space-y-3">
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Full Name</label>
-                  <p className="text-sm font-medium">
-                    {[application.applicant_first_name, application.applicant_middle_name, application.applicant_last_name]
-                      .filter(Boolean)
-                      .join(" ") || application.applicant_name || "N/A"}
-                  </p>
-                </div>
-                <div>
                   <label className="text-sm font-medium text-gray-500">Email</label>
-                  <p className="text-sm">{application.applicant_email || "N/A"}</p>
+                  <p className="text-sm">{application.applicant_email || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Phone</label>
-                  <p className="text-sm">{contactInfo.phone || "N/A"}</p>
+                  <p className="text-sm">{contactInfo.phone || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Home Address</label>
-                  <p className="text-sm">{contactInfo.home_address || "N/A"}</p>
+                  <p className="text-sm">{contactInfo.home_address || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Position Applied</label>
-                  <p className="text-sm font-medium">{application.position_applied || "N/A"}</p>
+                  <p className="text-sm font-medium">{application.position_applied || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Position Location</label>
-                  <p className="text-sm">{positionDetails.position_location || "N/A"}</p>
+                  <p className="text-sm">{positionDetails.position_location || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Employment Type</label>
+                  <label className="text-sm font-medium text-gray-500">Applicant Type</label>
                   <p className="text-sm">
-                    <Badge variant="outline" className="capitalize">
-                      {application.employment_type || "N/A"}
+                    <Badge variant="outline">
+                      {application.employment_type?.toUpperCase() === "INTERNAL"
+                        ? "Internal staff"
+                        : application.employment_type
+                        ? "External applicant"
+                        : "N/A"}
                     </Badge>
                   </p>
                 </div>
@@ -192,13 +222,33 @@ const ApplicationDetail = () => {
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium text-gray-500">Current Position</label>
-                  <p className="text-sm">{positionDetails.current_position || "N/A"}</p>
+                  <p className="text-sm">{positionDetails.current_position || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Current Employer</label>
-                  <p className="text-sm">{positionDetails.current_employer || "N/A"}</p>
+                  <p className="text-sm">{positionDetails.current_employer || <span className="text-gray-400">Not provided</span>}</p>
                 </div>
+                {internalInfo.office_location && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Office Location</label>
+                    <p className="text-sm">{internalInfo.office_location}</p>
+                  </div>
+                )}
               </div>
+
+              {suitabilityStatement && (
+                <div className="mt-6">
+                  <h2 className="text-lg font-medium mb-3">Suitability Statement</h2>
+                  <p className="text-sm whitespace-pre-line bg-gray-50 p-3 rounded-lg">{suitabilityStatement}</p>
+                </div>
+              )}
+
+              {!suitabilityStatement && plainNotes && (
+                <div className="mt-6">
+                  <h2 className="text-lg font-medium mb-3">Notes</h2>
+                  <p className="text-sm whitespace-pre-line bg-gray-50 p-3 rounded-lg">{plainNotes}</p>
+                </div>
+              )}
 
               {/* Eligibility Information */}
               {(eligibility.nigerian_citizen || eligibility.authorized_to_work || eligibility.worked_for_ahni_before) && (
@@ -359,6 +409,8 @@ const ApplicationDetail = () => {
           )}
         </div>
       </Card>
+
+      <ApplicationAssessmentCard applicationId={applicationId} />
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import { programsHelp, programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import FormButton from "@/components/FormButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -363,7 +365,7 @@ export default function EditUnplannedActivityModal() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Activity Number */}
                         <div className="space-y-2">
-                            <Label htmlFor="activity_number">ACT. No.</Label>
+                            <FieldLabel htmlFor="activity_number" info={programsFormHelp.activityNumber}>ACT. No.</FieldLabel>
                             <Input
                                 id="activity_number"
                                 value={formData.activity_number}
@@ -374,7 +376,7 @@ export default function EditUnplannedActivityModal() {
 
                         {/* Budget Line */}
                         <div className="space-y-2">
-                            <Label htmlFor="budget_line">Budget Line</Label>
+                            <FieldLabel htmlFor="budget_line" info={programsHelp.budget_line}>Budget Line</FieldLabel>
                             <Select value={formData.budget_line} onValueChange={(value) => handleInputChange("budget_line", value)}>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Select budget line" />
@@ -395,7 +397,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Objectives/IR/Sub Objectives */}
                     <div className="space-y-2">
-                        <Label htmlFor="objectives_sub_objectives">Objectives/IR/Sub Objectives</Label>
+                        <FieldLabel htmlFor="objectives_sub_objectives" info={programsFormHelp.objectivesIr}>Objectives/IR/Sub Objectives</FieldLabel>
                         <textarea
                             id="objectives_sub_objectives"
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
@@ -421,7 +423,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Activity Justification */}
                     <div className="space-y-2">
-                        <Label htmlFor="activity_justification">Activity Justification</Label>
+                        <FieldLabel htmlFor="activity_justification" info={programsFormHelp.activityJustification}>Activity Justification</FieldLabel>
                         <textarea
                             id="activity_justification"
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
@@ -491,7 +493,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Unit Cost */}
                     <div className="space-y-2">
-                        <Label htmlFor="unit_cost_ngn">Unit Cost (NGN)</Label>
+                        <FieldLabel htmlFor="unit_cost_ngn" info={programsFormHelp.unitCostNgn}>Unit Cost (NGN)</FieldLabel>
                         <Input
                             id="unit_cost_ngn"
                             type="number"
@@ -503,7 +505,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Cost Category */}
                     <div className="space-y-2">
-                        <Label htmlFor="cost_category">Cost Category</Label>
+                        <FieldLabel htmlFor="cost_category" info={programsFormHelp.costCategory}>Cost Category</FieldLabel>
                         <Select value={formData.cost_category} onValueChange={(value) => handleInputChange("cost_category", value)}>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select cost category" />
@@ -523,7 +525,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Cost Grouping */}
                     <div className="space-y-2">
-                        <Label htmlFor="cost_grouping">Cost Grouping</Label>
+                        <FieldLabel htmlFor="cost_grouping" info={programsFormHelp.costGrouping}>Cost Grouping</FieldLabel>
                         <Select value={formData.cost_grouping} onValueChange={(value) => handleInputChange("cost_grouping", value)}>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select cost grouping" />
@@ -543,7 +545,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Cost Input */}
                     <div className="space-y-2">
-                        <Label htmlFor="cost_input">Cost Input</Label>
+                        <FieldLabel htmlFor="cost_input" info={programsFormHelp.costInput}>Cost Input</FieldLabel>
                         <Select value={formData.cost_input} onValueChange={(value) => handleInputChange("cost_input", value)}>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select cost input" />
@@ -563,7 +565,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Intervention Area */}
                     <div className="space-y-2">
-                        <Label htmlFor="intervention_area">Intervention Area</Label>
+                        <FieldLabel htmlFor="intervention_area" info={programsFormHelp.interventionArea}>Intervention Area</FieldLabel>
                         <Select value={formData.intervention_area} onValueChange={(value) => handleInputChange("intervention_area", value)}>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select intervention area" />
@@ -599,7 +601,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Indicator */}
                     <div className="space-y-2">
-                        <Label htmlFor="indicator">Indicator</Label>
+                        <FieldLabel htmlFor="indicator" info={programsFormHelp.indicator}>Indicator</FieldLabel>
                         <Input
                             id="indicator"
                             value={formData.indicator}
@@ -610,7 +612,7 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Means of Verification (MoV) */}
                     <div className="space-y-2">
-                        <Label htmlFor="mov">Means of Verification (MoV)</Label>
+                        <FieldLabel htmlFor="mov" info={programsFormHelp.mov}>Means of Verification (MoV)</FieldLabel>
                         <Input
                             id="mov"
                             value={formData.mov}

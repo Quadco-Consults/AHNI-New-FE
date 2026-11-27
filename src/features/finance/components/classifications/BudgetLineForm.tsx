@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -139,7 +141,10 @@ export default function BudgetLineForm({
               name="cost_input"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cost Input *</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Cost Input *</FormLabel>
+                    <InfoTip label="Cost Input" content={financeFormHelp.budgetLineParent} />
+                  </div>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -204,7 +209,10 @@ export default function BudgetLineForm({
               name="account_code"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Account Code</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Account Code</FormLabel>
+                    <InfoTip label="Account Code" content={financeFormHelp.budgetLineAccountCode} />
+                  </div>
                   <FormControl>
                     <Input
                       placeholder="Enter account code"
@@ -222,7 +230,10 @@ export default function BudgetLineForm({
               name="gl_account"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>GL Account</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>GL Account</FormLabel>
+                    <InfoTip label="GL Account" content={financeFormHelp.budgetLineGlAccount} />
+                  </div>
                   <FormControl>
                     <Input
                       placeholder="Enter GL account"

@@ -137,7 +137,7 @@ export default function CustomersPage() {
       accessorKey: "customer_number",
       header: "Customer #",
       cell: ({ row }: any) => (
-        <span className="font-mono text-sm">{row.getValue("customer_number")}</span>
+        <span className="font-mono text-sm">{row.original.customer_code || row.getValue("customer_number")}</span>
       ),
     },
     {
@@ -146,12 +146,12 @@ export default function CustomersPage() {
       header: "Customer Name",
       cell: ({ row }: any) => (
         <div className="flex items-center space-x-2">
-          {row.original.customer_type === 'COMPANY' ? (
+          {row.original.customer_type !== "individual" && row.original.customer_type !== "INDIVIDUAL" ? (
             <Building2 className="h-4 w-4 text-blue-600" />
           ) : (
             <Users className="h-4 w-4 text-green-600" />
           )}
-          <span className="font-medium">{row.getValue("display_name")}</span>
+          <span className="font-medium">{row.original.customer_name || row.getValue("display_name")}</span>
         </div>
       ),
     },
@@ -160,8 +160,8 @@ export default function CustomersPage() {
       accessorKey: "customer_type",
       header: "Type",
       cell: ({ row }: any) => (
-        <Badge variant={row.getValue("customer_type") === "COMPANY" ? "default" : "secondary"}>
-          {row.getValue("customer_type")}
+        <Badge variant={row.getValue("customer_type") === "individual" ? "secondary" : "default"} className="capitalize">
+          {String(row.getValue("customer_type") || "").replace(/_/g, " ")}
         </Badge>
       ),
     },

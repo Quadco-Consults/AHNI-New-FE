@@ -29,6 +29,8 @@ import {
   useGetStoreInventory
 } from "@/features/admin/controllers/itemStoreStockController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateStoreTransfer() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -252,7 +254,7 @@ export default function CreateStoreTransfer() {
 
                 <FormSelect
                   label="Destination Store (To)"
-                  name="destination_store"
+                  name="destination_store" info={adminFormHelp.transferDestinationStore}
                   placeholder="Select destination store"
                   required
                   options={storeOptions}

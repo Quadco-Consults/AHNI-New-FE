@@ -62,6 +62,7 @@ import { CbaSchema } from "@/features/procurement/types/procurement-validator";
 import { LotsResultsData } from "@/features/procurement/types/lots";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import BackNavigation from "@/components/BackNavigation";
 const CreateCBA = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -405,6 +406,7 @@ const CreateCBA = () => {
 
   return (
     <div className="bg-white p-4 h-full">
+      <div className="mb-4"><BackNavigation /></div>
       <h4 className="font-semibold text-lg pb-5">{isEditMode ? "Edit CBA" : "Create CBA"}</h4>
 
       {/* Edit Mode Banner */}

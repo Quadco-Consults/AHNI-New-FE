@@ -3,11 +3,11 @@ import ConsultantAxiosWithToken from "@/constants/api_management/ConsultantHttpH
 
 // Consultant timesheet endpoints
 const CONSULTANT_TIMESHEET_ENDPOINTS = {
-  LIST: "/consultant-portal/timesheets/",
-  CREATE: "/consultant-portal/timesheets/",
-  DETAIL: (id: string) => `/consultant-portal/timesheets/${id}/`,
-  SUBMIT: (id: string) => `/consultant-portal/timesheets/${id}/submit/`,
-  STATISTICS: "/consultant-portal/timesheets/statistics/",
+  LIST: "/contract-grants/consultant-portal/timesheets/",
+  CREATE: "/contract-grants/consultant-portal/timesheets/",
+  DETAIL: (id: string) => `/contract-grants/consultant-portal/timesheets/${id}/`,
+  SUBMIT: (id: string) => `/contract-grants/consultant-portal/timesheets/${id}/submit/`,
+  STATISTICS: "/contract-grants/consultant-portal/timesheets/statistics/",
 };
 
 // List Consultantsheets

@@ -12,6 +12,8 @@ import {
     FormMessage,
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     name: string;
@@ -19,6 +21,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     rows?: number;
     label2?: string;
     placeholder?: string;
+    /** Optional ⓘ help shown next to the label. */
+    info?: InfoContent | false;
 }
 
 const FormTextArea: FC<InputProps> = ({
@@ -28,10 +32,12 @@ const FormTextArea: FC<InputProps> = ({
     rows,
     placeholder,
     className,
+    info,
     ...rest
 }) => {
     const { control } = useFormContext();
     const { required } = rest;
+    const help = useResolvedHelp(name, info);
 
     return (
         <div className={className}>
@@ -40,16 +46,19 @@ const FormTextArea: FC<InputProps> = ({
                 name={name}
                 render={({ field }) => (
                     <FormItem>
-                        <FormLabel className="font-semibold mb-1.5">
-                            {label}
-                            {required && (
-                                <span className="text-red-500" title="required">
-                                    *
-                                </span>
-                            )}
-                        </FormLabel>
+                        <div className="mb-1.5 flex items-center gap-1">
+                            <FormLabel info={false} className="font-semibold">
+                                {label}
+                                {required && (
+                                    <span className="text-red-500" title="required">
+                                        *
+                                    </span>
+                                )}
+                            </FormLabel>
+                            {help && label && <InfoTip content={help} label={label} />}
+                        </div>
                         <div>
-                            <FormLabel className="text-sm text-gray-text">
+                            <FormLabel info={false} className="text-sm text-gray-text">
                                 {label2}
                             </FormLabel>
                         </div>

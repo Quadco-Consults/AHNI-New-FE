@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -347,7 +349,7 @@ export default function TaxCodeForm({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <Label htmlFor="code">Tax Code *</Label>
+                    <FieldLabel htmlFor="code" infoLabel="Tax Code" info={financeFormHelp.taxCode}>Tax Code *</FieldLabel>
                     <Button
                       type="button"
                       variant="outline"
@@ -443,7 +445,7 @@ export default function TaxCodeForm({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="calculation_method">Calculation Method</Label>
+                  <FieldLabel htmlFor="calculation_method" info={financeFormHelp.calculationMethod}>Calculation Method</FieldLabel>
                   <Select
                     value={formData.calculation_method}
                     onValueChange={(value: 'PERCENTAGE' | 'FIXED_AMOUNT') =>
@@ -459,9 +461,9 @@ export default function TaxCodeForm({
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="tax_rate">
+                  <FieldLabel htmlFor="tax_rate" infoLabel="Tax Rate" info={financeFormHelp.taxCodeRate}>
                     Tax Rate * {formData.calculation_method === 'PERCENTAGE' ? '(%)' : '(Fixed Amount)'}
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="tax_rate"
                     type="number"
@@ -520,7 +522,7 @@ export default function TaxCodeForm({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="effective_date">Effective Date *</Label>
+                  <FieldLabel htmlFor="effective_date" infoLabel="Effective Date" info={financeFormHelp.effectiveDate}>Effective Date *</FieldLabel>
                   <Input
                     id="effective_date"
                     type="date"
@@ -585,10 +587,11 @@ export default function TaxCodeForm({
                     <label htmlFor="compound_tax" className="text-sm">
                       Compound Tax (tax on tax)
                     </label>
+                    <InfoTip label="Compound Tax" content={financeFormHelp.compoundTax} />
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="account_code">Accounting Code (Optional)</Label>
+                  <FieldLabel htmlFor="account_code" infoLabel="Accounting Code" info={financeFormHelp.taxAccountCode}>Accounting Code (Optional)</FieldLabel>
                   <Input
                     id="account_code"
                     value={formData.account_code}

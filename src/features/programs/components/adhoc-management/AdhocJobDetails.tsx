@@ -45,7 +45,15 @@ export default function AdhocJobDetails({ advertisement }: AdhocJobDetailsProps)
         />
         <DetailItem
           label="Location"
-          value={advertisement.location_name || "Not specified"}
+          value={
+            (typeof advertisement.location === "object" && advertisement.location?.name) ||
+            advertisement.location_name ||
+            "Not specified"
+          }
+        />
+        <DetailItem
+          label="Cluster / LGA"
+          value={[advertisement.cluster_name || advertisement.cluster, advertisement.lga].filter(Boolean).join(" · ") || "—"}
         />
         <DetailItem label="Status" value={advertisement.status_display} />
       </div>

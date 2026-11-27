@@ -31,7 +31,7 @@ export default function AllPrequalificationCategory() {
 
     const onSubmit = async (id: string) => {
         try {
-            await deletePrequalificationCategory(id)();
+            await deletePrequalificationCategory(id);
             toast.success("Deleted Successfully");
         } catch (error: any) {
             toast.error(error.response?.data?.message ?? error.message ?? "Something went wrong");
@@ -89,7 +89,7 @@ export default function AllPrequalificationCategory() {
             <BulkUploadDialog
                 open={bulkUploadOpen}
                 onClose={() => setBulkUploadOpen(false)}
-                apiEndpoint="/procurements/prequalification-categories"
+                apiEndpoint="/procurements/prequalification_category"
                 title="Prequalification Categories"
                 onUploadComplete={() => {
                     refetch();

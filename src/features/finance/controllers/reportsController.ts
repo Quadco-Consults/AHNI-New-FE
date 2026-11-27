@@ -280,10 +280,11 @@ export const useGetCashFlowStatement = (filters?: ReportFilters) => {
     queryFn: async () => {
       try {
         const params = new URLSearchParams();
-        if (filters?.date_from) params.append('date_from', filters.date_from);
-        if (filters?.date_to) params.append('date_to', filters.date_to);
+        // Backend CashFlowStatementView reads start_date / end_date
+        if (filters?.date_from) params.append('start_date', filters.date_from);
+        if (filters?.date_to) params.append('end_date', filters.date_to);
 
-        const response = await AxiosWithToken.get(`/finance/reports/cash-flow-statement/?${params.toString()}`);
+        const response = await AxiosWithToken.get(`/finance/reports/cash-flow/?${params.toString()}`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -305,8 +306,9 @@ export const useGetGeneralLedger = (accountId: string, filters?: ReportFilters) 
         const params = new URLSearchParams();
         if (filters?.date_from) params.append('date_from', filters.date_from);
         if (filters?.date_to) params.append('date_to', filters.date_to);
+        if (accountId) params.append('account_id', accountId);
 
-        const response = await AxiosWithToken.get(`/finance/reports/general-ledger/${accountId}/?${params.toString()}`);
+        const response = await AxiosWithToken.get(`/finance/reports/general-ledger/?${params.toString()}`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;

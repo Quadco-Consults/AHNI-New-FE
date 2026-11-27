@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,7 @@ import {
   checkWorkflowPermission,
   getNextWorkflowStatus,
   getWorkflowActionMessage,
+  splitConfirmMessage,
 } from "@/features/programs/utils/workflowValidation";
 
 interface AnnualPlanDashboardProps {
@@ -131,7 +133,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
   };
 
   const handleActivatePlan = async (planId: string, planTitle: string) => {
-    const confirmed = confirm(`Activate the annual plan "${planTitle}"? This will make it available for travel request creation.`);
+    const confirmed = await confirmDialog({ title: `Activate the annual plan "${planTitle}"?`, description: "This will make it available for travel request creation.", confirmText: "Activate" });
     if (!confirmed) return;
 
     try {
@@ -160,7 +162,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
     }
 
     const message = getWorkflowActionMessage('submit_review', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -185,7 +187,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
 
     const actionType = decision === 'APPROVE' ? 'approve_review' : 'reject_review';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {
@@ -208,7 +210,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
     }
 
     const message = getWorkflowActionMessage('submit_authorization', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -232,7 +234,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
 
     const actionType = decision === 'APPROVE' ? 'approve_authorization' : 'reject_authorization';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {
@@ -255,7 +257,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
     }
 
     const message = getWorkflowActionMessage('submit_approval', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -279,7 +281,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
 
     const actionType = decision === 'APPROVE' ? 'approve_approval' : 'reject_approval';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {

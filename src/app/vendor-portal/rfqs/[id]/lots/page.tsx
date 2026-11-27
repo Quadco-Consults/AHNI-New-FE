@@ -67,7 +67,7 @@ export default function VendorRFQLotsPage() {
   };
 
   return (
-    <div className="container mx-auto py-8 space-y-6">
+    <div className="w-full py-8 space-y-6">
       <Button
         variant="ghost"
         onClick={() => router.push('/vendor-portal/rfqs')}

@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft, Calendar, Info, Send } from "lucide-react";
@@ -89,7 +91,7 @@ export default function CreateTimesheetPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button
@@ -118,7 +120,7 @@ export default function CreateTimesheetPage() {
             {/* Date Range */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="startDate">Start Date *</Label>
+                <FieldLabel htmlFor="startDate" info={portalsFormHelp.timesheetPeriod} infoLabel="Timesheet Period">Start Date *</FieldLabel>
                 <Input
                   id="startDate"
                   type="date"
@@ -154,7 +156,7 @@ export default function CreateTimesheetPage() {
 
             {/* Activity */}
             <div className="space-y-2">
-              <Label htmlFor="activity">What did you work on? *</Label>
+              <FieldLabel htmlFor="activity" info={portalsFormHelp.timesheetActivity} infoLabel="What did you work on?">What did you work on? *</FieldLabel>
               <Input
                 id="activity"
                 type="text"

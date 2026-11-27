@@ -103,7 +103,7 @@ export default function AdhocAdvertisementContractsView() {
         <BackNavigation />
         <Button
           onClick={() =>
-            router.push("/dashboard/programs/adhoc/adhoc-acceptance")
+            router.push("/dashboard/hr/adhoc/acceptance")
           }
           variant="outline"
         >
@@ -326,7 +326,7 @@ export default function AdhocAdvertisementContractsView() {
                         size="sm"
                         onClick={() =>
                           router.push(
-                            `/dashboard/programs/adhoc/adhoc-acceptance/details/${applicant.id}`
+                            `/dashboard/hr/adhoc/acceptance/applicant/${applicant.id}`
                           )
                         }
                       >

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Card from "@/components/Card";
 import PasswordHint from "../PasswordHint";
+import { generalFormHelp } from "@/content/fieldHelp/general";
 import useQuery from "@/hooks/useQuery";
 import {
   ChangePasswordSchema,
@@ -75,6 +76,7 @@ const ChangePasswordForm = () => {
                   label='New Password'
                   type='password'
                   name='new_password'
+                  info={generalFormHelp.newPassword}
                   placeholder='Enter new password'
                 />
               </div>

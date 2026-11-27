@@ -534,20 +534,20 @@ const TimesheetReports = () => {
     }));
   };
 
-  const handleExport = async (format: 'csv' | 'pdf' | 'excel') => {
+  const handleExport = async (exportFormat: 'csv' | 'pdf' | 'excel') => {
     setIsExporting(true);
 
     try {
       const reportData = getReportData();
       const reportType = activeReport;
       const timestamp = format(new Date(), 'yyyy-MM-dd-HHmm');
-      const filename = `${reportType}-report-${timestamp}.${format}`;
+      const filename = `${reportType}-report-${timestamp}.${exportFormat}`;
 
-      if (format === 'csv') {
+      if (exportFormat === 'csv') {
         downloadCSV(reportData, filename, reportType);
-      } else if (format === 'excel') {
+      } else if (exportFormat === 'excel') {
         downloadExcel(reportData, filename, reportType);
-      } else if (format === 'pdf') {
+      } else if (exportFormat === 'pdf') {
         // For PDF, you'd typically use a library like jsPDF or call a backend service
         toast.info('PDF export will be available soon. Using CSV export instead.');
         downloadCSV(reportData, filename.replace('.pdf', '.csv'), reportType);

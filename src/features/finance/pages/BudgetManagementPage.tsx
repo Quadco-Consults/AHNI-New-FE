@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -265,8 +266,8 @@ export default function BudgetManagementPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
-                        if (confirm("Are you sure you want to delete this FCO number?")) {
+                      onClick={async () => {
+                        if (await confirmDialog({ title: "Delete this FCO number?", confirmText: "Delete", destructive: true })) {
                           deleteFCONumber.mutate(fco.id, {
                             onSuccess: () => {
                               toast.success("FCO number deleted successfully");

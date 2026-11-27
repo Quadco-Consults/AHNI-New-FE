@@ -37,6 +37,8 @@ import { useGetAllActivityPlansQuery } from "@/features/programs/controllers/act
 import { useGetAllItemsQuery } from "@/features/modules/controllers/config/itemController";
 import VendorsAPI from "@/features/procurement/controllers/vendorController";
 import { useGetAllLocationsManager } from "@/features/modules/controllers/config/locationController";
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 // CATEGORY_IDS no longer needed since we use category__name for server-side filtering
 
 const NewVehicleRequest = () => {
@@ -514,7 +516,7 @@ const NewVehicleRequest = () => {
                 {requestType === "VENDOR" && (
                   <FormSelect
                     label='Vendors'
-                    name='vendor'
+                    name='vendor' info={adminFormHelp.hireVendor}
                     placeholder='Select Vendor'
                     required
                     options={vendorOptions}

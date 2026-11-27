@@ -151,7 +151,7 @@ export const useCreatePaymentVoucher = () => {
   const createPaymentVoucher = async (voucherData: CreatePaymentVoucher) => {
     try {
       console.log("Creating payment voucher:", voucherData);
-      await callApi({ data: voucherData });
+      await callApi(voucherData);
     } catch (err) {
       console.error("Error creating payment voucher:", err);
       throw err;
@@ -188,10 +188,7 @@ export const useUpdatePaymentVoucher = () => {
   ) => {
     try {
       console.log("Updating payment voucher:", voucherId, voucherData);
-      await callApi({
-        endpoint: `${BASE_URL}${voucherId}/`,
-        data: voucherData,
-      });
+      await callApi(voucherData, `${BASE_URL}${voucherId}/`);
     } catch (err) {
       console.error("Error updating payment voucher:", err);
       throw err;
@@ -228,10 +225,7 @@ export const useUpdatePaymentVoucherStatus = () => {
   ) => {
     try {
       console.log("Updating payment voucher status:", voucherId, statusData);
-      await callApi({
-        endpoint: `${BASE_URL}${voucherId}/update_status/`,
-        data: statusData,
-      });
+      await callApi(statusData, `${BASE_URL}${voucherId}/update_status/`);
     } catch (err) {
       console.error("Error updating payment voucher status:", err);
       throw err;
@@ -268,10 +262,7 @@ export const useCancelPaymentVoucher = () => {
   ) => {
     try {
       console.log("Cancelling payment voucher:", voucherId, cancelData);
-      await callApi({
-        endpoint: `${BASE_URL}${voucherId}/cancel/`,
-        data: cancelData,
-      });
+      await callApi(cancelData, `${BASE_URL}${voucherId}/cancel/`);
     } catch (err) {
       console.error("Error cancelling payment voucher:", err);
       throw err;
@@ -298,6 +289,12 @@ export const getPaymentVoucherStatusColor = (
   switch (status) {
     case "DRAFT":
       return "default";
+    case "PENDING_REVIEW":
+    case "PENDING_AUTHORISATION":
+    case "PENDING_APPROVAL":
+      return "warning";
+    case "APPROVED":
+      return "success";
     case "ISSUED":
       return "warning";
     case "PAID":

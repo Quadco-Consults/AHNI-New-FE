@@ -1,4 +1,5 @@
 'use client';
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from 'react';
 import { MessageSquare, Plus, Trash2, MoreHorizontal } from 'lucide-react';
@@ -39,7 +40,7 @@ export const ConversationHistory = ({ className }: ConversationHistoryProps) => 
   const handleDeleteConversation = async (conversationId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     
-    if (window.confirm('Are you sure you want to delete this conversation?')) {
+    if (await confirmDialog({ title: "Delete this conversation?", confirmText: "Delete", destructive: true })) {
       try {
         setIsDeleting(conversationId);
         await chatService.deleteConversation(conversationId);

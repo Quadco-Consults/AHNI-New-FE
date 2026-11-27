@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,15 +16,18 @@ import {
 import {
   useGetAptitudeTests,
   usePublishTest,
+  useDuplicateTest,
+  unwrapApi,
 } from "@/features/hr/controllers/aptitudeTestController";
 import { Loading } from "@/components/Loading";
-import { Plus, Eye, Edit, Users, BarChart3, Send, GraduationCap } from "lucide-react";
+import { Plus, Users, BarChart3, Send, GraduationCap, Copy, PencilRuler, ChevronDown, ChevronRight } from "lucide-react";
+import TestQuestionsSummary from "../../aptitude-tests/builder/TestQuestionsSummary";
 import { AptitudeTest } from "@/features/hr/types";
 import CreateTestDialog from "../../aptitude-tests/CreateTestDialog";
-import ViewTestDialog from "../../aptitude-tests/ViewTestDialog";
 import AssignTestDialog from "../../aptitude-tests/AssignTestDialog";
 import TestStatisticsDialog from "../../aptitude-tests/TestStatisticsDialog";
 import TestResultsDialog from "../../aptitude-tests/TestResultsDialog";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 interface AptitudeTestsProps {
   id: string;
@@ -32,13 +37,25 @@ interface AptitudeTestsProps {
 const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedTest, setSelectedTest] = useState<AptitudeTest | null>(null);
-  const [showViewDialog, setShowViewDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showStatsDialog, setShowStatsDialog] = useState(false);
   const [showResultsDialog, setShowResultsDialog] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   const { data: testsData, isLoading } = useGetAptitudeTests(id);
   const publishTest = usePublishTest(selectedTest?.id || "");
+  const duplicateTest = useDuplicateTest();
+  const router = useRouter();
+  const builderHref = (testId: string) => `/dashboard/hr/advertisement/${id}/tests/${testId}`;
+
+  const handleCopy = async (test: AptitudeTest) => {
+    try {
+      const copy = unwrapApi(await duplicateTest.mutateAsync({ testId: test.id }));
+      if (copy?.id) router.push(builderHref(copy.id));
+    } catch {
+      /* toast shown */
+    }
+  };
 
   // List endpoints return paginated response directly (not wrapped in data key)
   const tests = Array.isArray(testsData?.results)
@@ -65,14 +82,13 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
   };
 
   const handlePublish = async (test: AptitudeTest) => {
-    if (confirm(`Are you sure you want to publish "${test.title}"? Once published, the test cannot be edited.`)) {
-      await publishTest.mutateAsync();
+    if (await confirmDialog({
+      title: `Publish "${test.title}"?`,
+      description: "Once published, the test can be assigned to candidates and can no longer be edited.",
+      confirmText: "Publish",
+    })) {
+      await publishTest.mutateAsync(test.id);
     }
-  };
-
-  const handleViewTest = (test: AptitudeTest) => {
-    setSelectedTest(test);
-    setShowViewDialog(true);
   };
 
   const handleAssignTest = (test: AptitudeTest) => {
@@ -96,7 +112,11 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
         <div>
           <h2 className="text-2xl font-semibold">Aptitude Tests</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Create and manage aptitude tests for {title}
+            Tests for {title}. Click a test to see its questions. Tests can also be built from{" "}
+            <Link href="/dashboard/hr/question-bank" className="text-primary hover:underline">
+              Question Bank
+            </Link>
+            .
           </p>
         </div>
         <Button onClick={() => setShowCreateDialog(true)}>
@@ -112,7 +132,7 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
             <BarChart3 className="w-12 h-12 mx-auto mb-4 opacity-50" />
             <p className="text-lg font-medium mb-2">No aptitude tests created yet</p>
             <p className="text-sm mb-4">
-              Create your first test to assess candidates&apos; technical and analytical skills
+              Build the test here: write questions, import AHNi&apos;s question sheet, or copy an earlier test
             </p>
             <Button onClick={() => setShowCreateDialog(true)}>
               <Plus className="w-4 h-4 mr-2" />
@@ -136,8 +156,20 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
             </TableHeader>
             <TableBody>
               {tests.map((test: AptitudeTest) => (
-                <TableRow key={test.id}>
+                <Fragment key={test.id}>
+                <TableRow>
                   <TableCell>
+                    <button
+                      type="button"
+                      className="flex items-start gap-1 text-left"
+                      onClick={() => setExpanded(expanded === test.id ? null : test.id)}
+                      aria-expanded={expanded === test.id}
+                    >
+                      {expanded === test.id ? (
+                        <ChevronDown className="mt-0.5 h-4 w-4 shrink-0" />
+                      ) : (
+                        <ChevronRight className="mt-0.5 h-4 w-4 shrink-0" />
+                      )}
                     <div>
                       <p className="font-medium">{test.title}</p>
                       {test.description && (
@@ -146,6 +178,7 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
                         </p>
                       )}
                     </div>
+                    </button>
                   </TableCell>
                   <TableCell>{getStatusBadge(test.status)}</TableCell>
                   <TableCell>
@@ -155,37 +188,36 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
                   </TableCell>
                   <TableCell>{test.duration_minutes} mins</TableCell>
                   <TableCell>{test.passing_score}%</TableCell>
-                  <TableCell>{test.total_marks} marks</TableCell>
+                  <TableCell>{test.question_count ? test.total_marks : 0} marks</TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
+                      <Button size="sm" variant="outline" asChild>
+                        <Link href={builderHref(test.id)}>
+                          <PencilRuler className="w-4 h-4 mr-1" />
+                          {test.status === "DRAFT" ? "Edit questions" : "Open"}
+                        </Link>
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleViewTest(test)}
+                        title="Copy as a new draft"
+                        aria-label="Copy as a new draft"
+                        disabled={duplicateTest.isPending}
+                        onClick={() => handleCopy(test)}
                       >
-                        <Eye className="w-4 h-4" />
+                        <Copy className="w-4 h-4" />
                       </Button>
                       {test.status === "DRAFT" && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setSelectedTest(test);
-                              setShowViewDialog(true);
-                            }}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handlePublish(test)}
-                          >
-                            <Send className="w-4 h-4 mr-1" />
-                            Publish
-                          </Button>
-                        </>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!test.question_count}
+                          title={test.question_count ? undefined : "Add questions first"}
+                          onClick={() => handlePublish(test)}
+                        >
+                          <Send className="w-4 h-4 mr-1" />
+                          Publish
+                        </Button>
                       )}
                       {test.status === "PUBLISHED" && (
                         <>
@@ -221,6 +253,14 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
                     </div>
                   </TableCell>
                 </TableRow>
+                {expanded === test.id && (
+                  <TableRow className="bg-muted/30 hover:bg-muted/30">
+                    <TableCell colSpan={7} className="p-0">
+                      <TestQuestionsSummary testId={test.id} />
+                    </TableCell>
+                  </TableRow>
+                )}
+                </Fragment>
               ))}
             </TableBody>
           </Table>
@@ -236,11 +276,6 @@ const AptitudeTests = ({ id, title }: AptitudeTestsProps) => {
 
       {selectedTest && (
         <>
-          <ViewTestDialog
-            open={showViewDialog}
-            onOpenChange={setShowViewDialog}
-            test={selectedTest}
-          />
           <AssignTestDialog
             open={showAssignDialog}
             onOpenChange={setShowAssignDialog}

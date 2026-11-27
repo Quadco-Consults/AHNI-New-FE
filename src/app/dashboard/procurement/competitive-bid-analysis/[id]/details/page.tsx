@@ -197,7 +197,7 @@ const CbaDetailsPage = () => {
       <div className="min-h-screen bg-slate-50">
         {/* Navigation Header */}
         <div className="bg-white shadow-sm border-b sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
                 <GoBack />
@@ -218,13 +218,13 @@ const CbaDetailsPage = () => {
 
         {/* Workflow Progress */}
         <div className="bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="px-4 py-6">
             <WorkflowStepper steps={workflowSteps} />
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        <div className="px-4 py-6 space-y-6">
 
         {/* CBA Overview */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

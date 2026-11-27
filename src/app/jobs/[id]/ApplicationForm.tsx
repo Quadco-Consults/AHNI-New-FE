@@ -2,6 +2,8 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel, InfoHeading } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { User, Mail, Phone, MapPin, Briefcase, Building2, Upload, FileText } from "lucide-react";
@@ -16,16 +18,16 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
   return (
     <div className="space-y-8">
       {/* Applicant Information Section */}
-      <div className="bg-gray-700 text-white p-4 rounded-t-lg">
-        <h3 className="font-bold text-lg">Applicant Information</h3>
+      <div className="border-b border-gray-200 pb-3">
+        <h3 className="text-lg font-semibold text-gray-900">Applicant Information</h3>
       </div>
 
-      <div className="space-y-6 p-6 bg-white rounded-b-lg border border-gray-200">
+      <div className="space-y-6">
         {/* Full Name */}
         <div>
-          <Label className="text-gray-900 font-semibold mb-3 block">
-            Applicant Name <span className="text-red-500">*</span>
-          </Label>
+          <FieldLabel className="mb-3 block text-sm font-medium text-gray-900" required info={portalsFormHelp.applicantName}>
+            Applicant Name
+          </FieldLabel>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <Input
@@ -33,9 +35,8 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
                 value={formData.surname}
                 onChange={(e) => setFormData({ ...formData, surname: e.target.value })}
                 required
-                className="border-b-2 border-t-0 border-l-0 border-r-0 rounded-none focus:border-blue-600"
               />
-              <p className="text-xs text-gray-500 mt-1 text-center">Surname</p>
+              <p className="mt-1 text-xs text-gray-500">Surname</p>
             </div>
             <div>
               <Input
@@ -43,25 +44,23 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
                 value={formData.firstName}
                 onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                 required
-                className="border-b-2 border-t-0 border-l-0 border-r-0 rounded-none focus:border-blue-600"
               />
-              <p className="text-xs text-gray-500 mt-1 text-center">First Name</p>
+              <p className="mt-1 text-xs text-gray-500">First Name</p>
             </div>
             <div>
               <Input
                 placeholder="Middle Name"
                 value={formData.middleName}
                 onChange={(e) => setFormData({ ...formData, middleName: e.target.value })}
-                className="border-b-2 border-t-0 border-l-0 border-r-0 rounded-none focus:border-blue-600"
               />
-              <p className="text-xs text-gray-500 mt-1 text-center">Middle Name</p>
+              <p className="mt-1 text-xs text-gray-500">Middle Name</p>
             </div>
           </div>
         </div>
 
         {/* Home Address */}
         <div>
-          <Label className="text-gray-900 font-semibold mb-2 block">
+          <Label className="mb-2 block text-sm font-medium text-gray-900">
             Home Address <span className="text-red-500">*</span>
           </Label>
           <div className="relative">
@@ -79,9 +78,9 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
         {/* Phone and Email */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
-              Phone No <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel className="mb-2 block text-sm font-medium text-gray-900" required info={portalsFormHelp.applicantPhone}>
+              Phone No
+            </FieldLabel>
             <div className="relative">
               <Phone className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input
@@ -95,7 +94,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             </div>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
+            <Label className="mb-2 block text-sm font-medium text-gray-900">
               Email <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
@@ -115,7 +114,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
         {/* Position Applied For and Location */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
+            <Label className="mb-2 block text-sm font-medium text-gray-900">
               Position Applied For
             </Label>
             <Input
@@ -126,7 +125,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             />
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
+            <Label className="mb-2 block text-sm font-medium text-gray-900">
               Position Location
             </Label>
             <Input
@@ -140,7 +139,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
         {/* Current Position and Employer */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
+            <Label className="mb-2 block text-sm font-medium text-gray-900">
               Current Position
             </Label>
             <div className="relative">
@@ -154,7 +153,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             </div>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
+            <Label className="mb-2 block text-sm font-medium text-gray-900">
               Current Employer
             </Label>
             <div className="relative">
@@ -172,9 +171,9 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
         {/* Citizenship Questions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-3 block">
-              Are you a Citizen of Nigeria? <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel className="mb-3 block text-sm font-medium text-gray-900" required info={portalsFormHelp.applicantCitizen}>
+              Are you a Citizen of Nigeria?
+            </FieldLabel>
             <RadioGroup
               value={formData.nigerianCitizen}
               onValueChange={(value) => setFormData({ ...formData, nigerianCitizen: value })}
@@ -182,18 +181,18 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="yes" id="citizen-yes" />
-                <Label htmlFor="citizen-yes" className="font-normal cursor-pointer">YES</Label>
+                <Label htmlFor="citizen-yes" className="font-normal cursor-pointer">Yes</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="no" id="citizen-no" />
-                <Label htmlFor="citizen-no" className="font-normal cursor-pointer">NO</Label>
+                <Label htmlFor="citizen-no" className="font-normal cursor-pointer">No</Label>
               </div>
             </RadioGroup>
           </div>
 
           {formData.nigerianCitizen === "no" && (
             <div>
-              <Label className="text-gray-900 font-semibold mb-3 block">
+              <Label className="mb-3 block text-sm font-medium text-gray-900">
                 Are you authorized to work in Nigeria?
               </Label>
               <RadioGroup
@@ -203,11 +202,11 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="yes" id="authorized-yes" />
-                  <Label htmlFor="authorized-yes" className="font-normal cursor-pointer">YES</Label>
+                  <Label htmlFor="authorized-yes" className="font-normal cursor-pointer">Yes</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="no" id="authorized-no" />
-                  <Label htmlFor="authorized-no" className="font-normal cursor-pointer">NO</Label>
+                  <Label htmlFor="authorized-no" className="font-normal cursor-pointer">No</Label>
                 </div>
               </RadioGroup>
             </div>
@@ -217,7 +216,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
         {/* Worked for AHNi Before */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-3 block">
+            <Label className="mb-3 block text-sm font-medium text-gray-900">
               Have you ever worked for AHNi before?
             </Label>
             <RadioGroup
@@ -227,20 +226,20 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="yes" id="worked-yes" />
-                <Label htmlFor="worked-yes" className="font-normal cursor-pointer">YES</Label>
+                <Label htmlFor="worked-yes" className="font-normal cursor-pointer">Yes</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="no" id="worked-no" />
-                <Label htmlFor="worked-no" className="font-normal cursor-pointer">NO</Label>
+                <Label htmlFor="worked-no" className="font-normal cursor-pointer">No</Label>
               </div>
             </RadioGroup>
           </div>
 
           {formData.workedForAhni === "yes" && (
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">
+              <FieldLabel className="mb-2 block text-sm font-medium text-gray-900" info={portalsFormHelp.workedForAhniWhen}>
                 If yes, when?
-              </Label>
+              </FieldLabel>
               <Input
                 placeholder="Enter the period (e.g., Jan 2020 - Dec 2021)"
                 value={formData.workedForAhniWhen}
@@ -252,18 +251,18 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
       </div>
 
       {/* Professional References Section */}
-      <div className="bg-gray-700 text-white p-4 rounded-t-lg mt-8">
-        <h3 className="font-bold text-lg">Professional References</h3>
-        <p className="text-sm mt-1 opacity-90">Please provide 3 professional references</p>
+      <div className="border-b border-gray-200 pb-3">
+        <InfoHeading as="h3" className="text-lg font-semibold text-gray-900" info={portalsFormHelp.professionalReferences}>Professional References</InfoHeading>
+        <p className="mt-1 text-sm text-gray-600">Please provide 3 professional references.</p>
       </div>
 
-      <div className="space-y-8 p-6 bg-white rounded-b-lg border border-gray-200">
+      <div className="space-y-8">
         {/* Reference 1 */}
         <div>
-          <h4 className="font-semibold text-blue-900 mb-4">REFEREE 1 <span className="text-red-500">*</span></h4>
+          <h4 className="mb-4 font-semibold text-gray-900">Referee 1 <span className="text-red-500">*</span></h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Title</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Title</Label>
               <Select value={formData.ref1Title} onValueChange={(value) => setFormData({ ...formData, ref1Title: value })}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select title" />
@@ -278,7 +277,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </Select>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Name <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Name <span className="text-red-500">*</span></Label>
               <Input
                 placeholder="Full name"
                 value={formData.ref1Name}
@@ -287,7 +286,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               />
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Phone Number <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Phone Number <span className="text-red-500">*</span></Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -301,7 +300,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Email <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Email <span className="text-red-500">*</span></Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -315,7 +314,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Current Position</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Current Position</Label>
               <div className="relative">
                 <Briefcase className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -327,7 +326,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Current Employer</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Current Employer</Label>
               <div className="relative">
                 <Building2 className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -343,10 +342,10 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
 
         {/* Reference 2 */}
         <div className="border-t pt-6">
-          <h4 className="font-semibold text-blue-900 mb-4">REFEREE 2 <span className="text-red-500">*</span></h4>
+          <h4 className="mb-4 font-semibold text-gray-900">Referee 2 <span className="text-red-500">*</span></h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Title</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Title</Label>
               <Select value={formData.ref2Title} onValueChange={(value) => setFormData({ ...formData, ref2Title: value })}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select title" />
@@ -361,7 +360,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </Select>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Name <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Name <span className="text-red-500">*</span></Label>
               <Input
                 placeholder="Full name"
                 value={formData.ref2Name}
@@ -370,7 +369,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               />
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Phone Number <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Phone Number <span className="text-red-500">*</span></Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -384,7 +383,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Email <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Email <span className="text-red-500">*</span></Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -398,7 +397,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Current Position</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Current Position</Label>
               <div className="relative">
                 <Briefcase className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -410,7 +409,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Current Employer</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Current Employer</Label>
               <div className="relative">
                 <Building2 className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -426,10 +425,10 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
 
         {/* Reference 3 */}
         <div className="border-t pt-6">
-          <h4 className="font-semibold text-blue-900 mb-4">REFEREE 3 <span className="text-red-500">*</span></h4>
+          <h4 className="mb-4 font-semibold text-gray-900">Referee 3 <span className="text-red-500">*</span></h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Title</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Title</Label>
               <Select value={formData.ref3Title} onValueChange={(value) => setFormData({ ...formData, ref3Title: value })}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select title" />
@@ -444,7 +443,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </Select>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Name <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Name <span className="text-red-500">*</span></Label>
               <Input
                 placeholder="Full name"
                 value={formData.ref3Name}
@@ -453,7 +452,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               />
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Phone Number <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Phone Number <span className="text-red-500">*</span></Label>
               <div className="relative">
                 <Phone className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -467,7 +466,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Email <span className="text-red-500">*</span></Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Email <span className="text-red-500">*</span></Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -481,7 +480,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Current Position</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Current Position</Label>
               <div className="relative">
                 <Briefcase className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -493,7 +492,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
               </div>
             </div>
             <div>
-              <Label className="text-gray-900 font-semibold mb-2 block">Current Employer</Label>
+              <Label className="mb-2 block text-sm font-medium text-gray-900">Current Employer</Label>
               <div className="relative">
                 <Building2 className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 <Input
@@ -509,14 +508,14 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
       </div>
 
       {/* HR Contact Section */}
-      <div className="bg-gray-700 text-white p-4 rounded-t-lg mt-8">
-        <h3 className="font-bold text-lg">HR Contact from Current Employment</h3>
+      <div className="border-b border-gray-200 pb-3">
+        <InfoHeading as="h3" className="text-lg font-semibold text-gray-900" info={portalsFormHelp.hrContact}>HR Contact from Current Employment</InfoHeading>
       </div>
 
-      <div className="space-y-6 p-6 bg-white rounded-b-lg border border-gray-200">
+      <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">Title</Label>
+            <Label className="mb-2 block text-sm font-medium text-gray-900">Title</Label>
             <Select value={formData.hrTitle} onValueChange={(value) => setFormData({ ...formData, hrTitle: value })}>
               <SelectTrigger>
                 <SelectValue placeholder="Select title" />
@@ -531,7 +530,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             </Select>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">Name</Label>
+            <Label className="mb-2 block text-sm font-medium text-gray-900">Name</Label>
             <Input
               placeholder="HR contact name"
               value={formData.hrName}
@@ -539,7 +538,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             />
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">Phone Number</Label>
+            <Label className="mb-2 block text-sm font-medium text-gray-900">Phone Number</Label>
             <div className="relative">
               <Phone className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input
@@ -552,7 +551,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             </div>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">Email</Label>
+            <Label className="mb-2 block text-sm font-medium text-gray-900">Email</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input
@@ -565,7 +564,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             </div>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">Current Position</Label>
+            <Label className="mb-2 block text-sm font-medium text-gray-900">Current Position</Label>
             <div className="relative">
               <Briefcase className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input
@@ -577,7 +576,7 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             </div>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">Current Employer</Label>
+            <Label className="mb-2 block text-sm font-medium text-gray-900">Current Employer</Label>
             <div className="relative">
               <Building2 className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input
@@ -592,16 +591,16 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
       </div>
 
       {/* File Uploads Section */}
-      <div className="bg-gray-700 text-white p-4 rounded-t-lg mt-8">
-        <h3 className="font-bold text-lg">Required Documents</h3>
+      <div className="border-b border-gray-200 pb-3">
+        <h3 className="text-lg font-semibold text-gray-900">Required Documents</h3>
       </div>
 
-      <div className="space-y-6 p-6 bg-white rounded-b-lg border border-gray-200">
+      <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
-              Resume/CV <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel className="mb-2 block text-sm font-medium text-gray-900" required info={portalsFormHelp.resume}>
+              Resume/CV
+            </FieldLabel>
             <div className="relative">
               <FileText className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input
@@ -618,9 +617,9 @@ export function ApplicationFormFields({ formData, setFormData, positionName }: A
             <p className="text-xs text-gray-500 mt-1">PDF, DOC, or DOCX (Max 5MB)</p>
           </div>
           <div>
-            <Label className="text-gray-900 font-semibold mb-2 block">
+            <FieldLabel className="mb-2 block text-sm font-medium text-gray-900" info={portalsFormHelp.coverLetter}>
               Cover Letter/Suitability Statement
-            </Label>
+            </FieldLabel>
             <div className="relative">
               <Upload className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <Input

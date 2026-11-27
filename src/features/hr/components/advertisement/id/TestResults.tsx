@@ -1,9 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -17,7 +26,9 @@ import {
   useGetTestResults,
 } from "@/features/hr/controllers/aptitudeTestController";
 import { Loading } from "@/components/Loading";
-import { Eye, FileText, TrendingUp, Users, CheckCircle2, XCircle } from "lucide-react";
+import { useBulkUpdateStatus } from "@/features/hr/controllers/hrJobApplicationsController";
+import { useGetJobAdvertisement } from "@/features/hr/controllers/jobAdvertisementController";
+import { Eye, FileText, TrendingUp, Users, CheckCircle2, XCircle, Filter, X, CheckCheck } from "lucide-react";
 
 interface TestResultsProps {
   id: string;
@@ -27,8 +38,27 @@ interface TestResultsProps {
 const TestResults = ({ id, title }: TestResultsProps) => {
   const [selectedResult, setSelectedResult] = useState<any>(null);
 
+  // Filter states
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [resultFilter, setResultFilter] = useState<string>("all");
+  const [scoreFilter, setScoreFilter] = useState<string>("all");
+  const [testFilter, setTestFilter] = useState<string>("all");
+
   // Get all tests for this advertisement
-  const { data: testsData } = useGetAptitudeTests(id);
+  const { data: testsData, isLoading: testsLoading } = useGetAptitudeTests(id);
+
+  // Internal adverts without an interview: candidates who pass are selected from here.
+  const { data: advertData } = useGetJobAdvertisement(id, !!id);
+  // @ts-ignore
+  const selectFromResults = advertData?.data?.assessment_plan?.interview === false;
+  const { mutate: bulkUpdateStatus, isPending: isSelecting } = useBulkUpdateStatus();
+  const selectCandidate = (applicationId: string) =>
+    bulkUpdateStatus({
+      application_ids: [applicationId],
+      status: "ACCEPTED",
+      notes: "Selected after the aptitude test (internal advert, no interview)",
+    });
   // List endpoints return paginated response directly (not wrapped in data key)
   const tests = Array.isArray(testsData?.results)
     ? testsData.results
@@ -54,12 +84,81 @@ const TestResults = ({ id, title }: TestResultsProps) => {
     ? resultsData
     : [];
 
-  // Filter results for this advertisement only
-  const results = allResults.filter((result: any) => {
-    // Get test ID from assignment_detail.test (UUID) or test_detail.id
-    const testId = result.assignment_detail?.test || result.assignment_detail?.test_detail?.id;
-    return tests.some((test: any) => test.id === testId);
-  });
+  // Filter and search results
+  const results = useMemo(() => {
+    let filtered = allResults.filter((result: any) => {
+      // Get test ID from assignment_detail.test (UUID) or test_detail.id
+      const testId = result.assignment_detail?.test || result.assignment_detail?.test_detail?.id;
+      return tests.some((test: any) => test.id === testId);
+    });
+
+    // Apply search filter
+    if (searchQuery) {
+      filtered = filtered.filter((result: any) => {
+        const name = (result.assignment_detail?.applicant_name || "").toLowerCase();
+        const email = (result.assignment_detail?.applicant_email || "").toLowerCase();
+        const query = searchQuery.toLowerCase();
+        return name.includes(query) || email.includes(query);
+      });
+    }
+
+    // Apply status filter
+    if (statusFilter !== "all") {
+      filtered = filtered.filter(
+        (result: any) => result.assignment_detail?.status === statusFilter
+      );
+    }
+
+    // Apply result filter (passed/failed)
+    if (resultFilter !== "all") {
+      filtered = filtered.filter((result: any) => {
+        if (resultFilter === "passed") return result.passed === true;
+        if (resultFilter === "failed") return result.passed === false;
+        return true;
+      });
+    }
+
+    // Apply score range filter
+    if (scoreFilter !== "all") {
+      filtered = filtered.filter((result: any) => {
+        const score = Number(result.final_score) || 0;
+        switch (scoreFilter) {
+          case "0-40":
+            return score >= 0 && score < 40;
+          case "40-60":
+            return score >= 40 && score < 60;
+          case "60-80":
+            return score >= 60 && score < 80;
+          case "80-100":
+            return score >= 80 && score <= 100;
+          default:
+            return true;
+        }
+      });
+    }
+
+    // Apply test name filter
+    if (testFilter !== "all") {
+      filtered = filtered.filter((result: any) => {
+        const resultTestId = result.assignment_detail?.test || result.assignment_detail?.test_detail?.id;
+        return resultTestId === testFilter;
+      });
+    }
+
+    return filtered;
+  }, [allResults, tests, searchQuery, statusFilter, resultFilter, scoreFilter, testFilter]);
+
+  // Check if any filters are active
+  const hasActiveFilters = searchQuery || statusFilter !== "all" || resultFilter !== "all" || scoreFilter !== "all" || testFilter !== "all";
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("all");
+    setResultFilter("all");
+    setScoreFilter("all");
+    setTestFilter("all");
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -104,7 +203,7 @@ const TestResults = ({ id, title }: TestResultsProps) => {
           .reduce((sum: number, r: any) => sum + (Number(r.final_score) || 0), 0) / totalCompleted
       : 0;
 
-  if (isLoading) {
+  if (isLoading || testsLoading) {
     return <Loading />;
   }
 
@@ -119,6 +218,115 @@ const TestResults = ({ id, title }: TestResultsProps) => {
           </p>
         </div>
       </div>
+
+      {/* Filters */}
+      <Card className="p-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Filter className="w-5 h-5" />
+          <h3 className="font-semibold">Filters</h3>
+          {hasActiveFilters && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={clearFilters}
+              className="ml-auto"
+            >
+              <X className="w-4 h-4 mr-1" />
+              Clear All
+            </Button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-5 gap-4">
+          {/* Search */}
+          <div className="space-y-2">
+            <Label className="text-sm">Search Applicant</Label>
+            <Input
+              placeholder="Name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9"
+            />
+          </div>
+
+          {/* Test Filter */}
+          <div className="space-y-2">
+            <Label className="text-sm">Test</Label>
+            <Select value={testFilter} onValueChange={setTestFilter}>
+              <SelectTrigger className="h-9">
+                <SelectValue placeholder="All tests" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All tests</SelectItem>
+                {tests.map((test: any) => (
+                  <SelectItem key={test.id} value={test.id}>
+                    {test.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Status Filter */}
+          <div className="space-y-2">
+            <Label className="text-sm">Status</Label>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-9">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="PENDING">Pending</SelectItem>
+                <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                <SelectItem value="SUBMITTED">Submitted</SelectItem>
+                <SelectItem value="GRADED">Graded</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Result Filter */}
+          <div className="space-y-2">
+            <Label className="text-sm">Result</Label>
+            <Select value={resultFilter} onValueChange={setResultFilter}>
+              <SelectTrigger className="h-9">
+                <SelectValue placeholder="All results" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All results</SelectItem>
+                <SelectItem value="passed">Passed</SelectItem>
+                <SelectItem value="failed">Failed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Score Range Filter */}
+          <div className="space-y-2">
+            <Label className="text-sm">Score Range</Label>
+            <Select value={scoreFilter} onValueChange={setScoreFilter}>
+              <SelectTrigger className="h-9">
+                <SelectValue placeholder="All scores" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All scores</SelectItem>
+                <SelectItem value="0-40">0-40%</SelectItem>
+                <SelectItem value="40-60">40-60%</SelectItem>
+                <SelectItem value="60-80">60-80%</SelectItem>
+                <SelectItem value="80-100">80-100%</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Filter summary */}
+        {hasActiveFilters && (
+          <div className="mt-4 pt-4 border-t">
+            <p className="text-sm text-muted-foreground">
+              Showing <span className="font-semibold">{results.length}</span> results
+              {searchQuery && <span> matching "{searchQuery}"</span>}
+            </p>
+          </div>
+        )}
+      </Card>
 
       {/* Stats Cards */}
       {results.length > 0 && (
@@ -197,7 +405,7 @@ const TestResults = ({ id, title }: TestResultsProps) => {
                     {result.assignment_detail?.applicant_email || "N/A"}
                   </TableCell>
                   <TableCell>
-                    {result.test_detail?.title || result.assignment_detail?.test_title || "N/A"}
+                    {(result.test_detail ?? result.assignment_detail?.test_detail)?.title || result.assignment_detail?.test_title || "N/A"}
                   </TableCell>
                   <TableCell>
                     {getStatusBadge(result.assignment_detail?.status || "PENDING")}
@@ -206,11 +414,11 @@ const TestResults = ({ id, title }: TestResultsProps) => {
                     {result.auto_graded_score !== null && result.auto_graded_score !== undefined ? (
                       <div>
                         <Badge variant="outline">
-                          {Number(result.auto_graded_score).toFixed(0)}/{result.test_detail?.total_marks || 0}
+                          {Number(result.auto_graded_score).toFixed(0)}/{(result.test_detail ?? result.assignment_detail?.test_detail)?.total_marks || 0}
                         </Badge>
                         <p className="text-xs text-muted-foreground mt-1">
-                          {result.test_detail?.total_marks
-                            ? ((Number(result.auto_graded_score) / Number(result.test_detail.total_marks)) * 100).toFixed(1)
+                          {(result.test_detail ?? result.assignment_detail?.test_detail)?.total_marks
+                            ? ((Number(result.auto_graded_score) / Number((result.test_detail ?? result.assignment_detail?.test_detail).total_marks)) * 100).toFixed(1)
                             : 0}%
                         </p>
                       </div>
@@ -243,8 +451,8 @@ const TestResults = ({ id, title }: TestResultsProps) => {
                     )}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {result.submitted_at
-                      ? new Date(result.submitted_at).toLocaleDateString("en-US", {
+                    {(result.submitted_at ?? result.assignment_detail?.submitted_at)
+                      ? new Date((result.submitted_at ?? result.assignment_detail?.submitted_at)).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
@@ -252,8 +460,25 @@ const TestResults = ({ id, title }: TestResultsProps) => {
                           minute: "2-digit",
                         })
                       : "-"}
+                    {result.assignment_detail?.auto_submitted && (
+                      <span className="block text-xs text-amber-600">Time ran out: auto-submitted</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
+                    {selectFromResults &&
+                      result.assignment_detail?.status === "GRADED" &&
+                      result.passed &&
+                      result.assignment_detail?.applicant_status === "TEST_PASSED" && (
+                        <Button
+                          size="sm"
+                          className="mr-2 bg-green-600 hover:bg-green-700"
+                          disabled={isSelecting}
+                          onClick={() => selectCandidate(result.assignment_detail.applicant)}
+                        >
+                          <CheckCheck className="w-4 h-4 mr-1" />
+                          Select
+                        </Button>
+                      )}
                     {result.assignment_detail?.status === "SUBMITTED" ||
                      result.assignment_detail?.status === "GRADED" ? (
                       <Button

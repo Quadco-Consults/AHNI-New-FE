@@ -79,3 +79,9 @@ test_*.js
 # Backup files
 *.backup
 *.bak
+
+# Playwright Test Artifacts
+/test-results/
+/playwright-report/
+/playwright/.cache/
+.env.test

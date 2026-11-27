@@ -232,7 +232,7 @@ const EnhancedSiteVisitForm = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Annual Plan Integration - TEMPORARILY DISABLED FOR DEBUGGING */}
       {false && showAnnualPlanIntegration && (
         <Card className="border-blue-200 bg-blue-50">

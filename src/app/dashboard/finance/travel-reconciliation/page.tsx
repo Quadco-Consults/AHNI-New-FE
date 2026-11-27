@@ -5,7 +5,7 @@ import TravelReconciliationWorkflow from "@/features/finance/components/travel-r
 
 export default function TravelReconciliationPage() {
   return (
-    <div className="container mx-auto py-6">
+    <div className="py-6">
       <div className="space-y-6">
         <div className="border-b pb-4">
           <h1 className="text-2xl font-bold text-gray-900">Travel Reconciliation</h1>

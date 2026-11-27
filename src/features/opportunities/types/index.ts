@@ -206,7 +206,7 @@ export const OPPORTUNITY_TYPE_CONFIGS: Record<OpportunityType, OpportunityTypeCo
     label: "Project-based Roles",
     color: "bg-green-100 text-green-800",
     icon: "clock",
-    route: "/dashboard/programs/adhoc-management",
+    route: "/dashboard/hr/adhoc/adverts",
     description: "Temporary project-based positions"
   },
   FACILITATOR: {

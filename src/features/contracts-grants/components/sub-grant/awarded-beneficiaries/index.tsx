@@ -10,7 +10,6 @@ import { useGetAllSubGrants } from "@/features/contracts-grants/controllers/subG
 import { useGetAllSubGrantSubmissions } from "@/features/contracts-grants/controllers/submissionController";
 import { useQuery } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
-import { getMockBeneficiaries, getMockAwardedSubGrants } from "@/utils/mockCGData";
 
 export default function AwardedBeneficiaries() {
     const [page, setPage] = useState(1);
@@ -40,12 +39,14 @@ export default function AwardedBeneficiaries() {
                 params.append('size', '10');
                 if (debouncedSearchQuery) params.append('search', debouncedSearchQuery);
 
+                // Base URL already ends in /api/v1/ (BE: contract_grants/urls.py sub-grants/multi-awards,
+                // multi_award_management.py all_awarded_partners action)
                 const response = await AxiosWithToken.get(
-                    `/api/v1/contract-grants/sub-grants/multi-awards/all_awarded_partners/?${params.toString()}`
+                    `/contract-grants/sub-grants/multi-awards/all_awarded_partners/?${params.toString()}`
                 );
                 return response.data;
             } catch (error) {
-                console.log("New API not available yet, falling back to mock data");
+                console.error("Failed to fetch awarded partners:", error);
                 return null;
             }
         },
@@ -69,11 +70,9 @@ export default function AwardedBeneficiaries() {
             console.log("Sub-grants found:", subGrants.length);
             console.log("Sub-grants data:", subGrants);
 
-            // If no real data, use mock beneficiaries data
-            if (subGrants.length === 0) {
-                console.log("No real sub-grants data, using mock beneficiaries");
-                const mockBeneficiaries = getMockBeneficiaries();
-                setEnrichedData(mockBeneficiaries);
+            // If no sub-grants and no multi-partner data, show an empty table
+            if (subGrants.length === 0 && !(newApiData?.data?.partners?.length > 0)) {
+                setEnrichedData([]);
                 setIsEnriching(false);
                 return;
             }
@@ -168,8 +167,8 @@ export default function AwardedBeneficiaries() {
                         // Map to existing table structure
                         organisation_name: partner.partner_name,
                         address: partner.partner_contact?.address || "N/A",
-                        email: partner.partner_contact?.email || "N/A",
-                        phone_number: partner.partner_contact?.phone || "N/A",
+                        email: partner.contact_email || partner.partner_contact?.email || "N/A",
+                        phone_number: partner.contact_phone || partner.partner_contact?.phone || "N/A",
                         coverage_location: partner.coverage_location,
                         award_amount_usd: partner.award_amount_usd,
                         award_amount_ngn: partner.award_amount_ngn,
@@ -190,17 +189,12 @@ export default function AwardedBeneficiaries() {
                 if (hasRealBeneficiaries) {
                     setEnrichedData(enriched);
                 } else {
-                    console.log("No real beneficiary data found - all submissions are empty. Using mock data for demonstration.");
-                    const mockBeneficiaries = getMockBeneficiaries();
-                    setEnrichedData(mockBeneficiaries);
+                    setEnrichedData([]);
                 }
 
             } catch (error) {
                 console.error('Error enriching sub-grants:', error);
-                // Fallback to mock data if enrichment fails
-                console.log("Enrichment failed, using mock beneficiaries");
-                const mockBeneficiaries = getMockBeneficiaries();
-                setEnrichedData(mockBeneficiaries);
+                setEnrichedData([]);
             } finally {
                 setIsEnriching(false);
             }

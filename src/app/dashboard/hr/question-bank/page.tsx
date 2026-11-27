@@ -1,5 +1,5 @@
-import QuestionBankPage from "@/features/hr/components/aptitude-tests/QuestionBankPage";
+import TestsHubPage from "@/features/hr/components/aptitude-tests/TestsHubPage";
 
 export default function QuestionBank() {
-  return <QuestionBankPage />;
+  return <TestsHubPage />;
 }

@@ -16,6 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -475,7 +477,7 @@ export default function AgreementView() {
     if (isLoading) {
         return (
             <div className="min-h-screen bg-gray-50 p-6">
-                <div className="max-w-7xl mx-auto space-y-6">
+                <div className="space-y-6">
                     <Skeleton className="h-12 w-96" />
                     <Card>
                         <CardHeader>
@@ -495,7 +497,7 @@ export default function AgreementView() {
     if (isError) {
         return (
             <div className="min-h-screen bg-gray-50 p-6">
-                <div className="max-w-7xl mx-auto">
+                <div>
                     <div className="bg-red-50 border border-red-200 rounded-lg p-6">
                         <div className="flex items-center gap-3">
                             <AlertCircle className="h-6 w-6 text-red-600" />
@@ -521,7 +523,7 @@ export default function AgreementView() {
     if (!agreement) {
         return (
             <div className="min-h-screen bg-gray-50 p-6">
-                <div className="max-w-7xl mx-auto">
+                <div>
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
                         <div className="flex items-center gap-3">
                             <AlertCircle className="h-6 w-6 text-yellow-600" />
@@ -546,7 +548,7 @@ export default function AgreementView() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <div className="max-w-7xl mx-auto p-6 space-y-6">
+            <div className="p-6 space-y-6">
                 {/* Header with Status */}
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <div className="flex items-start justify-between">
@@ -1524,7 +1526,7 @@ export default function AgreementView() {
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                         <div>
-                            <Label>Modification Type</Label>
+                            <FieldLabel info={contractsGrantsFormHelp.agreementModificationType}>Modification Type</FieldLabel>
                             <Select value={modificationType} onValueChange={(value: any) => setModificationType(value)}>
                                 <SelectTrigger>
                                     <SelectValue />
@@ -1585,7 +1587,7 @@ export default function AgreementView() {
                         )}
 
                         <div>
-                            <Label>Additional Cost (if any)</Label>
+                            <FieldLabel info={contractsGrantsFormHelp.agreementAdditionalCost}>Additional Cost (if any)</FieldLabel>
                             <Input
                                 type="number"
                                 value={additionalCost}

@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import FileUpload from "@/components/FileUpload";
 import FormButton from "@/components/FormButton";
+import FormCheckBox from "@/components/FormCheckBox";
 import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelect";
 import FormTextArea from "@/components/FormTextArea";
@@ -78,6 +79,8 @@ const AddEditAdvertisement = () => {
   });
 
   // Fetch advertisement data if in edit mode
+  const optionsLoading = Boolean(positionsLoading || gradesLoading || locationsLoading);
+
   const { data: editData, isLoading: editLoading } = useGetJobAdvertisement(
     editId || "",
     isEditing
@@ -96,7 +99,9 @@ const AddEditAdvertisement = () => {
       position: "",
       grade_level: "",
       locations: "",
-      job_type: "Internal",
+      job_type: "Both",
+      aptitude_test_required: true,
+      interview_required: true,
       duration: "",
       commencement_date: "",
       number_of_positions: 1,
@@ -128,7 +133,7 @@ const AddEditAdvertisement = () => {
       application_deadline: "",
       application_email: "careers@ahnigeria.org.ng",
       application_method: "Email",
-      application_instructions: "Interested and qualified candidates should forward a suitability statement (application) and resume (CV) as a single MS Word document.",
+      application_instructions: "Apply online, or e-mail your suitability statement and CV as a single document to the address below.",
       subject_line_format: "",
       salary_range: "",
 
@@ -142,7 +147,10 @@ const AddEditAdvertisement = () => {
 
   // Update form values when edit data is loaded
   React.useEffect(() => {
-    if (isEditing && editData?.data && !editLoading) {
+    // Wait for the option lists too: if the form is filled before the grade/location
+    // options exist, the dropdowns keep showing their placeholder even though the
+    // value is set (so saved grade/location looked empty).
+    if (isEditing && editData?.data && !editLoading && !optionsLoading) {
       const data = editData.data;
 
       console.log("=== EDIT MODE: Loading Advertisement Data ===");
@@ -180,7 +188,9 @@ const AddEditAdvertisement = () => {
         position: positionId,
         grade_level: gradeId,
         locations: locationId,
-        job_type: data.job_type || "Internal",
+        job_type: data.job_type || "Both",
+        aptitude_test_required: data.aptitude_test_required ?? true,
+        interview_required: data.interview_required ?? true,
         duration: data.duration || "",
         commencement_date: data.commencement_date || "",
         number_of_positions: data.number_of_positions || 1,
@@ -242,11 +252,11 @@ const AddEditAdvertisement = () => {
 
       console.log("=== Form reset complete ===");
     }
-  }, [isEditing, editData, editLoading, form]);
+  }, [isEditing, editData, editLoading, optionsLoading, form]);
 
   // Map requisition data to advertisement form when converting
   React.useEffect(() => {
-    if (isConvertingFromRequisition && requisitionData?.data && !requisitionLoading) {
+    if (isConvertingFromRequisition && requisitionData?.data && !requisitionLoading && !optionsLoading) {
       const req = requisitionData.data;
 
       console.log("=== CONVERSION MODE: Loading Requisition Data ===");
@@ -270,7 +280,7 @@ const AddEditAdvertisement = () => {
         position: positionId,
         grade_level: gradeId,
         locations: locationId,
-        job_type: req.job_type || "Internal",
+        job_type: req.job_type || "Both",
         duration: req.employment_type || "",
         commencement_date: req.required_start_date || "",
         number_of_positions: req.number_of_positions || 1,
@@ -302,7 +312,7 @@ const AddEditAdvertisement = () => {
         application_deadline: "",
         application_email: "careers@ahnigeria.org.ng",
         application_method: "Email",
-        application_instructions: "Interested and qualified candidates should forward a suitability statement (application) and resume (CV) as a single MS Word document.",
+        application_instructions: "Apply online, or e-mail your suitability statement and CV as a single document to the address below.",
         subject_line_format: "JOB TITLE and LOCATION clearly indicated as subject",
         salary_range: req.estimated_salary_range || "",
 
@@ -330,7 +340,7 @@ const AddEditAdvertisement = () => {
 
       console.log("=== Requisition mapping complete - ready for HR manager review ===");
     }
-  }, [isConvertingFromRequisition, requisitionData, requisitionLoading, form]);
+  }, [isConvertingFromRequisition, requisitionData, requisitionLoading, optionsLoading, form]);
 
   const { handleSubmit } = form;
 
@@ -342,7 +352,11 @@ const AddEditAdvertisement = () => {
       if (data.position) formData.append("position", data.position);
       if (data.grade_level) formData.append("grade", data.grade_level);
       if (data.locations) formData.append("locations", data.locations);
-      formData.append("job_type", data.job_type || "Internal");
+      formData.append("job_type", data.job_type || "Both");
+      // Only internal adverts can skip steps; the server forces both on for the rest.
+      const internalOnly = (data.job_type || "Both") === "Internal";
+      formData.append("aptitude_test_required", String(internalOnly ? data.aptitude_test_required ?? true : true));
+      formData.append("interview_required", String(internalOnly ? data.interview_required ?? true : true));
       formData.append("duration", data.duration || "");
       if (data.commencement_date) {
         formData.append("commencement_date", formatDate(data.commencement_date));
@@ -457,10 +471,12 @@ const AddEditAdvertisement = () => {
     [locations]
   );
 
+  // Policy 5.2.1: every vacancy is advertised internally (staff always see it under
+  // Internal Vacancies); "public" adds the careers page and outside applications.
   const jobTypeOptions = [
-    { value: "Internal", label: "Internal" },
-    { value: "External", label: "External" },
-    { value: "Both", label: "Both" },
+    { value: "Both", label: "Internal & public (staff + careers page)" },
+    { value: "Internal", label: "Internal only (staff)" },
+    { value: "External", label: "Public (also visible to staff)" },
   ];
 
   const applicationMethodOptions = [
@@ -518,11 +534,22 @@ const AddEditAdvertisement = () => {
               />
               <FormSelect
                 name='job_type'
-                label='Job Type (Internal/External)'
+                label='Who can apply'
                 placeholder='Select Job Type'
                 options={jobTypeOptions}
                 required
               />
+              {form.watch("job_type") === "Internal" && (
+                <div className="rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3">
+                  <p className="text-sm font-medium">Assessment for internal candidates</p>
+                  <FormCheckBox name="aptitude_test_required" label="Aptitude test required" info={false} />
+                  <FormCheckBox name="interview_required" label="Interview required" info={false} />
+                  <p className="text-xs text-gray-500">
+                    Untick a step to skip it. With both unticked, shortlisted staff can be selected straight away.
+                    A step can't be changed once candidates have started it.
+                  </p>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <FormInput
                   name='duration'

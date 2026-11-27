@@ -15,7 +15,7 @@ import TargetsToggleView from "./TargetsToggleView";
 import { ProjectTargetDefinition } from "@/features/projects/types/project";
 import {
   useGetSingleProject,
-  useUpdateProject,
+  usePatchProjectFields,
 } from "@/features/projects/controllers/projectController";
 import { Loading } from "@/components/Loading";
 
@@ -34,7 +34,7 @@ export default function ProjectTargetsPage() {
   const projectId = searchParams.get("id");
 
   const { data: project, isLoading } = useGetSingleProject(projectId || "", !!projectId);
-  const { updateProject, isLoading: isUpdateLoading } = useUpdateProject(projectId || "");
+  const { patchProjectFields: updateProject, isLoading: isUpdateLoading } = usePatchProjectFields(projectId || "");
 
   // Load existing targets when project data is available
   useEffect(() => {
@@ -118,7 +118,7 @@ export default function ProjectTargetsPage() {
 
   const handleBack = () => {
     if (!projectId) {
-      router.push(RouteEnum.PROJECT_CREATE);
+      router.push("/dashboard/projects/create");
       return;
     }
 
@@ -151,7 +151,7 @@ export default function ProjectTargetsPage() {
           <Button
             type="button"
             className="mt-4"
-            onClick={() => router.push(RouteEnum.PROJECT_CREATE)}
+            onClick={() => router.push("/dashboard/projects/create")}
           >
             Go to Step 1
           </Button>
@@ -230,10 +230,10 @@ export default function ProjectTargetsPage() {
                 <FormButton
                   type="button"
                   onClick={handleSaveAndContinue}
-                  isLoading={isSubmitting || isUpdateLoading}
-                  label="Save & Continue to Uploads"
-                  loadingText="Saving Targets..."
-                />
+                  loading={isSubmitting || isUpdateLoading}
+                >
+                  Save & Continue to Uploads
+                </FormButton>
               </div>
             </div>
           </Card>

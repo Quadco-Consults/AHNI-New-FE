@@ -1,419 +1,213 @@
 "use client";
 
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
-import Card from "@/components/Card";
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
-import FormInput from "@/components/FormInput";
-import FormSelect from "@/components/FormSelectField";
+
+import Card from "@/components/Card";
+import GoBack from "@/components/GoBack";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2 } from 'lucide-react';
-import { Icon } from "@iconify/react";
-import {
-  useGetEmployeesForPayroll,
-  useGeneratePayroll,
-  useCalculatePayrollPreview
-} from "@/features/hr/controllers/hrPayRollController";
-import { Employee, PayrollSummary, GeneratedPayroll } from "@/features/hr/types/payroll";
-import PayrollReport from "./PayrollReport";
-import { useGetCompensationsSpread } from "@/features/hr/controllers/hrCompensationSpreadController";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { monthLabel, naira, payrollError, usePayrollActions, type PayrollRun } from "./payrollApi";
 
-// Form Schema
-const PayrollGenerationSchema = z.object({
-  month: z.string().min(1, "Please select a month"),
-  year: z.number().min(2020, "Year must be at least 2020").max(2030, "Year must be at most 2030"),
-  employees: z.array(z.string()).min(1, "Please select at least one employee"),
-});
-
-type PayrollGenerationFormValues = z.infer<typeof PayrollGenerationSchema>;
+const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 
 const PayrollCreate: React.FC = () => {
   const router = useRouter();
-  const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
-  const [showPreview, setShowPreview] = useState(false);
-  const [previewData, setPreviewData] = useState<PayrollSummary | null>(null);
-  const [generatedPayroll, setGeneratedPayroll] = useState<any>(null);
-  const [showPayrollReport, setShowPayrollReport] = useState(false);
+  const now = new Date();
+  const [year, setYear] = useState(String(now.getFullYear()));
+  const [mon, setMon] = useState(String(now.getMonth() + 1).padStart(2, "0"));
+  const [notes, setNotes] = useState("");
+  const [preview, setPreview] = useState<PayrollRun | null>(null);
+  const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  const { preview: calc, save } = usePayrollActions();
 
-  // API Hooks
-  const { data: employeesData, isLoading: loadingEmployees } = useGetEmployeesForPayroll();
-  const { data: compensationData } = useGetCompensationsSpread();
-  const { generatePayroll, isLoading: generating, isSuccess } = useGeneratePayroll();
-  const { calculatePreview, isLoading: calculatingPreview } = useCalculatePayrollPreview();
+  const month = `${year}-${mon}`;
+  const years = Array.from({ length: 4 }, (_, i) => String(now.getFullYear() - 2 + i));
 
-  // Form
-  const form = useForm<PayrollGenerationFormValues>({
-    resolver: zodResolver(PayrollGenerationSchema),
-    defaultValues: {
-      month: new Date().toISOString().slice(0, 7), // Current month (YYYY-MM)
-      year: new Date().getFullYear(),
-      employees: [],
-    },
-  });
+  const included = useMemo(() => (preview?.employees || []).filter((e) => !excluded.has(e.employee_id)), [preview, excluded]);
+  const totals = useMemo(
+    () => ({
+      gross: included.reduce((s, e) => s + e.gross_salary, 0),
+      deductions: included.reduce((s, e) => s + e.total_deductions, 0),
+      net: included.reduce((s, e) => s + e.net_salary, 0),
+    }),
+    [included]
+  );
 
-  // Month options
-  const monthOptions = [
-    { label: "January", value: "01" },
-    { label: "February", value: "02" },
-    { label: "March", value: "03" },
-    { label: "April", value: "04" },
-    { label: "May", value: "05" },
-    { label: "June", value: "06" },
-    { label: "July", value: "07" },
-    { label: "August", value: "08" },
-    { label: "September", value: "09" },
-    { label: "October", value: "10" },
-    { label: "November", value: "11" },
-    { label: "December", value: "12" },
-  ];
-
-  // Year options (current year ± 2)
-  const currentYear = new Date().getFullYear();
-  const yearOptions = Array.from({ length: 5 }, (_, i) => {
-    const year = currentYear - 2 + i;
-    return { label: year.toString(), value: year.toString() };
-  });
-
-  // Handle employee selection
-  const handleEmployeeToggle = (employeeId: string) => {
-    const updatedSelection = selectedEmployees.includes(employeeId)
-      ? selectedEmployees.filter(id => id !== employeeId)
-      : [...selectedEmployees, employeeId];
-
-    setSelectedEmployees(updatedSelection);
-    form.setValue("employees", updatedSelection);
-  };
-
-  const handleSelectAll = () => {
-    const employeesList = employees || [];
-    const allEmployeeIds = Array.isArray(employeesList)
-      ? employeesList.map((emp: Employee) => emp.id)
-      : [];
-
-    if (selectedEmployees.length === allEmployeeIds.length) {
-      setSelectedEmployees([]);
-      form.setValue("employees", []);
-    } else {
-      setSelectedEmployees(allEmployeeIds);
-      form.setValue("employees", allEmployeeIds);
-    }
-  };
-
-  // Calculate Preview
-  const handleCalculatePreview = async () => {
-    const formData = form.getValues();
-
-    if (selectedEmployees.length === 0) {
-      toast.error("Please select at least one employee");
-      return;
-    }
-
+  const runPreview = async () => {
     try {
-      const result = await calculatePreview({
-        month: `${formData.year}-${formData.month}`,
-        year: formData.year,
-        employees: selectedEmployees,
-      });
-
-      setPreviewData(result as any);
-      setShowPreview(true);
-      toast.success("Preview calculated successfully");
-    } catch (error: any) {
-      toast.error(error?.message || "Failed to calculate preview");
+      const r = await calc.mutateAsync({ month });
+      setPreview(r);
+      setExcluded(new Set());
+    } catch (e) {
+      setPreview(null);
+      toast.error(payrollError(e, "Could not calculate the payroll"));
     }
   };
 
-  // Generate Payroll
-  const handleGeneratePayroll = async (data: PayrollGenerationFormValues) => {
+  const saveDraft = async () => {
+    if (!included.length) return toast.error("Select at least one employee.");
     try {
-      const month = `${data.year}-${data.month}`;
-
-      // Generate payroll data for all selected employees
-      const employeesPayrollData = selectedEmployees.map((employeeId) => {
-        const employee = getEmployeeData(employeeId);
-        const compensation = getEmployeeCompensation(employeeId);
-
-        if (!employee) return null;
-
-        // Get basic salary from compensation spread and divide by 12 for monthly payroll
-        const annualBasicSalary = getCompensationValue(compensation?.basic) || employee.basic_salary || 0;
-        const monthlyBasicSalary = annualBasicSalary / 12;
-
-        const housing = getCompensationValue(compensation?.housing);
-        const transport = getCompensationValue(compensation?.transport);
-        const meal = getCompensationValue(compensation?.meal);
-        const miscellaneous = getCompensationValue(compensation?.miscellaneous);
-
-        const grossSalary = monthlyBasicSalary + housing + transport + meal + miscellaneous;
-
-        // Get deduction rates from compensation spread
-        // Tax and Pension are stored as percentages (e.g., 7 for 7%, 8 for 8%)
-        const taxRate = getCompensationValue(compensation?.tax) || 0;
-        const pensionRate = getCompensationValue(compensation?.pension) || 0;
-        const nhisAmount = getCompensationValue(compensation?.nhis) || 0;
-
-        // Calculate actual deduction amounts
-        const tax = (grossSalary * taxRate) / 100;
-        const pension = (grossSalary * pensionRate) / 100;
-        const nhis = nhisAmount;
-
-        const totalDeductions = pension + tax + nhis;
-        const netSalary = grossSalary - totalDeductions;
-
-        return {
-          employee_id: employee.id,
-          employee_name: (employee as any).full_name || employee.name || 'N/A',
-          employee_number: (employee as any).serial_id_code || employee.employee_id || 'N/A',
-          position: typeof employee.position === 'object' ? employee.position?.name : employee.position || 'N/A',
-          basic_salary: monthlyBasicSalary,
-          allowances: { housing, transport, meal, miscellaneous },
-          deductions: { tax, pension, nhis, loan: 0 },
-          gross_salary: grossSalary,
-          total_deductions: totalDeductions,
-          net_salary: netSalary,
-        };
-      }).filter(Boolean);
-
-      const totalGross = employeesPayrollData.reduce((sum, emp: any) => sum + emp.gross_salary, 0);
-      const totalDeductions = employeesPayrollData.reduce((sum, emp: any) => sum + emp.total_deductions, 0);
-      const totalNet = employeesPayrollData.reduce((sum, emp: any) => sum + emp.net_salary, 0);
-
-      const payrollReport = {
-        payroll_id: `payroll_${Date.now()}`,
-        month,
-        year: data.year,
-        total_employees: employeesPayrollData.length,
-        total_gross_payment: totalGross,
-        total_deductions: totalDeductions,
-        total_net_payment: totalNet,
-        employees: employeesPayrollData,
-      };
-
-      setGeneratedPayroll(payrollReport);
-      setShowPayrollReport(true);
-      toast.success("Payroll generated successfully! Review below.");
-    } catch (error: any) {
-      toast.error(error?.message || "Failed to generate payroll");
+      const r = await save.mutateAsync({ month, notes, employee_ids: included.map((e) => e.employee_id) });
+      toast.success(`Payroll for ${monthLabel(month)} saved as draft`);
+      router.push(`/dashboard/hr/employee-benefit/pay-roll/${r.id}`);
+    } catch (e) {
+      toast.error(payrollError(e, "Could not save the payroll"));
     }
   };
 
-  // Save Payroll
-  const handleSavePayroll = () => {
-    // TODO: Save to backend when API is ready
-    console.log("Saving payroll:", generatedPayroll);
-
-    // For now, save to localStorage as a placeholder
-    const savedPayrolls = JSON.parse(localStorage.getItem("payrolls") || "[]");
-    savedPayrolls.unshift(generatedPayroll);
-    localStorage.setItem("payrolls", JSON.stringify(savedPayrolls));
-
-    toast.success("Payroll saved successfully!");
-    router.push("/dashboard/hr/employee-benefit/pay-roll");
-  };
-
-  // Safely extract employees array from API response
-  const employees = employeesData?.data?.results || employeesData?.data || [];
-
-  // Helper to get employee compensation data
-  const getEmployeeCompensation = (employeeId: string) => {
-    const compensations = compensationData?.data?.results || [];
-    return compensations.find((comp: any) => comp.employee === employeeId);
-  };
-
-  // Helper to get employee data
-  const getEmployeeData = (employeeId: string) => {
-    return employees.find((emp: Employee) => emp.id === employeeId);
-  };
-
-  // Helper to extract numeric value from compensation data
-  const getCompensationValue = (value: any): number => {
-    if (!value) return 0;
-    if (typeof value === 'number') return value;
-    if (typeof value === 'object' && value.amount) return Number(value.amount) || 0;
-    if (typeof value === 'string') return Number(value) || 0;
-    return 0;
-  };
-
-  // Debug log to understand the data structure
-  React.useEffect(() => {
-    console.log('Employees data structure:', employeesData);
-    console.log('Extracted employees:', employees);
-    if (employees.length > 0) {
-      console.log('First employee sample:', employees[0]);
-    }
-  }, [employeesData, employees]);
+  const toggle = (id: string) =>
+    setExcluded((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  const allOn = preview && excluded.size === 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Generate Payroll</h1>
-        <Button
-          variant="outline"
-          onClick={() => router.back()}
-        >
-          Back
-        </Button>
+      <div className="flex items-center gap-3">
+        <GoBack />
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Generate Payroll</h1>
+          <p className="text-sm text-gray-600">
+            Calculated from each employee&apos;s active compensation spread: basic ÷ 12 plus monthly allowances; tax and
+            pension as % of gross; NHIS as a monthly amount.
+          </p>
+        </div>
       </div>
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleGeneratePayroll)} className="space-y-6">
-          {/* Period Selection */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-4">Payroll Period</h2>
-            <div className="grid grid-cols-2 gap-4">
-              <FormSelect
-                label="Month"
-                name="month"
-                placeholder="Select month"
-                options={monthOptions}
-                required
-              />
-              <FormInput
-                label="Year"
-                name="year"
-                type="number"
-                min={2020}
-                max={2030}
-                required
-              />
+      <Card className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1.5">
+          <Label>Month</Label>
+          <Select value={mon} onValueChange={(v) => { setMon(v); setPreview(null); }}>
+            <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {MONTHS.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {new Date(`2026-${m}-01T00:00:00`).toLocaleDateString("en-GB", { month: "long" })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label>Year</Label>
+          <Select value={year} onValueChange={(v) => { setYear(v); setPreview(null); }}>
+            <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {years.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button onClick={runPreview} disabled={calc.isPending}>
+          {calc.isPending ? "Calculating…" : preview ? "Recalculate" : "Calculate"}
+        </Button>
+      </Card>
+
+      {preview?.existing_id && (
+        <Card className="border-yellow-300 bg-yellow-50 text-sm text-yellow-800">
+          A payroll for {monthLabel(preview.month)} already exists.{" "}
+          <Link className="underline font-medium" href={`/dashboard/hr/employee-benefit/pay-roll/${preview.existing_id}`}>
+            Open it
+          </Link>{" "}
+          — delete it first if you need to regenerate a draft.
+        </Card>
+      )}
+
+      {!!preview?.warnings?.length && (
+        <Card className="border-yellow-300 bg-yellow-50 space-y-1">
+          <p className="flex items-center gap-2 font-medium text-yellow-800">
+            <AlertTriangle className="h-4 w-4" /> Check these compensation spreads
+          </p>
+          <ul className="list-disc pl-6 text-sm text-yellow-800">
+            {preview.warnings.map((w) => <li key={w}>{w}</li>)}
+          </ul>
+        </Card>
+      )}
+
+      {preview && (
+        <>
+          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Employees", String(included.length)],
+              ["Gross pay", naira(totals.gross)],
+              ["Deductions", naira(totals.deductions)],
+              ["Net pay", naira(totals.net)],
+            ].map(([k, v]) => (
+              <Card key={k} className="p-4">
+                <p className="text-sm text-gray-600">{k}</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{v}</p>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="p-0 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 text-gray-600">
+                  <tr>
+                    <th className="p-3 w-10">
+                      <Checkbox
+                        checked={!!allOn}
+                        onCheckedChange={() =>
+                          setExcluded(allOn ? new Set(preview.employees.map((e) => e.employee_id)) : new Set())
+                        }
+                        aria-label="Select all"
+                      />
+                    </th>
+                    {["Staff ID", "Name", "Position", "Basic", "Allowances", "Gross", "PAYE", "Pension", "NHIS", "Net pay"].map((h) => (
+                      <th key={h} className="p-3 text-left font-medium whitespace-nowrap">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.employees.map((e) => {
+                    const a = e.allowances;
+                    return (
+                      <tr key={e.employee_id} className={`border-t ${excluded.has(e.employee_id) ? "opacity-50" : ""}`}>
+                        <td className="p-3">
+                          <Checkbox checked={!excluded.has(e.employee_id)} onCheckedChange={() => toggle(e.employee_id)} aria-label={`Include ${e.employee_name}`} />
+                        </td>
+                        <td className="p-3 whitespace-nowrap">{e.employee_number}</td>
+                        <td className="p-3 whitespace-nowrap font-medium">{e.employee_name}</td>
+                        <td className="p-3">{e.position || "—"}</td>
+                        <td className="p-3 text-right tabular-nums">{naira(e.basic_salary)}</td>
+                        <td className="p-3 text-right tabular-nums">{naira(a.housing + a.transport + a.meal + a.miscellaneous)}</td>
+                        <td className="p-3 text-right tabular-nums">{naira(e.gross_salary)}</td>
+                        <td className="p-3 text-right tabular-nums">{naira(e.deductions.tax)}</td>
+                        <td className="p-3 text-right tabular-nums">{naira(e.deductions.pension)}</td>
+                        <td className="p-3 text-right tabular-nums">{naira(e.deductions.nhis)}</td>
+                        <td className={`p-3 text-right tabular-nums font-semibold ${e.net_salary < 0 ? "text-red-600" : ""}`}>{naira(e.net_salary)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </Card>
 
-          {/* Employee Selection */}
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold">Select Employees</h2>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleSelectAll}
-              >
-                {selectedEmployees.length === employees.length ? "Deselect All" : "Select All"}
-              </Button>
+          <Card className="space-y-3">
+            <div className="space-y-1.5">
+              <Label>Notes (optional)</Label>
+              <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Includes November arrears" />
             </div>
-
-            {loadingEmployees ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 size={16} />
-                <span className="ml-2">Loading employees...</span>
-              </div>
-            ) : employees.length === 0 ? (
-              <div className="flex items-center justify-center py-8">
-                <p className="text-gray-500">No employees found</p>
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {Array.isArray(employees) && employees.map((employee: Employee) => (
-                  <div
-                    key={employee.id}
-                    className="flex items-center space-x-3 p-2 border rounded hover:bg-gray-50"
-                  >
-                    <Checkbox
-                      checked={selectedEmployees.includes(employee.id)}
-                      onCheckedChange={() => handleEmployeeToggle(employee.id)}
-                    />
-                    <div className="flex-1">
-                      <p className="font-medium">{(employee as any).full_name || employee.name || 'N/A'}</p>
-                      <p className="text-sm text-gray-500">
-                        {(employee as any).serial_id_code || employee.employee_id || 'N/A'} • {typeof employee.position === 'object' ? employee.position?.name : employee.position || 'N/A'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium">
-                        {typeof employee.basic_salary === 'number' ? `₦${employee.basic_salary.toLocaleString()}` : 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-700">
-                Selected: {selectedEmployees.length} employee(s)
-              </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => router.push("/dashboard/hr/employee-benefit/pay-roll")}>
+                Cancel
+              </Button>
+              <Button onClick={saveDraft} disabled={save.isPending || !!preview.existing_id || !included.length}>
+                {save.isPending ? "Saving…" : `Save payroll for ${monthLabel(month)}`}
+              </Button>
             </div>
           </Card>
-
-          {/* Preview Section */}
-          {showPreview && previewData && (
-            <Card className="p-6">
-              <h2 className="text-lg font-semibold mb-4">Payroll Preview</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="text-center p-4 bg-blue-50 rounded-lg">
-                  <p className="text-2xl font-bold text-blue-600">
-                    {previewData.total_employees}
-                  </p>
-                  <p className="text-sm text-blue-700">Employees</p>
-                </div>
-                <div className="text-center p-4 bg-green-50 rounded-lg">
-                  <p className="text-2xl font-bold text-green-600">
-                    ₦{previewData.total_gross_payment?.toLocaleString()}
-                  </p>
-                  <p className="text-sm text-green-700">Gross Payment</p>
-                </div>
-                <div className="text-center p-4 bg-red-50 rounded-lg">
-                  <p className="text-2xl font-bold text-red-600">
-                    ₦{previewData.total_deductions?.toLocaleString()}
-                  </p>
-                  <p className="text-sm text-red-700">Deductions</p>
-                </div>
-                <div className="text-center p-4 bg-purple-50 rounded-lg">
-                  <p className="text-2xl font-bold text-purple-600">
-                    ₦{previewData.total_net_payment?.toLocaleString()}
-                  </p>
-                  <p className="text-sm text-purple-700">Net Payment</p>
-                </div>
-              </div>
-            </Card>
-          )}
-
-          {/* Actions */}
-          <Card className="p-6">
-            <div className="flex items-center gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleCalculatePreview}
-                disabled={calculatingPreview || selectedEmployees.length === 0}
-              >
-                {calculatingPreview && <Loader2 size={16} />}
-                Calculate Preview
-              </Button>
-
-              <Button
-                type="submit"
-                disabled={generating || selectedEmployees.length === 0}
-                className="flex-1 max-w-xs"
-              >
-                {generating && <Loader2 size={16} />}
-                Generate Payroll
-              </Button>
-            </div>
-
-            <p className="text-sm text-gray-500 mt-2">
-              This will generate payroll for {selectedEmployees.length} selected employee(s)
-            </p>
-          </Card>
-        </form>
-      </Form>
-
-      {/* Generated Payroll Report */}
-      {showPayrollReport && generatedPayroll && (
-        <PayrollReport
-          data={generatedPayroll}
-          onSave={handleSavePayroll}
-          onCancel={() => {
-            setShowPayrollReport(false);
-            setGeneratedPayroll(null);
-          }}
-        />
+        </>
       )}
     </div>
   );

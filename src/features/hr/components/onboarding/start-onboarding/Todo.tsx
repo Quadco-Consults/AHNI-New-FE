@@ -13,7 +13,7 @@ const Todo = () => {
 
   const form = useForm();
   return (
-    <div className="space-y-10 max-w-2xl mx-auto">
+    <div className="space-y-10">
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-medium">Task Todo</h2>
         <p className="text-small">

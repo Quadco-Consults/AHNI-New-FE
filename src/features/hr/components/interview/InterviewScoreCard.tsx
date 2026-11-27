@@ -24,6 +24,8 @@ import {
 } from "@/features/hr/controllers/hrInterviewController";
 import { formatDate } from "date-fns";
 import { Loading } from "@/components/Loading";
+import { Download, Loader2 } from "lucide-react";
+import { downloadInterviewerScoreSheet } from "@/features/hr/utils/interviewScoreSheet";
 
 interface InterviewScoreCardProps {
   interviewId: string;
@@ -44,6 +46,7 @@ const InterviewScoreCard = ({
 }: InterviewScoreCardProps) => {
   const [totalScore, setTotalScore] = useState(0);
   const [percentageScore, setPercentageScore] = useState(0);
+  const [downloading, setDownloading] = useState(false);
 
   // Fetch existing score for this interviewer
   const { data: myScoreData, isLoading: scoreLoading } = useGetMyInterviewScore(
@@ -196,7 +199,7 @@ const InterviewScoreCard = ({
   }
 
   // If read-only mode and score is submitted, show read-only view
-  if (readOnly && existingScore?.status === "SUBMITTED") {
+  if (existingScore?.status === "SUBMITTED") {
     return (
       <Card>
         <div className="flex items-center justify-between mb-4">
@@ -209,7 +212,28 @@ const InterviewScoreCard = ({
                 : "N/A"}
             </p>
           </div>
-          <Badge className="bg-green-500 text-white">SUBMITTED</Badge>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={downloading}
+              onClick={async () => {
+                setDownloading(true);
+                try {
+                  await downloadMyScoreSheet(existingScore, { candidateName, position, interviewDate });
+                } catch (e: any) {
+                  toast.error(e?.message || "The score sheet couldn't be created.");
+                } finally {
+                  setDownloading(false);
+                }
+              }}
+            >
+              {downloading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}
+              Download my score sheet
+            </Button>
+            <Badge className="bg-green-500 text-white">SUBMITTED</Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-6">
@@ -301,13 +325,7 @@ const InterviewScoreCard = ({
           </p>
         </div>
         {existingScore && (
-          <Badge
-            className={
-              existingScore.status === "SUBMITTED"
-                ? "bg-green-500"
-                : "bg-yellow-500"
-            }
-          >
+          <Badge className="bg-yellow-500">
             {existingScore.status}
           </Badge>
         )}
@@ -492,6 +510,46 @@ const InterviewScoreCard = ({
       </form>
     </Card>
   );
+};
+
+const RATING_LABEL: Record<number, string> = { 1: "Below Average", 2: "Average", 3: "Good", 4: "Very Good", 5: "Outstanding" };
+
+/** The signed-in interviewer's own score sheet (AHNI-branded PDF). */
+const downloadMyScoreSheet = (
+  score: InterviewScore,
+  info: { candidateName: string; position: string; interviewDate?: string }
+) => {
+  const s = score as any;
+  const sheet: any = {
+    id: String(s.interview_id || s.id || ""),
+    name: info.candidateName,
+    email: "",
+    position_applied: info.position,
+    advertisement_title: info.position,
+    interview: {
+      type: "Interview",
+      date: info.interviewDate || null,
+      score: s.percentage_score ?? null,
+      submitted_count: 1,
+      interviewer_count: 1,
+      recommendation: "",
+      interviewers: [
+        {
+          name: s.interviewer_name || "Interviewer",
+          submitted: true,
+          submitted_at: s.submitted_at || null,
+          score: s.percentage_score ?? null,
+          preferred: !!s.preferred_candidate,
+          recommendation: s.recommendation || "",
+          ratings: ratingSections.map((r) => {
+            const v = Number(s[r.field] || 0);
+            return { category: r.title, rating: v, rating_label: RATING_LABEL[v] || "", comment: s[r.commentsField] || "" };
+          }),
+        },
+      ],
+    },
+  };
+  return downloadInterviewerScoreSheet(sheet, 0);
 };
 
 const getColor = (rating: number): string => {

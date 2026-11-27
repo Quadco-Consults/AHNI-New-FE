@@ -2,12 +2,16 @@
 
 export const dynamic = "force-dynamic";
 import { useState } from "react";
+import { toast } from "sonner";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { generalFormHelp } from "@/content/fieldHelp/general";
 import { Input } from "@/components/ui/input";
 import {
 
@@ -138,7 +142,7 @@ export default function AdhocRequisitionDetailPage() {
         break;
       case "reject":
         if (!rejectionReason.trim()) {
-          alert("Please provide a reason for rejection");
+          toast.error("Please provide a reason for rejection");
           return;
         }
         rejectRequisition(payload, { onSuccess: () => setShowApprovalForm(false) });
@@ -146,8 +150,8 @@ export default function AdhocRequisitionDetailPage() {
     }
   };
 
-  const handleDelete = () => {
-    if (confirm("Are you sure you want to delete this requisition?")) {
+  const handleDelete = async () => {
+    if (await confirmDialog({ title: "Delete this requisition?", description: "This cannot be undone.", confirmText: "Delete", destructive: true })) {
       deleteRequisition(id, {
         onSuccess: () => router.push(ProgramRoutes.ADHOC_REQUISITION),
       });
@@ -164,7 +168,7 @@ export default function AdhocRequisitionDetailPage() {
 
   const handleConvertToAd = () => {
     if (!applicationDeadline) {
-      alert("Please select an application deadline");
+      toast.error("Please select an application deadline");
       return;
     }
 
@@ -172,7 +176,7 @@ export default function AdhocRequisitionDetailPage() {
     // Application deadline still needs to be added manually after conversion
     // TODO: Update backend to accept application_deadline during conversion
 
-    convertToAd(undefined, {
+    convertToAd(applicationDeadline, {
       onSuccess: (response) => {
         setShowConvertDialog(false);
         const advertisementId = response?.data?.advertisement_id;
@@ -182,7 +186,7 @@ export default function AdhocRequisitionDetailPage() {
 
           // Show reminder about deadline
           setTimeout(() => {
-            alert(`Advertisement created successfully!\n\nREMINDER: Edit the advertisement and add the Application Deadline (${applicationDeadline}) before publishing.`);
+            toast.success(`Advertisement created as a draft with the application deadline ${applicationDeadline}. Review it and publish.`);
           }, 500);
         }
       },
@@ -192,8 +196,8 @@ export default function AdhocRequisitionDetailPage() {
     });
   };
 
-  const handleSubmit = () => {
-    if (confirm("Submit this requisition for approval? You won't be able to edit it afterwards.")) {
+  const handleSubmit = async () => {
+    if (await confirmDialog({ title: "Submit this requisition for approval?", description: "You won't be able to edit it afterwards.", confirmText: "Submit" })) {
       submitRequisition();
     }
   };
@@ -219,7 +223,7 @@ export default function AdhocRequisitionDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -362,7 +366,7 @@ export default function AdhocRequisitionDetailPage() {
             {/* Basic Information */}
             <Card className="p-6">
               <h3 className="text-lg font-semibold mb-4">Basic Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
                   <Label className="text-gray-600">Position Title</Label>
                   <p className="font-medium mt-1">{requisition.position_title}</p>
@@ -646,7 +650,7 @@ export default function AdhocRequisitionDetailPage() {
                       />
                     </div>
                     <div>
-                      <Label>Rejection Reason (if rejecting)</Label>
+                      <FieldLabel info={generalFormHelp.rejectionReason}>Rejection Reason (if rejecting)</FieldLabel>
                       <Textarea
                         placeholder="Required if rejecting..."
                         value={rejectionReason}
@@ -757,7 +761,7 @@ export default function AdhocRequisitionDetailPage() {
                     <p className="font-semibold">Note:</p>
                     <p className="mt-1">
                       The job description, responsibilities, and qualifications will be automatically copied from the requisition.
-                      You will need to edit the advertisement to add the application deadline before publishing.
+                      The advert is created as a draft with this deadline, the location, cluster and LGA; review it and publish.
                     </p>
                   </div>
                 </div>

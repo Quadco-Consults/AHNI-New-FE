@@ -11,11 +11,12 @@ import BackNavigation from "@/components/BackNavigation";
 import {
   useGetSingleAdhocApplicant,
   useShortlistApplicants,
-  useSelectApplicant,
-  useHireApplicant,
-  useIssueContract
 } from "@/features/programs/controllers/adhocApplicantController";
 import AdhocApplicantDetailsView from "./AdhocApplicantDetailsView";
+import { StatusPill } from "@/components/ui/status-pill";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 export default function AdhocApplicantDetails() {
   const params = useParams();
@@ -26,9 +27,6 @@ export default function AdhocApplicantDetails() {
 
   const { data: applicantData, isLoading } = useGetSingleAdhocApplicant(applicantId, !!applicantId);
   const shortlistMutation = useShortlistApplicants();
-  const selectApplicantMutation = useSelectApplicant();
-  const hireApplicantMutation = useHireApplicant();
-  const issueContractMutation = useIssueContract();
 
   // Debug logging for applicant details
   if (process.env.NODE_ENV === 'development') {
@@ -62,77 +60,59 @@ export default function AdhocApplicantDetails() {
     }
   };
 
+  // Hire & issue contract: terms come from the advert, HR confirms or changes them
+  const qc = useQueryClient();
+  const advertId = (applicantData?.data as any)?.advertisement_details?.id ?? (applicantData?.data as any)?.advertisement;
+  const { data: advert } = useQuery({
+    queryKey: ["adhoc-advert-terms", advertId],
+    enabled: !!advertId,
+    queryFn: async () => {
+      const r = await AxiosWithToken.get(`programs/adhoc/advertisements/${advertId}/`);
+      let d: any = r.data;
+      while (d && !d.id && d.data) d = d.data;
+      return d;
+    },
+  });
+  const [hireOpen, setHireOpen] = useState(false);
+  const [terms, setTerms] = useState({ start: "", end: "", salary: "", contractNo: "" });
+  const openHire = () => {
+    setTerms({
+      start: advert?.start_date ?? "",
+      end: advert?.end_date ?? "",
+      salary: advert?.proposed_salary ? String(Number(advert.proposed_salary)) : "",
+      contractNo: "",
+    });
+    setHireOpen(true);
+  };
+
   const handleContractIssuance = async () => {
+    if (!terms.start || !terms.end) return void toast.error("Enter the contract start and end dates.");
+    if (terms.end <= terms.start) return void toast.error("The end date must be after the start date.");
+    if (!terms.salary || Number(terms.salary) <= 0) return void toast.error("Enter the monthly pay.");
     setIsModifyLoading(true);
+    const post = (url: string, body: object) => AxiosWithToken.post(`programs/adhoc/applicants/${url}/`, body);
     try {
-      console.log("🔄 Starting contract issuance process...");
-      console.log("- Applicant ID:", applicantId);
-      console.log("- Current Status:", currentStatus);
-
-      // Calculate contract dates (example: 6 months from today)
-      const today = new Date();
-      const contractStart = today.toISOString().split('T')[0]; // YYYY-MM-DD format
-      const sixMonthsLater = new Date(today);
-      sixMonthsLater.setMonth(sixMonthsLater.getMonth() + 6);
-      const contractEnd = sixMonthsLater.toISOString().split('T')[0];
-
-      console.log("📅 Contract dates calculated:", { contractStart, contractEnd });
-
-      // The workflow: INTERVIEWED → SELECTED → HIRED → CONTRACT_ISSUED
-      // Step 1: If current status is INTERVIEWED, we need to select first
-      if (currentStatus === "INTERVIEWED") {
-        console.log("⏳ Step 1: Selecting applicant (INTERVIEWED → SELECTED)...");
-        await selectApplicantMutation.mutateAsync({
-          applicant_id: applicantId,
-        });
-        console.log("✅ Step 1 completed: Applicant selected");
-        await new Promise(resolve => setTimeout(resolve, 500));
+      // INTERVIEWED -> SELECTED -> HIRED (contract terms) -> CONTRACT_ISSUED
+      if (currentStatus === "INTERVIEWED" || currentStatus === "SHORTLISTED") {
+        await post("select", { applicant_id: applicantId });
       }
-
-      // Step 2: Hire the applicant with contract dates (SELECTED → HIRED)
-      console.log("⏳ Step 2: Hiring applicant (SELECTED → HIRED)...");
-
-      // TODO: These fields should be collected from a form
-      // For now, using applicant's preferred/assigned fields or defaults
-      const applicant = applicantData?.data;
-      await hireApplicantMutation.mutateAsync({
+      await post("hire", {
         applicant_id: applicantId,
-        contract_start_date: contractStart,
-        contract_end_date: contractEnd,
-        salary: "0", // TODO: Get from form
-        currency: "NGN",
-        payment_frequency: "MONTHLY",
-        assigned_health_facility: applicant?.assigned_health_facility || applicant?.preferred_health_facility || "",
-        assigned_lga: applicant?.assigned_lga || applicant?.lga_of_origin || "",
+        contract_start_date: terms.start,
+        contract_end_date: terms.end,
+        actual_salary: terms.salary,
+        ...(terms.contractNo.trim() ? { contract_number: terms.contractNo.trim() } : {}),
       });
-      console.log("✅ Step 2 completed: Applicant hired");
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Step 3: Issue contract (HIRED → CONTRACT_ISSUED)
-      console.log("⏳ Step 3: Issuing contract (HIRED → CONTRACT_ISSUED)...");
-      await issueContractMutation.mutateAsync({
-        applicant_id: applicantId,
-      });
-      console.log("✅ Step 3 completed: Contract issued");
-
-      toast.success("Contract issued successfully! Applicant can now accept the contract.");
-
-      console.log("🎉 Contract issuance complete! Waiting 2 seconds for backend to propagate...");
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      console.log("📍 Navigating to contract recipients page...");
-      router.push(`/dashboard/programs/adhoc/contract-recipients`);
+      await post("issue-contract", { applicant_id: applicantId });
+      toast.success("Contract issued. Record the candidate's acceptance under Contract Recipients.");
+      setHireOpen(false);
+      qc.invalidateQueries({ queryKey: ["adhocApplicant"] });
+      qc.invalidateQueries({ queryKey: ["adhocApplicants"] });
+      qc.invalidateQueries({ queryKey: ["adhocApplicantsByAd"] });
+      router.push(`/dashboard/hr/adhoc/contract-recipients`);
     } catch (error: any) {
-      console.error("❌ Contract issuance error:", error);
-      console.error("Full error response:", error?.response);
-      console.error("Error data:", error?.response?.data);
-      console.error("Error message:", error?.message);
-
-      toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to issue contract. Please check console for details."
-      );
+      toast.error(error?.response?.data?.message || "The contract could not be issued.");
+      qc.invalidateQueries({ queryKey: ["adhocApplicant"] });
     } finally {
       setIsModifyLoading(false);
     }
@@ -141,58 +121,77 @@ export default function AdhocApplicantDetails() {
   // Get current status to show appropriate actions
   const currentStatus = applicantData?.data?.status;
 
+  // One primary (AHNi red) action per stage; later stages show where the candidate is.
+  const issueOnly = async () => {
+    setIsModifyLoading(true);
+    try {
+      await AxiosWithToken.post("programs/adhoc/applicants/issue-contract/", { applicant_id: applicantId });
+      toast.success("Contract issued. Record the candidate's acceptance under Contract Recipients.");
+      qc.invalidateQueries({ queryKey: ["adhocApplicant"] });
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "The contract could not be issued.");
+    } finally {
+      setIsModifyLoading(false);
+    }
+  };
+
+  // one-time "set up your portal account" link (password + bank details), also e-mailed to them
+  const [setupBusy, setSetupBusy] = useState(false);
+  const [setupLink, setSetupLink] = useState<{ url: string; message: string } | null>(null);
+  const createSetupLink = async () => {
+    setSetupBusy(true);
+    try {
+      const r = await AxiosWithToken.post(`programs/adhoc/applicants/${applicantId}/portal-setup-link/`);
+      let d: any = r.data;
+      while (d && !d.url && d.data) d = d.data;
+      setSetupLink({ url: d?.url ?? "", message: r.data?.message ?? "" });
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "The setup link could not be created.");
+    } finally {
+      setSetupBusy(false);
+    }
+  };
+
   const renderActionButton = () => {
-    switch (currentStatus) {
+    const action = (label: string, onClick: () => void) => (
+      <Button className='flex gap-x-[.5rem] items-center' disabled={isModifyLoading} onClick={onClick}>
+        <PersonIcon />
+        <span>{label}</span>
+      </Button>
+    );
+    switch (currentStatus as string | undefined) {
+      case "APPLIED":
+      case "UNDER_REVIEW":
+        return action("Shortlist applicant", handleShortListing);
       case "SHORTLISTED":
-        return (
-          <Button
-            className='flex gap-x-[.5rem] items-center bg-blue-600 hover:bg-blue-700'
-            disabled={isModifyLoading}
-            onClick={() => router.push(`${window.location.pathname.replace('/details', '')}/adhoc-interview`)}
-          >
-            <PersonIcon />
-            <span>Conduct Interview</span>
-          </Button>
-        );
+        return action("Score interview", () =>
+          router.push(`${window.location.pathname.replace(/\/details\/?$/, '')}/adhoc-interview`));
       case "INTERVIEWED":
       case "SELECTED":
-        return (
-          <Button
-            className='flex gap-x-[.5rem] items-center bg-green-600 hover:bg-green-700'
-            disabled={isModifyLoading}
-            onClick={handleContractIssuance}
-          >
-            <PersonIcon />
-            <span>Hire Applicant</span>
-          </Button>
-        );
+        return action("Hire & issue contract", openHire);
       case "HIRED":
+        return action("Issue contract", issueOnly);
+      case "CONTRACT_ISSUED":
         return (
-          <div className="flex gap-2">
-            <span className="px-3 py-2 bg-green-100 text-green-800 rounded-md text-sm font-medium">
-              Hired - Contract Completed
-            </span>
+          <div className="flex items-center gap-3">
+            <StatusPill status={currentStatus} />
+            <Button variant="outline" onClick={() => router.push(`/dashboard/hr/adhoc/acceptance/applicant/${applicantId}`)}>
+              Record acceptance
+            </Button>
           </div>
         );
-      case "REJECTED":
+      case "APPROVED":
+        // contract accepted: the new staff member sets their password and bank details from a one-time link
         return (
-          <div className="flex gap-2">
-            <span className="px-3 py-2 bg-red-100 text-red-800 rounded-md text-sm font-medium">
-              Application Rejected
-            </span>
+          <div className="flex items-center gap-3">
+            <StatusPill status={currentStatus} />
+            <Button variant="outline" onClick={createSetupLink} disabled={setupBusy}>
+              {setupBusy ? "Creating link…" : "Portal setup link"}
+            </Button>
           </div>
         );
       default:
-        return (
-          <Button
-            className='flex gap-x-[.5rem] items-center'
-            disabled={isModifyLoading}
-            onClick={handleShortListing}
-          >
-            <PersonIcon />
-            <span>Shortlist Applicant</span>
-          </Button>
-        );
+        return currentStatus ? <StatusPill status={currentStatus} /> : null;
     }
   };
 
@@ -202,6 +201,73 @@ export default function AdhocApplicantDetails() {
         <BackNavigation />
         {renderActionButton()}
       </div>
+
+      <Dialog open={hireOpen} onOpenChange={(o) => !isModifyLoading && setHireOpen(o)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Hire & issue contract</DialogTitle>
+            <DialogDescription>
+              Confirm the contract terms. They default to the advert ({advert?.advertisement_number ?? "…"}).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-2 sm:grid-cols-2">
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">Start date *</span>
+              <input type="date" className="w-full rounded-md border px-3 py-2" value={terms.start}
+                onChange={(e) => setTerms((t) => ({ ...t, start: e.target.value }))} />
+            </label>
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">End date *</span>
+              <input type="date" className="w-full rounded-md border px-3 py-2" value={terms.end}
+                onChange={(e) => setTerms((t) => ({ ...t, end: e.target.value }))} />
+            </label>
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">Monthly pay ({advert?.currency ?? "NGN"}) *</span>
+              <input type="number" min={0} className="w-full rounded-md border px-3 py-2" value={terms.salary}
+                onChange={(e) => setTerms((t) => ({ ...t, salary: e.target.value }))} />
+            </label>
+            <label className="text-sm">
+              <span className="mb-1 block font-medium">Contract number</span>
+              <input className="w-full rounded-md border px-3 py-2" placeholder="Optional" value={terms.contractNo}
+                onChange={(e) => setTerms((t) => ({ ...t, contractNo: e.target.value }))} />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setHireOpen(false)} disabled={isModifyLoading}>Cancel</Button>
+            <Button onClick={handleContractIssuance} disabled={isModifyLoading}>
+              {isModifyLoading ? "Issuing…" : "Issue contract"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!setupLink} onOpenChange={(o) => !o && setSetupLink(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Portal setup link</DialogTitle>
+            <DialogDescription>
+              {setupLink?.message} The person uses it once to set their password and add their bank details. It
+              expires in 7 days; creating a new link replaces this one.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-md border bg-gray-50 p-3 font-mono text-xs break-all">{setupLink?.url}</div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSetupLink(null)}>Close</Button>
+            <Button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(setupLink?.url ?? "");
+                  toast.success("Link copied.");
+                } catch {
+                  toast.error("Copy failed - select the link and copy it.");
+                }
+              }}
+            >
+              Copy link
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {isLoading ? (
         <LoadingSpinner />

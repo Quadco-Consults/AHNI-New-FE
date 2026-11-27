@@ -12,6 +12,7 @@ import MultiSelectFormField from "@/components/ui/multiselect";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
@@ -27,6 +28,7 @@ import { useGetAllItems } from "@/features/modules/controllers/config/itemContro
 import { useCreateActivityMemo, useUpdateActivityMemo, ActivityMemo } from "@/features/procurement/controllers/activityMemoController";
 import { SampleMemoSchema } from "@/features/procurement/types/procurement-validator";
 import ExpensesForm from "@/features/procurement/components/purchase-request/activity-memo/form/ExpensesForm";
+import CostSheetPanel, { CostSheetLine } from "./CostSheetPanel";
 import { useGetAllModules } from "@/features/modules/controllers/project/moduleController";
 import { useGetSingleProject } from "@/features/projects/controllers/projectController";
 
@@ -40,6 +42,8 @@ import {
   useGetFundingSourcesDropdown,
   useGetInterventionAreasDropdown
 } from "@/features/modules/controllers/config/allConfigController";
+import { FieldLabel } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 interface CreateActivityMemoFormProps {
   editMode?: boolean;
@@ -120,7 +124,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     }
     return fco.map((item: any) => ({
       id: item.id,
-      name: item.name || item.fco_number || item.code || 'Unnamed FCO'
+      name: item.display || item.name || item.fco_number || item.code || 'Unnamed FCO'
     }));
   }, [fco]);
 
@@ -362,10 +366,30 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     return () => clearTimeout(timeoutId);
   }, [watchedValues, editMode]);
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "expenses",
   });
+
+  // fill the expenses from the activity's cost sheet (units x days x frequency x rate)
+  const applyCostSheet = (lines: CostSheetLine[]) => {
+    replace(
+      lines.map((l) => ({
+        item: "",
+        description: l.description,
+        cost_sheet_line: l.id,
+        is_service: true,
+        expense_type: "SERVICE",
+        quantity: Number(l.units) || 1,
+        duration: Number(l.days) || 1,
+        duration_unit: "day",
+        num_of_facility: Number(l.frequency) || 1,
+        unit_cost: Number(l.rate_ngn) || 0,
+        uom: "",
+        total_cost: Number(l.remaining_ngn) > 0 ? Math.min(Number(l.total_cost_ngn), Number(l.remaining_ngn)) : Number(l.total_cost_ngn),
+      })) as any
+    );
+  };
 
   // Watch expenses for calculation
   const watchedExpenses = watch('expenses') || [];
@@ -416,6 +440,35 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
     return null;
   }, [selectedActivityId, activites]);
 
+  // Everything the chosen activity implies, by link: its project's FCO, budget line, cost
+  // category / input, intervention area, module and funding sources. Overrides the name matching
+  // below, which failed whenever a name differed slightly, and fills the FCO from the project.
+  useEffect(() => {
+    if (!selectedActivityId) return;
+    let cancelled = false;
+    AxiosWithToken.get(`programs/plans/activity/${selectedActivityId}/context/`)
+      .then((res) => {
+        if (cancelled) return;
+        const c = res.data?.data ?? res.data;
+        if (!c) return;
+        const one = (x: any) => (x?.id ? [x.id] : []);
+        if (c.fco?.id) setValue("fconumber", [c.fco.id]);
+        if (c.budget_line?.id) setValue("budget_line", one(c.budget_line));
+        if (c.module?.id) setValue("modules", one(c.module));
+        if (c.intervention_area?.id) setValue("intervention_areas", one(c.intervention_area));
+        if (c.cost_category?.id) setValue("cost_categories", one(c.cost_category));
+        if (c.cost_input?.id) setValue("cost_input", one(c.cost_input));
+        if (Array.isArray(c.funding_sources) && c.funding_sources.length)
+          setValue("funding_source", c.funding_sources.map((f: any) => f.id));
+      })
+      .catch(() => {
+        /* older activities without a context fall back to the name matching below */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedActivityId, setValue]);
+
   const projectId = selectedActivity?.project || null;
 
   // Fetch project details when activity has a project
@@ -435,7 +488,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
           console.log("🔄 Activity changed - clearing old financial fields before auto-populating new ones...");
           // Clear all financial fields when activity changes
           setValue('budget_line', []);
-          setValue('module', []);
+          setValue('modules', []);
           setValue('intervention_areas', []);
           setValue('cost_categories', []);
           setValue('cost_input', []);
@@ -473,7 +526,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         if (selectedActivity.module && modulesOptions.length > 0) {
           const moduleId = findOptionIdByName(modulesOptions, selectedActivity.module);
           if (moduleId) {
-            setValue('module', [moduleId]);
+            setValue('modules', [moduleId]);
             fieldsPopulated++;
             console.log(`✅ Module: "${selectedActivity.module}" → ID: ${moduleId}`);
           } else {
@@ -545,15 +598,14 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         }
 
         // Show feedback to user
-        const autoFilledFundingSource = projectData && (projectData as any)?.data?.funding_sources?.length > 0;
         if (fieldsPopulated > 0) {
-          toast.success(`Auto-filled ${fieldsPopulated} financial field(s) from activity`, {
-            description: autoFilledFundingSource ? "FCO Number needs to be selected manually" : "FCO Number and Funding Source need to be selected manually",
+          toast.success("Filled from the activity", {
+            description: "FCO (from the project), budget line and cost details. Check them before submitting.",
             duration: 3000,
           });
         } else {
-          toast.info("Activity selected, but no financial fields could be auto-populated", {
-            description: "Please fill in the financial fields manually",
+          toast.info("Activity selected", {
+            description: "FCO, budget line and cost details are filled from the activity's project and work plan.",
             duration: 3000,
           });
         }
@@ -680,6 +732,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 <FormSelect
                   label="TO"
                   name="approved_by"
+                  info={procurementFormHelp.memoApprover}
                   required
                   placeholder="Select TO"
                   options={usersOptionsFn}
@@ -719,7 +772,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
               <div className="grid grid-cols-2 gap-5">
                 <div>
-                  <Label className="font-semibold">FCO Number</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.fco}>FCO Number</FieldLabel>
                   <FormField
                     control={control}
                     name="fconumber"
@@ -740,7 +793,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
-                  <Label className="font-semibold">Budget Line</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.budgetLine}>Budget Line</FieldLabel>
                   <FormField
                     control={control}
                     name="budget_line"
@@ -761,7 +814,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
-                  <Label className="font-semibold">Module</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.module}>Module</FieldLabel>
                   {modulesLoading ? (
                     <div className="p-4 text-center text-gray-500">Loading modules...</div>
                   ) : isModulesError ? (
@@ -800,7 +853,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
               <div className="grid grid-cols-2 gap-5">
                 <div>
-                  <Label className="font-semibold">Cost Category</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.costCategory}>Cost Category</FieldLabel>
                   <FormField
                     control={control}
                     name="cost_categories"
@@ -821,7 +874,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
-                  <Label className="font-semibold">Cost Input</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.costInput}>Cost Input</FieldLabel>
                   <FormField
                     control={control}
                     name="cost_input"
@@ -844,7 +897,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
               <div className="grid grid-cols-2 gap-5">
                 <div>
-                  <Label className="font-semibold">Funding Source</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.fundingSource}>Funding Source</FieldLabel>
                   <FormField
                     control={control}
                     name="funding_source"
@@ -865,7 +918,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
-                  <Label className="font-semibold">Intervention Area</Label>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.interventionArea}>Intervention Area</FieldLabel>
                   <FormField
                     control={control}
                     name="intervention_areas"
@@ -890,6 +943,15 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
             {/* Expenses Table */}
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-4">Expenses Breakdown</h3>
+
+              <div className="mb-4">
+                <CostSheetPanel
+                  activityId={watch("activity") as any}
+                  memoId={memoId}
+                  expenses={(watch("expenses") as any[]) || []}
+                  onUse={applyCostSheet}
+                />
+              </div>
 
               <ExpensesForm
                 fields={fields}

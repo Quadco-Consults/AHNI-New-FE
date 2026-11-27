@@ -12,6 +12,7 @@ interface ExtendedFilterParams extends FilterParams {
   _timestamp?: number; // For cache busting
   parent_category?: string; // Filter by parent category name (e.g., "Consumables")
   parent_category_id?: string; // Filter by parent category UUID
+  is_asset?: boolean; // items with an asset code, or under the Assets category
 }
 
 // GET Operations (Queries)
@@ -27,9 +28,10 @@ export const useGetAllItemsManager = ({
   _timestamp,
   parent_category,
   parent_category_id,
+  is_asset,
 }: ExtendedFilterParams = {}) => {
   return useQuery<ApiResponse<TPaginatedResponse<ItemData>>>({
-    queryKey: ["items", page, size, search, category, category__job_category, category__name, expand, _timestamp, parent_category, parent_category_id],
+    queryKey: ["items", page, size, search, category, category__job_category, category__name, expand, _timestamp, parent_category, parent_category_id, is_asset],
     queryFn: async () => {
       console.log("🔍 ITEMS API - RECEIVED PARAMS:", {
         page,
@@ -51,6 +53,7 @@ export const useGetAllItemsManager = ({
         ...(expand && { expand }),
         ...(parent_category && { parent_category }),
         ...(parent_category_id && { parent_category_id }),
+        ...(is_asset && { is_asset: true }),
       };
 
       console.log("🔍 ITEMS API - FINAL PARAMS OBJECT:", params);

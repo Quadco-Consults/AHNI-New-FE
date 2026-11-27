@@ -1,5 +1,6 @@
 "use client";
 
+import { projectsFormHelp } from "@/content/fieldHelp/projects";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormTextArea from "@/components/FormTextArea";
@@ -50,7 +51,7 @@ const ProjectObjectiveModal = () => {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
                 <h4 className="text-xl font-semibold">Add Objective</h4>
 
-                <FormTextArea name="objective" label="Objective" required />
+                <FormTextArea name="objective" label="Objective" required info={projectsFormHelp.objective} />
 
                 <div className="space-y-3">
                     <h4 className="text-xl font-semibold">
@@ -63,6 +64,7 @@ const ProjectObjectiveModal = () => {
                                 <FormTextArea
                                     name={`sub_objectives.${index}`}
                                     label="Sub-Objective"
+                                    info={projectsFormHelp.subObjective}
                                     required
                                 />
                             </div>

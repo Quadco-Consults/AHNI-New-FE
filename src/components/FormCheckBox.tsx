@@ -1,4 +1,6 @@
 "use client";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -17,6 +19,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     labelClassName?: string;
     checkboxClassName?: string;
     labelStyle?: object;
+    /** Optional ⓘ help (false = none); defaults to the route's help for `name`. */
+    info?: InfoContent | false;
 }
 
 const FormCheckBox: FC<InputProps> = ({
@@ -27,8 +31,10 @@ const FormCheckBox: FC<InputProps> = ({
     labelClassName = "space-y-1 leading-none",
     checkboxClassName = "app-checkbox",
     labelStyle,
+    info,
 }) => {
     const { control } = useFormContext();
+    const help = useResolvedHelp(name, info);
 
     return (
         <FormField
@@ -50,7 +56,8 @@ const FormCheckBox: FC<InputProps> = ({
                                     className={labelClassName}
                                     style={labelStyle}
                                 >
-                                    <FormLabel>{label}</FormLabel>
+                                    <FormLabel info={false}>{label}</FormLabel>
+                                    {help && <InfoTip content={help} label={label} className="ml-1 align-middle" />}
                                 </div>
                             )}
                         </>
@@ -61,7 +68,8 @@ const FormCheckBox: FC<InputProps> = ({
                                     className={labelClassName}
                                     style={labelStyle}
                                 >
-                                    <FormLabel>{label}</FormLabel>
+                                    <FormLabel info={false}>{label}</FormLabel>
+                                    {help && <InfoTip content={help} label={label} className="ml-1 align-middle" />}
                                 </div>
                             )}
                             <FormControl>

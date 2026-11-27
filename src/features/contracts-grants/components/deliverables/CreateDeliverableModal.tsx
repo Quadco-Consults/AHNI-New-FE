@@ -26,6 +26,8 @@ import {
 } from "../../controllers/deliverableController";
 import { useEffect, useState } from "react";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
+import { FieldLabel } from "@/components/ui/info-tip";
 const DeliverableSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().min(1, "Description is required"),
@@ -189,7 +191,7 @@ export default function CreateDeliverableModal({
         : locationName;
 
       return {
-        label: `${staff.name} (${staff.email}) - ${displayInfo}`,
+        label: `${staff.supervised_by_me ? "★ " : ""}${staff.name} (${staff.email}) - ${displayInfo}`,
         value: String(staff.id),
       };
     }) || [];
@@ -210,6 +212,7 @@ export default function CreateDeliverableModal({
             <FormInput
               form={form}
               name="title"
+              info={contractsGrantsFormHelp.deliverableTitle}
               label="Deliverable Title"
               placeholder="e.g., Monthly Progress Report"
               required
@@ -226,9 +229,9 @@ export default function CreateDeliverableModal({
 
             {/* Staff Type Selector */}
             <div className="space-y-2">
-              <label className="text-sm font-medium">
-                Staff Type <span className="text-red-500">*</span>
-              </label>
+              <FieldLabel className="text-sm font-medium" required info={contractsGrantsFormHelp.deliverableStaffType}>
+                Staff Type
+              </FieldLabel>
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedStaffType}
@@ -299,6 +302,7 @@ export default function CreateDeliverableModal({
             <FormSelect
               form={form}
               name="consultant"
+              info={contractsGrantsFormHelp.deliverableAssignee}
               label={`Assign to ${
                 selectedStaffType === "consultant"
                   ? "Consultant"
@@ -330,6 +334,13 @@ export default function CreateDeliverableModal({
               options={staffOptions}
               required
             />
+            {selectedStaffType === "adhoc_staff" && (
+              <p className="-mt-3 text-xs text-gray-500">
+                {staffOptions.length === 0 && !selectedLocation
+                  ? "No ad hoc staff report to you. HR sets each staff member's supervisor on their record; only that supervisor assigns their deliverables."
+                  : "You can assign deliverables to the ad hoc staff you supervise (★). You'll review what they submit."}
+              </p>
+            )}
 
             <FormInput
               form={form}

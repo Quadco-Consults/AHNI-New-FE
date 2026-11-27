@@ -27,6 +27,8 @@ import { Package, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Separator } from "@/components/ui/separator";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { adminFormHelp } from "@/content/fieldHelp/admin";
 
 interface EditItemStoreStockDialogProps {
   open: boolean;
@@ -405,9 +407,9 @@ export default function EditItemStoreStockDialog({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="quantity" className="text-sm font-medium">
-                  Total Quantity <span className="text-red-500">*</span>
-                </Label>
+                <FieldLabel htmlFor="quantity" required info={adminFormHelp.stockTotalQuantity} infoLabel="Total Quantity" className="text-sm font-medium">
+                  Total Quantity
+                </FieldLabel>
                 <Input
                   id="quantity"
                   type="number"
@@ -423,9 +425,9 @@ export default function EditItemStoreStockDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="available_quantity" className="text-sm font-medium">
-                  Available Quantity <span className="text-red-500">*</span>
-                </Label>
+                <FieldLabel htmlFor="available_quantity" required info={adminFormHelp.stockAvailableQuantity} infoLabel="Available Quantity" className="text-sm font-medium">
+                  Available Quantity
+                </FieldLabel>
                 <Input
                   id="available_quantity"
                   type="number"
@@ -441,9 +443,9 @@ export default function EditItemStoreStockDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="reserved_quantity" className="text-sm font-medium">
+                <FieldLabel htmlFor="reserved_quantity" info={adminFormHelp.stockReservedQuantity} infoLabel="Reserved Quantity" className="text-sm font-medium">
                   Reserved Quantity
-                </Label>
+                </FieldLabel>
                 <Input
                   id="reserved_quantity"
                   type="number"
@@ -472,9 +474,9 @@ export default function EditItemStoreStockDialog({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="re_order_level" className="text-sm font-medium">
+                <FieldLabel htmlFor="re_order_level" info={adminFormHelp.stockReorderLevel} infoLabel="Reorder Level" className="text-sm font-medium">
                   Reorder Level
-                </Label>
+                </FieldLabel>
                 <Input
                   id="re_order_level"
                   type="number"
@@ -491,9 +493,9 @@ export default function EditItemStoreStockDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="buffer_stock" className="text-sm font-medium">
+                <FieldLabel htmlFor="buffer_stock" info={adminFormHelp.stockBufferStock} infoLabel="Buffer Stock" className="text-sm font-medium">
                   Buffer Stock
-                </Label>
+                </FieldLabel>
                 <Input
                   id="buffer_stock"
                   type="number"
@@ -510,9 +512,9 @@ export default function EditItemStoreStockDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="max_stock" className="text-sm font-medium">
+                <FieldLabel htmlFor="max_stock" info={adminFormHelp.stockMaxStock} infoLabel="Max Stock" className="text-sm font-medium">
                   Max Stock
-                </Label>
+                </FieldLabel>
                 <Input
                   id="max_stock"
                   type="number"

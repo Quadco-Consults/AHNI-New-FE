@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -803,18 +805,18 @@ export default function BankReconciliationPage() {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="period">Reconciliation Period</Label>
+                <FieldLabel htmlFor="period" info={financeFormHelp.reconciliationPeriod}>Reconciliation Period</FieldLabel>
                 <Input type="month" defaultValue="2024-10" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="bankBalance">Balance on Bank Statement</Label>
+                <FieldLabel htmlFor="bankBalance" info={financeFormHelp.statementBalance}>Balance on Bank Statement</FieldLabel>
                 <Input type="number" step="0.01" placeholder="0.00" />
               </div>
               <div>
-                <Label htmlFor="bookBalance">Balance on Bank Book</Label>
+                <FieldLabel htmlFor="bookBalance" info={financeFormHelp.bookBalance}>Balance on Bank Book</FieldLabel>
                 <Input type="number" step="0.01" placeholder="0.00" />
               </div>
             </div>

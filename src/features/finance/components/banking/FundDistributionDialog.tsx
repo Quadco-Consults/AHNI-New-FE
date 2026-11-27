@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -252,7 +254,7 @@ export default function FundDistributionDialog({
           {/* Distributions */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label>Distribution to Locations</Label>
+              <FieldLabel info={financeFormHelp.distributionLocations}>Distribution to Locations</FieldLabel>
               <Button
                 type="button"
                 variant="outline"

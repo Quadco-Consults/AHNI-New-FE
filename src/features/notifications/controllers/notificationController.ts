@@ -179,6 +179,7 @@ export const useMarkNotificationAsRead = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications-infinite"] });
       toast.success("Notification marked as read");
     },
     onError: (error: any) => {
@@ -203,6 +204,7 @@ export const useDeleteNotification = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications-infinite"] });
       toast.success("Notification deleted");
     },
     onError: (error: any) => {
@@ -227,6 +229,7 @@ export const useMarkNotificationAsUnread = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications-infinite"] });
       toast.success("Notification marked as unread");
     },
     onError: (error: any) => {
@@ -250,22 +253,9 @@ export const useBulkMarkAsRead = () => {
           await Promise.all(promises);
           return { count: notificationIds.length, success: true };
         } else {
-          // Try bulk endpoint first, fallback to individual calls
-          try {
-            const response = await AxiosWithToken.post(`notifications/mark_all_read/`);
-            return response.data;
-          } catch (bulkError) {
-            // Fallback to individual calls if bulk endpoint doesn't exist
-            const notificationsResponse = await AxiosWithToken.get(`notifications/?status=Pending&size=1000`);
-            const unreadNotifications = notificationsResponse.data.results || [];
-            
-            const promises = unreadNotifications.map((notification: TNotification) =>
-              AxiosWithToken.post(`notifications/${notification.id}/mark_as_read/`)
-            );
-            
-            await Promise.all(promises);
-            return { count: unreadNotifications.length, success: true };
-          }
+          // Mark all of the current user's unread notifications as read in one request
+          const response = await AxiosWithToken.post(`notifications/mark_all_read/`);
+          return { count: response.data?.data?.updated ?? 0, success: true };
         }
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -274,6 +264,7 @@ export const useBulkMarkAsRead = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications-infinite"] });
       const message = data?.count 
         ? `${data.count} notifications marked as read`
         : "All notifications marked as read";
@@ -313,6 +304,7 @@ export const useBulkDeleteNotifications = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications-infinite"] });
       const message = data?.count 
         ? `${data.count} notifications deleted`
         : "Selected notifications deleted";
@@ -333,9 +325,9 @@ export const useGetUnreadCount = (enabled: boolean = true) => {
     queryKey: ["notifications", "unread-count"],
     queryFn: async () => {
       try {
-        // Get count of unread notifications by filtering status=Pending
-        const response = await AxiosWithToken.get(`notifications/?status=Pending&size=1`);
-        return { count: response.data.count || 0 };
+        // Backend exposes a dedicated unread-count action (no status filter on list)
+        const response = await AxiosWithToken.get(`notifications/unread-count/`);
+        return { count: response.data.unread_count || 0 };
       } catch (error) {
         const axiosError = error as AxiosError;
         // Don't show error toast for unauthenticated users

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -508,7 +510,7 @@ export default function ObligationsPage() {
             </Badge>
           </div>
           <p className="text-gray-600">
-            Budget commitments and approved purchase orders (Internal tracking - not synced to QuickBooks)
+            Budget commitments and approved purchase orders
           </p>
         </div>
         <div className="flex items-center space-x-2">
@@ -889,7 +891,7 @@ export default function ObligationsPage() {
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="liquidation-amount">Liquidation Amount *</Label>
+              <FieldLabel htmlFor="liquidation-amount" infoLabel="Liquidation Amount" info={financeFormHelp.liquidationAmount}>Liquidation Amount *</FieldLabel>
               <Input
                 id="liquidation-amount"
                 type="number"
@@ -1094,7 +1096,10 @@ export default function ObligationsPage() {
                     name="obligation_type"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Obligation Type *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Obligation Type *</FormLabel>
+                          <InfoTip label="Obligation Type" content={financeFormHelp.obligationType} />
+                        </div>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -1119,7 +1124,10 @@ export default function ObligationsPage() {
                     name="obligation_date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Obligation Date *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Obligation Date *</FormLabel>
+                          <InfoTip label="Obligation Date" content={financeFormHelp.obligationDate} />
+                        </div>
                         <FormControl>
                           <Input type="date" {...field} />
                         </FormControl>
@@ -1139,7 +1147,10 @@ export default function ObligationsPage() {
                     name="amount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Amount *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Amount *</FormLabel>
+                          <InfoTip label="Amount" content={financeFormHelp.obligationAmount} />
+                        </div>
                         <FormControl>
                           <Input
                             type="number"
@@ -1212,7 +1223,10 @@ export default function ObligationsPage() {
                     name="budget_line_item"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Budget Line Item</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Budget Line Item</FormLabel>
+                          <InfoTip label="Budget Line Item" content={financeFormHelp.obligationBudgetLine} />
+                        </div>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>

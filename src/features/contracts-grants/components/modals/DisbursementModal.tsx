@@ -24,6 +24,7 @@ import {
 import { queryClient } from "@/constants/mainController";
 
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 export default function DisbursementModal() {
   const { dialogProps } = useAppSelector((state) => state.ui.dialog);
 
@@ -117,6 +118,7 @@ export default function DisbursementModal() {
         <FormInput
           label="Amount"
           name="amount"
+          info={contractsGrantsFormHelp.disbursementAmount}
           placeholder="Enter Amount (e.g., 25000.00)"
           type="number"
           step="0.01"
@@ -126,6 +128,7 @@ export default function DisbursementModal() {
         <FormTextArea
           label="Description"
           name="description"
+          info={contractsGrantsFormHelp.disbursementDescription}
           placeholder="Enter disbursement description"
           required
         />
@@ -133,6 +136,7 @@ export default function DisbursementModal() {
         <FormInput
           label="Disbursement Date"
           name="disbursement_date"
+          info={contractsGrantsFormHelp.disbursementDate}
           type="date"
           required
         />
@@ -140,6 +144,7 @@ export default function DisbursementModal() {
         <FormSelect
           label="Disbursement Method"
           name="disbursement_method"
+          info={contractsGrantsFormHelp.disbursementMethod}
           placeholder="Select disbursement method"
           options={disbursementMethods}
         />
@@ -147,6 +152,7 @@ export default function DisbursementModal() {
         <FormInput
           label="Reference Number"
           name="reference_number"
+          info={contractsGrantsFormHelp.disbursementReference}
           placeholder="Enter reference number (optional)"
         />
 

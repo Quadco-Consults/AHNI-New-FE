@@ -1,4 +1,6 @@
 "use client";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 import { FC } from "react";
 import { useFormContext } from "react-hook-form";
@@ -31,6 +33,8 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   required?: boolean;
   options?: IOptions[];
   disabled?: boolean;
+  /** Optional ⓘ help (false = none); defaults to the route's help for `name`. */
+  info?: InfoContent | false;
 }
 const FormMultiSelect: FC<SelectProps> = ({
   name,
@@ -40,8 +44,10 @@ const FormMultiSelect: FC<SelectProps> = ({
   options,
   className,
   disabled,
+  info,
 }) => {
   const { control, setValue, getValues } = useFormContext();
+  const help = useResolvedHelp(name, info);
 
   useDisableNumberInputScroll();
 
@@ -73,9 +79,12 @@ const FormMultiSelect: FC<SelectProps> = ({
 
           return (
             <FormItem className='flex flex-col gap-0 mb-1.5'>
-              <FormLabel className={required ? 'required' : ''}>
-                {label}
-              </FormLabel>
+              <div className='flex items-center gap-1'>
+                <FormLabel info={false} className={required ? 'required' : ''}>
+                  {label}
+                </FormLabel>
+                {help && label && <InfoTip content={help} label={label} />}
+              </div>
               <Select onValueChange={handleSelect} value='' disabled={disabled}>
                 <FormControl>
                   <SelectTrigger>

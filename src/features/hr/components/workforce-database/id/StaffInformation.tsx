@@ -326,6 +326,25 @@ const StaffInformation = ({ info }: { info: EmployeeOnboarding }) => {
           }
         />
         <DescriptionCard
+          label='Projects'
+          description={
+            (data as any)?.assigned_projects?.length ? (
+              <div className='flex flex-wrap gap-2'>
+                {(data as any).assigned_projects.map((p: { id: string; title: string; project_id?: string }) => (
+                  <span key={p.id} className='rounded-md bg-gray-100 px-2 py-1 text-sm'>
+                    {p.title}
+                    {p.id === ((data as any)?.project?.id ?? (data as any)?.project) && (
+                      <span className='ml-1 text-xs text-red-500'>(main)</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              (data as any)?.project?.title || "---"
+            )
+          }
+        />
+        <DescriptionCard
           label='Employment Type'
           description={data?.employment_type || "---"}
         />

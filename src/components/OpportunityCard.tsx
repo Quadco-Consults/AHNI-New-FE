@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StatusPill } from "@/components/ui/status-pill";
 import { useRouter } from "next/navigation";
 import { format, isValid } from "date-fns";
 import { Card } from "@/components/Card";
@@ -144,9 +145,7 @@ export default function OpportunityCard({
               <span className="font-medium">Posted: </span>
               {formatPostedDate(postedDate)}
             </p>
-            <p className={`text-[.625rem] py-1 px-[.625rem] w-fit rounded-full ${getStatusColor(status)}`}>
-              {status}
-            </p>
+            <StatusPill status={status} />
           </div>
 
           {/* Title and Project Badge */}
@@ -215,13 +214,15 @@ export default function OpportunityCard({
           </div>
         </div>
 
-        {/* Footer with Description Preview and View Button */}
-        <div className="relative">
+        {/* Description preview, then the button below it (it used to float over the text) */}
+        <div className="space-y-4">
           <div className="space-y-2">
-            <p className="text-sm text-gray-600 line-clamp-2">
-              <span className="font-medium">Description: </span>
-              {description}
-            </p>
+            {description && (
+              <p className="text-sm text-gray-600 line-clamp-2">
+                <span className="font-medium">Description: </span>
+                {description}
+              </p>
+            )}
             {requirements && (
               <p className="text-sm text-gray-600 line-clamp-2">
                 <span className="font-medium">Requirements: </span>
@@ -229,15 +230,9 @@ export default function OpportunityCard({
               </p>
             )}
           </div>
-
-          <div className="w-full flex flex-col items-center justify-center absolute bottom-0 left-0 py-[.75rem] bg-gradient-to-b from-white/50 via-white/70 to-white">
-            <Button
-              className="bg-primary text-primary-foreground z-[99] hover:bg-primary/90 transition-all shadow-md hover:shadow-lg font-semibold"
-              onClick={onCardClick}
-            >
-              View Details
-            </Button>
-          </div>
+          <Button className="w-full font-semibold" onClick={onCardClick}>
+            View details
+          </Button>
         </div>
       </Card>
     </div>

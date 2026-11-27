@@ -31,6 +31,7 @@ import { useGetAllCategories } from "@/features/modules/controllers/config/categ
 import { useGetVendors } from "@/features/procurement/controllers/vendorController";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const agreementTypeOptions = [
     { label: "Consultant", value: "CONSULTANT" },
     { label: "Facilitator", value: "FACILITATOR" },
@@ -461,6 +462,7 @@ export default function CreateAgreementSimple() {
                                     <FormSelect
                                         label="Agreement Type"
                                         name="type"
+                                        info={contractsGrantsFormHelp.agreementType}
                                         options={agreementTypeOptions}
                                         placeholder="Select agreement type"
                                         required
@@ -478,6 +480,7 @@ export default function CreateAgreementSimple() {
                                                 <FormSelect
                                                     label="Service Category"
                                                     name="service_type"
+                                                    info={contractsGrantsFormHelp.agreementServiceCategory}
                                                     options={serviceTypeOptions}
                                                     placeholder="Select service category"
                                                     required
@@ -507,12 +510,14 @@ export default function CreateAgreementSimple() {
                                     <FormInput
                                         label="Start Date"
                                         name="start_date"
+                                        info={contractsGrantsFormHelp.agreementStartDate}
                                         type="date"
                                         required
                                     />
                                     <FormInput
                                         label="End Date"
                                         name="end_date"
+                                        info={contractsGrantsFormHelp.agreementEndDate}
                                         type="date"
                                         required
                                     />

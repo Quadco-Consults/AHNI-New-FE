@@ -1,5 +1,6 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import { z } from "zod";
@@ -137,27 +138,33 @@ export const useModifyPrequalificationCriteria = (id: string) => {
 };
 
 // Delete Prequalification Criteria
-export const useDeletePrequalificationCriteria = (id: string) => {
-  const { callApi, isLoading, isSuccess, error, data } = useApiManager<
-    void,
-    Error,
-    Record<string, never>
-  >({
-    endpoint: `${BASE_URL}${id}/`,
-    queryKey: ["prequalification-criteria"],
-    isAuth: true,
-    method: "DELETE",
-  });
+export const useDeletePrequalificationCriteria = (id?: string) => {
+  // The row id is usually only known when the delete button is clicked, so it can be passed
+  // either here or to the delete function (screens did deleteX(rowId)(), which always crashed).
+  const queryClient = useQueryClient();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
-  const deletePrequalificationCriteria = async () => {
+  const deletePrequalificationCriteria = async (rowId?: string) => {
+    const target = rowId ?? id;
+    if (!target) throw new Error("Nothing selected to delete.");
+    setIsLoading(true);
+    setError(null);
     try {
-      await callApi({} as Record<string, never>);
-    } catch (error) {
-      console.error("Prequalification criteria delete error:", error);
+      const response = await AxiosWithToken.delete(`procurements/prequalification_criteria/${target}/`);
+      setIsSuccess(true);
+      await queryClient.invalidateQueries({ queryKey: ["prequalification-criteria"] });
+      return response.data as void;
+    } catch (e) {
+      setError(e);
+      throw e;
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  return { deletePrequalificationCriteria, data, isLoading, isSuccess, error };
+  return { deletePrequalificationCriteria, isLoading, isSuccess, error };
 };
 
 // Legacy exports for backward compatibility

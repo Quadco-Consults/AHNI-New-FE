@@ -130,7 +130,7 @@ export const useMyRequisitions = () => {
   return useQuery<{ data: StaffingRequisition[] }>({
     queryKey: ["my-requisitions"],
     queryFn: async () => {
-      const response = await AxiosWithToken.get("/hr/staffing-requisitions/my-requisitions/");
+      const response = await AxiosWithToken.get("/hr/staffing-requisitions/my_requisitions/");
       if (response.data.results) {
         return { data: response.data.results };
       }
@@ -146,7 +146,7 @@ export const usePendingApprovals = () => {
   return useQuery<{ data: StaffingRequisition[] }>({
     queryKey: ["pending-approvals"],
     queryFn: async () => {
-      const response = await AxiosWithToken.get("/hr/staffing-requisitions/pending-approvals/");
+      const response = await AxiosWithToken.get("/hr/staffing-requisitions/pending_approvals/");
       if (response.data.results) {
         return { data: response.data.results };
       }
@@ -230,7 +230,7 @@ export const useSubmitForReview = () => {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await AxiosWithToken.post(`/hr/staffing-requisitions/${id}/submit-for-review/`, {});
+      const response = await AxiosWithToken.post(`/hr/staffing-requisitions/${id}/submit_for_review/`, {});
       return response.data;
     },
     onSuccess: (_, id) => {

@@ -395,8 +395,8 @@ export const useConvertToAdvertisement = (id: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const response = await AxiosWithToken.post(`${BASE_URL}${id}/convert_to_advertisement/`);
+    mutationFn: async (applicationDeadline?: string) => {
+      const response = await AxiosWithToken.post(`${BASE_URL}${id}/convert_to_advertisement/`, applicationDeadline ? { application_deadline: applicationDeadline } : {});
       return response.data;
     },
     onSuccess: (data) => {

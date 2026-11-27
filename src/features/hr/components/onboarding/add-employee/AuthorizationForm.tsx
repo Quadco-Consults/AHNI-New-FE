@@ -4,6 +4,9 @@ import React from "react";
 import { Form } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import FormInput from "@/components/FormInput";
+import FormSelect from "@/components/FormSelect";
+import { useGetAllUsers } from "@/features/auth/controllers/userController";
+import type { IUser } from "@/features/auth/types/user";
 import { DialogType } from "@/constants/dialogs";
 import { useAppDispatch } from "@/hooks/useStore";
 import FormCheckBox from "@/components/FormCheckBox";
@@ -42,6 +45,16 @@ export const AuthorizationForm = () => {
   const { updateSystemAuthorization, isLoading: updateLoading } =
     useUpdateSystemAuthorization(""); // Will use create instead due to backend issue
 
+  // Officers are system users (backend FK to User), not free text.
+  const { data: usersData, isLoading: usersLoading } = useGetAllUsers({ page: 1, size: 500 });
+  // The API returns { status, data: { pagination, results } } (the TPaginatedResponse
+  // type is flatter than reality — same access pattern as other user pickers).
+  const userRows: IUser[] = (usersData as unknown as { data?: { results?: IUser[] } })?.data?.results ?? [];
+  const officerOptions = userRows.map(u => ({
+    label: u.full_name || `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.email,
+    value: u.id,
+  }));
+
   const form = useForm<hrSystemAuthorizationFormValues>({
     resolver: zodResolver(hrSystemAuthorizationSchema),
     defaultValues: {
@@ -49,8 +62,8 @@ export const AuthorizationForm = () => {
       computer_name: "",
       email_alias: "",
       is_training_completed: false,
-      authorization_officer_name: "", // Name & signature
-      authorization_date: "", // data completed
+      authorization_officer: "", // User id
+      authorization_date: "",
       employee: "",
     },
   });
@@ -63,7 +76,7 @@ export const AuthorizationForm = () => {
       computer_name: data.computer_name,
       email_alias: data.email_alias,
       is_training_completed: data.is_training_completed,
-      authorization_officer_name: data.authorization_officer_name,
+      authorization_officer: data.authorization_officer,
       authorization_date: data.authorization_date,
       // Temporarily remove employee field due to backend schema issue
     };
@@ -203,16 +216,18 @@ export const AuthorizationForm = () => {
               label='Training Completed'
             />
 
-            <FormInput
-              name='authorization_officer_name'
-              label='Home Phone'
+            <FormSelect
+              name='authorization_officer'
+              label='Authorization Officer'
+              placeholder={usersLoading ? 'Loading users…' : 'Select the officer who authorised access'}
+              options={officerOptions}
               required
             />
 
             <FormInput
               name='authorization_date'
               type='date'
-              label='Date Completed'
+              label='Authorization Date'
               required
             />
           </div>

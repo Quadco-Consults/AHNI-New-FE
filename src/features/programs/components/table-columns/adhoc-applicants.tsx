@@ -16,6 +16,7 @@ import { useDeleteAdhocApplicant } from "@/features/programs/controllers/adhocAp
 import { ProgramRoutes } from "@/constants/RouterConstants";
 import { IAdhocApplicant } from "@/features/programs/types/adhoc-management";
 import { format, isValid } from "date-fns";
+import { StatusPill } from "@/components/ui/status-pill";
 
 export const adhocApplicantsColumns: ColumnDef<IAdhocApplicant & { start_duration_date?: string; end_duration_date?: string }>[] =
   [
@@ -38,6 +39,29 @@ export const adhocApplicantsColumns: ColumnDef<IAdhocApplicant & { start_duratio
       id: "phone_number",
       accessorKey: "phone_number",
       size: 200,
+    },
+
+    {
+      header: "Source",
+      id: "source",
+      accessorFn: (row: any) => row.source_display || "—",
+      cell: ({ row }) => {
+        const r: any = row.original;
+        return (
+          <div className="flex flex-col items-start gap-0.5">
+            <StatusPill status={r.source} label={r.source_display || undefined} />
+            {r.recommended_by && <span className="text-xs text-gray-500">{r.recommended_by}</span>}
+          </div>
+        );
+      },
+      size: 170,
+    },
+
+    {
+      header: "Cluster",
+      id: "cluster",
+      accessorFn: (row: any) => row.cluster_name || row.cluster || "—",
+      size: 120,
     },
 
     {
@@ -78,6 +102,7 @@ export const adhocApplicantsColumns: ColumnDef<IAdhocApplicant & { start_duratio
       header: "Status",
       id: "status",
       accessorKey: "status_display",
+      cell: ({ row }) => <StatusPill status={(row.original as any).status} />,
       size: 200,
     },
 

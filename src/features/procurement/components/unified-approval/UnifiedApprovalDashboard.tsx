@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { LoadingSpinner } from "@/components/Loading";
 import { toast } from "sonner";
 import {
@@ -51,6 +53,8 @@ const UnifiedApprovalDashboard = () => {
   const [activeTab, setActiveTab] = useState<'memos' | 'requests'>('memos');
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [rejectMemoId, setRejectMemoId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
 
   // API hooks
   const { data: memosData, isLoading: memosLoading, refetch: refetchMemos } = useGetAllActivityMemos({
@@ -246,7 +250,7 @@ const UnifiedApprovalDashboard = () => {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="p-6">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Unified Approval Dashboard</h1>
@@ -404,10 +408,8 @@ const UnifiedApprovalDashboard = () => {
                                 key={action.action}
                                 onClick={() => {
                                   if (action.action === 'reject') {
-                                    const reason = prompt('Please provide a reason for rejection:');
-                                    if (reason?.trim()) {
-                                      handleMemoAction(memo.id, action.action as any, reason);
-                                    }
+                                    setRejectReason('');
+                                    setRejectMemoId(memo.id);
                                   } else {
                                     handleMemoAction(memo.id, action.action as any);
                                   }
@@ -526,6 +528,38 @@ const UnifiedApprovalDashboard = () => {
           </Card>
         </div>
       )}
+
+      <Dialog open={rejectMemoId !== null} onOpenChange={(open) => { if (!open) setRejectMemoId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Please provide a reason for rejection</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="Reason for rejection"
+            autoFocus
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectMemoId(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={!rejectReason.trim()}
+              onClick={() => {
+                const memoId = rejectMemoId;
+                setRejectMemoId(null);
+                if (memoId && rejectReason.trim()) {
+                  handleMemoAction(memoId, 'reject', rejectReason);
+                }
+              }}
+            >
+              Reject
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

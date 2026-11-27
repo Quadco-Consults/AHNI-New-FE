@@ -49,6 +49,8 @@ import {
   useGetFCONumbers,
 } from "@/controllers/organizationalController";
 import { useUploadFileAttachments } from "@/controllers/fileAttachmentController";
+import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 interface EditStaffingRequisitionFormProps {
   requisitionId: string;
@@ -109,7 +111,8 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
   const hrReviewers = users.filter(user =>
     user.position_title?.toLowerCase().includes('hr') &&
     (user.position_title?.toLowerCase().includes('manager') ||
-     user.position_title?.toLowerCase().includes('director'))
+     user.position_title?.toLowerCase().includes('director') ||
+     user.position_title?.toLowerCase().includes('head'))  // e.g. "Head HR"
   );
 
   const directorsOfFinance = users.filter(user =>
@@ -123,7 +126,8 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
   );
 
   const managingDirectors = users.filter(user =>
-    user.position_title?.toLowerCase().includes('managing director')
+    user.position_title?.toLowerCase().includes('managing director') ||
+    user.position_title?.trim().toLowerCase() === 'md'  // position titled just "MD"
   );
 
   const spmStlDirectors = users.filter(user =>
@@ -249,7 +253,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
   // Show error if requisition not found
   if (!requisition) {
     return (
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="w-full px-3 pt-4">
         <Card className="p-12 text-center">
           <p className="text-gray-500">Requisition not found</p>
           <Button
@@ -265,7 +269,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
+    <div className="w-full px-3 pt-4">
       <Card className="p-6">
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
@@ -294,7 +298,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
               Position Details
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {/* Position */}
               <div className="space-y-2">
                 <Label htmlFor="position">Position *</Label>
@@ -326,7 +330,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
 
               {/* Nature of Hire */}
               <div className="space-y-2">
-                <Label htmlFor="nature_of_hire">Nature of Hire *</Label>
+                <FieldLabel htmlFor="nature_of_hire" info={hrFormHelp.natureOfHire} infoLabel="Nature of Hire">Nature of Hire *</FieldLabel>
                 <Select
                   value={watch("nature_of_hire") || ""}
                   onValueChange={(value) =>
@@ -348,7 +352,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
 
               {/* Position Type */}
               <div className="space-y-2">
-                <Label htmlFor="position_type">Position Type *</Label>
+                <FieldLabel htmlFor="position_type" info={hrFormHelp.positionType} infoLabel="Position Type">Position Type *</FieldLabel>
                 <Select
                   value={watch("position_type") || ""}
                   onValueChange={(value) =>
@@ -370,7 +374,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
 
               {/* Employment Status */}
               <div className="space-y-2">
-                <Label htmlFor="employment_status">Employment Status *</Label>
+                <FieldLabel htmlFor="employment_status" info={hrFormHelp.employmentStatus} infoLabel="Employment Status">Employment Status *</FieldLabel>
                 <Select
                   value={watch("employment_status") || ""}
                   onValueChange={(value) =>
@@ -473,7 +477,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
 
               {/* FCO Number */}
               <div className="space-y-2">
-                <Label htmlFor="fco_number">FCO Number</Label>
+                <FieldLabel htmlFor="fco_number" info={hrFormHelp.fcoNumber} infoLabel="FCO Number">FCO Number</FieldLabel>
                 <Select
                   value={watch("fco_number") || ""}
                   onValueChange={(value) => setValue("fco_number", value)}
@@ -570,6 +574,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
                 <Label htmlFor="working_tools_available" className="cursor-pointer">
                   Working tools available
                 </Label>
+                <InfoTip label="Working tools available" content={hrFormHelp.workingTools} />
               </div>
             </div>
           </div>
@@ -580,10 +585,10 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
               Additional Information
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {/* Office Type */}
               <div className="space-y-2">
-                <Label htmlFor="office_type">Office Type *</Label>
+                <FieldLabel htmlFor="office_type" info={hrFormHelp.officeType} infoLabel="Office Type">Office Type *</FieldLabel>
                 <Select
                   value={watch("office_type") || ""}
                   onValueChange={(value) =>
@@ -606,7 +611,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
 
               {/* Position Nature */}
               <div className="space-y-2">
-                <Label htmlFor="position_nature">Position Nature *</Label>
+                <FieldLabel htmlFor="position_nature" info={hrFormHelp.positionNature} infoLabel="Position Nature">Position Nature *</FieldLabel>
                 <Select
                   value={watch("position_nature") || ""}
                   onValueChange={(value) =>
@@ -675,7 +680,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
 
               {/* Justification */}
               <div className="space-y-2">
-                <Label htmlFor="justification">Justification *</Label>
+                <FieldLabel htmlFor="justification" info={hrFormHelp.justification} infoLabel="Justification">Justification *</FieldLabel>
                 <Textarea
                   id="justification"
                   {...register("justification", {
@@ -697,7 +702,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
               Approvers
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {/* Hiring Manager */}
               <div className="space-y-2">
                 <Label htmlFor="hiring_manager">Hiring Manager *</Label>

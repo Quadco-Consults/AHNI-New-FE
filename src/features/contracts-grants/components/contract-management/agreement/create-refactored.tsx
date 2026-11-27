@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -764,10 +765,10 @@ export default function CreateAgreementRefactored() {
         }
     };
 
-    const handleFinish = () => {
+    const handleFinish = async () => {
         if (uploadedDocuments.length === 0) {
             // Ask for confirmation if no documents uploaded
-            if (confirm("No documents uploaded. Are you sure you want to finish without documents?")) {
+            if (await confirmDialog({ title: "Finish without documents?", description: "No documents have been uploaded.", confirmText: "Finish" })) {
                 router.push(CG_ROUTES.AGREEMENT);
             }
         } else {
@@ -1460,8 +1461,8 @@ export default function CreateAgreementRefactored() {
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                onClick={() => {
-                                                    if (confirm("Are you sure you want to go back? This will discard the created agreement.")) {
+                                                onClick={async () => {
+                                                    if (await confirmDialog({ title: "Go back?", description: "This will discard the created agreement.", confirmText: "Go back", destructive: true })) {
                                                         setCurrentStep(3);
                                                         setCreatedAgreementId(null);
                                                     }

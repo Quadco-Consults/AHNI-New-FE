@@ -105,7 +105,7 @@ export default function DeliverablesPage() {
     );
   }
 
-  const completionRate = statistics ? (statistics.approved / statistics.total * 100) : 0;
+  const completionRate = statistics && statistics.total > 0 ? (statistics.approved / statistics.total * 100) : 0;
 
   return (
     <div className="space-y-6">

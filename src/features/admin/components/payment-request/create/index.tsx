@@ -50,6 +50,9 @@ import { filterAhniStaffOnly } from "@/utils/userFilters";
 import BulkUploadSection from "./BulkUploadSection";
 import BackNavigation from "@/components/BackNavigation";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+import { FieldLabel } from "@/components/ui/info-tip";
+
 export default function CreatePaymentRequest() {
   // Payment mode state (single or bulk)
   const [paymentMode, setPaymentMode] = useState<"single" | "bulk">("single");
@@ -81,6 +84,7 @@ export default function CreatePaymentRequest() {
           nhis_deduction: "",
           loan_deduction: "",
           other_deductions: "",
+          stamp_duty: "",
           deduction_amount: "", // Auto-calculated
           expense_account: "",
           department: "",
@@ -403,6 +407,7 @@ export default function CreatePaymentRequest() {
             nhis_deduction: "",
             loan_deduction: "",
             other_deductions: "",
+          stamp_duty: "",
             deduction_amount: "", // Auto-calculated
             expense_account: "",
             department: "",
@@ -505,6 +510,23 @@ export default function CreatePaymentRequest() {
       });
     }
   }, [paymentType, defaultDeduction, isLoadingDeduction]); // Removed form to prevent infinite loop
+
+  // Helper function to calculate deductions from profile rates + gross amount
+  const calculateDeductionsFromProfile = useCallback((grossAmount: number, profileData: any, index: number) => {
+    if (!grossAmount || grossAmount <= 0) return;
+
+    // AHNi rule (same as the bulk upload): 5% WHT + ₦1,000 stamp duty per payee
+    const wht = (grossAmount * 5 / 100).toFixed(2);
+    form.setValue(`payment_items.${index}.wht_deduction`, wht);
+    form.setValue(`payment_items.${index}.stamp_duty`, "1000.00");
+    form.setValue(`payment_items.${index}.pension_deduction`, "");
+    form.setValue(`payment_items.${index}.nhis_deduction`, "");
+    form.setValue(`payment_items.${index}.loan_deduction`, (profileData?.loan_amount || "").toString());
+    form.setValue(`payment_items.${index}.other_deductions`, (profileData?.other_deductions_amount || "").toString());
+
+    // Total will auto-calculate via calculateTotalDeductions
+    calculateTotalDeductions(index);
+  }, [form]);
 
   // Helper function to auto-populate payment item based on staff selection
   const handleStaffSelection = useCallback((staffType: string, staffId: string, index: number) => {
@@ -640,39 +662,6 @@ export default function CreatePaymentRequest() {
     }
   }, [form]);
 
-  // Helper function to calculate deductions from profile rates + gross amount
-  const calculateDeductionsFromProfile = useCallback((grossAmount: number, profileData: any, index: number) => {
-    if (!grossAmount || grossAmount <= 0) return;
-
-    // System default rates (fallback)
-    const DEFAULT_WHT_RATE = 5.00;
-    const DEFAULT_PENSION_RATE = 8.00;
-    const DEFAULT_NHIS_RATE = 1.75;
-
-    // Get rates from profile (null = use default)
-    const whtRate = profileData?.wht_rate ?? DEFAULT_WHT_RATE;
-    const pensionRate = profileData?.pension_rate ?? DEFAULT_PENSION_RATE;
-    const nhisRate = profileData?.nhis_rate ?? DEFAULT_NHIS_RATE;
-
-    // Calculate percentage-based deductions
-    const wht = (grossAmount * whtRate / 100).toFixed(2);
-    const pension = (grossAmount * pensionRate / 100).toFixed(2);
-    const nhis = (grossAmount * nhisRate / 100).toFixed(2);
-
-    // Fixed deductions from profile
-    const loan = (profileData?.loan_amount || 0).toString();
-    const other = (profileData?.other_deductions_amount || 0).toString();
-
-    // Set all deduction fields
-    form.setValue(`payment_items.${index}.wht_deduction`, wht);
-    form.setValue(`payment_items.${index}.pension_deduction`, pension);
-    form.setValue(`payment_items.${index}.nhis_deduction`, nhis);
-    form.setValue(`payment_items.${index}.loan_deduction`, loan);
-    form.setValue(`payment_items.${index}.other_deductions`, other);
-
-    // Total will auto-calculate via calculateTotalDeductions
-    calculateTotalDeductions(index);
-  }, [form]);
 
   // Helper function to calculate total deductions from structured deduction fields
   const calculateTotalDeductions = useCallback((index: number) => {
@@ -687,9 +676,10 @@ export default function CreatePaymentRequest() {
     const nhis = parseFloat(item.nhis_deduction || '0') || 0;
     const loan = parseFloat(item.loan_deduction || '0') || 0;
     const other = parseFloat(item.other_deductions || '0') || 0;
+    const stamp = parseFloat((item as any).stamp_duty || '0') || 0;
 
     // Calculate total (matching backend logic)
-    const total = wht + pension + nhis + loan + other;
+    const total = wht + pension + nhis + loan + stamp + other;
 
     // Update the deduction_amount field with 2 decimal precision
     form.setValue(`payment_items.${index}.deduction_amount`, total.toFixed(2));
@@ -774,6 +764,7 @@ export default function CreatePaymentRequest() {
               name.includes('pension_deduction') ||
               name.includes('nhis_deduction') ||
               name.includes('loan_deduction') ||
+              name.includes('stamp_duty') ||
               name.includes('other_deductions')) {
             const match = name.match(/payment_items\.(\d+)\./);
             if (match) {
@@ -843,9 +834,9 @@ export default function CreatePaymentRequest() {
                 {/* Payment Mode Selection for CONSULTANT and ADHOC_STAFF - appears after staff/consultant selection */}
                 {(paymentType === "CONSULTANT" || paymentType === "ADHOC_STAFF") && (
                   <div>
-                    <label className='block text-sm font-medium text-gray-700 mb-2'>
-                      Request Type<span className='text-red-500'>*</span>
-                    </label>
+                    <FieldLabel required info={adminFormHelp.paymentRequestMode} className='block text-sm font-medium text-gray-700 mb-2'>
+                      Request Type
+                    </FieldLabel>
                     <Select
                       value={paymentMode}
                       onValueChange={(value: "single" | "bulk") => setPaymentMode(value)}
@@ -879,7 +870,7 @@ export default function CreatePaymentRequest() {
                   <div>
                     <FormSelect
                       label='Purchase Order'
-                      name='purchase_order'
+                      name='purchase_order' info={adminFormHelp.paymentPurchaseOrder}
                       placeholder='Select Purchase Order'
                       required
                       options={purchaseOrderOptions}
@@ -1048,35 +1039,21 @@ export default function CreatePaymentRequest() {
                                   step='0.01'
                                 />
                                 <p className='text-xs text-gray-500 mt-1'>
-                                  Withholding Tax (typically 5% for consultants)
+                                  Withholding Tax: 5% of the gross amount
                                 </p>
                               </div>
 
-                              {/* Pension Deduction */}
+                              {/* Stamp Duty */}
                               <div>
                                 <FormInput
-                                  label='Pension Deduction'
-                                  name={`payment_items.${index}.pension_deduction`}
+                                  label='Stamp Duty'
+                                  name={`payment_items.${index}.stamp_duty`}
                                   type='number'
-                                  placeholder='0.00'
+                                  placeholder='1000.00'
                                   step='0.01'
                                 />
                                 <p className='text-xs text-gray-500 mt-1'>
-                                  Pension contribution (if applicable)
-                                </p>
-                              </div>
-
-                              {/* NHIS Deduction */}
-                              <div>
-                                <FormInput
-                                  label='NHIS Deduction'
-                                  name={`payment_items.${index}.nhis_deduction`}
-                                  type='number'
-                                  placeholder='0.00'
-                                  step='0.01'
-                                />
-                                <p className='text-xs text-gray-500 mt-1'>
-                                  National Health Insurance Scheme contribution
+                                  ₦1,000 per payee (AHNi rule)
                                 </p>
                               </div>
 
@@ -1217,6 +1194,7 @@ export default function CreatePaymentRequest() {
                       nhis_deduction: "",
                       loan_deduction: "",
                       other_deductions: "",
+          stamp_duty: "",
                       deduction_amount: "", // Auto-calculated
                       expense_account: "",
                       department: "",

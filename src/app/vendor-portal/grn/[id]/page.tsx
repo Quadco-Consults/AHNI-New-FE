@@ -14,6 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { InfoTip } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -116,7 +118,7 @@ export default function GRNDetailsPage() {
 
   if (error || !grn) {
     return (
-      <div className="container mx-auto py-6">
+      <div className="w-full py-6">
         <Card>
           <CardContent className="text-center py-12">
             <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
@@ -139,7 +141,7 @@ export default function GRNDetailsPage() {
   const requiresResponse = ['RECEIVED', 'INSPECTED'].includes(grn.status);
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="w-full py-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
@@ -584,7 +586,10 @@ export default function GRNDetailsPage() {
                       name="response_type"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Response Type</FormLabel>
+                          <div className="flex items-center gap-1">
+                            <FormLabel info={false}>Response Type</FormLabel>
+                            <InfoTip label="Response Type" content={portalsFormHelp.grnResponseType} />
+                          </div>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -621,7 +626,10 @@ export default function GRNDetailsPage() {
                     {watchResponseType === 'DISPUTE' && (
                       <div className="space-y-4">
                         <div>
-                          <FormLabel>Select Items to Dispute</FormLabel>
+                          <div className="flex items-center gap-1">
+                            <FormLabel info={false}>Select Items to Dispute</FormLabel>
+                            <InfoTip label="Select Items to Dispute" content={portalsFormHelp.grnDisputeItems} />
+                          </div>
                           <div className="mt-2 space-y-2 max-h-60 overflow-y-auto border rounded-md p-3">
                             {grn.received_items.map((item, index) => (
                               <div key={index} className="flex items-center space-x-3">
@@ -700,7 +708,10 @@ export default function GRNDetailsPage() {
                       name="response_message"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Response Message</FormLabel>
+                          <div className="flex items-center gap-1">
+                            <FormLabel info={false}>Response Message</FormLabel>
+                            <InfoTip label="Response Message" content={portalsFormHelp.grnResponseMessage} />
+                          </div>
                           <FormControl>
                             <Textarea
                               placeholder={

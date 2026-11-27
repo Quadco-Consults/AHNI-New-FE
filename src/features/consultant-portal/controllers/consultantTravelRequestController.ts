@@ -44,7 +44,7 @@ export const useGetMyVisits = (
     queryKey: ["consultant-my-visits", page, page_size],
     queryFn: async () => {
       try {
-        const response = await ConsultantAxiosWithToken.get(`${SITE_VISIT_BASE_URL}my_visits/`, {
+        const response = await ConsultantAxiosWithToken.get("programs/site-visit-team-members/my_visits/" /* my_visits lives on the team-member endpoint */, {
           params: { page, page_size },
         });
         return response.data;

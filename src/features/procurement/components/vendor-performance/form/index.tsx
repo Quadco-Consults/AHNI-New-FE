@@ -22,6 +22,8 @@ import {
 import VendorsAPI from "@/features/procurement/controllers/vendorsController";
 import VendorsEvaluaionAndPerformanceAPI from "@/features/procurement/controllers/vendorPerformanceEvaluationController";
 import { toast } from "sonner";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { procurementFormHelp } from "@/content/fieldHelp/procurement";
 
 const CreateVendorEvaluation = () => {
   const router = useRouter();
@@ -170,7 +172,7 @@ const CreateVendorEvaluation = () => {
               {usersOptions && (
                 <>
                   <div className="">
-                    <Label className="font-semibold">Evaluators</Label>
+                    <FieldLabel className="font-semibold" info={procurementFormHelp.evaluators}>Evaluators</FieldLabel>
                     <FormField
                       control={form.control}
                       name="evaluators"

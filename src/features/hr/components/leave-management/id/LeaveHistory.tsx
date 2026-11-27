@@ -102,15 +102,16 @@ const LeaveHistory: React.FC = () => {
       id: "status",
       accessorKey: "status",
       cell: ({ getValue }) => {
+        const status = String(getValue() ?? "").toLowerCase();
         return (
           <Badge
             variant='default'
             className={cn(
               "p-1 rounded-lg",
-              getValue() === "Approved" && "bg-green-200 text-green-500",
-              getValue() === "Rejected" && "bg-red-200 text-red-500",
-              getValue() === "Pending" && "bg-yellow-200 text-yellow-500",
-              getValue() === "On Hold" && "text-grey-200 bg-grey-500"
+              (status === "approved" || status === "taken") && "bg-green-200 text-green-500",
+              (status === "rejected" || status === "cancelled") && "bg-red-200 text-red-500",
+              (status === "pending_approval" || status === "pending") && "bg-yellow-200 text-yellow-500",
+              status === "draft" && "text-grey-200 bg-grey-500"
             )}
           >
             {getValue() as string}

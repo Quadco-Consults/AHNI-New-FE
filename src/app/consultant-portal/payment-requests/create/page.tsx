@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft, Upload, FileText, AlertCircle, CheckCircle, Calendar, DollarSign } from "lucide-react";
@@ -144,7 +146,7 @@ export default function CreatePaymentRequestPage() {
   const canSubmitRequest = contractStatus === 'ACTIVE' || contractStatus === 'EXPIRING_SOON';
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button
@@ -232,10 +234,10 @@ export default function CreatePaymentRequestPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Payment Reason */}
             <div className="space-y-2">
-              <Label htmlFor="paymentReason" className="flex items-center gap-2">
+              <FieldLabel htmlFor="paymentReason" className="flex items-center gap-2" info={portalsFormHelp.paymentReason} infoLabel="Payment Reason">
                 <FileText className="h-4 w-4" />
                 Payment Reason *
-              </Label>
+              </FieldLabel>
               <Textarea
                 id="paymentReason"
                 placeholder="E.g., Monthly consultancy fee for January 2024, Training services provided, etc."
@@ -252,10 +254,10 @@ export default function CreatePaymentRequestPage() {
 
             {/* Payment Date */}
             <div className="space-y-2">
-              <Label htmlFor="paymentDate" className="flex items-center gap-2">
+              <FieldLabel htmlFor="paymentDate" className="flex items-center gap-2" info={portalsFormHelp.paymentDate} infoLabel="Payment Date">
                 <Calendar className="h-4 w-4" />
                 Payment Date *
-              </Label>
+              </FieldLabel>
               <Input
                 id="paymentDate"
                 type="date"
@@ -274,10 +276,10 @@ export default function CreatePaymentRequestPage() {
 
             {/* Amount */}
             <div className="space-y-2">
-              <Label htmlFor="amount" className="flex items-center gap-2">
+              <FieldLabel htmlFor="amount" className="flex items-center gap-2" info={portalsFormHelp.paymentAmount} infoLabel="Amount">
                 <DollarSign className="h-4 w-4" />
                 Amount (NGN) *
-              </Label>
+              </FieldLabel>
               <Input
                 id="amount"
                 type="number"
@@ -303,10 +305,10 @@ export default function CreatePaymentRequestPage() {
 
             {/* Document Upload */}
             <div className="space-y-2">
-              <Label htmlFor="document" className="flex items-center gap-2">
+              <FieldLabel htmlFor="document" className="flex items-center gap-2" info={portalsFormHelp.paymentDocuments} infoLabel="Supporting Documents">
                 <Upload className="h-4 w-4" />
                 Supporting Documents * ({documents.length} selected)
-              </Label>
+              </FieldLabel>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
                 <Input
                   id="document"

@@ -23,17 +23,34 @@ export type ServiceOrderItems = {
     service_order: string;
 };
 
+// Mirrors backend ServiceOrder.STATUS_CHOICES (modules/procurements/models/requests_and_orders/service_order.py)
+export type ServiceOrderStatus =
+    | "DRAFT"
+    | "PENDING"
+    | "REVIEWED"
+    | "AUTHORIZED"
+    | "APPROVED"
+    | "AGREED"
+    | "IN_PROGRESS"
+    | "COMPLETED"
+    | "CANCELLED";
+
 export interface IServiceOrderPaginatedData {
     id: string;
     created_datetime: string;
     updated_datetime: string;
     vendor_name: string;
     service_order_number: string;
-    purchase_date: string;
-    request_dept: string;
+    /** Backend ServiceOrder.order_date */
+    order_date?: string | null;
+    /** @deprecated not a backend ServiceOrder field — use order_date */
+    purchase_date?: string;
+    /** @deprecated not a backend ServiceOrder field */
+    request_dept?: string;
     comment: string;
     delivery_lead_time: string;
-    ship_to_address: string;
+    /** @deprecated not a backend ServiceOrder field */
+    ship_to_address?: string;
     payment_terms: string;
     transaction_type?: string;
     authorized_datetime: null;
@@ -44,7 +61,10 @@ export interface IServiceOrderPaginatedData {
     authorized_by: null;
     approved_by: null;
     agreed_by: null;
-    status_level: string;
+    /** Backend ServiceOrder.status (DRAFT|PENDING|REVIEWED|AUTHORIZED|APPROVED|AGREED|IN_PROGRESS|COMPLETED|CANCELLED) */
+    status: ServiceOrderStatus;
+    /** @deprecated not a backend ServiceOrder field — use status */
+    status_level?: string;
     reviewed_by_detail?: {
         user_id: string;
         name: string;
@@ -134,9 +154,15 @@ export interface IServiceOrderSingleData {
     }[];
     created_datetime: string;
     updated_datetime: string;
-    status_level: string;
+    /** Backend ServiceOrder.status */
+    status: ServiceOrderStatus;
+    /** @deprecated not a backend ServiceOrder field — use status */
+    status_level?: string;
     service_order_number: string;
-    purchase_date: string;
+    /** Backend ServiceOrder.order_date */
+    order_date?: string | null;
+    /** @deprecated not a backend ServiceOrder field — use order_date */
+    purchase_date?: string;
     transaction_type?: string;
     comment: null;
     delivery_lead_time: null;

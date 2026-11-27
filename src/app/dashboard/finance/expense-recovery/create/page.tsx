@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -243,7 +245,7 @@ export default function CreateRecoveryInvoicePage() {
   }
 
   return (
-    <div className="space-y-6 p-6 max-w-6xl mx-auto">
+    <div className="space-y-6 p-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Link href="/dashboard/finance/expense-recovery">
@@ -385,9 +387,9 @@ export default function CreateRecoveryInvoicePage() {
                   </div>
 
                   <div>
-                    <Label htmlFor={`percentage-${allocation.id}`}>
+                    <FieldLabel htmlFor={`percentage-${allocation.id}`} info={financeFormHelp.allocationPercentage}>
                       Allocation %
-                    </Label>
+                    </FieldLabel>
                     <div className="relative">
                       <Input
                         id={`percentage-${allocation.id}`}

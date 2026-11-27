@@ -25,7 +25,7 @@ export default function MissingEmployeeRecordsPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto p-6">
+      <div className="w-full px-3 pt-4">
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-600 mx-auto mb-4"></div>
@@ -38,7 +38,7 @@ export default function MissingEmployeeRecordsPage() {
 
   if (error) {
     return (
-      <div className="container mx-auto p-6">
+      <div className="w-full px-3 pt-4">
         <Alert variant="destructive">
           <AlertTriangleIcon className="h-4 w-4" />
           <AlertDescription>
@@ -128,7 +128,7 @@ export default function MissingEmployeeRecordsPage() {
   );
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="w-full px-3 pt-4 space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">

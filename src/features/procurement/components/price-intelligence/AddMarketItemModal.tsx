@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { useCreateMarketItem } from "@/features/procurement/controllers/priceIntelligenceController";
 import { useGetAllItemsManager } from "@/features/modules/controllers/config/itemController";
 import { MarketItemCreate } from "@/features/procurement/types/price-intelligence";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { procurementFormHelp } from "@/content/fieldHelp/procurement";
 
 interface AddMarketItemModalProps {
   open?: boolean;
@@ -216,7 +218,7 @@ export default function AddMarketItemModal({ open, onOpenChange, preselectedItem
 
           {/* Source Selection */}
           <div className="space-y-2">
-            <Label htmlFor="source">Source</Label>
+            <FieldLabel htmlFor="source" info={procurementFormHelp.priceSource}>Source</FieldLabel>
             <Select
               value={formData.source}
               onValueChange={(value) => setFormData({ ...formData, source: value })}

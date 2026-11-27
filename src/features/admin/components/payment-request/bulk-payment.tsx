@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
+import { useGetAllLocations } from "@/features/modules/controllers/config/locationController";
+import { useLocationClusters } from "@/features/programs/hooks/useLocationClusters";
+import { useGetAllUsersQuery } from "@/features/auth/controllers/userController";
+import { filterAhniStaffOnly } from "@/utils/userFilters";
+import { getApproverOptions, getAuthorizerOptions, getReviewerOptions } from "@/utils/approvalFilters";
 import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +23,10 @@ import {
   useDownloadPaymentTemplate,
   useUploadPaymentTemplate,
 } from "@/features/admin/controllers/paymentRequestController";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
+const ALL_CLUSTERS = "__all__";
 
 export default function BulkPaymentComponent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,16 +54,36 @@ export default function BulkPaymentComponent() {
 
   const [isDownloading, setIsDownloading] = useState(false);
 
+  // pickers instead of typing ids (state office -> its clusters; AHNi staff for the approvers)
+  const { data: locationsRes } = useGetAllLocations({ page: 1, size: 500 });
+  const locationOptions = useMemo(() => {
+    let d: any = locationsRes;
+    while (d && !Array.isArray(d) && !d.results && d.data !== undefined) d = d.data;
+    const rows: any[] = Array.isArray(d) ? d : d?.results ?? [];
+    return rows.map((l) => ({ label: l.name, value: String(l.id) }));
+  }, [locationsRes]);
+  const { data: clusterOptions = [] } = useLocationClusters(downloadFilters.location_id || null);
+  const { data: usersRes } = useGetAllUsersQuery({ page: 1, size: 2000000, search: "" });
+  const staff = useMemo(() => filterAhniStaffOnly((usersRes as any)?.data?.results || []), [usersRes]);
+  const reviewerOptions = useMemo(() => getReviewerOptions(staff as any), [staff]);
+  const authorizerOptions = useMemo(() => getAuthorizerOptions(staff as any), [staff]);
+  const approverOptions = useMemo(() => getApproverOptions(staff as any), [staff]);
+
   // Handle template download
   const handleDownload = async () => {
     if (!downloadFilters.cluster_id && !downloadFilters.location_id) {
-      toast.error("Please select either a cluster or location to filter staff");
+      toast.error("Choose the state office (and a cluster if you want only one cluster).");
       return;
     }
 
     setIsDownloading(true);
     try {
-      await downloadTemplate(downloadFilters);
+      // a chosen cluster narrows the list; otherwise everyone in the state office
+      await downloadTemplate(
+        downloadFilters.cluster_id
+          ? { ...downloadFilters, location_id: "" }
+          : { ...downloadFilters, cluster_id: "" }
+      );
       toast.success("Excel template has been downloaded successfully");
     } catch (error) {
       toast.error("Failed to download template. Please try again.");
@@ -145,35 +174,45 @@ export default function BulkPaymentComponent() {
               </div>
 
               <div>
-                <Label htmlFor="cluster">Cluster (Optional)</Label>
-                <Input
-                  id="cluster"
-                  placeholder="Enter cluster ID"
-                  value={downloadFilters.cluster_id}
-                  onChange={(e) =>
-                    setDownloadFilters({
-                      ...downloadFilters,
-                      cluster_id: e.target.value,
-                      location_id: "", // Clear location if cluster is set
-                    })
-                  }
-                />
+                <FieldLabel htmlFor="location" info={adminFormHelp.bulkLocation}>State office</FieldLabel>
+                <Select
+                  value={downloadFilters.location_id}
+                  onValueChange={(v) => setDownloadFilters({ ...downloadFilters, location_id: v, cluster_id: "" })}
+                >
+                  <SelectTrigger id="location">
+                    <SelectValue placeholder="Select state office" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {locationOptions.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
-                <Label htmlFor="location">Location (Optional)</Label>
-                <Input
-                  id="location"
-                  placeholder="Enter location ID"
-                  value={downloadFilters.location_id}
-                  onChange={(e) =>
-                    setDownloadFilters({
-                      ...downloadFilters,
-                      location_id: e.target.value,
-                      cluster_id: "", // Clear cluster if location is set
-                    })
+                <FieldLabel htmlFor="cluster" info={adminFormHelp.bulkCluster}>Cluster (optional)</FieldLabel>
+                <Select
+                  value={downloadFilters.cluster_id || ALL_CLUSTERS}
+                  onValueChange={(v) =>
+                    setDownloadFilters({ ...downloadFilters, cluster_id: v === ALL_CLUSTERS ? "" : v })
                   }
-                />
+                  disabled={!downloadFilters.location_id}
+                >
+                  <SelectTrigger id="cluster">
+                    <SelectValue placeholder={downloadFilters.location_id ? "All clusters" : "Choose the state office first"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_CLUSTERS}>All clusters in the state</SelectItem>
+                    {clusterOptions.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -255,44 +294,56 @@ export default function BulkPaymentComponent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="reviewer">Reviewer ID</Label>
-                <Input
-                  id="reviewer"
-                  placeholder="Enter reviewer ID"
-                  value={uploadData.reviewer}
-                  onChange={(e) =>
-                    setUploadData({ ...uploadData, reviewer: e.target.value })
-                  }
-                />
+                <FieldLabel htmlFor="reviewer" info={adminFormHelp.bulkReviewerId}>Reviewer</FieldLabel>
+                <Select value={uploadData.reviewer} onValueChange={(v) => setUploadData({ ...uploadData, reviewer: v })}>
+                  <SelectTrigger id="reviewer">
+                    <SelectValue placeholder="Select reviewer" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {reviewerOptions.map((o: any) => (
+                      <SelectItem key={o.value} value={String(o.value)}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
-                <Label htmlFor="authorizer">Authorizer ID</Label>
-                <Input
-                  id="authorizer"
-                  placeholder="Enter authorizer ID"
-                  value={uploadData.authorizer}
-                  onChange={(e) =>
-                    setUploadData({ ...uploadData, authorizer: e.target.value })
-                  }
-                />
+                <FieldLabel htmlFor="authorizer" info={adminFormHelp.bulkAuthorizerId}>Authorizer</FieldLabel>
+                <Select value={uploadData.authorizer} onValueChange={(v) => setUploadData({ ...uploadData, authorizer: v })}>
+                  <SelectTrigger id="authorizer">
+                    <SelectValue placeholder="Select authorizer" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {authorizerOptions.map((o: any) => (
+                      <SelectItem key={o.value} value={String(o.value)}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
-                <Label htmlFor="approver">Approver ID</Label>
-                <Input
-                  id="approver"
-                  placeholder="Enter approver ID"
-                  value={uploadData.approver}
-                  onChange={(e) =>
-                    setUploadData({ ...uploadData, approver: e.target.value })
-                  }
-                />
+                <FieldLabel htmlFor="approver" info={adminFormHelp.bulkApproverId}>Approver</FieldLabel>
+                <Select value={uploadData.approver} onValueChange={(v) => setUploadData({ ...uploadData, approver: v })}>
+                  <SelectTrigger id="approver">
+                    <SelectValue placeholder="Select approver" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {approverOptions.map((o: any) => (
+                      <SelectItem key={o.value} value={String(o.value)}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
             <div>
-              <Label htmlFor="file-upload">Excel File</Label>
+              <FieldLabel htmlFor="file-upload" info={adminFormHelp.bulkExcelFile}>Excel File</FieldLabel>
               <Input
                 id="file-upload"
                 type="file"

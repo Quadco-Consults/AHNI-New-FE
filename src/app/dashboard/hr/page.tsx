@@ -18,48 +18,51 @@ import {
   UserX
 } from "lucide-react";
 import Link from "next/link";
-import { useGetWorkforces } from "@/features/hr/controllers/workforceController";
-import { useGetJobAdvertisements } from "@/features/hr/controllers/jobAdvertisementController";
-import { useGetLeaveRequests } from "@/features/hr/controllers/leaveRequestController";
-import { useGetTimesheets } from "@/features/hr/controllers/timesheetController";
-import { useGetPerformanceAssesments } from "@/features/hr/controllers/hrPerformanceAssessmentController";
+import { useQuery } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+
+/** Total matching rows (server pagination count), using a 1-row page. */
+async function countOf(url: string, params: Record<string, string> = {}): Promise<number> {
+  const res = await AxiosWithToken.get(url, { params: { size: 1, ...params } });
+  let d: any = res.data;
+  while (d && typeof d === "object" && !("pagination" in d) && "data" in d) d = d.data;
+  return Number(d?.pagination?.count ?? (Array.isArray(d?.results) ? d.results.length : 0));
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function useHrCounts() {
+  return useQuery({
+    queryKey: ["hr-overview-counts"],
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const safe = (p: Promise<number>) => p.catch(() => 0);
+      const [staff, adverts, published, leave, pendingLeave, onLeave, timesheets, pendingTs] = await Promise.all([
+        safe(countOf("hr/employees/")),
+        safe(countOf("hr/jobs/advertisements/")),
+        safe(countOf("hr/jobs/advertisements/", { status: "PUBLISHED" })),
+        safe(countOf("hr/leave-request/")),
+        safe(countOf("hr/leave-request/", { status: "pending_approval" })),
+        safe(countOf("hr/leave-request/", { status: "approved", from_date__lte: today(), to_date__gte: today() })),
+        safe(countOf("hr/time-sheet/time-sheet/")),
+        safe(countOf("hr/time-sheet/time-sheet/", { status: "submitted" })),
+      ]);
+      return { staff, adverts, published, leave, pendingLeave, onLeave, timesheets, pendingTs };
+    },
+  });
+}
 
 export default function HROverviewPage() {
-  // Fetch data
-  const { data: workforceData } = useGetWorkforces({});
-  const { data: jobAdvertisementsData } = useGetJobAdvertisements({});
-  const { data: leaveRequestsData } = useGetLeaveRequests({});
-  const { data: timesheetsData } = useGetTimesheets({});
-  const { data: performanceData } = useGetPerformanceAssesments({});
+  const { data: counts } = useHrCounts();
 
-  // Calculate metrics
-  const workforce = workforceData?.data?.results || [];
-  const jobAdverts = jobAdvertisementsData?.data?.results || [];
-  const leaveRequests = leaveRequestsData?.data?.results || [];
-  const timesheets = timesheetsData?.data?.results || [];
-  const performanceAssessments = performanceData?.data?.results || [];
-
-  const totalEmployees = workforce.length;
-  const totalJobAdverts = jobAdverts.length;
-  const totalLeaveRequests = leaveRequests.length;
-  const totalTimesheets = timesheets.length;
-
-  // Calculate status counts
-  const activeJobAdverts = jobAdverts.filter((ad: any) =>
-    ad.status?.toLowerCase() === 'active' || ad.status?.toLowerCase() === 'open'
-  ).length;
-
-  const pendingLeaveRequests = leaveRequests.filter((req: any) =>
-    req.status?.toLowerCase() === 'pending' || req.status?.toLowerCase() === 'submitted'
-  ).length;
-
-  const approvedLeaveRequests = leaveRequests.filter((req: any) =>
-    req.status?.toLowerCase() === 'approved'
-  ).length;
-
-  const pendingTimesheets = timesheets.filter((ts: any) =>
-    ts.status?.toLowerCase() === 'pending' || ts.status?.toLowerCase() === 'submitted'
-  ).length;
+  const totalEmployees = counts?.staff ?? 0;
+  const totalJobAdverts = counts?.adverts ?? 0;
+  const totalLeaveRequests = counts?.leave ?? 0;
+  const totalTimesheets = counts?.timesheets ?? 0;
+  const activeJobAdverts = counts?.published ?? 0;
+  const pendingLeaveRequests = counts?.pendingLeave ?? 0;
+  const approvedLeaveRequests = counts?.onLeave ?? 0;
+  const pendingTimesheets = counts?.pendingTs ?? 0;
 
   // Quick stats cards
   const statsCards = [
@@ -67,7 +70,7 @@ export default function HROverviewPage() {
       title: "Total Workforce",
       value: totalEmployees,
       icon: Users,
-      description: "Active employees",
+      description: "Staff records",
       color: "text-blue-600",
       bgColor: "bg-blue-50",
       link: "/dashboard/hr/workforce-database"
@@ -76,7 +79,7 @@ export default function HROverviewPage() {
       title: "Job Advertisements",
       value: totalJobAdverts,
       icon: Briefcase,
-      description: `${activeJobAdverts} active openings`,
+      description: `${activeJobAdverts} published`,
       color: "text-green-600",
       bgColor: "bg-green-50",
       link: "/dashboard/hr/advertisement"
@@ -88,7 +91,7 @@ export default function HROverviewPage() {
       description: `${pendingLeaveRequests} pending approval`,
       color: "text-purple-600",
       bgColor: "bg-purple-50",
-      link: "/dashboard/hr/leave-management"
+      link: "/dashboard/leave/list"
     },
     {
       title: "Timesheets",
@@ -97,7 +100,7 @@ export default function HROverviewPage() {
       description: `${pendingTimesheets} pending review`,
       color: "text-orange-600",
       bgColor: "bg-orange-50",
-      link: "/dashboard/hr/timesheet-management"
+      link: "/dashboard/time-management/approvals"
     }
   ];
 
@@ -117,17 +120,17 @@ export default function HROverviewPage() {
       items: [
         { name: "Job Advertisements", link: "/dashboard/hr/advertisement", icon: Briefcase },
         { name: "Application Selection", link: "/dashboard/hr/selection", icon: ClipboardList },
-        { name: "Performance Appraisal", link: "/dashboard/hr/performance-management", icon: Award },
-        { name: "Goal Management", link: "/dashboard/hr/goals-management", icon: TrendingUp }
+        { name: "Performance", link: "/dashboard/performance", icon: Award },
+        { name: "Interviews", link: "/dashboard/hr/interviews", icon: UserCheck }
       ]
     },
     {
       title: "Time & Leave Management",
       items: [
-        { name: "Leave Management", link: "/dashboard/hr/leave-management", icon: Calendar },
-        { name: "Timesheet Management", link: "/dashboard/hr/timesheet-management", icon: Clock },
-        { name: "Leave Configuration", link: "/dashboard/hr/leave-management/configuration", icon: ClipboardList },
-        { name: "Timesheet Approvals", link: "/dashboard/hr/timesheet-management/approvals", icon: CheckCircle }
+        { name: "Leave List", link: "/dashboard/leave/list", icon: Calendar },
+        { name: "My Timesheets", link: "/dashboard/time-management", icon: Clock },
+        { name: "Leave Configuration", link: "/dashboard/leave/configure", icon: ClipboardList },
+        { name: "Timesheet Approvals", link: "/dashboard/time-management/approvals", icon: CheckCircle }
       ]
     }
   ];
@@ -169,12 +172,12 @@ export default function HROverviewPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="border-2 border-green-200 bg-green-50/50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Approved Leave Requests</CardTitle>
+            <CardTitle className="text-sm font-medium">On Leave Today</CardTitle>
             <CheckCircle className="h-5 w-5 text-green-600" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-green-600">{approvedLeaveRequests}</div>
-            <p className="text-xs text-muted-foreground mt-1">Currently on leave</p>
+            <p className="text-xs text-muted-foreground mt-1">Approved leave covering today</p>
           </CardContent>
         </Card>
 
@@ -191,12 +194,12 @@ export default function HROverviewPage() {
 
         <Card className="border-2 border-blue-200 bg-blue-50/50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Job Openings</CardTitle>
+            <CardTitle className="text-sm font-medium">Published Job Adverts</CardTitle>
             <Briefcase className="h-5 w-5 text-blue-600" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-blue-600">{activeJobAdverts}</div>
-            <p className="text-xs text-muted-foreground mt-1">Open positions</p>
+            <p className="text-xs text-muted-foreground mt-1">Open to applicants</p>
           </CardContent>
         </Card>
       </div>
@@ -248,7 +251,7 @@ export default function HROverviewPage() {
             <div className="space-y-3">
               {pendingLeaveRequests > 0 && (
                 <Link
-                  href="/dashboard/hr/leave-management"
+                  href="/dashboard/leave/list"
                   className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors"
                 >
                   <div className="flex items-center gap-3">
@@ -262,7 +265,7 @@ export default function HROverviewPage() {
               )}
               {pendingTimesheets > 0 && (
                 <Link
-                  href="/dashboard/hr/timesheet-management/approvals"
+                  href="/dashboard/time-management/approvals"
                   className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors"
                 >
                   <div className="flex items-center gap-3">

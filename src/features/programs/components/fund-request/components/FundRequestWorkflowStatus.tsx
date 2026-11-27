@@ -116,7 +116,7 @@ const FundRequestWorkflowStatus: React.FC<FundRequestWorkflowStatusProps> = ({
   const handleAction = async (actionType: string, formData?: any) => {
     try {
       if (actionType === "review") {
-        await reviewFundRequest({ actionType: "REVIEWED", formData });
+        await reviewFundRequest({ actionType: "LOCATION_REVIEWED", formData });
         toast.success("Review completed successfully");
       } else if (actionType === "reject") {
         if (!formData?.comments?.trim()) {

@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -298,7 +300,7 @@ export default function VendorSettingsPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="registration_number">Registration Number</Label>
+                  <FieldLabel htmlFor="registration_number" info={portalsFormHelp.vendorRegistrationNumber}>Registration Number</FieldLabel>
                   <Input
                     id="registration_number"
                     value={vendorProfile?.registration_number || 'Not provided'}

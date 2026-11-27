@@ -4,6 +4,8 @@ import {
   getPaginationRowModel,
   ColumnDef,
   flexRender,
+  OnChangeFn,
+  RowSelectionState,
 } from "@tanstack/react-table";
 import { LoadingSpinner } from "@/components/Loading";
 import Pagination from "@/components/Pagination";
@@ -31,6 +33,10 @@ interface TableProps<TData> {
   footer?: boolean;
   pagination?: TPagination;
   headClass?: string;
+  /** Optional row selection (callers already pass these; they used to be ignored). */
+  state?: { rowSelection?: RowSelectionState };
+  onRowSelectionChange?: OnChangeFn<RowSelectionState>;
+  enableRowSelection?: boolean;
 }
 
 export default function DataTable<TData>({
@@ -41,6 +47,9 @@ export default function DataTable<TData>({
   footer = false,
   pagination,
   headClass,
+  state,
+  onRowSelectionChange,
+  enableRowSelection,
 }: TableProps<TData>) {
   const table = useReactTable<TData>({
     data,
@@ -54,6 +63,11 @@ export default function DataTable<TData>({
       // maxSize: 600,
       // cell: (info) => createElement(Typography, {}, info.getValue()),
     },
+    ...(onRowSelectionChange ? {
+      state: { rowSelection: state?.rowSelection ?? {} },
+      onRowSelectionChange,
+      enableRowSelection: enableRowSelection ?? true,
+    } : {}),
     ...(pagination ? {
       manualPagination: true, // Tell table we're handling pagination externally
       pageCount: Math.ceil(pagination.total / pagination.pageSize),

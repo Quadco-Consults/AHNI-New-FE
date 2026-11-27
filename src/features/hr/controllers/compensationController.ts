@@ -34,12 +34,15 @@ const BASE_URL = "/hr/employee-benefits/compensations/";
 // ===== COMPENSATION HOOKS =====
 
 // Get All Compensations
-export const useGetCompensations = (enabled: boolean = true) => {
+export const useGetCompensations = (
+  enabled: boolean = true,
+  params?: { page?: number; size?: number }
+) => {
   return useQuery<PaginatedResponse<Compensation>>({
-    queryKey: ["compensations"],
+    queryKey: ["compensations", params?.page ?? null, params?.size ?? null],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(BASE_URL);
+        const response = await AxiosWithToken.get(BASE_URL, { params });
         return response.data as PaginatedResponse<Compensation>;
       } catch (error) {
         const axiosError = error as AxiosError;

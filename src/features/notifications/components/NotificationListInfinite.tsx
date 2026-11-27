@@ -5,7 +5,7 @@ import NotificationGroup from "./NotificationGroup";
 import { NotificationItemSkeleton } from "./NotificationSkeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Bell, CheckCircle2, ChevronDown } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import { Badge } from "@/components/ui/badge";
 import useInfiniteScroll from "@/hooks/useInfiniteScroll";
@@ -152,8 +152,6 @@ export default function NotificationListInfinite({
             <SelectItem value="none">No Grouping</SelectItem>
             <SelectItem value="date">Group by Date</SelectItem>
             <SelectItem value="module">Group by Module</SelectItem>
-            <SelectItem value="priority">Group by Priority</SelectItem>
-            <SelectItem value="category">Group by Category</SelectItem>
           </SelectContent>
         </Select>
       </div>

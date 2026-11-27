@@ -31,7 +31,8 @@ export type HrSystemAuthorization = {
   computer_name: string;
   email_alias: string;
   is_training_completed: boolean;
-  authorization_officer_name: string;
+  authorization_officer: string | null; // User id
+  authorization_officer_name?: string; // legacy — never stored by the backend
   authorization_date: string;
   employee: string;
 };

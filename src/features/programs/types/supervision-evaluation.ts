@@ -6,14 +6,16 @@ export enum SupervisionEvaluationStatus {
   PENDING = "PENDING",
   IN_PROGRESS = "IN_PROGRESS",
   COMPLETED = "COMPLETED",
-  CANCELLED = "CANCELLED"
+  REVIEWED = "REVIEWED",
+  APPROVED = "APPROVED"
 }
 
 export const SupervisionEvaluationStatusLabels = {
   [SupervisionEvaluationStatus.PENDING]: "Pending",
   [SupervisionEvaluationStatus.IN_PROGRESS]: "In Progress",
   [SupervisionEvaluationStatus.COMPLETED]: "Completed",
-  [SupervisionEvaluationStatus.CANCELLED]: "Cancelled"
+  [SupervisionEvaluationStatus.REVIEWED]: "Reviewed",
+  [SupervisionEvaluationStatus.APPROVED]: "Approved"
 };
 
 export enum EvaluationQuestionType {

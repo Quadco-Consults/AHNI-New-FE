@@ -21,6 +21,8 @@ import { useGetAllLocationsManager } from "@/features/modules/controllers/config
 import { z } from "zod";
 import { useMemo } from "react";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const ClusterSchema = z.object({
   name: z.string().min(1, "Name is required"),
   code: z.string().optional(),
@@ -102,13 +104,13 @@ const AddClusters = () => {
 
           <FormInput
             label='Code'
-            name='code'
+            name='code' info={adminFormHelp.clusterCode}
             placeholder='Enter Cluster Code (e.g., AN-C1, AN-C2)'
           />
 
           <FormSelect
             label='Location (State Office)'
-            name='location'
+            name='location' info={adminFormHelp.clusterLocation}
             required
             options={locationOptions}
             placeholder='Select Location'

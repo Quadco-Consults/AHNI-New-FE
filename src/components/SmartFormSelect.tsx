@@ -1,4 +1,6 @@
 "use client";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 import React, { forwardRef, useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
@@ -62,6 +64,7 @@ interface SmartFormSelectProps {
   forceSearch?: boolean;     // Force searchable mode regardless of count
   forceSelect?: boolean;     // Force regular select mode regardless of count
   className?: string;        // Support for className prop
+  info?: InfoContent | false; // Optional ⓘ help next to the label (false = none)
 }
 
 const SmartFormSelect = forwardRef<HTMLButtonElement, SmartFormSelectProps>(
@@ -81,12 +84,14 @@ const SmartFormSelect = forwardRef<HTMLButtonElement, SmartFormSelectProps>(
       forceSearch = false,
       forceSelect = false,
       className,
+      info,
       ...props
     },
     ref
   ) => {
     const { control } = useFormContext();
     const [open, setOpen] = useState(false);
+    const help = useResolvedHelp(name, info);
 
     // Smart decision: Use searchable combobox for large lists
     const shouldUseSearch = useMemo(() => {
@@ -117,14 +122,17 @@ const SmartFormSelect = forwardRef<HTMLButtonElement, SmartFormSelectProps>(
             const formItem = (
               <FormItem className="flex flex-col w-full gap-0 mb-1.5">
                 {label && (
-                  <FormLabel className="mb-1">
-                    {label}
-                    {required && (
-                      <span className="text-red-500" title="required">
-                        *
-                      </span>
-                    )}
-                  </FormLabel>
+                  <div className="mb-1 flex items-center gap-1">
+                    <FormLabel info={false}>
+                      {label}
+                      {required && (
+                        <span className="text-red-500" title="required">
+                          *
+                        </span>
+                      )}
+                    </FormLabel>
+                    {help && <InfoTip content={help} label={label} />}
+                  </div>
                 )}
                 {children}
                 <FormMessage />
@@ -209,9 +217,13 @@ const SmartFormSelect = forwardRef<HTMLButtonElement, SmartFormSelectProps>(
             );
           }
 
-          // Render regular select for small lists
+          // Render regular select for small lists.
+          // `key` remounts the Select when the options or value change: Radix keeps
+          // showing the placeholder if the value was set before its options loaded
+          // (e.g. an edit form whose grade list arrives after the record).
           return formWrapper(
             <Select
+              key={`${filteredOptions.length}:${value || ""}`}
               onValueChange={handleValueChange}
               value={value || ""}
               disabled={disabled}

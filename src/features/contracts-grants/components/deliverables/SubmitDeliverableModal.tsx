@@ -19,6 +19,7 @@ import { useState, useEffect } from "react";
 import { Upload, X, FileText } from "lucide-react";
 import { IDeliverable } from "../../types/contract-management/deliverable";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const SubmissionSchema = z.object({
   submission_notes: z.string().optional(),
 });
@@ -202,6 +203,7 @@ export default function SubmitDeliverableModal({
               <FormTextArea
                 form={form}
                 name="submission_notes"
+                info={contractsGrantsFormHelp.deliverableSubmissionNotes}
                 label="Submission Notes (Optional)"
                 placeholder="Add any notes or comments about your submission..."
                 rows={4}

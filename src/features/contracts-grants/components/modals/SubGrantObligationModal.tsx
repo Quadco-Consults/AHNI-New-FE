@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { closeDialog } from "@/store/ui";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 export default function SubGrantObligationModal() {
   const { dialogProps } = useAppSelector((state) => state.ui.dialog);
 
@@ -71,6 +72,7 @@ export default function SubGrantObligationModal() {
           type='number'
           label='Amount'
           name='amount'
+          info={contractsGrantsFormHelp.obligationAmount}
           placeholder='Enter Amount'
           required
         />
@@ -78,6 +80,7 @@ export default function SubGrantObligationModal() {
         <FormTextArea
           label='Description'
           name='description'
+          info={contractsGrantsFormHelp.obligationDescription}
           placeholder='Enter Description'
           required
         />

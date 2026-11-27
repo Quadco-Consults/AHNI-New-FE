@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -168,7 +170,10 @@ export default function JournalEntryForm({
                 name="entry_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Entry Date *</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Entry Date *</FormLabel>
+                      <InfoTip label="Entry Date" content={financeFormHelp.entryDate} />
+                    </div>
                     <FormControl>
                       <Input
                         type="date"
@@ -186,7 +191,10 @@ export default function JournalEntryForm({
                 name="reference_number"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Reference Number</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Reference Number</FormLabel>
+                      <InfoTip label="Reference Number" content={financeFormHelp.journalReference} />
+                    </div>
                     <FormControl>
                       <Input
                         placeholder="Enter reference number"
@@ -201,7 +209,7 @@ export default function JournalEntryForm({
 
               <div className="flex items-end">
                 <div className="w-full">
-                  <label className="text-sm font-medium">Balance Check</label>
+                  <FieldLabel className="text-sm font-medium" info={financeFormHelp.balanceCheck}>Balance Check</FieldLabel>
                   <div className="mt-2">
                     <Badge
                       variant={isBalanced ? "default" : "destructive"}
@@ -254,8 +262,8 @@ export default function JournalEntryForm({
                 <div className="grid grid-cols-12 gap-2 text-sm font-medium text-gray-600 pb-2 border-b">
                   <div className="col-span-4">Account</div>
                   <div className="col-span-3">Description</div>
-                  <div className="col-span-2">Debit</div>
-                  <div className="col-span-2">Credit</div>
+                  <div className="col-span-2 flex items-center gap-1">Debit <InfoTip label="Debit" content={financeFormHelp.debit} /></div>
+                  <div className="col-span-2 flex items-center gap-1">Credit <InfoTip label="Credit" content={financeFormHelp.credit} /></div>
                   <div className="col-span-1">Actions</div>
                 </div>
 

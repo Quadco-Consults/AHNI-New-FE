@@ -61,8 +61,13 @@ export default function ConsultantTravelRequestsPage() {
   } = useGetMyVisits(page, pageSize);
 
   const travelRequests = travelRequestsData?.data?.results || [];
-  const myVisits = myVisitsData?.data?.results || [];
-  const totalCount = travelRequestsData?.data?.count || 0;
+  // "Assigned to Me": trips someone else created and put me on (my own trips are under My Requests)
+  const myId = (consultantData as any)?.id;
+  const myVisits = ((myVisitsData as any)?.data?.results || []).filter(
+    (v: any) => !myId || v.site_visit_summary?.created_by !== myId
+  );
+  // list replies carry { pagination: { count }, results } (the page read data.count, so it showed 0)
+  const totalCount = (travelRequestsData as any)?.data?.pagination?.count ?? (travelRequestsData as any)?.data?.count ?? travelRequests.length;
 
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
@@ -73,6 +78,7 @@ export default function ConsultantTravelRequestsPage() {
       case SiteVisitStatus.DRAFT:
         return "bg-gray-100 text-gray-800 border-gray-200";
       case SiteVisitStatus.REJECTED:
+      case SiteVisitStatus.CANCELLED: // BE sets CANCELLED on rejection
         return "bg-red-100 text-red-800 border-red-200";
       case SiteVisitStatus.IN_PROGRESS:
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
@@ -93,7 +99,7 @@ export default function ConsultantTravelRequestsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -215,13 +221,13 @@ export default function ConsultantTravelRequestsPage() {
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline">
-                            {SiteVisitTypeLabels[request.visit_type as keyof typeof SiteVisitTypeLabels] || request.visit_type}
+                            {request.visit_type_display || SiteVisitTypeLabels[request.visit_type as keyof typeof SiteVisitTypeLabels] || request.visit_type}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
                             <MapPinIcon className="h-3 w-3 text-gray-400" />
-                            <span className="text-sm">{request.state || "N/A"}</span>
+                            <span className="text-sm">{request.location_name || request.state || "N/A"}</span>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -235,7 +241,7 @@ export default function ConsultantTravelRequestsPage() {
                             variant="outline"
                             className={getStatusBadgeColor(request.status)}
                           >
-                            {SiteVisitStatusLabels[request.status as keyof typeof SiteVisitStatusLabels] || request.status}
+                            {request.status_display || SiteVisitStatusLabels[request.status as keyof typeof SiteVisitStatusLabels] || request.status}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
@@ -294,7 +300,7 @@ export default function ConsultantTravelRequestsPage() {
                     {myVisits.map((visit: any) => (
                       <TableRow key={visit.id}>
                         <TableCell className="font-medium">
-                          {visit.site_visit?.title || "N/A"}
+                          {visit.site_visit_summary?.title || "N/A"}
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline">{visit.role || "Team Member"}</Badge>
@@ -302,29 +308,29 @@ export default function ConsultantTravelRequestsPage() {
                         <TableCell>
                           <div className="flex items-center gap-1">
                             <MapPinIcon className="h-3 w-3 text-gray-400" />
-                            <span className="text-sm">{visit.site_visit?.state || "N/A"}</span>
+                            <span className="text-sm">{visit.site_visit_summary?.state || "N/A"}</span>
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1 text-sm">
                             <CalendarIcon className="h-3 w-3 text-gray-400" />
-                            {visit.site_visit?.start_date &&
-                              format(new Date(visit.site_visit.start_date), "MMM dd, yyyy")}
+                            {visit.site_visit_summary?.start_date &&
+                              format(new Date(visit.site_visit_summary.start_date), "MMM dd, yyyy")}
                           </div>
                         </TableCell>
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className={getStatusBadgeColor(visit.site_visit?.status)}
+                            className={getStatusBadgeColor(visit.site_visit_summary?.status)}
                           >
-                            {SiteVisitStatusLabels[visit.site_visit?.status as keyof typeof SiteVisitStatusLabels] || visit.site_visit?.status}
+                            {visit.site_visit_summary?.status_display || SiteVisitStatusLabels[visit.site_visit_summary?.status as keyof typeof SiteVisitStatusLabels] || visit.site_visit_summary?.status}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleViewDetails(visit.site_visit?.id)}
+                            onClick={() => handleViewDetails(visit.site_visit_summary?.id)}
                           >
                             <Eye className="h-4 w-4 mr-1" />
                             View

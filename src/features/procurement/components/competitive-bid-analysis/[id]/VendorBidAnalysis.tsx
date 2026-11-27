@@ -562,6 +562,19 @@ const VendorBidAnalysis = () => {
     const allSelectedVendorItems = Object.values(itemsByVendor).flatMap(v => v.items);
     const allSelectedVendors = vendorIds.map(id => vendorData.find(v => v.id === id)).filter(Boolean);
 
+    // The award goes to the vendor with the largest share of the selected items; the names of
+    // every vendor with selected items are used in the recommendation text. (These three were
+    // referenced below but never defined, so submitting the analysis always crashed.)
+    const selectedSubmissionId = vendorIds.reduce((best, id) => {
+      const sum = (vid: string) => itemsByVendor[vid].items.reduce((t, i) => t + i.total, 0);
+      return best && sum(best) >= sum(id) ? best : id;
+    }, "" as string);
+    const selectedVendor = vendorData.find(v => v.id === selectedSubmissionId);
+    const selectedVendorItems = {
+      vendorName: vendorIds.map(id => itemsByVendor[id].vendorName).join(", "),
+      items: allSelectedVendorItems,
+    };
+
     // Prepare comprehensive evaluation data for each vendor
     const vendorEvaluations = vendorData.map(vendor => {
       // Extract unique brands from vendor items
@@ -636,7 +649,7 @@ const VendorBidAnalysis = () => {
         }));
 
         // Calculate technical and commercial scores
-        const selectedVendorEval = vendorEvaluations.find(v => v.vendor_id === selectedSubmissionId);
+        const selectedVendorEval = vendorEvaluations.find(v => v.vendor_id === (selectedVendor?.vendorId || selectedSubmissionId));
         let technicalScore = 0;
         let commercialScore = 0;
 

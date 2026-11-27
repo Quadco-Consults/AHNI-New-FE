@@ -417,7 +417,7 @@ export const program = [
     path: ProgramRoutes.ADHOC_CONTRACT_RECIPIENTS,
     element: lazy(
       () =>
-        import("@/app/dashboard/programs/adhoc/contract-recipients/page")
+        import("@/app/dashboard/hr/adhoc/contract-recipients/page")
     ),
   },
 
@@ -425,7 +425,7 @@ export const program = [
     path: ProgramRoutes.ADHOC_ACCEPTED_CONTRACTS,
     element: lazy(
       () =>
-        import("@/app/dashboard/programs/adhoc/accepted-contracts/page")
+        import("@/app/dashboard/hr/adhoc/accepted-contracts/page")
     ),
   },
 ];

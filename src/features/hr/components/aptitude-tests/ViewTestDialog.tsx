@@ -21,11 +21,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AptitudeTest } from "@/features/hr/types";
-import { Clock, Target, Award, Plus, Trash2, GripVertical } from "lucide-react";
+import { Clock, Target, Award, Plus, Trash2, GripVertical, Eye } from "lucide-react";
 import { useGetAptitudeTest } from "@/features/hr/controllers/aptitudeTestController";
 import { Loading } from "@/components/Loading";
 import AddQuestionDialog from "./AddQuestionDialog";
 import { useRemoveQuestionFromTest } from "@/features/hr/controllers/aptitudeTestController";
+import { Card } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 interface ViewTestDialogProps {
   open: boolean;
@@ -39,7 +44,12 @@ const ViewTestDialog = ({ open, onOpenChange, test }: ViewTestDialogProps) => {
   const removeQuestion = useRemoveQuestionFromTest(test.id);
 
   const fullTest = testData?.data || test;
-  const questions = fullTest.question_assignments || [];
+  // Backend sends `questions` with `question` = id and `question_detail` = the question.
+  // (Reading `question_assignments` always gave 0 questions.)
+  const questions = (fullTest.question_assignments || fullTest.questions || []).map((qa: any) => ({
+    ...qa,
+    question: qa.question && typeof qa.question === "object" ? qa.question : qa.question_detail,
+  }));
 
   const getQuestionTypeLabel = (type: string) => {
     switch (type) {
@@ -73,7 +83,11 @@ const ViewTestDialog = ({ open, onOpenChange, test }: ViewTestDialogProps) => {
   };
 
   const handleRemoveQuestion = async (questionId: string) => {
-    if (confirm("Are you sure you want to remove this question from the test?")) {
+    if (await confirmDialog({
+      title: "Remove this question from the test?",
+      confirmText: "Remove",
+      destructive: true,
+    })) {
       await removeQuestion.mutateAsync(questionId);
     }
   };
@@ -92,6 +106,10 @@ const ViewTestDialog = ({ open, onOpenChange, test }: ViewTestDialogProps) => {
           <Tabs defaultValue="overview" className="w-full">
             <TabsList>
               <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="preview">
+                <Eye className="w-4 h-4 mr-1" />
+                Preview Test
+              </TabsTrigger>
               <TabsTrigger value="questions">
                 Questions ({questions.length})
               </TabsTrigger>
@@ -194,6 +212,166 @@ const ViewTestDialog = ({ open, onOpenChange, test }: ViewTestDialogProps) => {
                   </div>
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="preview" className="space-y-4">
+              {/* Test Preview - Shows test as applicants would see it */}
+              <div className="bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Eye className="w-5 h-5 text-blue-600" />
+                  <h3 className="font-semibold text-blue-900">Preview Mode</h3>
+                </div>
+                <p className="text-sm text-blue-800">
+                  This is how applicants will see the test. Use this to verify questions, options, and overall test flow before assigning to candidates.
+                </p>
+              </div>
+
+              {questions.length === 0 ? (
+                <div className="border rounded-lg p-12 text-center">
+                  <p className="text-muted-foreground">
+                    No questions to preview. Add questions to see the test preview.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {/* Test Header */}
+                  <div className="border-b pb-4">
+                    <h2 className="text-2xl font-bold mb-2">{fullTest.title}</h2>
+                    <p className="text-muted-foreground mb-4">{fullTest.description}</p>
+                    <div className="flex gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4" />
+                        <span>{fullTest.duration_minutes} minutes</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Award className="w-4 h-4" />
+                        <span>{fullTest.total_marks} marks</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Target className="w-4 h-4" />
+                        <span>Pass: {fullTest.passing_score}%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Questions */}
+                  {questions.map((qa: any, index: number) => {
+                    const question = qa.question;
+
+                    return (
+                      <Card key={qa.id} className="p-6 border-l-4 border-l-blue-500">
+                        <div className="space-y-4">
+                          {/* Question Header */}
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-3">
+                                <Badge variant="outline" className="font-semibold">
+                                  Question {index + 1}
+                                </Badge>
+                                <Badge className="bg-blue-100 text-blue-700">
+                                  {question.marks} {question.marks === 1 ? "mark" : "marks"}
+                                </Badge>
+                              </div>
+                              <p className="text-lg font-medium">
+                                {question.question_text}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Answer Section based on question type */}
+                          <div className="ml-4">
+                            {question.question_type === "MULTIPLE_CHOICE" && question.options && (
+                              <RadioGroup disabled>
+                                <div className="space-y-3">
+                                  {question.options.map((option: any, optionIndex: number) => (
+                                    <div
+                                      key={optionIndex}
+                                      className="flex items-center space-x-3 border rounded p-3 hover:bg-gray-50"
+                                    >
+                                      <RadioGroupItem
+                                        value={option.key}
+                                        id={`q${index}-opt${optionIndex}`}
+                                      />
+                                      <Label
+                                        htmlFor={`q${index}-opt${optionIndex}`}
+                                        className="flex-1 cursor-pointer"
+                                      >
+                                        <span className="font-semibold mr-2">{option.key}.</span>
+                                        {option.text}
+                                      </Label>
+                                    </div>
+                                  ))}
+                                </div>
+                              </RadioGroup>
+                            )}
+
+                            {question.question_type === "TRUE_FALSE" && (
+                              <RadioGroup disabled>
+                                <div className="space-y-3">
+                                  <div className="flex items-center space-x-3 border rounded p-3 hover:bg-gray-50">
+                                    <RadioGroupItem value="TRUE" id={`q${index}-true`} />
+                                    <Label
+                                      htmlFor={`q${index}-true`}
+                                      className="flex-1 cursor-pointer"
+                                    >
+                                      True
+                                    </Label>
+                                  </div>
+                                  <div className="flex items-center space-x-3 border rounded p-3 hover:bg-gray-50">
+                                    <RadioGroupItem value="FALSE" id={`q${index}-false`} />
+                                    <Label
+                                      htmlFor={`q${index}-false`}
+                                      className="flex-1 cursor-pointer"
+                                    >
+                                      False
+                                    </Label>
+                                  </div>
+                                </div>
+                              </RadioGroup>
+                            )}
+
+                            {question.question_type === "SHORT_ANSWER" && (
+                              <div className="space-y-2">
+                                <Label>Your Answer:</Label>
+                                <Textarea
+                                  placeholder="Type your answer here..."
+                                  rows={3}
+                                  disabled
+                                  className="bg-gray-50"
+                                />
+                              </div>
+                            )}
+
+                            {question.question_type === "ESSAY" && (
+                              <div className="space-y-2">
+                                <Label>Your Answer:</Label>
+                                <Textarea
+                                  placeholder="Type your detailed answer here..."
+                                  rows={6}
+                                  disabled
+                                  className="bg-gray-50"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+
+                  {/* Submit Section (Preview Only) */}
+                  <div className="border-t pt-4">
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm text-muted-foreground">
+                        Total Questions: {questions.length} | Total Marks: {fullTest.total_marks}
+                      </p>
+                      <Button disabled className="bg-blue-600">
+                        Submit Test
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="questions" className="space-y-4">

@@ -30,6 +30,8 @@ import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateStorePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -220,14 +222,14 @@ export default function CreateStorePage() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <FormInput
                   label="Store Name"
-                  name="name"
+                  name="name" info={adminFormHelp.storeName}
                   placeholder="e.g., AHNI HQ Central Store"
                   required
                 />
 
                 <FormInput
                   label="Store Code"
-                  name="code"
+                  name="code" info={adminFormHelp.storeCode}
                   placeholder="e.g., HQ-MAIN"
                   required
                 />
@@ -242,7 +244,7 @@ export default function CreateStorePage() {
 
                 <FormSelect
                   label="Location"
-                  name="location"
+                  name="location" info={adminFormHelp.storeLocation}
                   placeholder="Select Location"
                   required
                   options={locationOptions}

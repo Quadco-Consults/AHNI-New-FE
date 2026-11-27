@@ -22,119 +22,91 @@ import {
 import { FinanceDashboardStats } from "@/features/finance/components/dashboard/FinanceDashboardStats";
 
 export default function FinancePage() {
+  // Shortcuts to the main finance work, grouped as in the side menu
   const financeModules = [
     {
-      title: "Financial Classifications",
-      description: "Manage FCO numbers, cost categories, groupings, inputs, and budget lines",
-      href: "/dashboard/finance/classifications",
-      icon: Database,
-      color: "bg-blue-500",
+      title: "Payment Requests",
+      description: "Approved requests waiting for a payment voucher",
+      href: "/dashboard/finance/approved-payment-requests",
+      icon: FileCheck,
+      color: "bg-yellow-600",
+    },
+    {
+      title: "Payment Vouchers",
+      description: "Prepare, approve and pay vouchers",
+      href: "/dashboard/finance/payment-vouchers",
+      icon: Receipt,
+      color: "bg-green-600",
+    },
+    {
+      title: "Fund Requests",
+      description: "Approved office fund requests to disburse",
+      href: "/dashboard/finance/approved-fund-requests",
+      icon: Wallet,
+      color: "bg-amber-600",
+    },
+    {
+      title: "Obligations",
+      description: "Grant obligations and disbursements received",
+      href: "/dashboard/finance/obligations",
+      icon: DollarSign,
+      color: "bg-emerald-600",
+    },
+    {
+      title: "Project Budget Lines",
+      description: "Each project's donor budget by cost category",
+      href: "/dashboard/finance/project-budget-lines",
+      icon: Calculator,
+      color: "bg-red-600",
+    },
+    {
+      title: "Bank Accounts",
+      description: "Project bank accounts and voucher numbering",
+      href: "/dashboard/finance/bank-accounts",
+      icon: CreditCard,
+      color: "bg-teal-500",
+    },
+    {
+      title: "Bank Reconciliation",
+      description: "Match bank statements to the books",
+      href: "/dashboard/finance/bank-reconciliation",
+      icon: CreditCard,
+      color: "bg-cyan-600",
+    },
+    {
+      title: "Taxes",
+      description: "Withholdings and remittances per project",
+      href: "/dashboard/finance/tax-withholdings",
+      icon: Calculator,
+      color: "bg-rose-600",
     },
     {
       title: "Chart of Accounts",
-      description: "View and manage the chart of accounts structure",
+      description: "The accounts structure",
       href: "/dashboard/finance/chart-of-accounts",
       icon: Book,
       color: "bg-green-500",
     },
     {
       title: "Journal Entries",
-      description: "Create and manage journal entries and postings",
+      description: "Manual entries and postings",
       href: "/dashboard/finance/journal-entries",
       icon: FileText,
       color: "bg-purple-500",
     },
     {
-      title: "Financial Reports",
-      description: "Generate trial balance, income statement, and other reports",
-      href: "/dashboard/finance/reports",
+      title: "Classifications",
+      description: "FCO numbers, cost categories and budget lines",
+      href: "/dashboard/finance/classifications",
+      icon: Database,
+      color: "bg-blue-500",
+    },
+    {
+      title: "Donor Financial Report",
+      description: "Budget vs spending by cost category (SFR)",
+      href: "/dashboard/finance/reports/sfr",
       icon: BarChart,
       color: "bg-orange-500",
-    },
-    {
-      title: "Bank Reconciliation",
-      description: "Reconcile bank statements and manage cash flow",
-      href: "/dashboard/finance/bank-reconciliation",
-      icon: CreditCard,
-      color: "bg-teal-500",
-    },
-    {
-      title: "Integration Dashboard",
-      description: "Monitor ERP integration status and financial data flow",
-      href: "/dashboard/finance/integration-dashboard",
-      icon: Link2,
-      color: "bg-indigo-500",
-    },
-    {
-      title: "Financial Analysis",
-      description: "Analyze financial performance and integration health",
-      href: "/dashboard/finance/analysis",
-      icon: TrendingUp,
-      color: "bg-pink-500",
-    },
-    {
-      title: "QuickBooks Settings",
-      description: "Configure QuickBooks integration and sync settings",
-      href: "/dashboard/finance/quickbooks/settings",
-      icon: Settings,
-      color: "bg-gray-500",
-    },
-    // New QuickBooks Modules
-    {
-      title: "Customer Management",
-      description: "Manage customers, contacts, and customer information",
-      href: "/dashboard/finance/customers",
-      icon: Users,
-      color: "bg-blue-600",
-    },
-    {
-      title: "Invoicing & Billing",
-      description: "Create invoices, track payments, and manage billing",
-      href: "/dashboard/finance/invoices",
-      icon: Receipt,
-      color: "bg-green-600",
-    },
-    {
-      title: "Sales Orders",
-      description: "Manage sales orders and track order fulfillment",
-      href: "/dashboard/finance/sales-orders",
-      icon: ShoppingCart,
-      color: "bg-purple-600",
-    },
-    {
-      title: "Accounts Receivable",
-      description: "Track customer payments and outstanding invoices",
-      href: "/dashboard/finance/accounts-receivable",
-      icon: DollarSign,
-      color: "bg-emerald-600",
-    },
-    {
-      title: "Tax Management",
-      description: "Calculate taxes, manage tax codes, and generate tax reports",
-      href: "/dashboard/finance/tax-management",
-      icon: Calculator,
-      color: "bg-red-600",
-    },
-    {
-      title: "Accounts Payable",
-      description: "Manage vendor bills, payments, and supplier relationships",
-      href: "/dashboard/finance/accounts-payable",
-      icon: FileCheck,
-      color: "bg-yellow-600",
-    },
-    {
-      title: "Fixed Assets",
-      description: "Track and manage company assets and depreciation",
-      href: "/dashboard/finance/fixed-assets",
-      icon: Building2,
-      color: "bg-slate-600",
-    },
-    {
-      title: "Expense Tracking",
-      description: "Track business expenses and manage reimbursements",
-      href: "/dashboard/finance/expenses",
-      icon: Wallet,
-      color: "bg-amber-600",
     },
   ];
 
@@ -144,7 +116,7 @@ export default function FinancePage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Finance Module</h1>
         <p className="text-gray-600">
-          Comprehensive financial management system with QuickBooks integration
+          Accounting, payments, budgets and grant reporting
         </p>
       </div>
 

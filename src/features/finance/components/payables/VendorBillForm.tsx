@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -488,7 +490,7 @@ export default function VendorBillForm({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="payment_request_id">Payment Request *</Label>
+                  <FieldLabel htmlFor="payment_request_id" infoLabel="Payment Request" info={financeFormHelp.billPaymentRequest}>Payment Request *</FieldLabel>
                   <Select
                     value={formData.payment_request_id}
                     onValueChange={handlePaymentRequestChange}
@@ -547,7 +549,7 @@ export default function VendorBillForm({
                   />
                 </div>
                 <div>
-                  <Label htmlFor="payment_terms">Payment Terms</Label>
+                  <FieldLabel htmlFor="payment_terms" info={financeFormHelp.paymentTerms}>Payment Terms</FieldLabel>
                   <Select
                     value={formData.payment_terms}
                     onValueChange={(value) => setFormData({...formData, payment_terms: value})}
@@ -683,7 +685,7 @@ export default function VendorBillForm({
                   </div>
 
                   <div className="mt-3">
-                    <Label>Account Code (Optional)</Label>
+                    <FieldLabel infoLabel="Account Code" info={financeFormHelp.billLineAccount}>Account Code (Optional)</FieldLabel>
                     <Select
                       value={item.account_code}
                       onValueChange={(value) => updateLineItem(item.id, 'account_code', value)}
@@ -726,7 +728,7 @@ export default function VendorBillForm({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="tax_amount">Tax Amount ({formData.currency})</Label>
+                  <FieldLabel htmlFor="tax_amount" infoLabel="Tax Amount" info={financeFormHelp.billTaxAmount}>Tax Amount ({formData.currency})</FieldLabel>
                   <Input
                     id="tax_amount"
                     type="number"

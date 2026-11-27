@@ -7,6 +7,8 @@ import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -514,9 +516,9 @@ export default function PreAwardAssessment() {
                                             {/* Key Findings / Explanation */}
                                             {question.requires_explanation && (
                                                 <div className="space-y-2">
-                                                    <Label className="font-semibold text-gray-700">
+                                                    <FieldLabel className="font-semibold text-gray-700" info={contractsGrantsFormHelp.keyFindings}>
                                                         Key Findings
-                                                    </Label>
+                                                    </FieldLabel>
                                                     <Textarea
                                                         placeholder="Enter key findings or explanation..."
                                                         value={currentAnswer?.keyFindings || ""}

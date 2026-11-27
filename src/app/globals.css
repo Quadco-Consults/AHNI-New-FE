@@ -228,7 +228,10 @@
   }
 }
 
-input {
+/* AHNi checkbox / radio look. Scoped to those two types: as a bare `input` selector it also gave
+   every text, date and file box a red border and stripped the file picker's button. */
+input[type="checkbox"],
+input[type="radio"] {
   appearance: none;
   border-radius: 15%;
   width: 16px;
@@ -239,7 +242,8 @@ input {
   position: relative;
 }
 
-input:checked {
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
   border: 6px solid hsl(var(--primary));
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { z } from "zod";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -30,8 +31,21 @@ export default function CreateConsultantReportPage() {
         return today.toISOString().split('T')[0];
     };
 
+    // Ad hoc staff and facilitators have no consultancy engagement: their report goes to their ERP
+    // supervisor and is filed under the project they work on (both set by the server).
+    const portalUser = ConsultantAuthUtils.getConsultantData() as any;
+    const isConsultant = (portalUser?.profile_type ?? "CONSULTANT") === "CONSULTANT";
+
     const form = useForm<TConsultancyReportFormData>({
-        resolver: zodResolver(ConsultancyReportSchema),
+        resolver: zodResolver(
+            isConsultant
+                ? ConsultancyReportSchema
+                : ConsultancyReportSchema.extend({
+                      project: z.string().optional(),
+                      supervisor: z.string().optional(),
+                      consultant: z.string().optional(),
+                  })
+        ) as any,
         defaultValues: {
             project: "",
             supervisor: "",
@@ -199,7 +213,7 @@ export default function CreateConsultantReportPage() {
     ) => {
         setIsSubmitting(true);
         try {
-            if (!currentConsultantManagementId) {
+            if (isConsultant && !currentConsultantManagementId) {
                 toast.error('Unable to identify your consultant record. Please contact support.');
                 setIsSubmitting(false);
                 return;
@@ -218,9 +232,11 @@ export default function CreateConsultantReportPage() {
 
             // Create FormData for file upload
             const formData = new FormData();
-            formData.append('consultant', currentConsultantManagementId);
-            formData.append('project', data.project);
-            formData.append('supervisor', data.supervisor);
+            if (isConsultant) {
+                formData.append('consultant', currentConsultantManagementId);
+                formData.append('project', data.project ?? "");
+                formData.append('supervisor', data.supervisor ?? "");
+            }
             formData.append('report_date', data.report_date);
             formData.append('consultancy_start_date', data.consultancy_start_date);
             formData.append('consultancy_end_date', data.consultancy_end_date);
@@ -344,6 +360,8 @@ export default function CreateConsultantReportPage() {
                             className="space-y-8"
                         >
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {isConsultant ? (
+                                    <>
                                 <FormCombobox
                                     label="Project"
                                     name="project"
@@ -365,6 +383,13 @@ export default function CreateConsultantReportPage() {
                                     options={userOptions}
                                     helperText="Auto-populated from your assignment"
                                 />
+                                    </>
+                                ) : (
+                                    <p className="md:col-span-2 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+                                        Your report goes to your supervisor and is filed under the project you work on.
+                                        If either is missing, HR will be asked to set it.
+                                    </p>
+                                )}
 
                                 <FormInput
                                     type="date"
@@ -545,7 +570,7 @@ export default function CreateConsultantReportPage() {
                                     type="submit"
                                     size="lg"
                                     loading={isSubmitting}
-                                    disabled={!currentConsultantManagementId || isSubmitting}
+                                    disabled={(isConsultant && !currentConsultantManagementId) || isSubmitting}
                                 >
                                     <MapPin className="h-4 w-4 mr-2" />
                                     Submit Report

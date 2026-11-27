@@ -312,6 +312,11 @@ export default function DonorReportPage() {
             <div className="text-2xl font-bold text-orange-600">
               ₦{executiveSummary?.remaining_balance?.toLocaleString("en-NG")}
             </div>
+            <p className="text-xs text-gray-500 mt-1">
+              Award not yet spent
+              {executiveSummary?.cash_on_hand !== undefined &&
+                ` · Cash on hand ₦${Number(executiveSummary.cash_on_hand).toLocaleString("en-NG")} (received ₦${Number(executiveSummary?.funds_received || 0).toLocaleString("en-NG")})`}
+            </p>
           </CardContent>
         </Card>
 

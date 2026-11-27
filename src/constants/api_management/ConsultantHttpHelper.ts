@@ -133,7 +133,7 @@ ConsultantAxiosWithToken.interceptors.response.use(
             console.log('🔄 Attempting consultant token refresh...');
 
             // Call consultant-specific refresh endpoint
-            const refreshResponse = await axios.post(`${baseURL}contract-grants/consultant-portal/auth/token/refresh/`, {
+            const refreshResponse = await axios.post(`${baseURL}consultant-portal/auth/token/refresh/`, {
               refresh: consultantRefreshToken
             }, {
               headers: {

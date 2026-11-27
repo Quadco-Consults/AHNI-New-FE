@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { InfoTip } from "@/components/ui/info-tip";
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,7 +58,10 @@ const BasicInfoSection: React.FC = () => {
           name="visit_type"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="required">Site Visit Type</FormLabel>
+              <div className="flex items-center gap-1">
+                <FormLabel info={false} className="required">Site Visit Type</FormLabel>
+                <InfoTip label="Site Visit Type" content={programsFormHelp.siteVisitType} />
+              </div>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>

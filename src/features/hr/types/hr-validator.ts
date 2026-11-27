@@ -54,7 +54,9 @@ export const workforceSchema = object({
   location: z.string().min(1, "Field is required"),
   // application: z.string().min(1, "Field is required"),
   department: z.string().min(1, "Field is required"),
-  project: z.string().min(1, "Field is required"),
+  // Main project; always one of assigned_projects.
+  project: z.string().min(1, "Choose the main project"),
+  assigned_projects: z.array(z.string()).optional(),
 });
 
 export const hrEmergencySchema = object({
@@ -96,6 +98,10 @@ export const hrSignatoriesBeneficiarySchema = object({
 });
 
 export const jobAdvertismentSchema = z.object({
+  // Internal-only adverts can skip these assessment steps.
+  aptitude_test_required: z.boolean().optional(),
+  interview_required: z.boolean().optional(),
+
   // Organization & Advertisement Header
   advertisement_title: z.string().optional(),
   organization_name: z.string().optional(),
@@ -219,8 +225,9 @@ export const hrSystemAuthorizationSchema = z.object({
   computer_name: z.string().min(1, "Computer Name is required"),
   email_alias: z.string().min(1, "Email Alias is required"),
   is_training_completed: z.boolean(),
-  authorization_officer_name: z.string().min(1, "Name is required"),
-  authorization_date: z.string().min(1, "Date Completed is required"),
+  // Backend stores the officer as a User FK (SystemAuthorization.authorization_officer)
+  authorization_officer: z.string().min(1, "Authorization officer is required"),
+  authorization_date: z.string().min(1, "Authorization date is required"),
   employee: z.string(),
 });
 

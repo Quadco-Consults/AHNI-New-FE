@@ -1,4 +1,4 @@
-import ApplicantInterview from "@/features/contracts-grants/components/contract-management/consultant-management/id/ApplicantInterview";
+import AdhocInterviewScoreForm from "@/features/programs/components/adhoc-management/AdhocInterviewScoreForm";
 
 
 export async function generateStaticParams() {
@@ -7,5 +7,5 @@ export async function generateStaticParams() {
   return [];
 }
 export default function AdhocApplicantInterviewPage() {
-  return <ApplicantInterview />;
+  return <AdhocInterviewScoreForm />;
 }

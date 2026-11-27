@@ -1,11 +1,12 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ClipboardList, Plus, Search, Trash2, Edit, ArrowRight } from "lucide-react";
+import { ClipboardList, Plus, Search, Trash2, ArrowRight } from "lucide-react";
 import DataTable from "@/components/Table/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import GoBack from "@/components/GoBack";
@@ -62,7 +63,7 @@ const WorkflowsList = () => {
     : [];
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this workflow?")) return;
+    if (!(await confirmDialog({ title: "Delete this workflow?", confirmText: "Delete", destructive: true }))) return;
 
     try {
       await AxiosWithToken.delete(`hr/approval-workflows/${id}/`);
@@ -130,14 +131,6 @@ const WorkflowsList = () => {
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push(`/dashboard/hr/leave-management/workflows/${row.original.id}/edit`)}
-          >
-            <Edit className="w-4 h-4 mr-1" />
-            Edit
-          </Button>
           <Button
             variant="destructive"
             size="sm"

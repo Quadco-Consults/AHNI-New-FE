@@ -243,7 +243,9 @@ export const useGetMyFacilitators = (locationId?: string, clusterId?: string, en
 // Get My Adhoc Staff
 export const useGetMyAdhocStaff = (locationId?: string, clusterId?: string, enabled: boolean = true) => {
   return useQuery<ApiResponse<Array<{
-    id: number;
+    id: string; // the staff member's user account (what a deliverable is assigned to)
+    hr_record_id?: string;
+    supervised_by_me?: boolean;
     name: string;
     email: string;
     designation: string;

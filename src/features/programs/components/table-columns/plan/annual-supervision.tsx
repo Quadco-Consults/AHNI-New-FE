@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
@@ -29,6 +30,7 @@ import {
   checkWorkflowPermission,
   getNextWorkflowStatus,
   getWorkflowActionMessage,
+  splitConfirmMessage,
 } from "@/features/programs/utils/workflowValidation";
 
 const getStatusBadgeVariant = (status: AnnualPlanStatus) => {
@@ -63,7 +65,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleActivatePlan = async () => {
-    const confirmed = confirm(`Activate the annual plan "${plan.title}"? This will make it available for travel request creation.`);
+    const confirmed = await confirmDialog({ title: `Activate the annual plan "${plan.title}"?`, description: "This will make it available for travel request creation.", confirmText: "Activate" });
     if (!confirmed) return;
 
     try {
@@ -91,7 +93,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
     }
 
     const message = getWorkflowActionMessage('submit_review', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -118,7 +120,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
 
     const actionType = decision === 'APPROVE' ? 'approve_review' : 'reject_review';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {
@@ -144,7 +146,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
     }
 
     const message = getWorkflowActionMessage('submit_authorization', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -171,7 +173,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
 
     const actionType = decision === 'APPROVE' ? 'approve_authorization' : 'reject_authorization';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {
@@ -197,7 +199,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
     }
 
     const message = getWorkflowActionMessage('submit_approval', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -224,7 +226,7 @@ const TableAction = ({ plan }: { plan: IAnnualSupervisionPlan }) => {
 
     const actionType = decision === 'APPROVE' ? 'approve_approval' : 'reject_approval';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {

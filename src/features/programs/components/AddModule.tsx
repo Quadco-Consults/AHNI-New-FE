@@ -1,5 +1,6 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import FormButton from "@/components/FormButton";
@@ -80,6 +81,7 @@ const AddModule = () => {
             control={form.control}
             label="Code"
             name="code"
+            info={programsFormHelp.moduleCode}
             placeholder="e.g., PM, HTS"
           />
 
@@ -93,6 +95,7 @@ const AddModule = () => {
           <FormMultiSelect
             label="Budget Lines"
             name="budget_lines"
+            info={programsFormHelp.moduleBudgetLines}
             placeholder="Select Budget Lines"
             options={budgetLinesData?.data?.results?.map((budgetLine: any) => ({
               label: budgetLine.name,

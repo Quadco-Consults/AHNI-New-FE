@@ -32,7 +32,7 @@ export default function PrequalificationCriteria() {
 
     const onSubmit = async (id: string) => {
         try {
-            await deletePrequalificationCriteria(id)();
+            await deletePrequalificationCriteria(id);
             toast.success("Deleted Successfully");
         } catch (error: any) {
             toast.error(error.response?.data?.message ?? error.message ?? "Something went wrong");

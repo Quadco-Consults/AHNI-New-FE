@@ -51,12 +51,12 @@ export default function ApplicantInterviewPage() {
     const router = useRouter();
     const params = useParams();
     // Handle URL parameters based on Next.js App Router structure:
-    // /dashboard/programs/adhoc-management/[id]/applicant/[applicantId]/adhoc-interview/page.tsx
+    // /dashboard/hr/adhoc/adverts/[id]/applicant/[applicantId]/adhoc-interview/page.tsx
     const adhocId = params?.id as string;        // The consultancy/adhoc management ID
     const applicantId = params?.applicantId as string;  // The applicant ID
 
     // Determine if this is an AdHoc interview based on the URL path
-    const isAdhocInterview = typeof window !== 'undefined' && window.location.pathname.includes('/adhoc-management/');
+    const isAdhocInterview = typeof window !== 'undefined' && (window.location.pathname.includes('/adhoc-management/') || window.location.pathname.includes('/hr/adhoc/'));
 
     // Mutation hook for updating applicant status (only for AdHoc)
     const updateApplicantStatus = useUpdateAdhocApplicantStatus(applicantId);

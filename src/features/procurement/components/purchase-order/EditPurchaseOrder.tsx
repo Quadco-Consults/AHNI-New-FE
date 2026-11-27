@@ -2,7 +2,7 @@
 
 import GoBack from "@/components/GoBack";
 import { Label } from "@/components/ui/label";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Check, ChevronsUpDown, MinusCircle, PlusCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,8 @@ import FormSelect from "@/components/FormSelect";
 import { useGetAllItems } from "@/features/modules/controllers/config/itemController";
 import { useGetAllFCONumbersQuery } from "@/features/modules/controllers";
 import { toast } from "sonner";
+import { InfoTip } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 const EditPurchaseOrder = () => {
   const [open, setOpen] = useState(false);
@@ -51,6 +53,7 @@ const EditPurchaseOrder = () => {
   const [purchaseValue, setPurchaseValue] = useState("");
 
   const params = useParams();
+  const router = useRouter();
   const purchaseOrderId = params.id as string;
 
   // Fetch existing purchase order data
@@ -320,9 +323,9 @@ const EditPurchaseOrder = () => {
                   DESCRIPTION OF GOODS, WORKS OR SERVICES
                 </th>
                 <th className="px-2 py-5">Qty</th>
-                <th className="px-2 py-5">UOM</th>
-                <th className="px-2 py-5">FCO/BL</th>
-                <th className="px-2 py-5"> Unit price</th>
+                <th className="px-2 py-5"><span className="inline-flex items-center gap-1">UOM<InfoTip label="UOM" content={procurementFormHelp.itemUom} /></span></th>
+                <th className="px-2 py-5"><span className="inline-flex items-center gap-1">FCO/BL<InfoTip label="FCO/BL" content={procurementFormHelp.itemFco} /></span></th>
+                <th className="px-2 py-5"><span className="inline-flex items-center gap-1"> Unit price<InfoTip label="Unit price" content={procurementFormHelp.itemUnitCost} /></span></th>
                 <th className="px-2 py-5">Total</th>
               </tr>
             </thead>
@@ -363,7 +366,7 @@ const EditPurchaseOrder = () => {
                               <MultiSelectFormField
                                 options={(fco?.data?.results || []).map((item: any) => ({
                                   id: item.id,
-                                  name: item.number || item.name || item.id
+                                  name: item.display || item.number || item.name || item.id
                                 }))}
                                 onValueChange={field.onChange}
                                 placeholder="Select"

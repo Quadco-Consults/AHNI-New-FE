@@ -205,7 +205,7 @@ export const useSubmitAssessment = (assessmentId: string) => {
     endpoint: `${BASE_URL}${assessmentId}/submit/`,
     queryKey: ["assessments"],
     isAuth: true,
-    method: "POST",
+    method: "PATCH", // BE pre_award_assessment.py submit action is PATCH-only
   });
 
   const submitAssessment = async () => {

@@ -8,7 +8,7 @@ import {
 } from "../types/solicitation";
 import { TPaginatedResponse, TRequest, TResponse } from "definitions/index";
 
-const BASE_URL = "procurements/rfps/";
+const BASE_URL = "procurements/rfp/";
 
 // ===== RFP HOOKS =====
 

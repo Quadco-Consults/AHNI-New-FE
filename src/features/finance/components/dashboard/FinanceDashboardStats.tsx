@@ -95,7 +95,9 @@ export function FinanceDashboardStats() {
   console.log('🏦 Finance Dashboard Stats - Component mounted');
 
   // Mock data for development (enable when backend endpoints are not available)
-  const useMockData = true; // Set to true if backend endpoints are not available
+  // Real data: journal-entries/stats/ exists in the backend. finance/integration-stats/ does not yet
+  // (needs backend) — show real zero/empty instead of fabricated numbers.
+  const useMockData = false; // Set to true if backend endpoints are not available
 
   // Mock data for development
   const mockIntegrationStats = {

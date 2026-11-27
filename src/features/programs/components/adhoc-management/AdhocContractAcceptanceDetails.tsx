@@ -1,6 +1,8 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
+import { adhocStaffBase } from "@/features/programs/utils/adhocStaffBase";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 import Card from "@/components/Card";
 import BackNavigation from "@/components/BackNavigation";
 import { Button } from "@/components/ui/button";
@@ -80,9 +82,12 @@ export default function AdhocContractAcceptanceDetails() {
   });
 
   const handleRejectContract = async () => {
-    const confirmReject = window.confirm(
-      "Are you sure you want to reject this contract? This action cannot be undone."
-    );
+    const confirmReject = await confirmDialog({
+      title: "Reject this contract?",
+      description: "This cannot be undone.",
+      confirmText: "Reject contract",
+      destructive: true,
+    });
 
     if (!confirmReject) return;
 
@@ -94,7 +99,7 @@ export default function AdhocContractAcceptanceDetails() {
       });
 
       toast.success("Contract rejected successfully");
-      router.push("/dashboard/programs/adhoc/adhoc-acceptance");
+      router.push("/dashboard/hr/adhoc/acceptance");
     } catch (error: any) {
       console.error("Contract rejection error:", error);
       toast.error(
@@ -179,7 +184,7 @@ export default function AdhocContractAcceptanceDetails() {
       }
 
       setTimeout(() => {
-        router.push("/dashboard/programs/adhoc-database");
+        router.push(adhocStaffBase());
       }, 2500);
     } catch (error: any) {
       console.error("Contract acceptance error:", error);
@@ -225,7 +230,7 @@ export default function AdhocContractAcceptanceDetails() {
       <div className="flex items-center justify-between">
         <BackNavigation />
         <Button
-          onClick={() => router.push("/dashboard/programs/adhoc/contract-recipients")}
+          onClick={() => router.push("/dashboard/hr/adhoc/contract-recipients")}
           variant="outline"
         >
           Back to Contract Recipients

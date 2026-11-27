@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export default function TaxTypesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this tax type?")) {
+    if (await confirmDialog({ title: "Delete this tax type?", confirmText: "Delete", destructive: true })) {
       try {
         await deleteTaxType.mutateAsync(id);
         toast.success("Tax type deleted successfully");

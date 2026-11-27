@@ -14,7 +14,7 @@ import FilterIcon2 from "assets/svgs/FilterIcon2";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import IconButton from "@/components/IconButton";
-import PayGroupModal from "./components/PayGroupModal";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 import CompensationSpreadModal from "./components/CompensationSpreadModal";
 import { useAppDispatch } from "@/hooks/useStore";
 import { DialogType, mediumDailogScreen } from "@/constants/dialogs";
@@ -30,22 +30,19 @@ import { useDeleteCompensationSpread } from "@/features/hr/controllers/hrCompens
 const Compensation: React.FC = () => {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const [isModalOpen, setModalOpen] = React.useState(false);
   const [isAddModalOpen, setAddModalOpen] = React.useState(false);
   const [isBulkUploadModalOpen, setBulkUploadModalOpen] = React.useState(false);
   const [isEditModalOpen, setEditModalOpen] = React.useState(false);
   const [selectedCompensationSpread, setSelectedCompensationSpread] = React.useState<CompensationSpreadItem | null>(null);
-  const [itemToDelete, setItemToDelete] = React.useState<string | null>(null);
+  const [itemToDelete, setItemToDelete] = React.useState<CompensationSpreadItem | null>(null);
+  const [page, setPage] = React.useState(1);
+  const PAGE_SIZE = 20;
 
   const { data: compensationsData, isLoading: isLoadingCompensations, refetch } =
-    useGetCompensationsSpread();
+    useGetCompensationsSpread({ page, size: PAGE_SIZE });
 
-  const { deleteCompensationSpread } = useDeleteCompensationSpread(itemToDelete || "");
-
-  console.log({
-    compensationsData,
-    isLoadingCompensations,
-  });
+  // The endpoint is bound to the item awaiting confirmation.
+  const { deleteCompensationSpread, isLoading: isDeleting } = useDeleteCompensationSpread(itemToDelete?.id || "");
 
   const columns: ColumnDef<CompensationSpreadItem>[] = [
     {
@@ -67,7 +64,7 @@ const Compensation: React.FC = () => {
     {
       header: "S/No",
       id: "serial",
-      cell: ({ row }) => <p>{row.index + 1}</p>,
+      cell: ({ row }) => <p>{(page - 1) * PAGE_SIZE + row.index + 1}</p>,
       size: 50,
     },
     {
@@ -198,28 +195,22 @@ const Compensation: React.FC = () => {
     setEditModalOpen(true);
   };
 
-  const handleDelete = async (item: CompensationSpreadItem) => {
-    if (window.confirm(`Are you sure you want to delete compensation spread for ${item.firstname} ${item.surname}?`)) {
-      setItemToDelete(item.id);
-    }
+  const handleDelete = (item: CompensationSpreadItem) => {
+    setItemToDelete(item);
   };
 
-  React.useEffect(() => {
-    if (itemToDelete && deleteCompensationSpread) {
-      const performDelete = async () => {
-        try {
-          await deleteCompensationSpread();
-          toast.success("Compensation spread deleted successfully");
-          refetch();
-        } catch (error) {
-          toast.error("Failed to delete compensation spread");
-        } finally {
-          setItemToDelete(null);
-        }
-      };
-      performDelete();
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
+    try {
+      await deleteCompensationSpread();
+      toast.success("Compensation spread deleted successfully");
+      refetch();
+    } catch (error) {
+      toast.error("Failed to delete compensation spread");
+    } finally {
+      setItemToDelete(null);
     }
-  }, [itemToDelete, deleteCompensationSpread, refetch]);
+  };
 
   const ActionListAction = ({ item }: { item: CompensationSpreadItem }) => (
     <div className='flex gap-2'>
@@ -271,16 +262,27 @@ const Compensation: React.FC = () => {
           data={compensationsData?.data?.results || []} // ✅ Ensure data is always an array
           isLoading={isLoadingCompensations}
           pagination={{
-            total: 10,
-            pageSize: 10,
-            onChange: (page: number) => {},
+            total:
+              compensationsData?.data?.pagination?.count ??
+              compensationsData?.data?.results?.length ??
+              0,
+            pageSize: PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
           }}
         />
 
-        <PayGroupModal
-          isOpen={isModalOpen}
-          onCancel={() => setModalOpen(false)}
-          onOk={() => {}}
+        <ConfirmationDialog
+          open={!!itemToDelete}
+          title='Delete compensation spread?'
+          description={
+            itemToDelete
+              ? `The compensation spread for ${itemToDelete.firstname ?? ""} ${itemToDelete.surname ?? ""} will be permanently deleted.`
+              : undefined
+          }
+          loading={isDeleting}
+          onCancel={() => setItemToDelete(null)}
+          onOk={confirmDelete}
         />
         <AddCompensationSpreadModal
           isOpen={isAddModalOpen}

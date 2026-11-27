@@ -361,7 +361,7 @@ const CompetitiveBidAnalysisDetail = () => {
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
             {/* Navigation Header */}
             <div className="bg-white shadow-sm border-b sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-4 py-4">
+                <div className="px-4 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
                             <GoBack />
@@ -387,7 +387,7 @@ const CompetitiveBidAnalysisDetail = () => {
             </div>
 
             {/* Main Content */}
-            <div className="max-w-7xl mx-auto px-4 py-6 space-y-8">
+            <div className="px-4 py-6 space-y-8">
 
                 {/* Project Overview Cards */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

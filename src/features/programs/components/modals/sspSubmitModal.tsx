@@ -17,8 +17,8 @@ const SspSubmitModal = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
-  const [createSupportiveSupervisionResponseDataController, { isLoading }] =
-    SupportiveSupervisionAPI.useCreateSupportiveSupervisionResponseDataController();
+  // Saving the responses is switched off (see the commented call below); this API object never existed.
+  const isLoading = false;
 
   const onSubmit = async () => {
     console.log(combinedArray);

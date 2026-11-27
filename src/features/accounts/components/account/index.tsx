@@ -1,5 +1,6 @@
 "use client";
 
+import { accountsFormHelp } from "@/content/fieldHelp/finance";
 import Card from "@/components/Card";
 // import { Button } from "@/components/ui/button";
 // import SearchIcon from "@/components/icons/SearchIcon";
@@ -443,6 +444,7 @@ export default function Account() {
                       label='Role'
                       placeholder='Select Role'
                       name='role'
+                      info={accountsFormHelp.role}
                       required
                       options={roleOptions}
                       disabled={true}
@@ -462,6 +464,7 @@ export default function Account() {
                     <FormInput
                       label='Mobile Number'
                       name='mobile_number'
+                      info={accountsFormHelp.mobileNumber}
                       className='bg-white h-[56px]'
                       required
                       placeholder='Enter mobile number'

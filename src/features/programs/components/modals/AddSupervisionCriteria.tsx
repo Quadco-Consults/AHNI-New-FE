@@ -1,5 +1,6 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -99,6 +100,7 @@ const AddSupervisionCriteria = () => {
                         label="Supervision Evaluation Category"
                         placeholder="Select Evaluation Category"
                         name="evaluation_category"
+                        info={programsFormHelp.supervisionCriteriaCategory}
                         required
                         options={categoryOptions}
                     />

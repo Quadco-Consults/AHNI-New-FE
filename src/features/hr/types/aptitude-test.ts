@@ -43,6 +43,7 @@ export interface TestQuestionAssignment {
   test: string;
   question: TestQuestion;
   order: number;
+  section?: string;
 }
 
 export interface AptitudeTest {
@@ -55,6 +56,8 @@ export interface AptitudeTest {
   passing_score: number; // Percentage (e.g., 70.00)
   total_marks: number;
   status: AptitudeTestStatus;
+  randomize_questions?: boolean;
+  is_locked?: boolean; // published or sent to candidates: questions can't change
   question_assignments?: TestQuestionAssignment[];
   question_count?: number; // Total number of questions in this test
   assigned_count?: number; // Number of applicants assigned this test
@@ -132,8 +135,9 @@ export interface CreateAptitudeTestForm {
   description?: string;
   duration_minutes: number;
   passing_score: number;
-  total_marks: number;
+  total_marks?: number; // follows the questions on the test
   status?: AptitudeTestStatus;
+  randomize_questions?: boolean;
 }
 
 export interface AddQuestionToTestForm {
@@ -152,11 +156,8 @@ export interface SubmitTestAnswersForm {
 }
 
 export interface ManualGradeTestForm {
-  question_scores: Record<string, {
-    score: number;
-    comments?: string;
-  }>;
-  overall_feedback?: string;
+  question_grades: Record<string, number>; // Maps question_id to marks_awarded
+  feedback?: string;
 }
 
 // Public test-taking types

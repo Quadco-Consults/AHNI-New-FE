@@ -4,7 +4,8 @@ import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import { getMockAwardsForSubGrant } from "@/utils/mockCGData";
 
-const BASE_URL = "/contract-grants/sub-grant-awards/";
+// BE: contract_grants/urls.py "sub-grants/multi-awards" (SubGrantAwardManagementViewSet, filterset sub_grant/award_status)
+const BASE_URL = "/contract-grants/sub-grants/multi-awards/";
 
 // ===== TYPES =====
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -25,8 +26,8 @@ import { ColumnDef } from "@tanstack/react-table";
 function SubmitButton({ requisitionId }: { requisitionId: string }) {
   const { mutate: submitRequisition, isPending } = useSubmitRequisition(requisitionId);
 
-  const handleSubmit = () => {
-    if (confirm("Submit this requisition for approval? You won't be able to edit it afterwards.")) {
+  const handleSubmit = async () => {
+    if (await confirmDialog({ title: "Submit this requisition for approval?", description: "You won't be able to edit it afterwards.", confirmText: "Submit" })) {
       submitRequisition();
     }
   };
@@ -159,8 +160,8 @@ export default function AdhocRequisitionListPage() {
                 size="sm"
                 variant="ghost"
                 className="text-red-600 hover:text-red-700"
-                onClick={() => {
-                  if (confirm("Are you sure you want to delete this requisition?")) {
+                onClick={async () => {
+                  if (await confirmDialog({ title: "Delete this requisition?", description: "This cannot be undone.", confirmText: "Delete", destructive: true })) {
                     deleteRequisition(row.original.id);
                   }
                 }}

@@ -25,6 +25,8 @@ import { useGetAllFCONumbers } from "@/features/modules/controllers/finance/fcoN
 import { toast } from "sonner";
 import { useGetAllItems } from "@/features/modules/controllers";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const maintenanceTypeOptions = [
   {
     label: "PREVENTIVE",
@@ -76,7 +78,7 @@ export default function CreateVehicleMaintenance() {
   const fcoNumberOptions = useMemo(
     () =>
       fcoNumber?.data?.results?.map((item: any) => ({
-        label: item.name,
+        label: item.display || item.name,
         value: item.id,
       })) || [],
     [fcoNumber]
@@ -157,7 +159,7 @@ export default function CreateVehicleMaintenance() {
               <div className='grid grid-cols-1 gap-5 md:grid-cols-2'>
                 <FormSelect
                   label='Asset'
-                  name='asset'
+                  name='asset' info={adminFormHelp.vehicleMaintenanceAsset}
                   placeholder='Select Asset'
                   required
                   options={assetOptions}
@@ -187,7 +189,7 @@ export default function CreateVehicleMaintenance() {
 
               <FormTextArea
                 label='Description of Problem'
-                name='description'
+                name='description' info={adminFormHelp.problemDescription}
                 placeholder='Enter Description'
                 required
               />

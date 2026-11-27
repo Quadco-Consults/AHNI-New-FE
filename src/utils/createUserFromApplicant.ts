@@ -31,29 +31,52 @@ export async function createUserAccountFromApplicant(
       userType
     });
 
-    // Extract names (handle various name formats)
-    const fullName = applicantData.name || '';
-    const nameParts = fullName.trim().split(' ');
-    const firstName = nameParts[0] || '';
-    const lastName = nameParts.slice(1).join(' ') || firstName; // If no last name, use first name
+    // Names: ad hoc applicants have surname + other names; others a single "name"
+    let firstName = "";
+    let lastName = "";
+    if (applicantData.sur_name || applicantData.surname) {
+      lastName = String(applicantData.sur_name || applicantData.surname).trim();
+      firstName = String(applicantData.other_names || "").trim() || lastName;
+    } else {
+      const nameParts = String(applicantData.name || "").trim().split(/\s+/);
+      firstName = nameParts[0] || "";
+      lastName = nameParts.slice(1).join(" ") || firstName;
+    }
+
+    // Department / location / position are IDs on the user record. Never send free text
+    // (the acceptance country, a job title...) - that made every account creation fail.
+    const isId = (v: unknown) => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+    const idOf = (v: any) => (v && typeof v === "object" ? v.id : v);
+    let department = idOf(applicantData.department);
+    let location = idOf(applicantData.location);
+    const advertId = applicantData.advertisement_details?.id || idOf(applicantData.advertisement);
+    if (userType === "ADHOC_STAFF" && isId(advertId) && (!isId(department) || !isId(location))) {
+      try {
+        const r = await AxiosWithToken.get(`programs/adhoc/advertisements/${advertId}/`);
+        let ad: any = r.data;
+        while (ad && !ad.id && ad.data) ad = ad.data;
+        if (!isId(department)) department = idOf(ad?.department);
+        if (!isId(location)) location = idOf(ad?.location);
+      } catch {
+        /* keep going without them */
+      }
+    }
+    const position = idOf(applicantData.position);
 
     // Prepare user creation data
     const userData: TCreateUserFormValues = {
       first_name: firstName,
       last_name: lastName,
-      email: applicantData.email,
-      mobile_number: applicantData.phone || applicantData.mobile || applicantData.contact || '',
+      email: applicantData.email || applicantData.email_address,
+      mobile_number: applicantData.phone || applicantData.phone_number || applicantData.mobile || applicantData.contact || '',
       gender: mapGender(applicantData.gender),
-      location: applicantData.location || applicantData.acceptance_country || '',
-      state: applicantData.state || applicantData.acceptance_city || '',
-      address: applicantData.address || '',
-      department: applicantData.department || getDepartmentForUserType(userType),
-      position: applicantData.position_under_contract || applicantData.position || userType.replace('_', ' '),
+      address: applicantData.address || applicantData.residential_address || '',
       user_type: userType,
       roles: defaultRoleId ? [defaultRoleId] : [],
-    };
-
-    console.log("📤 Sending user creation request:", userData);
+      ...(isId(department) ? { department } : {}),
+      ...(isId(location) ? { location } : {}),
+      ...(isId(position) ? { position } : {}),
+    } as TCreateUserFormValues;
 
     // Create user via API
     const response = await AxiosWithToken.post("users/", userData);

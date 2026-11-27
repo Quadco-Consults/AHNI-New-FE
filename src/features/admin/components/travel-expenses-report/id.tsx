@@ -25,6 +25,8 @@ import DocumentCard from "@/features/projects/components/projects/create/Documen
 import { FileTextIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import TerFinanceReview from "./TerFinanceReview";
+import { useGetUserProfile } from "@/features/auth/controllers/userController";
 
 interface ApprovalFormData {
   comments: string;
@@ -37,6 +39,10 @@ export default function TravelExpenseDetailsPage() {
     null
   );
 
+  // finance reviews the costs allowed and the FCO split
+  const { data: meRes } = useGetUserProfile();
+  const me: any = (meRes as any)?.data || meRes;
+  const isFinance = !!(me?.is_staff || me?.is_superuser);
   const { data, isLoading, refetch } = useGetSingleTravelExpenseQuery(
     id as string,
     !!id
@@ -493,6 +499,8 @@ export default function TravelExpenseDetailsPage() {
               </div>
 
               <Separator className='my-10' />
+
+              {isFinance && <TerFinanceReview ter={data.data} onSaved={() => refetch()} />}
 
               {/* Approvals Section */}
               {data.data.approvals && data.data.approvals.length > 0 && (

@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/Card";
+import { usePaged } from "@/hooks/usePaged";
 import DataTable from "@/components/Table/DataTable";
 import { Loading } from "@/components/Loading";
 import { useGetInterviews } from "@/features/hr/controllers/hrInterviewController";
@@ -137,6 +138,7 @@ const MyInterviews = ({ id }: JobAdvertisement) => {
   // Separate completed and pending interviews
   const completedInterviews = myInterviews.filter((i) => i.hasSubmittedScore);
   const pendingInterviews = myInterviews.filter((i) => !i.hasSubmittedScore);
+  const { pageRows: pendingPageRows, pagination: pendingPagination } = usePaged(pendingInterviews);
 
   const columns: ColumnDef<MyInterviewData>[] = [
     {
@@ -382,9 +384,10 @@ const MyInterviews = ({ id }: JobAdvertisement) => {
 
               <DataTable
                 // @ts-ignore
-                data={pendingInterviews}
+                data={pendingPageRows}
                 columns={columns}
                 isLoading={false}
+                pagination={pendingPagination}
               />
             </Card>
           )}

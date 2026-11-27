@@ -197,12 +197,12 @@ const Preview = () => {
     const ccList: string[] = [];
 
     // Check if this is Activity Memo (has array fields) or Purchase Request (has object fields)
-    const isActivityMemo = Array.isArray(requestsDetails?.through_details) || Array.isArray(requestsDetails?.data?.through_details) || Array.isArray(requestsDetails?.reviewed_by_details);
+    const isActivityMemo = Array.isArray(requestsDetails?.copy_details) || Array.isArray(requestsDetails?.data?.copy_details) || Array.isArray(requestsDetails?.reviewed_by_details);
 
     if (isActivityMemo) {
       // Activity Memo - Multiple reviewers (ManyToMany)
       // CORRECT MAPPING: CC uses reviewers (reviewed_by_details)
-      const reviewersArray = requestsDetails?.through_details || requestsDetails?.reviewed_by_details || requestsDetails?.data?.through_details || requestsDetails?.data?.reviewed_by_details;
+      const reviewersArray = requestsDetails?.copy_details || requestsDetails?.reviewed_by_details || requestsDetails?.data?.copy_details || requestsDetails?.data?.reviewed_by_details;
 
       if (reviewersArray && reviewersArray.length > 0) {
         const reviewers = reviewersArray.map((user: any) => {
@@ -234,12 +234,12 @@ const Preview = () => {
     const throughList: string[] = [];
 
     // Check if this is Activity Memo (has array fields) or Purchase Request (has object fields)
-    const isActivityMemo = Array.isArray(requestsDetails?.copy_details) || Array.isArray(requestsDetails?.data?.copy_details) || Array.isArray(requestsDetails?.authorised_by_details);
+    const isActivityMemo = Array.isArray(requestsDetails?.through_details) || Array.isArray(requestsDetails?.data?.through_details) || Array.isArray(requestsDetails?.authorised_by_details);
 
     if (isActivityMemo) {
       // Activity Memo - Multiple authorizers (ManyToMany)
       // CORRECT MAPPING: Through uses authorizers (authorised_by_details)
-      const authorizersArray = requestsDetails?.copy_details || requestsDetails?.authorised_by_details || requestsDetails?.data?.copy_details || requestsDetails?.data?.authorised_by_details;
+      const authorizersArray = requestsDetails?.through_details || requestsDetails?.authorised_by_details || requestsDetails?.data?.through_details || requestsDetails?.data?.authorised_by_details;
 
       if (authorizersArray && authorizersArray.length > 0) {
         const authorizers = authorizersArray.map((user: any) => {

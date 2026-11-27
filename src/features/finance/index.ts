@@ -13,7 +13,6 @@ export * from './controllers/classificationsController';
 export * from './controllers/accountingController';
 export * from './controllers/integrationController';
 export * from './controllers/reportsController';
-export * from './controllers/quickbooksController';
 
 // Pages
 export { default as ClassificationsPage } from './pages/ClassificationsPage';
@@ -21,7 +20,6 @@ export { default as ChartOfAccountsPage } from './pages/ChartOfAccountsPage';
 export { default as JournalEntriesPage } from './pages/JournalEntriesPage';
 export { default as FinancialReportsPage } from './pages/FinancialReportsPage';
 export { default as IntegrationDashboard } from './pages/IntegrationDashboard';
-export { default as QuickBooksSettingsPage } from './pages/QuickBooksSettingsPage';
 export { default as BudgetManagementPage } from './pages/BudgetManagementPage';
 
 // Components - Classifications

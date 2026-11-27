@@ -109,6 +109,25 @@ export const useUpdateProject = (id: string) => {
   return { updateProject, data, isLoading, isSuccess, error };
 };
 
+// Partial update: send only the fields being changed (a PUT re-validates every required field,
+// so saving just the targets failed with "project_id: This field is required")
+export const usePatchProjectFields = (id: string) => {
+  const { callApi, isLoading, isSuccess, error, data } = useApiManager<
+    TResponse<IProjectSingleData>,
+    Error,
+    any
+  >({
+    endpoint: `${BASE_URL}${id}/`,
+    queryKey: ["projects", "project"],
+    isAuth: true,
+    method: "PATCH",
+  });
+
+  const patchProjectFields = async (details: any) => callApi(details);
+
+  return { patchProjectFields, data, isLoading, isSuccess, error };
+};
+
 // Patch Project (Status Update)
 export const usePatchProject = (id: string) => {
   const { callApi, isLoading, isSuccess, error, data } = useApiManager<

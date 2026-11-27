@@ -5,7 +5,8 @@ import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Clock, CheckCircle } from "lucide-react";
+import { AlertCircle, Clock } from "lucide-react";
+import { getNotificationRoute } from "@/features/notifications/utils/notificationRoutes";
 
 type PropsType = {
     active: TNotification;
@@ -21,9 +22,11 @@ export default function NotificationContent({ active }: PropsType) {
 
     const isVendorReminder = module_type === "VendorEvaluation";
 
+    const route = getNotificationRoute({ module_type, action_url });
+
     const handleTakeAction = () => {
-        if (action_url) {
-            router.push(action_url);
+        if (route) {
+            router.push(route);
         }
     };
 
@@ -132,10 +135,10 @@ export default function NotificationContent({ active }: PropsType) {
                 <p className="text-body-base mt-2">{message}</p>
             </div>
 
-            {action_url && (
+            {route && (
                 <div className="mt-6 pt-4 border-t">
                     <Button onClick={handleTakeAction} className="w-full">
-                        {isVendorReminder ? "Complete Vendor Evaluation" : "Take Action"}
+                        {isVendorReminder ? "Complete Vendor Evaluation" : "Open related page"}
                     </Button>
                 </div>
             )}

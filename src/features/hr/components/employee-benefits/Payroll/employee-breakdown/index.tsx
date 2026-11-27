@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { FileText } from 'lucide-react';import { Icon } from "@iconify/react";
 import GoBack from "@/components/GoBack";
 import Image from "next/image";
+import { toast } from "sonner";
+import { AhniPdf, fileSafe } from "@/utils/ahniPdf";
+import { usePayrollRun } from "../payrollApi";
 
 const EmployeePayrollBreakdown = () => {
   const params = useParams();
@@ -14,20 +17,16 @@ const EmployeePayrollBreakdown = () => {
   const payrollId = params?.id as string; // Changed from payrollId to id
   const employeeId = params?.employeeId as string;
 
-  // Load payroll data from localStorage
-  const [payrollData, setPayrollData] = React.useState<any>(null);
-  const [employeeData, setEmployeeData] = React.useState<any>(null);
+  const { data: payrollData, isLoading } = usePayrollRun(payrollId);
+  const employeeData: any = payrollData?.employees.find((emp) => emp.employee_id === employeeId) ?? null;
 
-  React.useEffect(() => {
-    const savedPayrolls = JSON.parse(localStorage.getItem("payrolls") || "[]");
-    const payroll = savedPayrolls.find((p: any) => p.payroll_id === payrollId);
-
-    if (payroll) {
-      setPayrollData(payroll);
-      const employee = payroll.employees?.find((emp: any) => emp.employee_id === employeeId);
-      setEmployeeData(employee);
-    }
-  }, [payrollId, employeeId]);
+  if (!isLoading && payrollData && !employeeData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <p className="text-gray-500">This employee is not in the payroll.</p>
+      </div>
+    );
+  }
 
   if (!payrollData || !employeeData) {
     return (
@@ -51,6 +50,81 @@ const EmployeePayrollBreakdown = () => {
       month: 'long',
       day: 'numeric'
     });
+  };
+
+  const positionName =
+    typeof employeeData.position === 'string'
+      ? employeeData.position
+      : employeeData.position?.name || employeeData.position?.title || 'N/A';
+
+  /** AHNI-branded payslip PDF (same layout as the PO / GRN forms). */
+  const downloadPdf = async () => {
+    try {
+      const ngn = (v: unknown) => `NGN ${Number(v || 0).toLocaleString()}`;
+      const right = { halign: 'right' };
+      const bold = (v: string) => ({ content: v, styles: { fontStyle: 'bold' } });
+      const pdf = await AhniPdf.create({
+        title: 'Payslip',
+        ref: `PS/${String(payrollId).slice(0, 8).toUpperCase()}`,
+      });
+      pdf.details([
+        ['Employee Name', employeeData.employee_name],
+        ['Employee Number', employeeData.employee_number],
+        ['Position', positionName],
+        ['Payroll', `${payrollData.status || 'draft'}`.toUpperCase()],
+        ['Period', formatMonthYear()],
+        ['Date', getCurrentDate()],
+      ]);
+
+      pdf.heading('Earnings');
+      pdf.table(
+        ['Item', 'Amount'],
+        [
+          ['Basic Salary', ngn(employeeData.basic_salary)],
+          ['Housing Allowance', ngn(employeeData.allowances?.housing)],
+          ['Transport Allowance', ngn(employeeData.allowances?.transport)],
+          ['Meal Allowance', ngn(employeeData.allowances?.meal)],
+          ['Miscellaneous', ngn(employeeData.allowances?.miscellaneous)],
+          [bold('Total Earnings'), bold(ngn(employeeData.gross_salary))],
+        ],
+        { 1: right }
+      );
+
+      pdf.heading('Deductions');
+      pdf.table(
+        ['Item', 'Amount'],
+        [
+          ['Tax Deduction', ngn(employeeData.deductions?.tax)],
+          ['Pension Contribution', ngn(employeeData.deductions?.pension)],
+          ['NHIS Contribution', ngn(employeeData.deductions?.nhis)],
+          ['Loan Deduction', ngn(employeeData.deductions?.loan)],
+          ['Other Deductions', ngn(0)],
+          [bold('Total Deductions'), bold(ngn(employeeData.total_deductions))],
+        ],
+        { 1: right }
+      );
+
+      pdf.heading('Net Pay (Take Home)');
+      pdf.stats([
+        ['Gross', ngn(employeeData.gross_salary)],
+        ['Deductions', ngn(employeeData.total_deductions)],
+        ['Net Pay', ngn(employeeData.net_salary)],
+      ]);
+
+      pdf.note(
+        'Note',
+        'This is a computer-generated payslip and does not require a signature. Please verify all details carefully. ' +
+          'For queries, contact HR Department — Email: AHNiOperations@ahnigeria.org | Tel: +234.94615555'
+      );
+      pdf.note(
+        'Confidential',
+        'This payslip contains confidential information and is intended solely for the named employee. Unauthorized disclosure or distribution is prohibited.'
+      );
+      pdf.signatures(['Authorized Signature']);
+      pdf.save(`Payslip_${fileSafe(employeeData.employee_name || 'employee')}_${fileSafe(payrollData.month || payrollId)}.pdf`);
+    } catch {
+      toast.error('Could not create the payslip PDF');
+    }
   };
 
   return (
@@ -107,12 +181,15 @@ const EmployeePayrollBreakdown = () => {
             >
               Back to Payroll
             </Button>
+            <Button variant="outline" onClick={() => window.print()}>
+              Print
+            </Button>
             <Button
-              onClick={() => window.print()}
+              onClick={downloadPdf}
               className="flex items-center gap-2"
             >
               <FileText size={16} />
-              Print Payslip
+              Download PDF
             </Button>
           </div>
         </div>
@@ -176,8 +253,8 @@ const EmployeePayrollBreakdown = () => {
                   : 'N/A'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-600 font-medium uppercase tracking-wide">Payroll ID</p>
-                <p className="text-sm font-semibold text-gray-900 mt-1">{payrollId.substring(0, 15)}...</p>
+                <p className="text-xs text-gray-600 font-medium uppercase tracking-wide">Payroll Status</p>
+                <p className="text-sm font-semibold text-gray-900 mt-1 capitalize">{payrollData.status || 'draft'}</p>
               </div>
             </div>
           </div>

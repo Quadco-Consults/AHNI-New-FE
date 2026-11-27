@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -91,7 +92,7 @@ const AssignLeaveDashboard = () => {
 
   // Delete leave request handler
   const handleDeleteLeaveRequest = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this leave request? This action cannot be undone.")) {
+    if (!(await confirmDialog({ title: "Delete this leave request?", description: "This action cannot be undone.", confirmText: "Delete", destructive: true }))) {
       return;
     }
 

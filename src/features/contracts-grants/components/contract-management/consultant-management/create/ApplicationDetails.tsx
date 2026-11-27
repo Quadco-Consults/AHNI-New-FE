@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import FormInput from "@/components/FormInput";
 import FormButton from "@/components/FormButton";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
 import { toast } from "sonner";
 import {
   ConsultancyManagementDetailSchema,
@@ -27,6 +28,7 @@ import { useGetAllContractRequests, useGetSingleContractRequest } from "@/featur
 import { useGetAllGrades } from "@/features/modules/controllers/config/gradeController";
 import { useGetAllAdhocRequisitions, useGetSingleAdhocRequisition } from "@/controllers/adhocRequisitionController";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 export default function ApplicationDetails() {
   const router = useRouter();
 
@@ -313,10 +315,14 @@ export default function ApplicationDetails() {
           />
 
           <div>
-            <Label className='font-semibold'>
-              {isAdhocPage ? "Adhoc Requisition" : "Contract Request"}{" "}
-              <span className='text-red-500'>*</span>
-            </Label>
+            <FieldLabel
+              className='font-semibold'
+              required
+              info={contractsGrantsFormHelp.contractRequest}
+              infoLabel={isAdhocPage ? "Adhoc Requisition" : "Contract Request"}
+            >
+              {isAdhocPage ? "Adhoc Requisition" : "Contract Request"}
+            </FieldLabel>
             <FormField
               control={form.control}
               name='contract_request'
@@ -362,6 +368,7 @@ export default function ApplicationDetails() {
           <FormSelect
             label='Grade'
             name='grade_level'
+            info={contractsGrantsFormHelp.gradeLevel}
             required
             placeholder={isLoadingGrades ? 'Loading grades...' : 'Select Grade'}
             options={gradeOptions}
@@ -376,7 +383,7 @@ export default function ApplicationDetails() {
             <p className="text-sm text-amber-600 mt-1">No grades available. Please add grades in settings.</p>
           )}
           <div>
-            <Label className='font-semibold'>Locations</Label>
+            <FieldLabel className='font-semibold' info={contractsGrantsFormHelp.advertLocations}>Locations</FieldLabel>
 
             <FormField
               control={form.control}
@@ -408,6 +415,7 @@ export default function ApplicationDetails() {
               type='date'
               label='Commencement Date'
               name='commencement_date'
+              info={contractsGrantsFormHelp.commencementDate}
               required
             />
 
@@ -415,6 +423,7 @@ export default function ApplicationDetails() {
               type='date'
               label='Effective End Date'
               name='end_date'
+              info={contractsGrantsFormHelp.advertEndDate}
               required
             />
           </div>
@@ -422,6 +431,7 @@ export default function ApplicationDetails() {
           <FormInput
             label='Number of Consultants'
             name='consultants_number'
+            info={contractsGrantsFormHelp.numberToEngage}
             type='number'
             placeholder='Enter Number of Consultants'
             required

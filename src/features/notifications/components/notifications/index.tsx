@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Icon } from "@iconify/react";
 import { X } from "lucide-react";
-import ArrowDownIcon from "@/components/icons/ArrowDownIcon";
 import { TNotification, NotificationFilters } from "@/features/notifications/controllers/notificationController";
 import { useGetNotifications, useMarkAllAsRead } from "@/features/notifications/controllers/notificationController";
 import NotificationContent from "../NotificationContent";
@@ -20,10 +19,11 @@ import NotificationListInfinite from "../NotificationListInfinite";
 import NotificationPreferences from "../NotificationPreferences";
 import { NotificationListSkeleton, NotificationContentSkeleton } from "../NotificationSkeleton";
 import EmptyTodoIcon from "@/components/icons/EmptyTodoIcon";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useVendorEvaluationReminders } from "@/features/procurement/hooks/useVendorEvaluationReminders";
 
 export default function Notifications() {
     const [filters, setFilters] = useState({
@@ -48,46 +48,31 @@ export default function Notifications() {
 
     const { data, isLoading } = useGetNotifications(useInfiniteScroll ? undefined : notificationParams);
     const { mutate: markAllAsRead, isPending: isMarkingAll } = useMarkAllAsRead();
-    const { reminders } = useVendorEvaluationReminders();
     const [activeNotification, setActiveNotification] = useState<TNotification>();
+
+    // Opened from the bell dropdown: /notifications?id=<id> shows that notification.
+    const openId = useSearchParams()?.get("id");
+    useEffect(() => {
+        const id = openId;
+        if (!id) return;
+        AxiosWithToken.get(`notifications/${id}/`)
+            .then((res) => setActiveNotification(res.data?.data ?? res.data))
+            .catch(() => undefined);
+    }, [openId]);
 
     const handleSetActiveNotification = (notification: TNotification) => {
         setActiveNotification(notification);
     };
 
     const handleMarkAllAsRead = () => {
-        markAllAsRead();
+        markAllAsRead(undefined); // no ids = mark all
     };
 
-    // Convert vendor evaluation reminders to notification format and combine with system notifications
-    const vendorReminderNotifications: TNotification[] = useMemo(() => {
-        return reminders.map(reminder => ({
-            id: `vendor-reminder-${reminder.id}`,
-            user: "",
-            module_type: "VendorEvaluation",
-            title: `Vendor Evaluation: ${reminder.vendor_name}`,
-            message: reminder.message,
-            status: "Pending" as const,
-            is_read: false,
-            created_datetime: new Date(Date.now() - reminder.days_since_last_po * 24 * 60 * 60 * 1000).toISOString(),
-            priority: reminder.priority.toLowerCase() as any,
-            category: reminder.type === "OVERDUE" ? "error" as const : "warning" as const,
-            action_url: "/dashboard/procurement/vendor-performance/form",
-            metadata: {
-                vendor_id: reminder.vendor_id,
-                vendor_name: reminder.vendor_name,
-                po_count: reminder.po_count,
-                days_since_last_po: reminder.days_since_last_po,
-                reminder_type: reminder.type
-            }
-        }));
-    }, [reminders]);
-
-    // Combine and filter all notifications
+    // Vendor-evaluation reminders now arrive as real notifications from the backend
+    // (module_type "VendorEvaluation"), so only server data is listed here.
     const allNotifications = useMemo(() => {
-        const combined = [...vendorReminderNotifications, ...(data?.results || [])];
+        const combined = [...(data?.results || [])];
 
-        // Apply filters to vendor reminders as well
         return combined.filter(notification => {
             // Search filter
             if (searchTerm && !notification.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
@@ -120,7 +105,7 @@ export default function Notifications() {
 
             return true;
         });
-    }, [vendorReminderNotifications, data?.results, searchTerm, filters]);
+    }, [data?.results, searchTerm, filters]);
 
     const filteredNotifications = allNotifications;
 
@@ -131,13 +116,8 @@ export default function Notifications() {
     // Get unique values for filter dropdowns (these should ideally come from the API)
     const moduleTypes = useMemo(() => {
         const types = new Set([...(data?.results?.map(n => n.module_type) || [])]);
-        if (vendorReminderNotifications.length > 0) {
-            types.add("VendorEvaluation");
-        }
         return Array.from(types).sort();
-    }, [data?.results, vendorReminderNotifications]);
-    const priorities = ["low", "medium", "high", "urgent"];
-    const categories = ["info", "success", "warning", "error", "system"];
+    }, [data?.results]);
 
     return (
         <div className="space-y-5">
@@ -198,34 +178,6 @@ export default function Notifications() {
                                     <SelectItem value="Read">Read</SelectItem>
                                 </SelectContent>
                             </Select>
-
-                            <Select value={filters.priority} onValueChange={(value) => setFilters({...filters, priority: value})}>
-                                <SelectTrigger className="w-[130px]">
-                                    <SelectValue placeholder="Priority" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all_priority">All Priority</SelectItem>
-                                    {priorities.map(priority => (
-                                        <SelectItem key={priority} value={priority}>
-                                            {priority.charAt(0).toUpperCase() + priority.slice(1)}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-
-                            <Select value={filters.category} onValueChange={(value) => setFilters({...filters, category: value})}>
-                                <SelectTrigger className="w-[130px]">
-                                    <SelectValue placeholder="Category" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all_category">All Category</SelectItem>
-                                    {categories.map(category => (
-                                        <SelectItem key={category} value={category}>
-                                            {category.charAt(0).toUpperCase() + category.slice(1)}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
                         </div>
 
                         <div className="flex gap-2">
@@ -250,15 +202,6 @@ export default function Notifications() {
                                     {isMarkingAll ? "Marking all..." : "Mark all as read"}
                                 </Button>
                             )}
-                            <Button
-                                className="flex gap-2 py-6 font-bold"
-                                type="button"
-                                size="lg"
-                                variant="default"
-                            >
-                                Actions
-                                <ArrowDownIcon />
-                            </Button>
                         </div>
                     </div>
 

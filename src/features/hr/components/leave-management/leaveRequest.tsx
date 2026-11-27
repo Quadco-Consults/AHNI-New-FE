@@ -129,19 +129,20 @@ const LeaveManagement: React.FC = () => {
       header: "Status",
       id: "status",
       accessorKey: "status",
-      cell: ({ getValue }) => {
+      cell: ({ getValue, row }) => {
+        const status = String(getValue() ?? "").toLowerCase();
         return (
           <Badge
             variant='default'
             className={cn(
               "p-1 rounded-lg",
-              getValue() === "Approved" && "bg-green-200 text-green-500",
-              getValue() === "Rejected" && "bg-red-200 text-red-500",
-              getValue() === "Pending" && "bg-yellow-200 text-yellow-500",
-              getValue() === "On Hold" && "text-grey-200 bg-grey-500"
+              (status === "approved" || status === "taken") && "bg-green-200 text-green-500",
+              (status === "rejected" || status === "cancelled") && "bg-red-200 text-red-500",
+              (status === "pending_approval" || status === "pending") && "bg-yellow-200 text-yellow-500",
+              status === "draft" && "text-grey-200 bg-grey-500"
             )}
           >
-            {getValue() as string}
+            {row?.original?.status_display || (getValue() as string)}
           </Badge>
         );
       },
@@ -189,10 +190,12 @@ const LeaveManagement: React.FC = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="Pending">Pending</SelectItem>
-              <SelectItem value="Approved">Approved</SelectItem>
-              <SelectItem value="Rejected">Rejected</SelectItem>
-              <SelectItem value="On Hold">On Hold</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="pending_approval">Pending Approval</SelectItem>
+              <SelectItem value="approved">Approved</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
+              <SelectItem value="taken">Taken</SelectItem>
             </SelectContent>
           </Select>
         </div>

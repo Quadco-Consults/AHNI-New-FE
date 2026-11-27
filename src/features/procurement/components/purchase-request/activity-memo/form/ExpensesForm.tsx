@@ -21,6 +21,8 @@ import {
 import { MinusCircle } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useGetAllItems } from "@/features/modules/controllers/config/itemController";
+import { InfoTip } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 const ExpensesForm = ({
   fields,
@@ -146,7 +148,10 @@ const ExpensesForm = ({
                 name={`expenses.${index}.expense_type`}
                 render={({ field }) => (
                   <FormItem className='flex flex-col gap-0 mb-1.5'>
-                    <FormLabel>Expense Type</FormLabel>
+                    <div className='flex items-center gap-1'>
+                      <FormLabel info={false}>Expense Type</FormLabel>
+                      <InfoTip label='Expense Type' content={procurementFormHelp.expenseType} />
+                    </div>
                     <Select
                       onValueChange={(value) => {
                         field.onChange(value);
@@ -177,6 +182,12 @@ const ExpensesForm = ({
               />
 
               {/* Description/Item Name - Second field, filtered by expense type */}
+              {watch(`expenses.${index}.description`) && (
+                <p className="col-span-full text-xs font-medium text-gray-700">
+                  {watch(`expenses.${index}.description`)}
+                  {watch(`expenses.${index}.cost_sheet_line`) && <span className="ml-1 text-gray-500">(cost sheet line)</span>}
+                </p>
+              )}
               <FormField
                 control={control}
                 name={`expenses.${index}.item`}

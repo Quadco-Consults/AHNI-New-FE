@@ -1,5 +1,10 @@
-export const formatDate = (dateString: string) => {
+export const formatDate = (dateString: string | Date) => {
   if (!dateString) return "";
+
+  // Already a plain date: keep it exactly as picked.
+  if (typeof dateString === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+    return dateString;
+  }
 
   const dateObject = new Date(dateString);
 
@@ -8,8 +13,10 @@ export const formatDate = (dateString: string) => {
     return "";
   }
 
-  const YYYYMMDD = dateObject.toISOString().split("T")[0];
-  return YYYYMMDD;
+  // Use the local calendar date. toISOString() converts to UTC, so a date picked at local
+  // midnight in Nigeria (UTC+1) was saved as the previous day.
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${dateObject.getFullYear()}-${pad(dateObject.getMonth() + 1)}-${pad(dateObject.getDate())}`;
 };
 
 export function convertDateFormat(

@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 export const dynamic = "force-dynamic";
 import React, { useState } from "react";
@@ -78,6 +79,7 @@ import {
   getNextWorkflowStatus,
   isValidStatusTransition,
   getWorkflowActionMessage,
+  splitConfirmMessage,
 } from "@/features/programs/utils/workflowValidation";
 
 import { getCurrentUser } from "@/utils/auth";
@@ -149,7 +151,7 @@ const AnnualSupervisionPlanDetailPage = () => {
     }
 
     const message = getWorkflowActionMessage('activate', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Activate" });
     if (!confirmed) return;
 
     try {
@@ -183,7 +185,7 @@ const AnnualSupervisionPlanDetailPage = () => {
     }
 
     const message = getWorkflowActionMessage('submit_review', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -210,7 +212,7 @@ const AnnualSupervisionPlanDetailPage = () => {
 
     const actionType = decision === 'APPROVE' ? 'approve_review' : 'reject_review';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {
@@ -242,7 +244,7 @@ const AnnualSupervisionPlanDetailPage = () => {
     }
 
     const message = getWorkflowActionMessage('submit_authorization', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -269,7 +271,7 @@ const AnnualSupervisionPlanDetailPage = () => {
 
     const actionType = decision === 'APPROVE' ? 'approve_authorization' : 'reject_authorization';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {
@@ -298,7 +300,7 @@ const AnnualSupervisionPlanDetailPage = () => {
     }
 
     const message = getWorkflowActionMessage('submit_approval', plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: "Submit" });
     if (!confirmed) return;
 
     try {
@@ -325,7 +327,7 @@ const AnnualSupervisionPlanDetailPage = () => {
 
     const actionType = decision === 'APPROVE' ? 'approve_approval' : 'reject_approval';
     const message = getWorkflowActionMessage(actionType, plan.title);
-    const confirmed = confirm(message);
+    const confirmed = await confirmDialog({ ...splitConfirmMessage(message), confirmText: decision === 'APPROVE' ? "Approve" : "Reject", destructive: decision !== 'APPROVE' });
     if (!confirmed) return;
 
     try {

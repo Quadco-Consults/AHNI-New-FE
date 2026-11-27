@@ -88,7 +88,7 @@ export default function AllQuestionnaire() {
       <BulkUploadDialog
         open={bulkUploadOpen}
         onClose={() => setBulkUploadOpen(false)}
-        apiEndpoint="/procurements/questionnaires"
+        apiEndpoint="/procurements/questionaire"
         title="Questionnaires"
         onUploadComplete={() => {
           refetch();

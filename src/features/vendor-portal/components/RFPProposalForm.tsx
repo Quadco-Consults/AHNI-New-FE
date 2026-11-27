@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Save, Send, AlertCircle, Upload, X, File } from "lucide-react";
@@ -159,9 +161,9 @@ export function RFPProposalForm({
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="notes">
-              Proposal Details <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel htmlFor="notes" required info={portalsFormHelp.rfpProposalDetails}>
+              Proposal Details
+            </FieldLabel>
             <Textarea
               id="notes"
               placeholder="Provide a detailed description of your proposal including:

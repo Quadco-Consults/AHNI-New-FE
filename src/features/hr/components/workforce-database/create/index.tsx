@@ -30,10 +30,12 @@ import { HrRoutes } from "@/constants/RouterConstants";
 import { updateStepCompletion } from "@/store/stepTracker";
 import FormCheckBox from "@/components/FormCheckBox";
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
-import { IProjectSingleData } from "definitions/project";
+import ProjectAssignmentFields, { appendProjects } from "../ProjectAssignmentFields";
 import { useCreateEmployeeOnboarding } from "@/features/hr/controllers/employeeOnboardingController";
 import { useGetPositionPaginate } from "@/features/modules/controllers/config/positionController";
 import { PositionsResultsData } from "definitions/configs/positions";
+import { InfoTip } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 const CreateEmployee = () => {
   const router = useRouter();
@@ -75,6 +77,7 @@ const CreateEmployee = () => {
       location: "",
       department: "",
       project: "",
+      assigned_projects: [],
     },
   });
   const { handleSubmit, reset } = form;
@@ -104,6 +107,7 @@ const CreateEmployee = () => {
     formData.append("group", data.group);
     formData.append("location", data.location);
     formData.append("project", data.project);
+    appendProjects(formData, data.assigned_projects, data.project);
     formData.append("department", data.department);
 
     formData.append("passport_file", data.passport_file[0]);
@@ -159,10 +163,13 @@ const CreateEmployee = () => {
         <Form {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
             <div>
-              <FormLabel className='font-semibold'>
-                Employee Legal Name:
-                <span className='text-red-500'>*</span>
-              </FormLabel>
+              <div className='flex items-center gap-1'>
+                <FormLabel info={false} className='font-semibold'>
+                  Employee Legal Name:
+                  <span className='text-red-500'>*</span>
+                </FormLabel>
+                <InfoTip label='Employee Legal Name' content={hrFormHelp.legalName} />
+              </div>
               <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
                 <FormInput name='legal_firstname' placeholder='First name' />
                 <FormInput name='legal_middlename' placeholder='Middle name' />
@@ -288,23 +295,10 @@ const CreateEmployee = () => {
                 </SelectContent>
               </FormSelect>
 
-              <FormSelect
-                name='project'
-                label='Project'
-                placeholder='Select project'
-                required
-              >
-                <SelectContent>
-                  {projectsIsLoading && <LoadingSpinner />}
-                  {projects?.data?.results?.map(
-                    (project: IProjectSingleData) => (
-                      <SelectItem key={project?.id} value={String(project?.id)}>
-                        {project?.title}
-                      </SelectItem>
-                    )
-                  )}
-                </SelectContent>
-              </FormSelect>
+              <ProjectAssignmentFields
+                projects={projects?.data?.results || []}
+                loading={projectsIsLoading}
+              />
 
               <FormCheckBox name='own_computer' label='Own a Computer' />
               <FormCheckBox

@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,7 +59,7 @@ export const DepartmentFeatureExample: React.FC = () => {
         throw error;
       } else {
         // Simulate success
-        alert('API call successful! Enhanced error handling is working.');
+        toast.success("API call successful. Enhanced error handling is working.");
       }
     } catch (error) {
       // Use enhanced error handling

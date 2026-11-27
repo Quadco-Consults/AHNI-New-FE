@@ -146,6 +146,14 @@ export const SampleMemoSchema = z.object({
     z.object({
       item: z.string().optional(),
       uom: z.string().optional(),
+      description: z.string().optional(),
+      cost_sheet_line: z.string().optional(),
+      // service lines: total = quantity x duration x facilities x unit cost (these were stripped on submit)
+      is_service: z.boolean().optional(),
+      duration: z.union([z.string(), z.number()]).optional(),
+      duration_unit: z.string().optional(),
+      num_of_facility: z.union([z.string(), z.number()]).optional(),
+      frequency: z.union([z.string(), z.number()]).optional(),
       quantity: z.union([z.string(), z.number()]).optional().refine(
         (val) => {
           if (!val) return true; // Allow empty

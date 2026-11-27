@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -174,7 +176,10 @@ export default function TaxTypeForm({
                 name="code"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Code *</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Code *</FormLabel>
+                      <InfoTip label="Code" content={financeFormHelp.taxTypeCode} />
+                    </div>
                     <FormControl>
                       <Input
                         placeholder="e.g., WHT-PROF"
@@ -194,7 +199,10 @@ export default function TaxTypeForm({
                 name="tax_category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tax Category *</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Tax Category *</FormLabel>
+                      <InfoTip label="Tax Category" content={financeFormHelp.taxCategory} />
+                    </div>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
@@ -223,7 +231,10 @@ export default function TaxTypeForm({
                 name="rate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Rate (%) *</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Rate (%) *</FormLabel>
+                      <InfoTip label="Rate (%)" content={financeFormHelp.taxRate} />
+                    </div>
                     <FormControl>
                       <Input
                         type="number"

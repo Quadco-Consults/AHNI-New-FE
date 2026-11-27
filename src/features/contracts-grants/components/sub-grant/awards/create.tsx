@@ -9,7 +9,7 @@ import FormSelect from "@/components/FormSelect";
 import Card from "@/components/Card";
 import { CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
 import MultiSelectFormField from "@/components/ui/multiselect";
 import { CG_ROUTES } from "@/constants/RouterConstants";
 import {
@@ -19,7 +19,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { useEffect, useMemo } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useNavigate, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import {
     useCreateSubGrant,
@@ -31,6 +31,7 @@ import { useGetAllPartners } from "@/features/modules/controllers/project/partne
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 import { toast } from "sonner";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const subawardTypeOptions = [
     "STANDARD",
     "REIMBURSEMENT",
@@ -122,16 +123,14 @@ export default function CreateSubGrant() {
     const { createSubGrant, isLoading: isCreateLoading } =
         useCreateSubGrant();
 
-    const { modifySubGrant, isLoading: isModifyLoading } =
-        useModifySubGrant();
+    // the update hook needs the award id and returns updateSubGrant (modifySubGrant was undefined)
+    const { updateSubGrant: modifySubGrant, isLoading: isModifyLoading } =
+        useModifySubGrant(id ?? "");
 
     const onSubmit: SubmitHandler<TSubGrantFormData> = async (data) => {
         try {
             if (id) {
-                await modifySubGrant({
-                    id,
-                    body: data,
-                });
+                await modifySubGrant(data);
                 toast.success("Sub Grant Award Updated");
             } else {
                 await createSubGrant({
@@ -176,7 +175,7 @@ export default function CreateSubGrant() {
                         />
 
                         <div>
-                            <Label className="font-semibold">Sub-Grantee</Label>
+                            <FieldLabel className="font-semibold" info={contractsGrantsFormHelp.subGrantees}>Sub-Grantee</FieldLabel>
                             <FormField
                                 control={form.control}
                                 name="partners"
@@ -221,6 +220,7 @@ export default function CreateSubGrant() {
                             <FormSelect
                                 label="Subaward Type (Proposed)"
                                 name="award_type"
+                                info={contractsGrantsFormHelp.subawardType}
                                 placeholder="Select Subaward Type"
                                 required
                                 options={subawardTypeOptions.map((option) => ({
@@ -249,6 +249,7 @@ export default function CreateSubGrant() {
                                 type="number"
                                 label="Subaward Life of Project Value (USD)"
                                 name="amount_usd"
+                                info={contractsGrantsFormHelp.subawardAmountUsd}
                                 placeholder="Enter USD Amount"
                                 required
                             />
@@ -257,6 +258,7 @@ export default function CreateSubGrant() {
                                 label="Subaward Life of Project Value (Local Currency)"
                                 type="number"
                                 name="amount_ngn"
+                                info={contractsGrantsFormHelp.subawardAmountNgn}
                                 placeholder="Enter NGN Amount"
                                 required
                             />
@@ -265,6 +267,7 @@ export default function CreateSubGrant() {
                                 label="Start Date"
                                 type="date"
                                 name="start_date"
+                                info={contractsGrantsFormHelp.subawardStartDate}
                                 required
                             />
 
@@ -272,6 +275,7 @@ export default function CreateSubGrant() {
                                 label="End Date"
                                 type="date"
                                 name="end_date"
+                                info={contractsGrantsFormHelp.subawardEndDate}
                                 required
                             />
                         </div>

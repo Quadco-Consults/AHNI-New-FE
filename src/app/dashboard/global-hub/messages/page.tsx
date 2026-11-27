@@ -1,4 +1,5 @@
 'use client';
+import { toast } from "sonner";
 
 import { useState, useEffect } from 'react';
 import { MessageSquare, Users, Search, Plus, Send, Paperclip, MoreVertical, Loader2, X, RefreshCw, Trash2 } from 'lucide-react';
@@ -70,14 +71,14 @@ export default function MessagesPage() {
 
       // Check if adding these files would exceed the limit
       if (selectedFiles.length + newFiles.length > MAX_FILES) {
-        alert(`You can only attach up to ${MAX_FILES} files at a time`);
+        toast.error(`You can only attach up to ${MAX_FILES} files at a time`);
         return;
       }
 
       // Validate file sizes
       const oversizedFiles = newFiles.filter((file: any) => file.size > MAX_FILE_SIZE);
       if (oversizedFiles.length > 0) {
-        alert(`Some files are too large. Maximum file size is 10MB.\nOversized files: ${oversizedFiles.map((f: any) => f.name).join(', ')}`);
+        toast.error("Some files are too large. Maximum file size is 10MB.", { description: `Oversized files: ${oversizedFiles.map((f: any) => f.name).join(', ')}` });
         return;
       }
 

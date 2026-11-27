@@ -151,9 +151,8 @@ const MemberEvaluationDashboard = () => {
       }));
     }
 
-    // Fallback to mock data for testing
-    console.log("📝 Using mock vendor data - no actual submissions found");
-    return mockVendorData.map(vendor => ({ ...vendor, type: 'bid' }));
+    // No actual submissions found — return empty (no mock fallback)
+    return [];
   }, [vendorBidSubmissions, rfpSubmissions, isRFPBased]);
 
   // Local state for evaluation data

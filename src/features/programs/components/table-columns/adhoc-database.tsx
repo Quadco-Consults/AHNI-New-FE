@@ -1,4 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
+import { adhocStaffBase } from "@/features/programs/utils/adhocStaffBase";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -189,7 +190,7 @@ const TableMenu = (applicant: IAdhocApplicant) => {
           </Button>
         </PopoverTrigger>
         <PopoverContent className='w-fit'>
-          <Link href={`/dashboard/programs/adhoc-database/${staffId}/view`}>
+          <Link href={`${adhocStaffBase()}/${staffId}/view`}>
             <Button
               className='w-full flex items-center justify-start gap-2'
               variant='ghost'
@@ -198,7 +199,7 @@ const TableMenu = (applicant: IAdhocApplicant) => {
               View Details
             </Button>
           </Link>
-          <Link href={`/dashboard/programs/adhoc-database/${staffId}/edit`}>
+          <Link href={`${adhocStaffBase()}/${staffId}/edit`}>
             <Button
               className='w-full flex items-center justify-start gap-2'
               variant='ghost'

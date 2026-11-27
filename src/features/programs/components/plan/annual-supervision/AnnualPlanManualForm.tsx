@@ -1,5 +1,7 @@
 "use client";
 
+import { programsHelp, programsFormHelp } from "@/content/fieldHelp/programs";
+import { InfoTip } from "@/components/ui/info-tip";
 import React, { useState, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -511,7 +513,7 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Financial Year Selection */}
           <FormField
             control={form.control}
@@ -604,7 +606,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                 name="reviewer_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Reviewer</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Reviewer</FormLabel>
+                      <InfoTip label="Reviewer" content={programsHelp.reviewer_id} />
+                    </div>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -646,7 +651,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                 name="authorizer_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Authorizer</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Authorizer</FormLabel>
+                      <InfoTip label="Authorizer" content={programsHelp.authorizer_id} />
+                    </div>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -688,7 +696,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                 name="approver_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Approver</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Approver</FormLabel>
+                      <InfoTip label="Approver" content={programsHelp.approver_id} />
+                    </div>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -816,7 +827,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     name={`planned_visits.${index}.location_code`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Location Code</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Location Code</FormLabel>
+                          <InfoTip label="Location Code" content={programsFormHelp.locationCode} />
+                        </div>
                         <FormControl>
                           <Input
                             {...field}
@@ -889,7 +903,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     name={`planned_visits.${index}.visit_type`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Visit Type *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Visit Type *</FormLabel>
+                          <InfoTip label="Visit Type" content={programsFormHelp.annualVisitType} />
+                        </div>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -918,7 +935,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     name={`planned_visits.${index}.requires_evaluation`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Requires Evaluation *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Requires Evaluation *</FormLabel>
+                          <InfoTip label="Requires Evaluation" content={programsFormHelp.requiresEvaluation} />
+                        </div>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -940,7 +960,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     name={`planned_visits.${index}.preferred_quarter`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Preferred Quarter</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Preferred Quarter</FormLabel>
+                          <InfoTip label="Preferred Quarter" content={programsFormHelp.preferredQuarter} />
+                        </div>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -964,7 +987,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     name={`planned_visits.${index}.duration_days`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Duration (Days)</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Duration (Days)</FormLabel>
+                          <InfoTip label="Duration (Days)" content={programsFormHelp.durationDays} />
+                        </div>
                         <FormControl>
                           <Input
                             {...field}
@@ -1069,7 +1095,7 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Step Indicator */}
       {renderStepIndicator()}
 

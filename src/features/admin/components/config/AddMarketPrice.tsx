@@ -26,6 +26,8 @@ import {
   useUpdateMarketPriceMutation,
 } from "@/features/modules/controllers/config/marketPriceController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddMarketPrice = () => {
   const { data: item } = useGetAllItemsQuery({
     page: 1,
@@ -85,7 +87,7 @@ const AddMarketPrice = () => {
         >
           <FormInput
             label='Price'
-            name='price'
+            name='price' info={adminFormHelp.marketPrice}
             placeholder='Enter Price'
             required
             type='text'
@@ -99,7 +101,7 @@ const AddMarketPrice = () => {
             options={itemsOptions}
           />
 
-          <FormInput label='Effective Date' name='effective_date' required type='date' />
+          <FormInput label='Effective Date' name='effective_date' info={adminFormHelp.marketPriceEffectiveDate} required type='date' />
           <FormInput
             label='Vendor (Optional)'
             name='vendor'

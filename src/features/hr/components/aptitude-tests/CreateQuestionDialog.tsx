@@ -23,6 +23,8 @@ import {
 import { useCreateTestQuestion } from "@/features/hr/controllers/aptitudeTestController";
 import { CreateTestQuestionForm } from "@/features/hr/types";
 import { Plus, X } from "lucide-react";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 interface CreateQuestionDialogProps {
   open: boolean;
@@ -120,7 +122,7 @@ const CreateQuestionDialog = ({
           {/* Question Type and Category */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Question Type *</Label>
+              <FieldLabel info={hrFormHelp.questionType} infoLabel="Question Type">Question Type *</FieldLabel>
               <Select
                 value={form.watch("question_type")}
                 onValueChange={(value) =>
@@ -140,7 +142,7 @@ const CreateQuestionDialog = ({
             </div>
 
             <div className="space-y-2">
-              <Label>Category *</Label>
+              <FieldLabel info={hrFormHelp.questionCategory} infoLabel="Category">Category *</FieldLabel>
               <Select
                 value={form.watch("category")}
                 onValueChange={(value) => form.setValue("category", value as any)}
@@ -206,7 +208,7 @@ const CreateQuestionDialog = ({
           {/* Correct Answer */}
           {(questionType === "MULTIPLE_CHOICE" || questionType === "TRUE_FALSE") && (
             <div className="space-y-2">
-              <Label>Correct Answer *</Label>
+              <FieldLabel info={hrFormHelp.correctAnswer} infoLabel="Correct Answer">Correct Answer *</FieldLabel>
               {questionType === "MULTIPLE_CHOICE" ? (
                 <Select
                   value={form.watch("correct_answer")}
@@ -219,7 +221,7 @@ const CreateQuestionDialog = ({
                     {options
                       .filter((opt) => opt.text.trim() !== "")
                       .map((option) => (
-                        <SelectItem key={option.key} value={option.text}>
+                        <SelectItem key={option.key} value={option.key}>
                           {option.key}. {option.text}
                         </SelectItem>
                       ))}
@@ -234,8 +236,8 @@ const CreateQuestionDialog = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="True">True</SelectItem>
-                    <SelectItem value="False">False</SelectItem>
+                    <SelectItem value="TRUE">True</SelectItem>
+                    <SelectItem value="FALSE">False</SelectItem>
                   </SelectContent>
                 </Select>
               )}
@@ -244,7 +246,7 @@ const CreateQuestionDialog = ({
 
           {/* Marks */}
           <div className="space-y-2">
-            <Label htmlFor="marks">Marks *</Label>
+            <FieldLabel htmlFor="marks" info={hrFormHelp.questionMarks} infoLabel="Marks">Marks *</FieldLabel>
             <Input
               id="marks"
               type="number"

@@ -3,7 +3,7 @@ import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Customer, CustomerFormData, CustomerStats } from "../types/customer.types";
 
 // API endpoints
-const CUSTOMERS_ENDPOINT = "/customers";
+const CUSTOMERS_ENDPOINT = "finance/customers"; // (was "/customers", which does not exist)
 
 // Query keys
 export const customerKeys = {
@@ -53,7 +53,7 @@ export const useGetCustomers = (filters?: {
       if (filters?.page) params.append("page", filters.page.toString());
       if (filters?.page_size) params.append("page_size", filters.page_size.toString());
 
-      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}?${params.toString()}`);
+      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/?${params.toString()}`);
       return response.data;
     },
   });
@@ -64,7 +64,7 @@ export const useGetCustomer = (id: string) => {
   return useQuery({
     queryKey: customerKeys.detail(id),
     queryFn: async (): Promise<CustomerResponse> => {
-      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/${id}`);
+      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/${id}/`);
       return response.data;
     },
     enabled: !!id,
@@ -76,28 +76,41 @@ export const useGetCustomerStats = () => {
   return useQuery({
     queryKey: customerKeys.stats(),
     queryFn: async (): Promise<CustomerStatsResponse> => {
-      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/stats`);
+      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/stats/`);
       return response.data;
     },
   });
 };
 
 // Create customer
+// The form's shape (display name, company, structured address) -> the backend customer fields
+// (customer_name, contact_person, address text, organization/individual).
+const toBackendCustomer = (data: any) => {
+  const a = data.billing_address || {};
+  const address = [a.line1, a.line2, a.city, a.state, a.country].filter(Boolean).join(", ");
+  const person = [data.first_name, data.last_name].filter(Boolean).join(" ");
+  return {
+    customer_name: data.display_name || data.company_name || person,
+    customer_type: data.customer_type === "INDIVIDUAL" ? "individual" : "organization",
+    contact_person: person || undefined,
+    email: data.email || null,
+    phone: data.phone || data.mobile || "",
+    address,
+    payment_terms: data.payment_terms || undefined,
+    credit_limit: data.credit_limit ?? undefined,
+    is_active: data.is_active ?? true,
+  };
+};
+
 export const useCreateCustomer = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CustomerFormData): Promise<CustomerResponse> => {
       // Transform the data to match backend expectations
-      const transformedData = {
-        ...data,
-        // Generate customer number on backend if not provided
-        customer_number: data.customer_number || undefined,
-        // Ensure shipping address is handled correctly
-        shipping_address: data.same_as_billing ? data.billing_address : data.shipping_address,
-      };
+      const transformedData = toBackendCustomer(data);
 
-      const response = await AxiosWithToken.post(CUSTOMERS_ENDPOINT, transformedData);
+      const response = await AxiosWithToken.post(`${CUSTOMERS_ENDPOINT}/`, transformedData);
       return response.data;
     },
     onSuccess: () => {
@@ -115,13 +128,9 @@ export const useUpdateCustomer = () => {
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: CustomerFormData }): Promise<CustomerResponse> => {
       // Transform the data to match backend expectations
-      const transformedData = {
-        ...data,
-        // Ensure shipping address is handled correctly
-        shipping_address: data.same_as_billing ? data.billing_address : data.shipping_address,
-      };
+      const transformedData = toBackendCustomer(data);
 
-      const response = await AxiosWithToken.put(`${CUSTOMERS_ENDPOINT}/${id}`, transformedData);
+      const response = await AxiosWithToken.patch(`${CUSTOMERS_ENDPOINT}/${id}/`, transformedData);
       return response.data;
     },
     onSuccess: (_, { id }) => {
@@ -139,7 +148,7 @@ export const useDeleteCustomer = () => {
 
   return useMutation({
     mutationFn: async (id: string): Promise<void> => {
-      await AxiosWithToken.delete(`${CUSTOMERS_ENDPOINT}/${id}`);
+      await AxiosWithToken.delete(`${CUSTOMERS_ENDPOINT}/${id}/`);
     },
     onSuccess: () => {
       // Invalidate and refetch customers list
@@ -155,7 +164,7 @@ export const useBulkDeleteCustomers = () => {
 
   return useMutation({
     mutationFn: async (ids: string[]): Promise<void> => {
-      await AxiosWithToken.post(`${CUSTOMERS_ENDPOINT}/bulk-delete`, { ids });
+      await AxiosWithToken.post(`${CUSTOMERS_ENDPOINT}/bulk-delete/`, { ids });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
@@ -170,7 +179,7 @@ export const useToggleCustomerStatus = () => {
 
   return useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }): Promise<CustomerResponse> => {
-      const response = await AxiosWithToken.patch(`${CUSTOMERS_ENDPOINT}/${id}/status`, { is_active });
+      const response = await AxiosWithToken.patch(`${CUSTOMERS_ENDPOINT}/${id}/status/`, { is_active });
       return response.data;
     },
     onSuccess: (_, { id }) => {
@@ -247,7 +256,7 @@ export const useSearchCustomers = (query: string) => {
         return { data: [] };
       }
 
-      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/search`, {
+      const response = await AxiosWithToken.get(`${CUSTOMERS_ENDPOINT}/search/`, {
         params: { q: query, limit: 10 },
       });
       return response.data;

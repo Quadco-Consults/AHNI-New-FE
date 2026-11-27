@@ -500,7 +500,13 @@ class ChatService {
         created_at: new Date().toISOString()
       };
     } catch (error) {
-      return this.makeRequest<CreateConversationResponse>('POST', 'chat/conversations/', {});
+      // Fallback: create an empty session (BE ai_chatbot/urls.py `sessions` ModelViewSet create)
+      const created = await this.makeRequest<any>('POST', 'chat/sessions/', {});
+      const session = created?.data ?? created;
+      return {
+        conversation_id: session?.id,
+        created_at: session?.created_datetime || new Date().toISOString()
+      };
     }
   }
 

@@ -230,10 +230,11 @@ export default function AdminCBA() {
             Manage and review competitive bid analysis for service procurement
           </p>
         </div>
-        <Link href={RouteEnum.CBA_CREATE}>
+        {/* RouteEnum.CBA_CREATE never existed (crashed the page). CBAs are started from an RFQ. */}
+        <Link href="/dashboard/admin/solicitation-management/rfq">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Create New CBA
+            Start CBA from an RFQ
           </Button>
         </Link>
       </div>

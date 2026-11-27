@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,12 +40,14 @@ import {
 } from "../../controllers/taxController";
 import { PrepareRemittanceRequest } from "../../types/tax.types";
 import { DollarSign } from "lucide-react";
+import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 
 const prepareRemittanceSchema = z.object({
   tax_authority_id: z.string().min(1, "Tax authority is required"),
   tax_type_id: z.string().min(1, "Tax type is required"),
   period_from: z.string().min(1, "Start date is required"),
   period_to: z.string().min(1, "End date is required"),
+  project_id: z.string().optional(),
 }).refine(
   (data) => {
     const from = new Date(data.period_from);
@@ -70,6 +74,9 @@ export default function PrepareRemittanceDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { mutateAsync: prepareRemittance } = usePrepareRemittance();
+  // tax is remitted per project: each project's withholdings, paid from its own account
+  const { data: projectsData } = useGetAllProjects({ page: 1, size: 1000, search: "" } as any);
+  const projects: any[] = (projectsData as any)?.data?.results || [];
 
   const { data: taxAuthoritiesData } = useGetTaxAuthorities({ is_active: true });
   const { data: taxTypesData } = useGetTaxTypes({ is_active: true });
@@ -107,7 +114,8 @@ export default function PrepareRemittanceDialog({
   const onSubmit = async (data: FormValues) => {
     setIsSubmitting(true);
     try {
-      const result = await prepareRemittance(data as PrepareRemittanceRequest);
+      const payload: PrepareRemittanceRequest = { ...data, project_id: data.project_id || undefined } as PrepareRemittanceRequest;
+      const result = await prepareRemittance(payload);
 
       toast.success("Remittance prepared successfully", {
         description: `Remittance number: ${result?.data?.remittance_number || "N/A"}`,
@@ -187,6 +195,30 @@ export default function PrepareRemittanceDialog({
 
                 <FormField
                   control={form.control}
+                  name="project_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project</FormLabel>
+                      <Select onValueChange={(v) => field.onChange(v === "all" ? "" : v)} value={field.value || "all"}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="All projects" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="all">All projects</SelectItem>
+                          {projects.map((p: any) => (
+                            <SelectItem key={p.id} value={String(p.id)}>{p.project_id} - {p.title}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">Remit each project's tax separately, paid from its own bank account.</p>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="tax_type_id"
                   render={({ field }) => (
                     <FormItem>
@@ -228,7 +260,10 @@ export default function PrepareRemittanceDialog({
                     name="period_from"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Period From *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Period From *</FormLabel>
+                          <InfoTip label="Period From" content={financeFormHelp.remittancePeriod} />
+                        </div>
                         <FormControl>
                           <Input type="date" {...field} />
                         </FormControl>

@@ -1,4 +1,5 @@
 import EditStakeholderMapping from "@/features/programs/components/stakeholder-management/analysis-mapping";
+import BackNavigation from "@/components/BackNavigation";
 
 
 export async function generateStaticParams() {
@@ -7,5 +8,10 @@ export async function generateStaticParams() {
   return [];
 }
 export default function EditStakeholderMappingPage() {
-  return <EditStakeholderMapping />;
+  return (
+    <div className="space-y-4">
+      <BackNavigation />
+      <EditStakeholderMapping />
+    </div>
+  );
 }

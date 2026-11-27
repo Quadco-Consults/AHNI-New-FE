@@ -80,7 +80,7 @@ export default function ConsultantProfilePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button
@@ -256,7 +256,7 @@ export default function ConsultantProfilePage() {
           )}
           <div>
             <div className="text-sm text-gray-600">Cluster</div>
-            <div className="font-semibold mt-1">{profile.cluster || 'Not assigned'}</div>
+            <div className="font-semibold mt-1">{profile.cluster_name || 'Not assigned'}</div>
           </div>
         </CardContent>
       </Card>

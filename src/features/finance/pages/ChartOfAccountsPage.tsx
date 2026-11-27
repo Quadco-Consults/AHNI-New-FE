@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -68,7 +69,7 @@ export default function ChartOfAccountsPage() {
   };
 
   const handleDeleteAccount = async (account: ChartOfAccount) => {
-    if (!confirm(`Are you sure you want to delete "${account.account_name}"?`)) return;
+    if (!(await confirmDialog({ title: `Delete "${account.account_name}"?`, confirmText: "Delete", destructive: true }))) return;
 
     try {
       await deleteAccount.mutateAsync(account.id);
@@ -99,12 +100,9 @@ export default function ChartOfAccountsPage() {
         <div>
           <div className="flex items-center space-x-3">
             <h1 className="text-3xl font-bold tracking-tight">Chart of Accounts</h1>
-            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-              ✓ QuickBooks Compatible
-            </Badge>
           </div>
           <p className="text-gray-600">
-            Manage your accounting structure and account hierarchy (Syncs with QuickBooks)
+            Manage your accounting structure and account hierarchy
           </p>
         </div>
         <Button onClick={() => handleAddAccount()}>
@@ -321,7 +319,7 @@ export default function ChartOfAccountsPage() {
                         </Badge>
                       </div>
                       <div className="col-span-2 font-mono text-sm">
-                        ${account.balance.toLocaleString()}
+                        ₦{Number(account.balance || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 })}
                       </div>
                       <div className="col-span-1">
                         <Badge

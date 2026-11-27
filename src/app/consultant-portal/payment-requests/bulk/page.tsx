@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -167,7 +169,7 @@ export default function BulkPaymentRequestPage() {
   // Check if consultant has a cluster
   if (!cluster) {
     return (
-      <div className="space-y-6 max-w-4xl">
+      <div className="w-full space-y-6">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4" />
@@ -192,7 +194,7 @@ export default function BulkPaymentRequestPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="outline" size="icon" onClick={() => router.back()}>
@@ -237,7 +239,7 @@ export default function BulkPaymentRequestPage() {
               <ul className="ml-6 mt-1 list-disc text-xs">
                 <li>Total Gross Pay = Days Worked × Daily Rate</li>
                 <li>Less 5% WHT (Withholding Tax)</li>
-                <li>Stamp Duty (₦50)</li>
+                <li>Stamp Duty (₦1,000 per person)</li>
                 <li>Total Net Pay (final amount)</li>
               </ul>
             </li>
@@ -324,10 +326,10 @@ export default function BulkPaymentRequestPage() {
           <CardContent className="space-y-4">
             {/* Template File Upload */}
             <div>
-              <Label htmlFor="template_file" className="flex items-center gap-2">
+              <FieldLabel htmlFor="template_file" className="flex items-center gap-2" info={portalsFormHelp.bulkTemplateFile} infoLabel="Filled Excel Template">
                 <FileSpreadsheet className="h-4 w-4" />
                 Filled Excel Template *
-              </Label>
+              </FieldLabel>
               <Input
                 id="template_file"
                 type="file"
@@ -351,7 +353,7 @@ export default function BulkPaymentRequestPage() {
 
             {/* Payment Date */}
             <div>
-              <Label htmlFor="payment_date">Payment Date *</Label>
+              <FieldLabel htmlFor="payment_date" info={portalsFormHelp.paymentDate} infoLabel="Payment Date">Payment Date *</FieldLabel>
               <Input
                 id="payment_date"
                 type="date"
@@ -366,7 +368,7 @@ export default function BulkPaymentRequestPage() {
 
             {/* Payment Reason */}
             <div>
-              <Label htmlFor="payment_reason">Payment Reason *</Label>
+              <FieldLabel htmlFor="payment_reason" info={portalsFormHelp.paymentReason} infoLabel="Payment Reason">Payment Reason *</FieldLabel>
               <Textarea
                 id="payment_reason"
                 placeholder="e.g., Monthly consultancy fee for April 2026"

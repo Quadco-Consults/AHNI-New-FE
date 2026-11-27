@@ -31,6 +31,8 @@ import { CATEGORY_IDS, PAGINATION_DEFAULTS } from "@/constants/categories";
 import { standardizeApiResponse, standardizeErrorMessage } from "@/utils/fuelRequestHelpers";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateFuelConsumption() {
   const form = useForm<TFuelRequestFormValues>({
     resolver: zodResolver(FuelRequestSchema),
@@ -161,8 +163,8 @@ export default function CreateFuelConsumption() {
 
   const fcoOptions = useMemo(
     () =>
-      standardizeApiResponse(fco)?.map(({ name, id }: any) => ({
-        label: name || 'Unknown FCO',
+      standardizeApiResponse(fco)?.map(({ name, id, display }: any) => ({
+        label: display || name || 'Unknown FCO',
         value: id,
       })) || [],
     [fco]
@@ -272,7 +274,7 @@ export default function CreateFuelConsumption() {
               <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
                 <FormSelect
                   label='Asset'
-                  name='asset'
+                  name='asset' info={adminFormHelp.fuelVehicle}
                   placeholder='Select Asset'
                   required
                   options={assetOptions}
@@ -288,7 +290,7 @@ export default function CreateFuelConsumption() {
 
                 <FormSelect
                   label='Location'
-                  name='location'
+                  name='location' info={adminFormHelp.fuelLocation}
                   placeholder='Select Location'
                   required
                   options={locationOptions}
@@ -296,7 +298,7 @@ export default function CreateFuelConsumption() {
 
                 <FormSelect
                   label='Vendor'
-                  name='vendor'
+                  name='vendor' info={adminFormHelp.fuelVendor}
                   placeholder='Select Vendor'
                   required
                   options={vendorOptions}
@@ -343,7 +345,7 @@ export default function CreateFuelConsumption() {
                   )}
                 </div>
 
-                <FormInput label='Date' name='date' type='date' required />
+                <FormInput label='Date' name='date' info={adminFormHelp.fuelDate} type='date' required />
 
                 <FormInput
                   label='Price Per Liter'
@@ -355,7 +357,7 @@ export default function CreateFuelConsumption() {
 
                 <FormInput
                   label='Quantity'
-                  name='quantity'
+                  name='quantity' info={adminFormHelp.fuelQuantity}
                   type='number'
                   placeholder='Enter Quantity'
                   required
@@ -363,7 +365,7 @@ export default function CreateFuelConsumption() {
 
                 <FormInput
                   label='Amount (₦)'
-                  name='amount'
+                  name='amount' info={adminFormHelp.fuelAmount}
                   type='number'
                   placeholder='Enter Amount'
                   required

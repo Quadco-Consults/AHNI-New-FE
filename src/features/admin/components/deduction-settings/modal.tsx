@@ -27,6 +27,8 @@ import {
   useUpdateDeductionSetting,
   type IDeductionSetting,
 } from "@/features/admin/controllers/deductionSettingsController";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { adminFormHelp } from "@/content/fieldHelp/admin";
 
 interface DeductionSettingsModalProps {
   isOpen: boolean;
@@ -118,9 +120,9 @@ export default function DeductionSettingsModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="payment-type">
-                Payment Type <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="payment-type" required info={adminFormHelp.deductionPaymentType}>
+                Payment Type
+              </FieldLabel>
               <Select
                 value={formData.payment_type}
                 onValueChange={(value) =>
@@ -158,9 +160,9 @@ export default function DeductionSettingsModal({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="amount">
-                Amount (₦) <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="amount" required info={adminFormHelp.deductionAmount} infoLabel="Amount (₦)">
+                Amount (₦)
+              </FieldLabel>
               <Input
                 id="amount"
                 type="number"

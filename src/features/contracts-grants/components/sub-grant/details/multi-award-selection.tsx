@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 import { Award, DollarSign, Users, AlertCircle } from "lucide-react";
 import BackNavigation from "@/components/BackNavigation";
 import { useGetAllSubGrantManualSub } from "@/features/contracts-grants/controllers/submissionController";
@@ -285,7 +287,7 @@ export default function MultiAwardSelection() {
                                         {isSelected && allocation && (
                                             <div className="grid grid-cols-3 gap-4 mt-4 p-4 bg-white rounded-lg border border-gray-200">
                                                 <div>
-                                                    <Label className="text-sm">Amount (USD)</Label>
+                                                    <FieldLabel className="text-sm" info={contractsGrantsFormHelp.allocationUsd}>Amount (USD)</FieldLabel>
                                                     <Input
                                                         type="number"
                                                         value={allocation.amountUsd}
@@ -300,7 +302,7 @@ export default function MultiAwardSelection() {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label className="text-sm">Amount (Local)</Label>
+                                                    <FieldLabel className="text-sm" info={contractsGrantsFormHelp.allocationLocal}>Amount (Local)</FieldLabel>
                                                     <Input
                                                         type="number"
                                                         value={allocation.amountLocal}
@@ -309,7 +311,7 @@ export default function MultiAwardSelection() {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label className="text-sm">Percentage (%)</Label>
+                                                    <FieldLabel className="text-sm" info={contractsGrantsFormHelp.allocationPercentage}>Percentage (%)</FieldLabel>
                                                     <Input
                                                         type="number"
                                                         value={allocation.percentage}
@@ -338,7 +340,7 @@ export default function MultiAwardSelection() {
                 <h2 className="text-lg font-semibold text-gray-800 mb-4">Award Period</h2>
                 <div className="grid grid-cols-2 gap-6">
                     <div>
-                        <Label>Start Date</Label>
+                        <FieldLabel info={contractsGrantsFormHelp.awardPeriodStart}>Start Date</FieldLabel>
                         <Input
                             type="date"
                             value={startDate}
@@ -347,7 +349,7 @@ export default function MultiAwardSelection() {
                         />
                     </div>
                     <div>
-                        <Label>End Date</Label>
+                        <FieldLabel info={contractsGrantsFormHelp.awardPeriodEnd}>End Date</FieldLabel>
                         <Input
                             type="date"
                             value={endDate}

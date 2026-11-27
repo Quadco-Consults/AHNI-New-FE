@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
@@ -78,9 +79,10 @@ const TimesheetApprovals = () => {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to approve ${selectedTimesheets.length} timesheet(s)?`
-    );
+    const confirmed = await confirmDialog({
+      title: `Approve ${selectedTimesheets.length} timesheet(s)?`,
+      confirmText: "Approve",
+    });
     if (!confirmed) return;
 
     let successCount = 0;

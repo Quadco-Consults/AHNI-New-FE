@@ -22,6 +22,8 @@ import {
 } from "@/features/modules/controllers/config/travelRateController";
 import { useGetAllStatesQuery } from "@/features/modules/controllers/config/stateController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddTravelRate = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
 
@@ -104,7 +106,7 @@ const AddTravelRate = () => {
         <div className="grid grid-cols-2 gap-4">
           <FormSelect
             label='State'
-            name='state'
+            name='state' info={adminFormHelp.travelRateState}
             placeholder={statesData?.data?.results?.length ? 'Select Nigerian state' : 'Loading states...'}
             options={stateOptions}
             required
@@ -112,7 +114,7 @@ const AddTravelRate = () => {
 
           <FormInput
             label='Effective Date'
-            name='effective_date'
+            name='effective_date' info={adminFormHelp.travelRateEffectiveDate}
             placeholder='Select effective date'
             type="date"
             required
@@ -122,7 +124,7 @@ const AddTravelRate = () => {
         <div className="grid grid-cols-2 gap-4">
           <FormInput
             label='Accommodation Rate (₦)'
-            name='accommodation_rate'
+            name='accommodation_rate' info={adminFormHelp.accommodationRate}
             placeholder='Enter daily lodging rate'
             type="number"
             step="0.01"
@@ -131,7 +133,7 @@ const AddTravelRate = () => {
 
           <FormInput
             label='Meal & Incidental Expenses (₦)'
-            name='meal_allowance'
+            name='meal_allowance' info={adminFormHelp.mealAllowance}
             placeholder='Enter daily meal allowance'
             type="number"
             step="0.01"

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -476,7 +478,7 @@ export default function InvoiceForm({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="payment_terms">Payment Terms</Label>
+                    <FieldLabel htmlFor="payment_terms" info={financeFormHelp.paymentTerms}>Payment Terms</FieldLabel>
                     <Select
                       value={formData.payment_terms}
                       onValueChange={(value) => setFormData({...formData, payment_terms: value})}

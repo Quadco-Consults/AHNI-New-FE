@@ -42,8 +42,8 @@ export const paymentRequestColumns: ColumnDef<IPaymentRequestPaginatedData>[] =
       header: "Amount in Figures",
       id: "amount_in_figures",
       accessorFn: ({ total_amount, payment_items }) => {
-        // Use total_amount if available, otherwise sum payment_items
-        if (total_amount) {
+        // Use total_amount when it is a real amount ("0.00" is truthy and showed ₦0.00), else sum the items
+        if (total_amount && parseFloat(total_amount) > 0) {
           return formatNumberCurrency(parseFloat(total_amount), "NGN");
         }
 

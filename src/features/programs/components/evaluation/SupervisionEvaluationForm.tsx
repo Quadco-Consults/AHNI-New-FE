@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -546,7 +548,7 @@ export default function SupervisionEvaluationForm({
   const selectedSiteVisit = filteredSiteVisits?.find(sv => sv.id === form.watch("site_visit_id"));
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -576,7 +578,7 @@ export default function SupervisionEvaluationForm({
           <CardContent className="space-y-4">
             {/* Site Visit Selection */}
             <div>
-              <Label htmlFor="site_visit_id">Site Visit *</Label>
+              <FieldLabel htmlFor="site_visit_id" info={programsFormHelp.evaluationSiteVisit} infoLabel="Site Visit">Site Visit *</FieldLabel>
               <select
                 id="site_visit_id"
                 {...form.register("site_visit_id")}
@@ -628,7 +630,7 @@ export default function SupervisionEvaluationForm({
             )}
 
             {/* Title and Description */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <Label htmlFor="title">Evaluation Title *</Label>
                 <Input

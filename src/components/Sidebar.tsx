@@ -197,7 +197,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
           'Budget Management', 'Expense Management', 'Financial Reporting', 'Audit', 'Accounts',
           'Financial Classifications', 'Chart of Accounts', 'Bank Accounts', 'Journal Entries',
           'Financial Reports', 'Bank Reconciliation', 'Integration Dashboard', 'Financial Analysis',
-          'QuickBooks Settings', 'QuickBooks Sync', 'Customer Management', 'Invoicing & Billing',
+          'Customer Management', 'Invoicing & Billing',
           'Sales Orders', 'Accounts Receivable', 'Tax Management', 'Accounts Payable',
           'Fixed Assets', 'Expense Tracking', 'Budget Reports', 'Petty Cash', 'Travel Reconciliation'
         ]
@@ -259,7 +259,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
             // Legacy/detailed submenu names (keep for backwards compatibility)
             'Financial Classifications', 'Chart of Accounts', 'Bank Accounts', 'Journal Entries',
             'Financial Reports', 'Bank Reconciliation', 'Integration Dashboard', 'Financial Analysis',
-            'QuickBooks Settings', 'QuickBooks Sync', 'Customer Management', 'Invoicing & Billing',
+            'Customer Management', 'Invoicing & Billing',
             'Sales Orders', 'Fixed Assets', 'Expense Tracking', 'Budget Reports', 'Petty Cash',
             'Travel Reconciliation'
           ];

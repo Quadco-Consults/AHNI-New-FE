@@ -51,7 +51,7 @@ export const useGetSubGrantAwards = (subGrantId: string) => {
           console.log("🔄 Primary endpoint failed, trying fallback approach...");
           try {
             // Try the older endpoint pattern as fallback
-            const fallbackResponse = await AxiosWithToken.get("/contract-grants/sub-grant-awards/", {
+            const fallbackResponse = await AxiosWithToken.get("/contract-grants/sub-grants/multi-awards/", {
               params: { sub_grant: subGrantId },
             });
 

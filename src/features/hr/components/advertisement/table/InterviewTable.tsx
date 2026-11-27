@@ -14,6 +14,7 @@ import FilterIcon from "@/components/icons/FilterIcon";
 import { Loading } from "@/components/Loading";
 import { useGetInterviews } from "@/features/hr/controllers/hrInterviewController";
 import { usePatchJobApplicationAccepted, useGetJobApplications } from "@/features/hr/controllers/hrJobApplicationsController";
+import { useGetFinalScores } from "@/features/hr/controllers/finalScoreController";
 import { CheckCheckIcon } from "lucide-react";
 import { toast } from "sonner";
 import InterviewAnalysisDetailModal from "@/features/hr/components/advertisement/id/InterviewAnalysisDetailModal";
@@ -36,7 +37,58 @@ interface InterviewWithAnalysis {
   total_interviewers: number;
   completed_evaluations: number;
   scores?: any[];
+  // Final score fields
+  test_average?: number;
+  overall_score?: number;
+  recommendation?: string;
 }
+
+// Helper function to get cell background color based on score (AHNI Design)
+const getScoreColor = (score: number | null | undefined): string => {
+  if (score === null || score === undefined) return "#F3F4F6"; // Gray for no score
+
+  if (score >= 4.5) return "#86EFAC"; // Green-300 for excellent (5)
+  if (score >= 3.5) return "#BEF264"; // Lime-300 for very good (4)
+  if (score >= 2.5) return "#FDE047"; // Yellow-300 for average (3)
+  if (score >= 1.5) return "#FCA5A5"; // Red-300 for below average (2)
+  return "#FCA5A5"; // Red-300 for poor (1)
+};
+
+// Helper function to get recommendation badge color
+const getRecommendationColor = (recommendation: string | undefined): string => {
+  switch (recommendation) {
+    case "RECOMMEND_HIRE":
+      return "bg-green-500 text-white";
+    case "KIV":
+      return "bg-blue-500 text-white";
+    case "REJECT":
+      return "bg-red-500 text-white";
+    case "HOLD":
+      return "bg-yellow-500 text-white";
+    default:
+      return "bg-gray-500 text-white";
+  }
+};
+
+// Helper function to format recommendation text
+const formatRecommendation = (recommendation: string | undefined): string => {
+  switch (recommendation) {
+    case "RECOMMEND_HIRE":
+      return "Recommended for hire";
+    case "KIV":
+      return "KIV";
+    case "REJECT":
+      return "Reject";
+    case "HOLD":
+      return "Hold";
+    case "REFER_TO_POSITION":
+      return "Refer";
+    case "SCHEDULE_FOLLOW_UP":
+      return "Follow-up";
+    default:
+      return "-";
+  }
+};
 
 const InterviewTable = () => {
   const params = useParams();
@@ -49,15 +101,39 @@ const InterviewTable = () => {
     size: 1000,
   });
 
+  // Fetch final scores for this advertisement
+  const { data: finalScoresData, isLoading: finalScoresLoading } = useGetFinalScores(
+    { advertisement: paramsID },
+    !!paramsID
+  );
+
   const [selectedInterview, setSelectedInterview] = useState<InterviewWithAnalysis | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
-  if (isLoading || applicationsLoading) {
+  if (isLoading || applicationsLoading || finalScoresLoading) {
     return <Loading />;
   }
 
   const allInterviews = (data?.data as any)?.results || [];
   const allApplications = (applicationsData?.data as any)?.results || [];
+
+  // Get final scores results (list endpoint returns paginated response)
+  const finalScores = Array.isArray(finalScoresData?.results)
+    ? finalScoresData.results
+    : Array.isArray(finalScoresData?.data?.results)
+    ? finalScoresData.data.results
+    : Array.isArray(finalScoresData?.data)
+    ? finalScoresData.data
+    : [];
+
+  // Create a map of application ID -> final score for quick lookup
+  const applicationToFinalScore = new Map();
+  finalScores.forEach((score: any) => {
+    if (score.application) {
+      applicationToFinalScore.set(score.application, score);
+    }
+  });
 
   // Debug logging (can be removed in production)
   // console.log("🔍 InterviewTable Debug:");
@@ -73,39 +149,47 @@ const InterviewTable = () => {
     }
   });
 
-  // Filter to only show completed interviews (with actual evaluations)
-  const conductedInterviews = allInterviews.filter((interview: any) => {
-    // Check for multi-scorer interviews
-    const hasScores = (interview.scores && interview.scores.length > 0) ||
-                     (interview.interviewer_scores && interview.interviewer_scores.length > 0) ||
-                     (interview.completed_evaluations && interview.total_interviewers &&
-                      interview.completed_evaluations >= interview.total_interviewers);
+  // Filter to only show completed interviews (with actual evaluations) and merge with final scores
+  const conductedInterviews = allInterviews
+    .filter((interview: any) => {
+      // Check for multi-scorer interviews
+      const hasScores = (interview.scores && interview.scores.length > 0) ||
+                       (interview.interviewer_scores && interview.interviewer_scores.length > 0) ||
+                       (interview.completed_evaluations && interview.total_interviewers &&
+                        interview.completed_evaluations >= interview.total_interviewers);
 
-    // Debug committee evaluation status
-    if (interview.completed_evaluations || interview.total_interviewers) {
-      console.log("🎯 Committee Evaluation Status:");
-      console.log("📊 Interview ID:", interview.id);
-      console.log("📈 Completed Evaluations:", interview.completed_evaluations);
-      console.log("👥 Total Interviewers:", interview.total_interviewers);
-      console.log("✅ Fully Complete:", interview.completed_evaluations >= interview.total_interviewers);
-      console.log("🔍 Has Scores (before fix):", interview.completed_evaluations > 0);
-      console.log("🔍 Has Scores (after fix):", hasScores);
-      console.log("---");
-    }
+      // Check for legacy single-scorer interviews
+      const hasComments = interview.appearance_comments ||
+                         interview.communication_comments ||
+                         interview.teamwork_comments ||
+                         interview.ethics_comments ||
+                         interview.analytical_comments ||
+                         interview.knowledge_comments ||
+                         interview.experience_comments;
 
-    // Check for legacy single-scorer interviews
-    const hasComments = interview.appearance_comments ||
-                       interview.communication_comments ||
-                       interview.teamwork_comments ||
-                       interview.ethics_comments ||
-                       interview.analytical_comments ||
-                       interview.knowledge_comments ||
-                       interview.experience_comments;
+      const hasRecommendation = interview.recommendation && interview.recommendation.trim().length > 0;
 
-    const hasRecommendation = interview.recommendation && interview.recommendation.trim().length > 0;
+      return hasScores || hasComments || hasRecommendation;
+    })
+    .map((interview: any) => {
+      // Get application ID from interview
+      const applicationId =
+        typeof interview.application === "string"
+          ? interview.application
+          : interview.application?.id;
 
-    return hasScores || hasComments || hasRecommendation;
-  });
+      // Merge with final score data if available
+      const finalScore = applicationId
+        ? applicationToFinalScore.get(applicationId)
+        : null;
+
+      return {
+        ...interview,
+        test_average: finalScore?.aptitude_test_score || null,
+        overall_score: finalScore?.final_score || null,
+        recommendation: finalScore?.recommendation || null,
+      };
+    });
 
   const scheduledInterviews = allInterviews.filter((interview: any) => {
     const hasScores = (interview.scores && interview.scores.length > 0) ||
@@ -130,121 +214,249 @@ const InterviewTable = () => {
     {
       header: "Applicant Name",
       accessorKey: "applicant_name",
-      size: 250,
+      size: 200,
       cell: ({ row }) => (
-        <p className="font-medium">{row.original.applicant_name || "N/A"}</p>
+        <p className="font-medium text-sm">{row.original.applicant_name || "N/A"}</p>
       ),
     },
     {
       header: "Appearance",
       accessorKey: "appearance_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.appearance_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.appearance_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Communication",
       accessorKey: "communication_rating",
-      size: 120,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.communication_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 110,
+      cell: ({ row }) => {
+        const score = Number(row.original.communication_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Teamwork",
       accessorKey: "teamwork_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.teamwork_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.teamwork_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Ethics",
       accessorKey: "ethics_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.ethics_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.ethics_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Analytical",
       accessorKey: "analytical_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.analytical_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.analytical_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Technical",
       accessorKey: "technical_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center bg-purple-50 text-purple-700 border-purple-300">
-          {Number(row.original.technical_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.technical_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Knowledge",
       accessorKey: "knowledge_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.knowledge_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.knowledge_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
       header: "Experience",
       accessorKey: "experience_rating",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge variant="outline" className="w-12 justify-center">
-          {Number(row.original.experience_rating || 0).toFixed(1)}
-        </Badge>
-      ),
+      size: 90,
+      cell: ({ row }) => {
+        const score = Number(row.original.experience_rating || 0);
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center font-medium text-sm"
+            style={{ backgroundColor: getScoreColor(score) }}
+          >
+            {score.toFixed(1)}
+          </div>
+        );
+      },
     },
     {
-      header: "Average",
-      accessorKey: "average_score",
-      size: 100,
-      cell: ({ row }) => (
-        <Badge className="bg-blue-500 text-white w-12 justify-center">
-          {Number(row.original.average_score || 0).toFixed(2)}
-        </Badge>
-      ),
-    },
-    {
-      header: "Percentage",
+      header: "Interview Avg",
       accessorKey: "percentage_score",
-      size: 120,
+      size: 100,
       cell: ({ row }) => {
         const percentage = Number(row.original.percentage_score) || 0;
         return (
-          <Badge
-            className={`text-white w-16 justify-center ${
-              percentage >= 80
-                ? "bg-green-500"
-                : percentage >= 60
-                ? "bg-blue-500"
-                : percentage >= 40
-                ? "bg-yellow-500"
-                : "bg-red-500"
-            }`}
-          >
-            {percentage.toFixed(1)}%
-          </Badge>
+          <div className="w-full h-full flex items-center justify-center">
+            <Badge
+              className={`text-white w-16 justify-center ${
+                percentage >= 80
+                  ? "bg-green-600"
+                  : percentage >= 60
+                  ? "bg-blue-600"
+                  : percentage >= 40
+                  ? "bg-yellow-600"
+                  : "bg-red-600"
+              }`}
+            >
+              {percentage.toFixed(0)}
+            </Badge>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Test Average",
+      accessorKey: "test_average",
+      size: 100,
+      cell: ({ row }) => {
+        const testScore = row.original.test_average;
+        if (!testScore) {
+          return (
+            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+              -
+            </div>
+          );
+        }
+        const score = Number(testScore);
+        return (
+          <div className="w-full h-full flex items-center justify-center">
+            <Badge
+              className={`text-white w-16 justify-center ${
+                score >= 80
+                  ? "bg-green-600"
+                  : score >= 60
+                  ? "bg-blue-600"
+                  : score >= 40
+                  ? "bg-yellow-600"
+                  : "bg-red-600"
+              }`}
+            >
+              {score.toFixed(0)}
+            </Badge>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Overall",
+      accessorKey: "overall_score",
+      size: 100,
+      cell: ({ row }) => {
+        const overallScore = row.original.overall_score;
+        if (!overallScore) {
+          return (
+            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+              -
+            </div>
+          );
+        }
+        const score = Number(overallScore);
+        return (
+          <div className="w-full h-full flex items-center justify-center">
+            <Badge
+              className={`text-white w-16 justify-center font-bold ${
+                score >= 80
+                  ? "bg-green-700"
+                  : score >= 60
+                  ? "bg-blue-700"
+                  : score >= 40
+                  ? "bg-yellow-700"
+                  : "bg-red-700"
+              }`}
+            >
+              {score.toFixed(0)}
+            </Badge>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Recommendation",
+      accessorKey: "recommendation",
+      size: 150,
+      cell: ({ row }) => {
+        const recommendation = row.original.recommendation;
+        if (!recommendation) {
+          return (
+            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+              -
+            </div>
+          );
+        }
+        return (
+          <div className="w-full h-full flex items-center justify-center">
+            <Badge className={`${getRecommendationColor(recommendation)} text-xs px-2`}>
+              {formatRecommendation(recommendation)}
+            </Badge>
+          </div>
         );
       },
     },
@@ -264,6 +476,9 @@ const InterviewTable = () => {
       ),
     },
   ];
+
+  const PAGE_SIZE = 10;
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(conductedInterviews.length / PAGE_SIZE)));
 
   return (
     <div className="space-y-6">
@@ -290,9 +505,15 @@ const InterviewTable = () => {
       {conductedInterviews.length > 0 ? (
         <DataTable
           // @ts-ignore
-          data={conductedInterviews}
+          data={conductedInterviews.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)}
           columns={columns}
           isLoading={false}
+          pagination={{
+            total: conductedInterviews.length,
+            pageSize: PAGE_SIZE,
+            page: currentPage,
+            onChange: (p: number) => setPage(p),
+          }}
         />
       ) : (
         <div className="space-y-6">

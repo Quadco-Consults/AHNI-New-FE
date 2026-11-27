@@ -1,30 +1,29 @@
 "use client";
 
 export const dynamic = "force-dynamic";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useForm, useFieldArray, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useGetPublicOpportunity } from "@/features/procurement/controllers/solicitationController";
 import { useSubmitConsultantApplication, useUploadApplicationDocument } from "@/features/contracts-grants/controllers/publicApplicationController";
-import BackNavigation from "@/components/BackNavigation";
-import DescriptionCard from "@/components/DescriptionCard";
+import Link from "next/link";
 import FilePreview from "@/components/FilePreview";
-import Card from "@/components/Card";
-import { LoadingSpinner } from "@/components/Loading";
+import { PublicCard, PublicLoading, PublicMessage, PublicShell } from "@/components/public/PublicShell";
 import { format, isValid } from "date-fns";
 import {
-
-Calendar,
+  Calendar,
   Clock,
   MapPin,
   Users,
   Building2,
   Briefcase,
   Mail,
-  AlertCircle
+  AlertCircle,
+  FileText,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelect";
@@ -81,25 +80,31 @@ const ApplicationFormSchema = z.object({
 
 type ApplicationFormData = z.infer<typeof ApplicationFormSchema>;
 
-// DetailsTag component matching staff portal design
-const DetailsTag = ({
-  icon,
-  label,
-}: {
-  icon: React.ReactNode;
-  label: string | number;
-}) => {
+function Fact({ icon: Icon, label, value }: { icon: typeof MapPin; label: string; value?: string | number | null }) {
+  if (value === undefined || value === null || value === "") return null;
   return (
-    <div className='flex items-center border border-gray-border text-sm p-1 px-[.625rem] gap-x-[.25rem] rounded-full'>
-      {icon}
-      <p>{label}</p>
+    <div className="flex items-start gap-3">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+      <div>
+        <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
+        <p className="font-medium text-gray-900">{value}</p>
+      </div>
     </div>
   );
-};
+}
+
+function Block({ title, text }: { title: string; text?: string | null }) {
+  if (!text) return null;
+  return (
+    <div>
+      <h2 className="mb-2 text-lg font-semibold text-gray-900">{title}</h2>
+      <p className="whitespace-pre-wrap leading-relaxed text-gray-700">{text}</p>
+    </div>
+  );
+}
 
 export default function ConsultantJobDetailsPage() {
   const params = useParams();
-  const router = useRouter();
   const id = Array.isArray(params?.id) ? params?.id[0] : params?.id;
   const [showApplicationForm, setShowApplicationForm] = useState(false);
 
@@ -108,25 +113,21 @@ export default function ConsultantJobDetailsPage() {
   const uploadDocument = useUploadApplicationDocument();
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <PublicShell>
+        <PublicLoading />
+      </PublicShell>
+    );
   }
 
   if (error || !data?.data) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card>
-          <div className="p-8 text-center">
-            <AlertCircle className="h-16 w-16 mx-auto mb-4 text-gray-300" />
-            <h2 className="text-xl font-semibold text-foreground mb-2">Consultant Job Not Found</h2>
-            <p className="text-muted-foreground mb-4">
-              The consultant position you're looking for could not be found or may have expired.
-            </p>
-            <Button onClick={() => router.push('/opportunities')}>
-              View All Opportunities
-            </Button>
-          </div>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicMessage
+          title="Consultant position not found"
+          message="The consultant position you are looking for could not be found. It may have been withdrawn or the link may be incomplete."
+        />
+      </PublicShell>
     );
   }
 
@@ -346,14 +347,17 @@ export default function ConsultantJobDetailsPage() {
     };
 
     return (
-      <div className="space-y-6 p-6">
-        <div className="flex items-center justify-between border-b pb-4">
-          <h2 className="text-2xl font-bold">Apply for Position</h2>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Apply: {opportunity.title || "Consultant position"}</h2>
+            <p className="text-sm text-gray-600">Fields marked * are required.</p>
+          </div>
           <Button
             variant="outline"
             onClick={() => setShowApplicationForm(false)}
           >
-            Back to Job Details
+            Back to the advert
           </Button>
         </div>
 
@@ -361,7 +365,7 @@ export default function ConsultantJobDetailsPage() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             {/* Personal Information */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Personal Information</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormInput label="Full Name (Last, First, Middle)" name="name" required />
                 <FormInput label="Email Address" name="email" type="email" required />
@@ -375,7 +379,7 @@ export default function ConsultantJobDetailsPage() {
 
             {/* Duration of Assignment */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Duration of Assignment</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Duration of Assignment</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormInput label="Start Date" name="start_duration_date" type="date" required />
                 <FormInput label="End Date" name="end_duration_date" type="date" required />
@@ -384,9 +388,9 @@ export default function ConsultantJobDetailsPage() {
 
             {/* Education */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Education</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Education</h3>
               {educationFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
                   <FormInput label="Institution Name" name={`education.${index}.name`} required />
                   <FormInput label="Location" name={`education.${index}.location`} required />
                   <FormInput label="Major" name={`education.${index}.major`} required />
@@ -420,9 +424,9 @@ export default function ConsultantJobDetailsPage() {
 
             {/* Language Proficiency */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Language Proficiency</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Language Proficiency</h3>
               {languageFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border rounded">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-4 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
                   <FormInput label="Language" name={`language_proficiency.${index}.language`} required />
                   <FormInput label="Speaking Proficiency" name={`language_proficiency.${index}.proficiency_speaking`} required />
                   <FormInput label="Reading Proficiency" name={`language_proficiency.${index}.proficiency_reading`} required />
@@ -454,9 +458,9 @@ export default function ConsultantJobDetailsPage() {
 
             {/* Employment History */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Employment History</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Employment History</h3>
               {employmentFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
                   <FormInput label="Position Title" name={`employment_history.${index}.position_title`} required />
                   <FormInput label="Employer Name" name={`employment_history.${index}.employer_name`} required />
                   <FormInput label="Employer Telephone" name={`employment_history.${index}.employer_telephone`} required />
@@ -490,9 +494,9 @@ export default function ConsultantJobDetailsPage() {
 
             {/* Consultant Services */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Specific Consultant Services</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Specific Consultant Services</h3>
               {serviceFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
                   <FormInput label="Services Performed" name={`special_consultant_services.${index}.services_performed`} required />
                   <FormInput label="Employer Name" name={`special_consultant_services.${index}.employer_name`} required />
                   <FormInput label="Employer Telephone" name={`special_consultant_services.${index}.employer_telephone`} required />
@@ -525,9 +529,9 @@ export default function ConsultantJobDetailsPage() {
 
             {/* Referees */}
             <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Referees</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Referees</h3>
               {refereeFields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded">
+                <div key={field.id} className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
                   <FormInput label="Name" name={`referees.${index}.name`} required />
                   <FormInput label="Email" name={`referees.${index}.email`} type="email" required />
                   <FormInput label="Phone Number" name={`referees.${index}.phone_number`} type="tel" required />
@@ -560,8 +564,8 @@ export default function ConsultantJobDetailsPage() {
             {/* Document Uploads */}
             <section className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Supporting Documents (Optional)</h3>
-                <p className="text-sm text-muted-foreground">Resume, cover letter, certificates, etc.</p>
+                <h3 className="text-lg font-semibold text-gray-900">Supporting Documents (Optional)</h3>
+                <p className="text-sm text-gray-600">Resume, cover letter, certificates, etc.</p>
               </div>
 
               <div className="space-y-3">
@@ -588,7 +592,7 @@ export default function ConsultantJobDetailsPage() {
                     multiple
                     onChange={handleFileSelect}
                   />
-                  <p className="text-xs text-muted-foreground mt-2">
+                  <p className="mt-2 text-xs text-gray-500">
                     Accepted formats: PDF, DOC, DOCX, JPG, PNG (Max 5MB per file)
                   </p>
                 </div>
@@ -596,26 +600,25 @@ export default function ConsultantJobDetailsPage() {
                 {/* Document List */}
                 {documents.length > 0 && (
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Selected Documents ({documents.length})</Label>
+                    <Label className="text-sm font-medium text-gray-700">Selected Documents ({documents.length})</Label>
                     <div className="space-y-2">
                       {documents.map((file, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded border">
-                          <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <Upload className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                            <span className="text-sm text-gray-700 truncate">{file.name}</span>
-                            <span className="text-xs text-gray-500 flex-shrink-0">
-                              ({(file.size / 1024).toFixed(1)} KB)
+                        <div key={index} className="flex items-center justify-between gap-3 rounded-md border bg-gray-50 px-3 py-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <FileText className="h-4 w-4 shrink-0 text-gray-500" />
+                            <span className="truncate text-sm text-gray-800">{file.name}</span>
+                            <span className="shrink-0 text-xs text-gray-500">
+                              {(file.size / 1024 / 1024).toFixed(1)} MB
                             </span>
                           </div>
-                          <Button
+                          <button
                             type="button"
-                            variant="ghost"
-                            size="sm"
                             onClick={() => removeDocument(index)}
-                            className="flex-shrink-0"
+                            aria-label={`Remove ${file.name}`}
+                            className="text-gray-400 hover:text-red-600"
                           >
-                            <X className="h-4 w-4 text-red-500" />
-                          </Button>
+                            <X className="h-4 w-4" />
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -625,13 +628,17 @@ export default function ConsultantJobDetailsPage() {
             </section>
 
             {/* Submit Button */}
-            <div className="flex justify-end space-x-4 pt-6 border-t">
+            <p className="rounded-md bg-gray-50 p-3 text-xs text-gray-600">
+              By submitting, you confirm the information is true. AHNi does not charge any fee at any stage of recruitment.
+            </p>
+
+            <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setShowApplicationForm(false)}
               >
-                Cancel
+                Back to the advert
               </Button>
               <FormButton size="lg">
                 Submit Application
@@ -645,162 +652,120 @@ export default function ConsultantJobDetailsPage() {
 
   // Job Details Content Component
   const JobDetailsContent = () => {
+    const positions = opportunity.consultants_number || opportunity.number_of_positions || 1;
     return (
-      <div className='space-y-5 p-6'>
-        {/* Job Title */}
-        <h1 className='font-bold text-lg'>{opportunity.title || "Consultant Position"}</h1>
+      <>
+        <PublicCard>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">Consultancy</Badge>
+            {opportunity.advertisement_number && <span className="text-sm text-gray-500">Ref: {opportunity.advertisement_number}</span>}
+          </div>
+          <h1 className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">{opportunity.title || "Consultant Position"}</h1>
+          <p className="mt-1 text-gray-600">{opportunity.department || "Contracts & Grants"}</p>
 
-        {/* Details Tags */}
-        <div className='flex flex-wrap items-center justify-start gap-x-[.625rem] gap-y-[1rem] w-full'>
-          <DetailsTag
-            icon={<Users className="h-4 w-4" />}
-            label={`${opportunity.consultants_number || opportunity.number_of_positions || 1} position${(opportunity.consultants_number || opportunity.number_of_positions || 1) > 1 ? 's' : ''}`}
-          />
-          <DetailsTag
-            icon={<Clock className="h-4 w-4" />}
-            label={getDurationDisplay()}
-          />
-          <DetailsTag
-            icon={<Calendar className="h-4 w-4" />}
-            label={formatDate(opportunity.end_date || opportunity.commencement_date || opportunity.closing_date)}
-          />
-          <DetailsTag
-            icon={<MapPin className="h-4 w-4" />}
-            label={getLocationDisplay()}
-          />
-          <DetailsTag
-            icon={<Briefcase className="h-4 w-4" />}
-            label='Consultant'
-          />
-          <DetailsTag
-            icon={<Building2 className="h-4 w-4" />}
-            label={opportunity.department || 'Contracts & Grants'}
-          />
-        </div>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Fact icon={MapPin} label="Location" value={getLocationDisplay()} />
+            <Fact icon={Calendar} label="Date" value={formatDate(opportunity.end_date || opportunity.commencement_date || opportunity.closing_date)} />
+            <Fact icon={Clock} label="Duration" value={getDurationDisplay()} />
+            <Fact icon={Users} label="Positions" value={`${positions} position${positions > 1 ? "s" : ""}`} />
+            <Fact icon={Briefcase} label="Type" value="Consultant" />
+            <Fact icon={Building2} label="Department" value={opportunity.department || "Contracts & Grants"} />
+          </div>
+        </PublicCard>
 
-        {/* Background/Description */}
-        <DescriptionCard
-          label='Background & Job Description'
-          description={
-            opportunity.background ||
-            opportunity.description ||
-            opportunity.job_description ||
-            opportunity.scope_of_work?.background ||
-            "Background information will be provided during the application process."
-          }
-        />
-
-        {/* Qualifications */}
-        {(opportunity.qualifications_required || opportunity.requirements) && (
-          <DescriptionCard
-            label='Qualifications Required'
-            description={opportunity.qualifications_required || opportunity.requirements}
+        <PublicCard className="mt-6 space-y-6">
+          <Block
+            title="Background and job description"
+            text={
+              opportunity.background ||
+              opportunity.description ||
+              opportunity.job_description ||
+              opportunity.scope_of_work?.background ||
+              "Background information will be provided during the application process."
+            }
           />
-        )}
+          <Block title="Qualifications required" text={opportunity.qualifications_required || opportunity.requirements} />
+          <Block title="Key responsibilities" text={opportunity.key_responsibilities} />
+          <Block title="Additional requirements" text={opportunity.additional_requirements} />
 
-        {/* Key Responsibilities */}
-        {opportunity.key_responsibilities && (
-          <DescriptionCard
-            label='Key Responsibilities'
-            description={opportunity.key_responsibilities}
-          />
-        )}
-
-        {/* Additional Requirements */}
-        {opportunity.additional_requirements && (
-          <DescriptionCard
-            label='Additional Requirements'
-            description={opportunity.additional_requirements}
-          />
-        )}
-
-        {/* Document Preview */}
-        <div className='w-full'>
           {opportunity.advertisement_document && (
-            <FilePreview
-              file={opportunity.advertisement_document}
-              name='Job Advertisement Document'
-              timestamp={opportunity.created_datetime || opportunity.publication_date}
-            />
+            <div className="w-full">
+              <FilePreview
+                file={opportunity.advertisement_document}
+                name='Job Advertisement Document'
+                timestamp={opportunity.created_datetime || opportunity.publication_date}
+              />
+            </div>
           )}
-        </div>
+        </PublicCard>
 
-        {/* Application Section */}
-        <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-            <Mail className="h-5 w-5" />
-            How to Apply
-          </h3>
-          <div className="text-blue-800">
-            <p className="mb-2">
-              To apply for this consultant position, please send your CV and cover letter to:
+        <PublicCard className="mt-6 space-y-5">
+          <h2 className="text-lg font-semibold text-gray-900">How to apply</h2>
+          <p className="text-gray-700">
+            Apply online using the Apply now button below, or send your CV and cover letter to:
+          </p>
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+            <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 shrink-0 text-primary" />
+              <a href="mailto:consultants@ahnigeria.org" className="font-medium text-primary hover:underline">
+                consultants@ahnigeria.org
+              </a>
+            </div>
+          </div>
+          <ul className="space-y-2 text-sm text-gray-700">
+            {[
+              "Submit documents as a single MS Word file",
+              "Include the position title in the subject line",
+              "Only shortlisted candidates will be contacted",
+              `Application deadline: ${formatDate(opportunity.closing_date || opportunity.end_date)}`,
+              "AHNi does not charge candidates any fees",
+            ].map((t) => (
+              <li key={t} className="flex gap-3">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <p>
+              <strong>Important:</strong> AHNi has zero tolerance to sexual exploitation and abuse and is committed to
+              safeguarding and child protection. We are an equal opportunity employer.
             </p>
-            <div className="flex items-center gap-2 font-medium mb-3">
-              <Mail className="h-4 w-4" />
-              consultants@ahnigeria.org
-            </div>
-            <div className="text-sm space-y-1">
-              <p>• Submit documents as a single MS Word file</p>
-              <p>• Include position title in subject line</p>
-              <p>• Only shortlisted candidates will be contacted</p>
-              <p>• Application deadline: {formatDate(opportunity.closing_date || opportunity.end_date)}</p>
-              <p className="font-medium">• AHNI does not charge candidates any fees</p>
-            </div>
           </div>
-        </div>
 
-        {/* Important Notice */}
-        <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5" />
-            <div className="text-xs text-yellow-800">
-              <strong>Important:</strong> AHNI has Zero Tolerance to Sexual Abuse and is committed to safeguarding and child protection.
-              We are an equal opportunity employer.
-            </div>
+          <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
+            <Button variant="outline" asChild>
+              <Link href="/opportunities">
+                <Briefcase className="mr-2 h-4 w-4" />
+                View all opportunities
+              </Link>
+            </Button>
+            <Button size="lg" onClick={() => setShowApplicationForm(true)}>
+              Apply now
+            </Button>
           </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex gap-4 pt-6 border-t">
-          <Button
-            onClick={() => setShowApplicationForm(true)}
-            className="flex items-center gap-2"
-          >
-            <Mail className="h-4 w-4" />
-            Apply Now
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => router.push('/opportunities')}
-            className="flex items-center gap-2"
-          >
-            <Briefcase className="h-4 w-4" />
-            View All Opportunities
-          </Button>
-        </div>
-      </div>
+        </PublicCard>
+      </>
     );
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="container mx-auto p-6">
-        {/* Header with Back Navigation */}
-        <section className='mb-6'>
-          <BackNavigation />
-        </section>
-
-        {/* Main Content */}
-        <section>
-          <Card>
-            {showApplicationForm ? (
-              <ApplicationForm />
-            ) : (
-              <JobDetailsContent />
-            )}
-          </Card>
-        </section>
+    <PublicShell>
+      <div className="mb-4 text-sm">
+        <Link href="/opportunities" className="text-primary hover:underline">
+          ← All opportunities
+        </Link>
       </div>
-    </div>
+
+      {showApplicationForm ? (
+        <PublicCard>
+          <ApplicationForm />
+        </PublicCard>
+      ) : (
+        <JobDetailsContent />
+      )}
+    </PublicShell>
   );
 }

@@ -3,7 +3,19 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import Card from "@/components/Card";
+import DataTable from "@/components/Table/DataTable";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
+import AddSquareIcon from "@/components/icons/AddSquareIcon";
+import DeleteIcon from "@/components/icons/DeleteIcon";
+import EditIcon from "@/components/icons/EditIcon";
+import EyeIcon from "@/components/icons/EyeIcon";
+import FilterIcon from "@/components/icons/FilterIcon";
+import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
+import SearchIcon from "@/components/icons/SearchIcon";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ColumnDef } from "@tanstack/react-table";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,24 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Plus, Loader2, Eye, Edit, Trash2, Search, X, Filter, ChevronDown, ChevronUp } from "lucide-react";
+import { X } from "lucide-react";
 import {
   useGetStaffingRequisitions,
   useDeleteStaffingRequisition,
@@ -39,13 +35,14 @@ import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
+// AHNI status badge colours (bg-*-50 text-*-500, with "p-1 rounded-lg").
 const STATUS_COLORS = {
-  DRAFT: "bg-gray-100 text-gray-800",
-  PENDING_REVIEW: "bg-yellow-100 text-yellow-800",
-  PENDING_APPROVAL: "bg-blue-100 text-blue-800",
-  APPROVED: "bg-green-100 text-green-800",
-  REJECTED: "bg-red-100 text-red-800",
-  CANCELLED: "bg-gray-100 text-gray-800",
+  DRAFT: "bg-gray-50 text-gray-500",
+  PENDING_REVIEW: "bg-yellow-50 text-yellow-600",
+  PENDING_APPROVAL: "bg-blue-50 text-blue-500",
+  APPROVED: "bg-green-50 text-green-500",
+  REJECTED: "bg-red-50 text-red-500",
+  CANCELLED: "bg-gray-50 text-gray-500",
 };
 
 export default function StaffingRequisitionsPage() {
@@ -213,62 +210,154 @@ export default function StaffingRequisitionsPage() {
     );
   };
 
-  return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Staffing Requisitions
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Manage staffing requests and approvals
-          </p>
-        </div>
-        <Button
-          onClick={() => router.push("/dashboard/hr/staffing-requisitions/create")}
+  // DataTable shows 10 rows per page.
+  const PAGE_SIZE = 10;
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(filteredRequisitions.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = filteredRequisitions.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  type Requisition = (typeof filteredRequisitions)[number];
+  const columns: ColumnDef<Requisition>[] = [
+    {
+      header: "Code",
+      id: "code",
+      size: 130,
+      cell: ({ row }) => <p className="font-medium text-black dark:text-white">{row.original.requisition_code}</p>,
+    },
+    {
+      header: "Date",
+      id: "date",
+      size: 120,
+      cell: ({ row }) => format(new Date(row.original.date), "MMM dd, yyyy"),
+    },
+    { header: "Position", id: "position", size: 180, cell: ({ row }) => row.original.position?.title || "N/A" },
+    { header: "Department", id: "department", size: 160, cell: ({ row }) => row.original.department?.name || "N/A" },
+    {
+      header: "Requester",
+      id: "requester",
+      size: 160,
+      cell: ({ row }) => {
+        const u = row.original.created_by as any;
+        return u?.first_name && u?.last_name ? `${u.first_name} ${u.last_name}` : u?.email || "Unknown";
+      },
+    },
+    { header: "Qty", id: "qty", size: 60, cell: ({ row }) => <p className="text-center">{row.original.number_of_staff}</p> },
+    {
+      header: "Status",
+      id: "status",
+      size: 150,
+      cell: ({ row }) => (
+        <Badge
+          className={cn(
+            "p-1 rounded-lg whitespace-nowrap capitalize",
+            STATUS_COLORS[row.original.status as keyof typeof STATUS_COLORS] || "bg-gray-50 text-gray-500"
+          )}
         >
-          <Plus className="mr-2 h-4 w-4" />
-          New Requisition
+          {row.original.status.replace(/_/g, " ").toLowerCase()}
+        </Badge>
+      ),
+    },
+    { header: "Progress", id: "progress", size: 90, cell: ({ row }) => `${row.original.approval_progress}%` },
+    {
+      header: "Actions",
+      id: "actions",
+      size: 80,
+      cell: ({ row }) => {
+        const req = row.original;
+        return (
+          <div onClick={(e) => e.stopPropagation()}>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" className="flex gap-2 py-6" aria-label="Requisition actions">
+                  <MoreOptionsHorizontalIcon />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-fit">
+                <div className="flex flex-col items-start justify-between gap-1">
+                  <Button
+                    className="w-full flex items-center justify-start gap-2"
+                    variant="ghost"
+                    onClick={() => router.push(`/dashboard/hr/staffing-requisitions/${req.id}`)}
+                  >
+                    <EyeIcon />
+                    View
+                  </Button>
+                  {canEdit(req) && (
+                    <Button
+                      className="w-full flex items-center justify-start gap-2"
+                      variant="ghost"
+                      onClick={() => router.push(`/dashboard/hr/staffing-requisitions/${req.id}/edit`)}
+                    >
+                      <EditIcon />
+                      Edit
+                    </Button>
+                  )}
+                  {canDelete(req) && (
+                    <Button
+                      className="w-full flex items-center justify-start gap-2"
+                      variant="ghost"
+                      onClick={() => handleDeleteClick(req.id, req.requisition_code)}
+                    >
+                      <DeleteIcon />
+                      Delete
+                    </Button>
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <p className="text-sm text-gray-600">
+          Total Requisitions: {requisitions?.length || 0}
+          {hasActiveFilters && ` (${filteredRequisitions.length} match your filters)`}
+        </p>
+        <Button onClick={() => router.push("/dashboard/hr/staffing-requisitions/create")}>
+          <AddSquareIcon /> New Requisition
         </Button>
       </div>
 
-      {/* Search and Filters */}
-      <Card className="mb-6 p-4">
-        <div className="space-y-4">
-          {/* Search and Filter Button Row */}
-          <div className="flex gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Search by code, position, or department..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-center justify-start gap-2">
+          <span className="flex items-center w-full sm:w-1/3 px-2 py-2 border rounded-lg">
+            <SearchIcon />
+            <input
+              className="ml-2 h-6 border-none bg-none focus:outline-none outline-none w-[100%]"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              type="text"
+              placeholder="Search by code, position or department..."
+              aria-label="Search requisitions"
+            />
+          </span>
+          <Button
+            className="shadow-sm"
+            variant={showFilters ? "outline" : "ghost"}
+            onClick={() => setShowFilters(!showFilters)}
+            aria-label="Filters"
+          >
+            <FilterIcon />
+            {hasActiveFilters && (
+              <span className="ml-1 rounded-full bg-primary px-1.5 text-xs text-white">
+                {[statusFilter, departmentFilter, locationFilter, requesterFilter].filter((f) => f !== "all").length +
+                  (fromDate ? 1 : 0) +
+                  (toDate ? 1 : 0)}
+              </span>
+            )}
+          </Button>
+        </div>
 
-            {/* Filter Toggle Button */}
-            <Button
-              variant={showFilters ? "default" : "outline"}
-              onClick={() => setShowFilters(!showFilters)}
-              className="gap-2"
-            >
-              <Filter className="h-4 w-4" />
-              Filters
-              {hasActiveFilters && !showFilters && (
-                <Badge className="ml-1 bg-red-500 text-white">
-                  {[statusFilter, departmentFilter, locationFilter, requesterFilter].filter(f => f !== "all").length +
-                   (fromDate ? 1 : 0) + (toDate ? 1 : 0)}
-                </Badge>
-              )}
-              {showFilters ? <ChevronUp className="h-4 w-4 ml-1" /> : <ChevronDown className="h-4 w-4 ml-1" />}
-            </Button>
-          </div>
-
-          {/* Collapsible Filter Dropdowns */}
-          {showFilters && (
-            <div className="space-y-4 pt-4 border-t">
+      {showFilters && (
+        <div className="rounded-lg border p-4">
+          <div className="space-y-4">
+            <div className="space-y-4">
               {/* First Row: Status, Department, Location, Requester */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {/* Status Filter */}
@@ -376,171 +465,42 @@ export default function StaffingRequisitionsPage() {
                 )}
               </div>
             </div>
-          )}
-
-          {/* Results Count */}
-          <div className="text-sm text-gray-600">
-            Showing {filteredRequisitions.length} of {requisitions?.length || 0} requisitions
-            {hasActiveFilters && (
-              <span className="text-blue-600 ml-2">
-                (filtered)
-              </span>
-            )}
           </div>
         </div>
-      </Card>
+      )}
 
-      <Card>
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-          </div>
-        ) : filteredRequisitions && filteredRequisitions.length > 0 ? (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Position</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Requester</TableHead>
-                <TableHead>Qty</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Progress</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredRequisitions.map((req) => (
-                <TableRow key={req.id}>
-                  <TableCell className="font-medium">{req.requisition_code}</TableCell>
-                  <TableCell>{format(new Date(req.date), "MMM dd, yyyy")}</TableCell>
-                  <TableCell>{req.position.title}</TableCell>
-                  <TableCell>{req.department.name}</TableCell>
-                  <TableCell>
-                    {req.created_by?.first_name && req.created_by?.last_name
-                      ? `${req.created_by.first_name} ${req.created_by.last_name}`
-                      : req.created_by?.email || 'Unknown'}
-                  </TableCell>
-                  <TableCell>{req.number_of_staff}</TableCell>
-                  <TableCell>
-                    <Badge
-                      className={
-                        STATUS_COLORS[req.status as keyof typeof STATUS_COLORS] ||
-                        "bg-gray-100 text-gray-800"
-                      }
-                    >
-                      {req.status.replace(/_/g, " ")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{req.approval_progress}%</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          router.push(`/dashboard/hr/staffing-requisitions/${req.id}`)
-                        }
-                        title="View"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      {canEdit(req) && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            router.push(
-                              `/dashboard/hr/staffing-requisitions/${req.id}/edit`
-                            )
-                          }
-                          title="Edit"
-                        >
-                          <Edit className="h-4 w-4 text-blue-600" />
-                        </Button>
-                      )}
-                      {canDelete(req) && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleDeleteClick(req.id, req.requisition_code)
-                          }
-                          title="Delete"
-                        >
-                          <Trash2 className="h-4 w-4 text-red-600" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <div className="text-center py-12">
-            <p className="text-gray-500">
-              {hasActiveFilters
-                ? "No requisitions match your search criteria. Try adjusting your filters."
-                : "No requisitions found. Click 'New Requisition' to create one."}
-            </p>
-            {hasActiveFilters && (
-              <Button
-                variant="link"
-                onClick={clearFilters}
-                className="mt-2"
-              >
-                Clear all filters
-              </Button>
-            )}
+        <DataTable
+          data={pageRows}
+          columns={columns}
+          isLoading={isLoading}
+          onRowClick={(row) => router.push(`/dashboard/hr/staffing-requisitions/${row.original.id}`)}
+          pagination={{
+            total: filteredRequisitions.length,
+            pageSize: PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
+          }}
+        />
+        {hasActiveFilters && !isLoading && filteredRequisitions.length === 0 && (
+          <div className="text-center">
+            <Button variant="link" onClick={clearFilters}>
+              <X className="mr-1 h-4 w-4" /> Clear all filters
+            </Button>
           </div>
         )}
       </Card>
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete Staffing Requisition</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete requisition{" "}
-              <span className="font-semibold">{requisitionToDelete?.code}</span>?
-              This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setDeleteDialog(false);
-                setRequisitionToDelete(null);
-              }}
-              disabled={deleteMutation.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={deleteMutation.isPending}
-            >
-              {deleteMutation.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                <>
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmationDialog
+        open={deleteDialog}
+        title={`Delete requisition ${requisitionToDelete?.code ?? ""}?`}
+        description="This action cannot be undone."
+        loading={deleteMutation.isPending}
+        onCancel={() => {
+          setDeleteDialog(false);
+          setRequisitionToDelete(null);
+        }}
+        onOk={handleDelete}
+      />
     </div>
   );
 }

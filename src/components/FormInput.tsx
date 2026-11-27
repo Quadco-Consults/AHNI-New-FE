@@ -14,17 +14,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Mail } from "lucide-react";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   name: string;
   label?: string;
+  /** Optional ⓘ help shown next to the label (what to enter, example, rules). */
+  info?: InfoContent | false;
 }
 
-const FormInput: FC<InputProps> = ({ name, label, disabled, ...rest }) => {
+const FormInput: FC<InputProps> = ({ name, label, disabled, info, ...rest }) => {
   const [isPasswordVisible, setPasswordVisibility] = useState(false);
   const { control } = useFormContext();
 
   const { type, required } = rest;
+  const help = useResolvedHelp(name, info);
 
   useDisableNumberInputScroll();
 
@@ -36,9 +41,16 @@ const FormInput: FC<InputProps> = ({ name, label, disabled, ...rest }) => {
         const { value, onChange } = field;
         return (
           <FormItem className='flex flex-col gap-0'>
-            <FormLabel className={`mb-1.5 ${required ? 'required' : ''}`}>
-              {label}
-            </FormLabel>
+            {help && label ? (
+              <div className='mb-1.5 flex items-center gap-1'>
+                <FormLabel info={false} className={required ? 'required' : ''}>{label}</FormLabel>
+                <InfoTip content={help} label={label} />
+              </div>
+            ) : (
+              <FormLabel info={false} className={`mb-1.5 ${required ? 'required' : ''}`}>
+                {label}
+              </FormLabel>
+            )}
             <FormControl>
               <div className='relative'>
                 <Input

@@ -11,7 +11,7 @@ import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelect";
 import { Form, FormField, FormItem, FormControl } from "@/components/ui/form";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
 import MultiSelectFormField from "@/components/ui/multiselect";
 import { SubGrantSchema, TSubGrantFormData } from "@/features/contracts-grants/types/contract-management/sub-grant/sub-grant";
 import { useCreateSubGrant, useUpdateSubGrant, useGetSingleSubGrant } from "@/features/contracts-grants/controllers/subGrantController";
@@ -22,6 +22,7 @@ import { useGetAllLocations } from "@/features/modules/controllers/config/locati
 import { CG_ROUTES } from "@/constants/RouterConstants";
 import { Loading } from "@/components/Loading";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const CreateSubGrant: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -295,6 +296,7 @@ const CreateSubGrant: React.FC = () => {
               <FormSelect
                 label="Award Type"
                 name="award_type"
+                info={contractsGrantsFormHelp.subGrantAwardType}
                 required
                 placeholder="Select award type"
                 options={[
@@ -307,7 +309,7 @@ const CreateSubGrant: React.FC = () => {
 
               {/* Project Locations */}
               <div>
-                <Label className="font-semibold">Project Location <span className="text-red-500">*</span></Label>
+                <FieldLabel className="font-semibold" required info={contractsGrantsFormHelp.subGrantLocations}>Project Location</FieldLabel>
                 <FormField
                   control={form.control}
                   name="locations"
@@ -338,12 +340,14 @@ const CreateSubGrant: React.FC = () => {
                 <FormInput
                   label="Amount (USD)"
                   name="amount_usd"
+                  info={contractsGrantsFormHelp.subGrantAmountUsd}
                   required
                   placeholder="Enter amount in USD"
                 />
                 <FormInput
                   label="Amount (NGN) - Auto calculated"
                   name="amount_ngn"
+                  info={contractsGrantsFormHelp.subGrantAmountNgn}
                   required
                   placeholder="Auto-calculated from USD"
                   readOnly

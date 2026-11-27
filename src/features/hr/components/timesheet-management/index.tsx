@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,7 +50,7 @@ const TimesheetManagement = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const confirmed = window.confirm("Are you sure you want to delete this timesheet?");
+    const confirmed = await confirmDialog({ title: "Delete this timesheet?", confirmText: "Delete", destructive: true });
     if (!confirmed) return;
 
     setItemToDelete(id);
@@ -666,7 +667,7 @@ const MonthlyActionList = ({ data }: { data: MonthlyTimesheetSummary }) => {
   const handleExportMonth = () => {
     console.log('Export month data for:', data.id);
     // Export monthly timesheet data
-    alert('Monthly timesheet exported!');
+    toast.success("Monthly timesheet exported");
   };
 
   return (

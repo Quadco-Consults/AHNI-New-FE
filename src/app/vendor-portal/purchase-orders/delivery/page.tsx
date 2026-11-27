@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -227,7 +229,7 @@ export default function DeliveryManagementPage() {
                 {/* Delivery Form */}
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="delivery_date">Actual/Planned Delivery Date</Label>
+                    <FieldLabel htmlFor="delivery_date" info={portalsFormHelp.deliveryDate}>Actual/Planned Delivery Date</FieldLabel>
                     <Input
                       id="delivery_date"
                       type="date"
@@ -255,7 +257,7 @@ export default function DeliveryManagementPage() {
                   </div>
 
                   <div>
-                    <Label htmlFor="tracking_number">Tracking Number</Label>
+                    <FieldLabel htmlFor="tracking_number" info={portalsFormHelp.trackingNumber}>Tracking Number</FieldLabel>
                     <Input
                       id="tracking_number"
                       value={deliveryData.tracking_number}
@@ -278,7 +280,7 @@ export default function DeliveryManagementPage() {
                   </div>
 
                   <div>
-                    <Label htmlFor="proof_of_delivery">Proof of Delivery (Optional)</Label>
+                    <FieldLabel htmlFor="proof_of_delivery" info={portalsFormHelp.proofOfDelivery}>Proof of Delivery (Optional)</FieldLabel>
                     <Input
                       id="proof_of_delivery"
                       type="file"

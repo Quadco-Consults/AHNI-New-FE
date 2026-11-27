@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,7 +112,7 @@ const EAGenerationWorkflow = ({
     }
 
     const confirmMessage = `Generate Expense Authorizations for all ${teamMembers.length} team members?`;
-    if (!confirm(confirmMessage)) return;
+    if (!(await confirmDialog({ title: confirmMessage, confirmText: "Generate" }))) return;
 
     try {
       await generateAllEAsMutation.mutateAsync();
@@ -124,7 +125,7 @@ const EAGenerationWorkflow = ({
 
   const handleGenerateMemberEA = async (memberId: string, memberName: string) => {
     const confirmMessage = `Generate Expense Authorization for ${memberName}?`;
-    if (!confirm(confirmMessage)) return;
+    if (!(await confirmDialog({ title: confirmMessage, confirmText: "Generate" }))) return;
 
     try {
       setSelectedMemberId(memberId);

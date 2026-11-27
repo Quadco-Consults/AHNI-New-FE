@@ -21,7 +21,7 @@ import {
   useGetEmployeeOnboardings,
   useDeleteEmployeeOnboarding,
 } from "@/features/hr/controllers/employeeOnboardingController";
-import ApplicationsTable from "../advertisement/table/ApplicationsTable";
+import OfferOnboardingTab from "../offer/OfferOnboardingTab";
 
 import DeleteIcon from "@/components/icons/DeleteIcon";
 import { Building2 } from "lucide-react";
@@ -37,15 +37,16 @@ const Onboarding = () => {
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 20;
 
   const { data: employeeData, isLoading: fetchingEmployeeData } =
-    useGetEmployeeOnboardings({ search: searchQuery });
+    useGetEmployeeOnboardings({ search: searchQuery, page, size: PAGE_SIZE });
 
+  // The delete endpoint is bound to the employee awaiting confirmation.
   const { deleteEmployeeOnboarding, isLoading } =
-    useDeleteEmployeeOnboarding();
+    useDeleteEmployeeOnboarding(employeeID);
 
-  console.log('employeeData:', employeeData);
-  console.log('employeeData?.data?.results:', employeeData?.data?.results);
 
   const handleDelete = (id: string) => {
     setEmployeedId(id);
@@ -54,7 +55,7 @@ const Onboarding = () => {
 
   const confirmHandleDelete = async () => {
     try {
-      await deleteEmployeeOnboarding(employeeID);
+      await deleteEmployeeOnboarding();
       toast.success("Employee Onboarding Deleted");
     } catch (error: any) {
       console.log("Employee delete: ", error);
@@ -179,21 +180,36 @@ const Onboarding = () => {
 
   const TABS = [
     {
-      label: "Accepted Applicants",
-      value: "accepted",
-      // @ts-ignore
-      children: <ApplicationsTable status='ACCEPTED' isOnboardingPage={true} />,
+      // Everyone selected across all adverts: pre-boarding, due diligence, offer,
+      // terms & onboarding, staff (replaces the old "Accepted Applicants" list).
+      label: "Pre-boarding & Onboarding",
+      value: "pipeline",
+      children: <OfferOnboardingTab />,
     },
     {
       label: "Employees",
       value: "employees",
       // @ts-ignore
       children: (
-        <TableFilters onSearchChange={(e) => setSearchQuery(e.target.value)}>
+        <TableFilters
+          onSearchChange={(e) => {
+            setSearchQuery(e.target.value);
+            setPage(1);
+          }}
+        >
           <DataTable
             data={employeeData?.data?.results || []}
             columns={columns}
             isLoading={fetchingEmployeeData}
+            pagination={{
+              total:
+                (employeeData?.data as any)?.pagination?.count ??
+                employeeData?.data?.results?.length ??
+                0,
+              pageSize: PAGE_SIZE,
+              page,
+              onChange: (p: number) => setPage(p),
+            }}
           />
         </TableFilters>
       ),
@@ -203,7 +219,7 @@ const Onboarding = () => {
   return (
     <>
       <Card className='space-y-4'>
-        <Tabs defaultValue='accepted'>
+        <Tabs defaultValue='pipeline'>
           <TabsList>
             {TABS.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value}>

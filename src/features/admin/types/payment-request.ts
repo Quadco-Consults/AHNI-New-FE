@@ -24,6 +24,7 @@ export const PaymentItemSchema = z.object({
     nhis_deduction: z.string().optional(),
     loan_deduction: z.string().optional(),
     other_deductions: z.string().optional(),
+    stamp_duty: z.string().optional(),
     deduction_amount: z.string().optional(), // Auto-calculated (read-only)
     // Chart of Accounts integration fields
     expense_account: z.string().optional(),
@@ -111,6 +112,7 @@ export interface IPaymentRequestPayload {
         nhis_deduction?: string;
         loan_deduction?: string;
         other_deductions?: string;
+        stamp_duty?: string;
         deduction_amount?: string; // Auto-calculated
         // Chart of Accounts integration fields
         expense_account?: string;
@@ -223,6 +225,7 @@ export interface IPaymentRequestSingleData {
         nhis_deduction?: string;
         loan_deduction?: string;
         other_deductions?: string;
+        stamp_duty?: string;
         deduction_amount?: string;
         gross_amount?: string;
         net_amount?: string;

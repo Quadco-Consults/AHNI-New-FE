@@ -328,7 +328,12 @@ const LeaveDashboard = () => {
       taken: { variant: 'default' as const, label: 'Taken', icon: CalendarDays, className: 'bg-blue-100 text-blue-800' }
     };
     
-    const config = statusConfig[status];
+    const config = statusConfig[status as keyof typeof statusConfig] ?? {
+      variant: 'secondary' as const,
+      label: String(status ?? 'Unknown').replace(/_/g, ' '),
+      icon: AlertCircle,
+      className: '',
+    };
     const IconComponent = config.icon;
     
     return (
@@ -464,7 +469,7 @@ const LeaveDashboard = () => {
               </Button>
               <Button
                 variant="outline"
-                onClick={() => router.push('/dashboard/hr/leave-management/history')}
+                onClick={() => router.push('/dashboard/hr/leave-management/leave-list')}
                 className="border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-300"
               >
                 <BarChart className="w-4 h-4 mr-2" />

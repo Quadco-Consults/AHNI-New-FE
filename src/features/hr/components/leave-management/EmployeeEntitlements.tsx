@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Users,
@@ -10,9 +9,7 @@ import {
   Filter,
   Download,
   Upload,
-  Edit,
   Trash2,
-  Eye,
   AlertCircle
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -26,7 +23,6 @@ import { useGetAllLeaveBalances } from "../../controllers/leaveBalanceController
 import { useGetWorkforces } from "../../controllers/workforceController";
 
 const EmployeeEntitlements = () => {
-  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -126,27 +122,6 @@ const EmployeeEntitlements = () => {
       header: "Available",
       cell: ({ row }) => (
         <span className="text-green-600 font-semibold">{row.original.available || 0} days</span>
-      ),
-    },
-    {
-      header: "Actions",
-      cell: ({ row }) => (
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push(`/dashboard/hr/leave-management/entitlements/${row.original.id}`)}
-          >
-            <Eye className="w-4 h-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push(`/dashboard/hr/leave-management/entitlements/${row.original.id}/edit`)}
-          >
-            <Edit className="w-4 h-4" />
-          </Button>
-        </div>
       ),
     },
   ];

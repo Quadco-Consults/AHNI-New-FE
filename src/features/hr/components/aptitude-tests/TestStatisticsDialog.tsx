@@ -26,7 +26,10 @@ import {
   XCircle,
   TrendingUp,
   Target,
+  BarChart3,
+  AlertTriangle,
 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface TestStatisticsDialogProps {
   open: boolean;
@@ -98,9 +101,18 @@ const TestStatisticsDialog = ({
         {isLoading ? (
           <Loading />
         ) : (
-          <div className="space-y-6">
-            {/* Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList>
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="questions">
+                <BarChart3 className="w-4 h-4 mr-1" />
+                Question Analytics
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="overview" className="space-y-6 mt-4">
+              {/* Summary Cards */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card className="p-4">
                 <div className="flex items-center gap-2 text-muted-foreground mb-2">
                   <Users className="w-4 h-4" />
@@ -231,7 +243,165 @@ const TestStatisticsDialog = ({
                 </div>
               </div>
             )}
-          </div>
+            </TabsContent>
+
+            <TabsContent value="questions" className="space-y-6 mt-4">
+              {/* Question-level Analytics */}
+              {stats.question_analytics && stats.question_analytics.length > 0 ? (
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <BarChart3 className="w-5 h-5" />
+                    <h3 className="font-semibold">
+                      Question Performance Analysis
+                    </h3>
+                  </div>
+
+                  {/* Summary Stats */}
+                  <div className="grid grid-cols-3 gap-4 mb-6">
+                    <Card className="p-4">
+                      <p className="text-sm text-muted-foreground mb-1">
+                        Easiest Question
+                      </p>
+                      <p className="text-2xl font-bold text-green-600">
+                        {Math.max(
+                          ...stats.question_analytics.map((q: any) => q.accuracy)
+                        ).toFixed(1)}%
+                      </p>
+                    </Card>
+                    <Card className="p-4">
+                      <p className="text-sm text-muted-foreground mb-1">
+                        Hardest Question
+                      </p>
+                      <p className="text-2xl font-bold text-red-600">
+                        {Math.min(
+                          ...stats.question_analytics.map((q: any) => q.accuracy)
+                        ).toFixed(1)}%
+                      </p>
+                    </Card>
+                    <Card className="p-4">
+                      <p className="text-sm text-muted-foreground mb-1">
+                        Average Accuracy
+                      </p>
+                      <p className="text-2xl font-bold">
+                        {(
+                          stats.question_analytics.reduce(
+                            (sum: number, q: any) => sum + q.accuracy,
+                            0
+                          ) / stats.question_analytics.length
+                        ).toFixed(1)}%
+                      </p>
+                    </Card>
+                  </div>
+
+                  {/* Question Table */}
+                  <div className="border rounded-lg">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-12">#</TableHead>
+                          <TableHead>Question</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead>Attempts</TableHead>
+                          <TableHead>Correct</TableHead>
+                          <TableHead>Accuracy</TableHead>
+                          <TableHead>Difficulty</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {stats.question_analytics.map((q: any, index: number) => (
+                          <TableRow key={q.question_id}>
+                            <TableCell className="font-medium">
+                              {index + 1}
+                            </TableCell>
+                            <TableCell className="max-w-md">
+                              <p className="line-clamp-2 text-sm">
+                                {q.question_text}
+                              </p>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline">
+                                {q.question_type.replace(/_/g, " ")}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>{q.total_attempts}</TableCell>
+                            <TableCell>
+                              <span className="text-green-600 font-medium">
+                                {q.correct_count}
+                              </span>
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                className={
+                                  q.accuracy >= 70
+                                    ? "bg-green-100 text-green-700"
+                                    : q.accuracy >= 40
+                                    ? "bg-yellow-100 text-yellow-700"
+                                    : "bg-red-100 text-red-700"
+                                }
+                              >
+                                {q.accuracy.toFixed(1)}%
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                className={
+                                  q.difficulty === "Easy"
+                                    ? "bg-green-100 text-green-700"
+                                    : q.difficulty === "Medium"
+                                    ? "bg-yellow-100 text-yellow-700"
+                                    : "bg-red-100 text-red-700"
+                                }
+                              >
+                                {q.difficulty === "Hard" && (
+                                  <AlertTriangle className="w-3 h-3 mr-1" />
+                                )}
+                                {q.difficulty}
+                              </Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+
+                  {/* Insights */}
+                  <Card className="p-4 bg-blue-50 border-blue-200 mt-4">
+                    <h4 className="font-semibold mb-2 text-blue-900">
+                      Insights
+                    </h4>
+                    <ul className="space-y-1 text-sm text-blue-800">
+                      {stats.question_analytics.filter((q: any) => q.accuracy < 40)
+                        .length > 0 && (
+                        <li>
+                          • {stats.question_analytics.filter((q: any) => q.accuracy < 40).length} question(s) have low accuracy (&lt;40%). Consider reviewing or replacing them.
+                        </li>
+                      )}
+                      {stats.question_analytics.filter((q: any) => q.accuracy > 90)
+                        .length > 0 && (
+                        <li>
+                          • {stats.question_analytics.filter((q: any) => q.accuracy > 90).length} question(s) are too easy (&gt;90% accuracy). Consider increasing difficulty.
+                        </li>
+                      )}
+                      {stats.question_analytics.filter(
+                        (q: any) => q.accuracy >= 40 && q.accuracy <= 70
+                      ).length > 0 && (
+                        <li>
+                          • {stats.question_analytics.filter((q: any) => q.accuracy >= 40 && q.accuracy <= 70).length} question(s) have optimal difficulty (40-70% accuracy).
+                        </li>
+                      )}
+                    </ul>
+                  </Card>
+                </div>
+              ) : (
+                <div className="border rounded-lg p-12 text-center">
+                  <BarChart3 className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p className="text-muted-foreground">
+                    No question analytics available yet. Question analytics are only available for auto-gradeable questions (MCQ/True-False).
+                  </p>
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
         )}
       </DialogContent>
     </Dialog>

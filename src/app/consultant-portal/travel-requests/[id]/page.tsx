@@ -64,6 +64,7 @@ export default function ConsultantTravelRequestDetailPage() {
       case SiteVisitStatus.DRAFT:
         return "bg-gray-100 text-gray-800 border-gray-200";
       case SiteVisitStatus.REJECTED:
+      case SiteVisitStatus.CANCELLED: // BE sets CANCELLED on rejection
         return "bg-red-100 text-red-800 border-red-200";
       case SiteVisitStatus.IN_PROGRESS:
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
@@ -90,7 +91,7 @@ export default function ConsultantTravelRequestDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-5xl mx-auto">
+        <div className="w-full">
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-green-600" />
             <span className="ml-2 text-gray-600">Loading travel request...</span>
@@ -103,7 +104,7 @@ export default function ConsultantTravelRequestDetailPage() {
   if (error || !travelRequest) {
     return (
       <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-5xl mx-auto">
+        <div className="w-full">
           <div className="text-center py-12">
             <XCircle className="h-12 w-12 text-red-600 mx-auto mb-4" />
             <p className="text-red-600 mb-4">Failed to load travel request</p>
@@ -119,7 +120,7 @@ export default function ConsultantTravelRequestDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
           <Button

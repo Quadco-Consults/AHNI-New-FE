@@ -36,14 +36,15 @@ interface ApiManagerOptions<TData, TError> {
 }
 
 interface ApiManagerReturn<TData, TError, TVariables> {
-  callApi: (details: TVariables) => Promise<ApiResponse<TData>>;
+  /** `url` overrides the hook's endpoint for this call (e.g. a record's own address). */
+  callApi: (details: TVariables, url?: string) => Promise<ApiResponse<TData>>;
   data: TData | undefined;
   response: ApiResponse<TData> | undefined;
   isLoading: boolean;
   isSuccess: boolean;
   error: TError | null;
   isError: boolean;
-  mutation: UseMutationResult<ApiResponse<TData>, TError, TVariables>;
+  mutation: UseMutationResult<ApiResponse<TData>, TError, { details: TVariables; url?: string }>;
 }
 
 const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
@@ -65,9 +66,14 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
   const queryClient = useQueryClient();
   const axiosInstance: AxiosInstance = isAuth ? AxiosWithToken : Axios;
 
-  const apiController = async (
-    details: TVariables
-  ): Promise<ApiResponse<TData>> => {
+  const apiController = async ({
+    details,
+    url,
+  }: {
+    details: TVariables;
+    url?: string;
+  }): Promise<ApiResponse<TData>> => {
+    const target = url || endpoint;
     // Enhanced logging for login debugging
     if (endpoint === "auth/login/") {
       console.log('🔍 LOGIN DEBUG - Starting API call:', {
@@ -114,16 +120,16 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
             console.log('🔍 LOGIN DEBUG - JSON being sent:', JSON.stringify(details, null, 2));
             console.log('🔍 LOGIN DEBUG - Config:', config);
           }
-          response = await axiosInstance.post(endpoint, details, config);
+          response = await axiosInstance.post(target, details, config);
           break;
         case "PUT":
-          response = await axiosInstance.put(endpoint, details, config);
+          response = await axiosInstance.put(target, details, config);
           break;
         case "PATCH":
-          response = await axiosInstance.patch(endpoint, details, config);
+          response = await axiosInstance.patch(target, details, config);
           break;
         case "DELETE":
-          response = await axiosInstance.delete(endpoint, {
+          response = await axiosInstance.delete(target, {
             ...config,
             data: details,
           });
@@ -230,7 +236,7 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
     }
   };
 
-  const mutation = useMutation<ApiResponse<TData>, TError, TVariables>({
+  const mutation = useMutation<ApiResponse<TData>, TError, { details: TVariables; url?: string }>({
     mutationFn: apiController,
     onSuccess: (response) => {
       if (showSuccessToast && response.message) {
@@ -269,8 +275,8 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
     },
   });
 
-  const callApi = async (details: TVariables): Promise<ApiResponse<TData>> => {
-    return await mutation.mutateAsync(details);
+  const callApi = async (details: TVariables, url?: string): Promise<ApiResponse<TData>> => {
+    return await mutation.mutateAsync({ details, url });
   };
 
   return {

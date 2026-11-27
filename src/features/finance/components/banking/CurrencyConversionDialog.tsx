@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -290,9 +292,9 @@ export default function CurrencyConversionDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="exchange_rate">
-                Exchange Rate (₦/USD) <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="exchange_rate" required infoLabel="Exchange Rate" info={financeFormHelp.exchangeRate}>
+                Exchange Rate (₦/USD)
+              </FieldLabel>
               <div className="relative">
                 <Calculator className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -309,7 +311,7 @@ export default function CurrencyConversionDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="bank_charges">Bank Charges (₦)</Label>
+              <FieldLabel htmlFor="bank_charges" info={financeFormHelp.bankCharges}>Bank Charges (₦)</FieldLabel>
               <div className="relative">
                 <TrendingDown className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input

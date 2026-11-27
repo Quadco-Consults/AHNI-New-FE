@@ -183,7 +183,7 @@ export type ProcurementTrackerResults = {
   remarks?: string;
 
   // Vendor evaluation fields (may be nested or at root level)
-  vendor_evaluation_status?: 'RETAINED' | 'BARRED' | 'PROBATION' | 'PENDING';
+  vendor_evaluation_status?: 'RETAIN' | 'ON_PROBATION' | 'BARRED' | 'PENDING'; // backend RECOMMENDATION_CHOICES (+ PENDING when not yet evaluated)
   vendor_performance_score?: number;
   vendor_performance?: {
     status: 'EVALUATED' | 'PENDING' | 'NOT_EVALUATED' | 'N/A';

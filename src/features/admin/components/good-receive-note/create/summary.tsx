@@ -30,6 +30,8 @@ import GoodReceiveNoteLayout from "./Layout";
 import { useRouter } from "next/navigation";
 import { AdminRoutes } from "@/constants/RouterConstants";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateGoodReceiveNote() {
   const router = useRouter();
 
@@ -277,7 +279,7 @@ export default function CreateGoodReceiveNote() {
 
               <FormSelect
                 label='Purchase Order'
-                name='purchase_order'
+                name='purchase_order' info={adminFormHelp.grnPurchaseOrder}
                 placeholder={purchaseOrderOptions.length === 0 ? 'No available purchase orders' : 'Select Purchase Order'}
                 required
                 options={purchaseOrderOptions}
@@ -292,7 +294,7 @@ export default function CreateGoodReceiveNote() {
                 </p>
                 <FormSelect
                   label='Destination Store'
-                  name='destination_store'
+                  name='destination_store' info={adminFormHelp.grnDestinationStore}
                   placeholder='Select Destination Store'
                   required
                   options={storeOptions}

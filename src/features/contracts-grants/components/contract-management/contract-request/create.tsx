@@ -32,6 +32,7 @@ import {
   getApproverOptions
 } from "@/utils/approvalFilters";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 export default function CreateContractRequest() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -115,8 +116,8 @@ export default function CreateContractRequest() {
 
   const fcoOptions = useMemo(
     () => {
-      const options = fco?.data?.results?.map(({ name, id }) => ({
-        label: name,
+      const options = fco?.data?.results?.map(({ name, id, display }: any) => ({
+        label: display || name,
         value: id,
       })) || [];
 
@@ -421,6 +422,7 @@ export default function CreateContractRequest() {
               <FormSelect
                 label='Service Type'
                 name='service_type'
+                info={contractsGrantsFormHelp.requestServiceType}
                 placeholder='Select service type'
                 required
                 options={[

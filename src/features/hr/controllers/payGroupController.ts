@@ -10,12 +10,15 @@ const BASE_URL = "/hr/employee-benefits/pay-groups/";
 // ===== PAY GROUP HOOKS =====
 
 // Get All Pay Groups
-export const useGetPayGroups = (enabled: boolean = true) => {
+export const useGetPayGroups = (
+  enabled: boolean = true,
+  params?: { page?: number; size?: number }
+) => {
   return useQuery<TPaginatedResponse<PayGroup>>({
-    queryKey: ["pay-groups"],
+    queryKey: ["pay-groups", params?.page ?? null, params?.size ?? null],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(BASE_URL);
+        const response = await AxiosWithToken.get(BASE_URL, { params });
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;

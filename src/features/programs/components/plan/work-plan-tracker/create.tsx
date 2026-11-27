@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -269,9 +271,9 @@ export default function CreateActivityTracker() {
 
             {/* Exchange Rate Input */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
+              <FieldLabel className="text-sm font-medium text-gray-700" info={programsFormHelp.usdRate}>
                 Current USD Exchange Rate (NGN per USD)
-              </label>
+              </FieldLabel>
               <input
                 type="number"
                 value={usdRate}

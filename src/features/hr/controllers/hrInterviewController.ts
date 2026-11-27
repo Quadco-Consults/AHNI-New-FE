@@ -198,7 +198,8 @@ export const useGetMyPendingInterviews = (enabled: boolean = true) => {
     queryKey: ["my-pending-interviews"],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}my-pending/`);
+        // my-pending lives on interview-scores/, not interviews/
+        const response = await AxiosWithToken.get(`/hr/jobs/interview-scores/my-pending/`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -218,7 +219,13 @@ export const useGetMyInterviewScore = (interviewId: string, enabled: boolean = t
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(`${BASE_URL}${interviewId}/my-score/`);
-        return response.data;
+        // The API wraps custom actions twice ({data: {data: score}}); find the score itself.
+        let score: any = response.data;
+        while (score && typeof score === 'object' && !('id' in score) && 'data' in score) score = score.data;
+        if (score && typeof score.interviewer === 'object' && !score.interviewer_name) {
+          score = { ...score, interviewer_name: score.interviewer?.full_name };
+        }
+        return { ...response.data, data: score ?? null };
       } catch (error) {
         const axiosError = error as AxiosError;
         // Return null if score doesn't exist yet (404)
@@ -240,7 +247,8 @@ export const useUpdateInterviewScore = (interviewId: string, scoreId: string) =>
     Error,
     Partial<InterviewScore>
   >({
-    endpoint: `${BASE_URL}${interviewId}/scores/${scoreId}/`,
+    // Single score records are updated on interview-scores/{id}/ (no nested route exists)
+    endpoint: `/hr/jobs/interview-scores/${scoreId}/`,
     queryKey: ["interviews", "interview-scores"],
     isAuth: true,
     method: "PATCH",

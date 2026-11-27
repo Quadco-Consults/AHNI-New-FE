@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,12 @@ import {
 import { format } from "date-fns";
 
 // Empty - types now imported from accounts-payable.types.ts
+
+// a missing or bad date shows "-" instead of crashing the page ("Invalid time value")
+const fmtDate = (v: any) => {
+  const d = v ? new Date(v) : null;
+  return d && !isNaN(d.getTime()) ? format(d, "MMM dd, yyyy") : "-";
+};
 
 export default function AccountsPayablePage() {
   const [activeTab, setActiveTab] = useState("bills");
@@ -150,7 +157,7 @@ export default function AccountsPayablePage() {
 
   // Delete bill handler
   const handleDeleteBill = async (id: string) => {
-    if (confirm("Are you sure you want to delete this bill?")) {
+    if (await confirmDialog({ title: "Delete this bill?", confirmText: "Delete", destructive: true })) {
       await deleteBillMutation.mutateAsync(id);
     }
   };
@@ -170,7 +177,7 @@ export default function AccountsPayablePage() {
       accessorKey: "vendor_name",
       header: "Vendor",
       cell: ({ row }: any) => (
-        <div className="font-medium">{row.getValue("vendor_name") || "-"}</div>
+        <div className="font-medium">{row.original.vendor_name || row.original.vendor || "-"}</div>
       ),
     },
     {
@@ -179,28 +186,19 @@ export default function AccountsPayablePage() {
       header: "Bill Date",
       cell: ({ row }: any) => (
         <div className="text-sm">
-          {format(new Date(row.getValue("bill_date")), "MMM dd, yyyy")}
+          {fmtDate(row.getValue("bill_date"))}
         </div>
       ),
     },
     {
-      id: "due_date",
-      accessorKey: "due_date",
-      header: "Due Date",
-      cell: ({ row }: any) => {
-        const dueDate = new Date(row.getValue("due_date"));
-        const isOverdue = row.original.is_overdue;
-        return (
-          <div className={`text-sm ${isOverdue ? 'text-red-600 font-medium' : ''}`}>
-            {format(dueDate, "MMM dd, yyyy")}
-            {isOverdue && row.original.days_overdue && (
-              <div className="text-xs text-red-500">
-                {row.original.days_overdue} days overdue
-              </div>
-            )}
-          </div>
-        );
-      },
+      id: "description",
+      accessorKey: "description",
+      header: "Description",
+      cell: ({ row }: any) => (
+        <div className="text-sm max-w-xs truncate" title={row.original.description || ""}>
+          {row.original.description || row.original.service_type || "-"}
+        </div>
+      ),
     },
     {
       id: "total_amount",
@@ -213,30 +211,15 @@ export default function AccountsPayablePage() {
       ),
     },
     {
-      id: "outstanding_amount",
-      accessorKey: "outstanding_amount",
-      header: "Balance Due",
-      cell: ({ row }: any) => {
-        const balance = parseFloat(row.getValue("outstanding_amount"));
-        return (
-          <div className={`font-mono text-sm font-medium ${balance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-            {formatCurrency(balance)}
-          </div>
-        );
-      },
-    },
-    {
-      id: "status",
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }: any) => {
-        const status = row.getValue("status") as VendorBillStatus;
-        return (
-          <Badge className={`${getStatusColor(status)} border-0 capitalize`}>
-            {status.replace(/_/g, ' ')}
-          </Badge>
-        );
-      },
+      // vendor bills carry no payment status; show whether the cost was re-invoiced (expense recovery)
+      id: "recovery",
+      header: "Recovery",
+      cell: ({ row }: any) =>
+        row.original.has_recovery_invoice ? (
+          <Badge className="bg-green-100 text-green-800 border-0">{row.original.recovery_invoice_number || "Invoiced"}</Badge>
+        ) : (
+          <span className="text-sm text-gray-500">-</span>
+        ),
     },
     {
       id: "actions",
@@ -485,7 +468,7 @@ export default function AccountsPayablePage() {
                           {payment.reference_number && ` • ${payment.reference_number}`}
                         </p>
                         <p className="text-sm text-gray-600">
-                          Paid on {format(new Date(payment.payment_date), "MMM dd, yyyy")}
+                          Paid on {fmtDate(payment.payment_date)}
                         </p>
                       </div>
                       <div className="text-right">

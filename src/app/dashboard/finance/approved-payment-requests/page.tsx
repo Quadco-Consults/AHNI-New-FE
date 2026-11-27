@@ -175,6 +175,13 @@ export default function ApprovedPaymentRequestsPage() {
                 PV ISSUED
               </Badge>
             );
+          } else if (pvStatus === "DRAFT") {
+            return (
+              <Badge variant="secondary">
+                <CheckCircle2 className="h-3 w-3 mr-1" />
+                PV DRAFT ({latestPV.pv_number})
+              </Badge>
+            );
           }
         }
 

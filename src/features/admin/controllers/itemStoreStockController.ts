@@ -208,10 +208,12 @@ export const useGetStockMovementHistory = (
     queryKey: ["stock-movement-history", itemStoreStockId],
     queryFn: async () => {
       try {
+        // BE: adminapp/urls.py "stock-movements" (StockMovementViewSet filters by ?item_stock=)
         const response = await AxiosWithToken.get(
-          `${BASE_URL}${itemStoreStockId}/movements/`,
+          "/admins/inventory/stock-movements/",
           {
             params: {
+              item_stock: itemStoreStockId,
               size: 100, // Last 100 movements
             },
           }

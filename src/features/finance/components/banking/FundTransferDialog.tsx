@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -205,9 +207,9 @@ export default function FundTransferDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="to_account">
-                To Account <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="to_account" required infoLabel="To Account" info={financeFormHelp.transferToAccount}>
+                To Account
+              </FieldLabel>
               <Select
                 value={toAccountId}
                 onValueChange={setToAccountId}

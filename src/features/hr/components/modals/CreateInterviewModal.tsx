@@ -26,7 +26,7 @@ import { useGetJobAdvertisement } from "@/features/hr/controllers/jobAdvertiseme
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useCreateInterview } from "@/features/hr/controllers/hrInterviewController";
 import { useGetJobApplications } from "@/features/hr/controllers/hrJobApplicationsController";
-import { Label } from "@/components/ui/label";
+import { useGetAptitudeTests } from "@/features/hr/controllers/aptitudeTestController";
 import MultiSelectFormField from "@/components/ui/multiselect";
 import FormInput from "@/components/FormInput";
 import { useAppDispatch } from "@/hooks/useStore";
@@ -34,6 +34,8 @@ import { closeDialog } from "@/store/ui";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { useGetEmployeeOnboardings } from "@/features/hr/controllers/employeeOnboardingController";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 export const InterviewSchema = z.object({
   interview_type: z.string().min(1, "Interview type is required"),
@@ -115,12 +117,26 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
     size: 2000,
   });
 
-  // Fetch shortlisted applications for this advertisement
-  const { data: applicationsData } = useGetJobApplications({
+  // Who can be interviewed: if this advert has a published aptitude test, only
+  // candidates who PASSED it (test gates the interview); otherwise shortlisted
+  // candidates. Previously only SHORTLISTED was listed, so test passers
+  // (status TEST_PASSED) could never be scheduled.
+  const { data: testsData, isLoading: testsLoading } = useGetAptitudeTests(advertisementId, !!advertisementId);
+  const advertTests: any[] = (testsData as any)?.data?.results ?? (testsData as any)?.results ?? [];
+  const hasPublishedTest = advertTests.some((t: any) => t.status === "PUBLISHED");
+  const { data: shortlistedData } = useGetJobApplications({
     id: advertisementId,
     status: "SHORTLISTED",
-    size: 1000, // Get all shortlisted applications
+    size: 1000,
+    enabled: !testsLoading && !hasPublishedTest,
   });
+  const { data: testPassedData } = useGetJobApplications({
+    id: advertisementId,
+    status: "TEST_PASSED",
+    size: 1000,
+    enabled: !testsLoading && hasPublishedTest,
+  });
+  const applicationsData = hasPublishedTest ? testPassedData : shortlistedData;
 
   const jobData = jobAdvert?.data;
 
@@ -308,7 +324,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
       const shortlistedApplications = (applicationsData as any)?.data?.results || [];
 
       if (shortlistedApplications.length === 0) {
-        toast.error("No shortlisted applicants found");
+        toast.error(hasPublishedTest ? "No candidates have passed the aptitude test" : "No shortlisted applicants found");
         return;
       }
 
@@ -365,10 +381,14 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
       <CardContent>
         <div className="text-center py-8">
           <p className="text-gray-500 mb-4">
-            No shortlisted applications found for this advertisement.
+            {hasPublishedTest
+              ? "No candidates have passed this advert's aptitude test yet."
+              : "No shortlisted applications found for this advertisement."}
           </p>
           <p className="text-sm text-gray-400">
-            Applications must be shortlisted before creating interviews.
+            {hasPublishedTest
+              ? "Only candidates who pass the aptitude test can be scheduled for interview."
+              : "Applications must be shortlisted before creating interviews."}
           </p>
         </div>
       </CardContent>
@@ -457,6 +477,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
             <FormSelect
               name="interview_type"
               label="Interview type"
+              info={hrFormHelp.interviewType}
               required
               options={[
                 { label: "Committee", value: "committee" },
@@ -466,7 +487,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
             
             {watch("interview_type") === "committee" ? (
               <div>
-                <Label className="font-semibold">Interviewers</Label>
+                <FieldLabel className="font-semibold" info={hrFormHelp.interviewers}>Interviewers</FieldLabel>
                 <FormField
                   control={form.control}
                   name="interviewers"
@@ -490,6 +511,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
                 <FormSelect
                   name="interviewer"
                   label="Select Interviewer"
+                  info={hrFormHelp.interviewSingle}
                   placeholder="Choose an interviewer"
                   required
                   options={userOptions}
@@ -502,6 +524,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
                 label="Start Date & Time"
                 type="datetime-local"
                 name="start_date"
+                info={hrFormHelp.interviewStart}
                 required
               />
 
@@ -509,6 +532,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
                 label="End Date & Time"
                 type="datetime-local"
                 name="end_date"
+                info={hrFormHelp.interviewEnd}
                 required
               />
             </div>

@@ -28,6 +28,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { InfoTip } from "@/components/ui/info-tip";
+import { generalFormHelp } from "@/content/fieldHelp/general";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { useGetSingleAdhocRequisition, useUpdateAdhocRequisition } from "@/controllers/adhocRequisitionController";
 import { AdhocRequisitionSchema, TAdhocRequisitionFormData } from "@/types/adhoc-requisition";
@@ -102,7 +104,7 @@ export default function EditAdhocRequisitionPage() {
     const results = (fcoData as any)?.data?.data?.results || (fcoData as any)?.data?.results || [];
     return results.map((f: any) => ({
       id: f.id,
-      name: f.name || f.fco_number,
+      name: f.display || f.name || f.fco_number,
       code: f.code || f.fco_number
     }));
   }, [fcoData]);
@@ -240,7 +242,7 @@ export default function EditAdhocRequisitionPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -300,7 +302,7 @@ export default function EditAdhocRequisitionPage() {
             {currentStep === 1 && (
               <Card className="p-6">
                 <h2 className="text-xl font-semibold mb-6">Basic Information</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <FormField
                     control={form.control}
                     name="position_title"
@@ -416,7 +418,10 @@ export default function EditAdhocRequisitionPage() {
                     name="number_of_positions"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Number of Positions *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Number of Positions *</FormLabel>
+                          <InfoTip label="Number of Positions" content={generalFormHelp.numberOfPositions} />
+                        </div>
                         <FormControl>
                           <Input type="number" min="1" placeholder="1" {...field} />
                         </FormControl>
@@ -430,7 +435,10 @@ export default function EditAdhocRequisitionPage() {
                     name="priority"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Priority Level *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Priority Level *</FormLabel>
+                          <InfoTip label="Priority Level" content={generalFormHelp.requisitionPriority} />
+                        </div>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
@@ -456,7 +464,7 @@ export default function EditAdhocRequisitionPage() {
             {currentStep === 2 && (
               <Card className="p-6">
                 <h2 className="text-xl font-semibold mb-6">Duration & Budget</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <FormField
                     control={form.control}
                     name="start_date"
@@ -490,7 +498,10 @@ export default function EditAdhocRequisitionPage() {
                     name="proposed_salary"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Proposed Salary (Monthly) *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Proposed Salary (Monthly) *</FormLabel>
+                          <InfoTip label="Proposed Salary (Monthly)" content={generalFormHelp.proposedMonthlySalary} />
+                        </div>
                         <FormControl>
                           <Input type="number" placeholder="500000" {...field} />
                         </FormControl>
@@ -582,7 +593,10 @@ export default function EditAdhocRequisitionPage() {
                     name="fco"
                     render={({ field }) => (
                       <FormItem className="flex flex-col">
-                        <FormLabel>FCO (Funding/Cost Object) *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>FCO (Funding/Cost Object) *</FormLabel>
+                          <InfoTip label="FCO" content={generalFormHelp.fco} />
+                        </div>
                         <Popover>
                           <PopoverTrigger asChild>
                             <FormControl>
@@ -640,7 +654,10 @@ export default function EditAdhocRequisitionPage() {
                     name="budget_line"
                     render={({ field }) => (
                       <FormItem className="flex flex-col">
-                        <FormLabel>Budget Line *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Budget Line *</FormLabel>
+                          <InfoTip label="Budget Line" content={generalFormHelp.budgetLine} />
+                        </div>
                         <Popover>
                           <PopoverTrigger asChild>
                             <FormControl>
@@ -705,7 +722,10 @@ export default function EditAdhocRequisitionPage() {
                     name="total_budget"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Total Budget (Optional)</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Total Budget (Optional)</FormLabel>
+                          <InfoTip label="Total Budget" content={generalFormHelp.totalBudget} />
+                        </div>
                         <FormControl>
                           <Input type="number" placeholder="Calculated automatically" {...field} />
                         </FormControl>
@@ -758,7 +778,7 @@ export default function EditAdhocRequisitionPage() {
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <FormField
                       control={form.control}
                       name="experience_years"
@@ -843,7 +863,7 @@ export default function EditAdhocRequisitionPage() {
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <FormField
                       control={form.control}
                       name="reporting_to"
@@ -994,7 +1014,10 @@ export default function EditAdhocRequisitionPage() {
                     name="business_justification"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Business Justification *</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Business Justification *</FormLabel>
+                          <InfoTip label="Business Justification" content={generalFormHelp.businessJustification} />
+                        </div>
                         <FormControl>
                           <Textarea
                             placeholder="Explain why this position is needed and the expected impact..."
@@ -1012,7 +1035,10 @@ export default function EditAdhocRequisitionPage() {
                     name="urgency_reason"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Urgency Reason (Optional)</FormLabel>
+                        <div className="flex items-center gap-1">
+                          <FormLabel info={false}>Urgency Reason (Optional)</FormLabel>
+                          <InfoTip label="Urgency Reason" content={generalFormHelp.urgencyReason} />
+                        </div>
                         <FormControl>
                           <Textarea
                             placeholder="If urgent, explain why immediate action is needed..."
@@ -1051,7 +1077,10 @@ export default function EditAdhocRequisitionPage() {
                         name="reviewer_id"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Reviewer *</FormLabel>
+                            <div className="flex items-center gap-1">
+                              <FormLabel info={false}>Reviewer *</FormLabel>
+                              <InfoTip label="Reviewer" content={generalFormHelp.reviewer} />
+                            </div>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>
@@ -1112,7 +1141,10 @@ export default function EditAdhocRequisitionPage() {
                         name="authorizer_id"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Authorizer *</FormLabel>
+                            <div className="flex items-center gap-1">
+                              <FormLabel info={false}>Authorizer *</FormLabel>
+                              <InfoTip label="Authorizer" content={generalFormHelp.authorizer} />
+                            </div>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>
@@ -1173,7 +1205,10 @@ export default function EditAdhocRequisitionPage() {
                         name="approver_id"
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
-                            <FormLabel>Final Approver *</FormLabel>
+                            <div className="flex items-center gap-1">
+                              <FormLabel info={false}>Final Approver *</FormLabel>
+                              <InfoTip label="Final Approver" content={generalFormHelp.finalApprover} />
+                            </div>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>

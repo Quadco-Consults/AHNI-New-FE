@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -100,7 +102,7 @@ export default function EditConsultantProfilePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button
@@ -210,7 +212,7 @@ export default function EditConsultantProfilePage() {
                 />
               </div>
               <div>
-                <Label htmlFor="account_number">Account Number *</Label>
+                <FieldLabel htmlFor="account_number" info={portalsFormHelp.consultantAccountNumber} infoLabel="Account Number">Account Number *</FieldLabel>
                 <Input
                   id="account_number"
                   name="account_number"
@@ -221,7 +223,7 @@ export default function EditConsultantProfilePage() {
                 />
               </div>
               <div>
-                <Label htmlFor="sort_code">Sort Code</Label>
+                <FieldLabel htmlFor="sort_code" info={portalsFormHelp.consultantSortCode}>Sort Code</FieldLabel>
                 <Input
                   id="sort_code"
                   name="sort_code"
@@ -230,7 +232,7 @@ export default function EditConsultantProfilePage() {
                 />
               </div>
               <div>
-                <Label htmlFor="tax_identification_number">Tax Identification Number (TIN) *</Label>
+                <FieldLabel htmlFor="tax_identification_number" info={portalsFormHelp.consultantTin} infoLabel="Tax Identification Number (TIN)">Tax Identification Number (TIN) *</FieldLabel>
                 <Input
                   id="tax_identification_number"
                   name="tax_identification_number"

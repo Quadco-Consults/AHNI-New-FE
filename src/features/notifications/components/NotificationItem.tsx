@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TNotification, NotificationPriority, NotificationCategory } from "@/features/notifications/controllers/notificationController";
 import { useMarkNotificationAsRead, useMarkNotificationAsUnread, useDeleteNotification } from "@/features/notifications/controllers/notificationController";
-import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, AlertCircle } from 'lucide-react';
 import { Icon } from "@iconify/react";
@@ -32,15 +31,17 @@ export default function NotificationItem({
         is_read, 
         module_type, 
         created_datetime,
-        priority = 'medium',
-        category = 'info',
-        action_url,
+        priority: rawPriority,
+        category: rawCategory,
         expires_at
     } = notification;
     const { mutate: markAsRead, isPending: isMarkingRead } = useMarkNotificationAsRead();
     const { mutate: markAsUnread, isPending: isMarkingUnread } = useMarkNotificationAsUnread();
     const { mutate: deleteNotification, isPending: isDeleting } = useDeleteNotification();
-    const router = useRouter();
+
+    // The server doesn't send priority/category yet; only show badges when it does.
+    const priority: NotificationPriority = rawPriority || 'medium';
+    const category: NotificationCategory = rawCategory || 'info';
 
     const isUnread = !is_read || status === "Pending";
     const isExpired = expires_at ? new Date(expires_at) < new Date() : false;
@@ -71,26 +72,6 @@ export default function NotificationItem({
     const priorityConfig = getPriorityConfig(priority);
     const categoryConfig = getCategoryConfig(category);
 
-    // Navigation mapping for different module types
-    const getModuleRoute = (moduleType: string) => {
-        const routes: { [key: string]: string } = {
-            'Project': '/dashboard/projects',
-            'ExpenseAuthorization': '/dashboard/admin/expense-authorization',
-            'Agreement': '/dashboard/c-and-g/agreements',
-            'User': '/account',
-            'ProcurementPlan': '/dashboard/procurement/procurement-plan',
-            'PurchaseOrder': '/dashboard/procurement/purchase-order',
-            'VehicleRequest': '/dashboard/admin/fleet-management/vehicle-request',
-            'FuelRequest': '/dashboard/admin/fleet-management/fuel-request',
-            'PaymentRequest': '/dashboard/admin/payment-request',
-            'AssetMaintenance': '/dashboard/admin/asset-maintenance',
-            'TravelExpenseReport': '/dashboard/admin/travel-expenses-report',
-            'ConsultancyReport': '/dashboard/c-and-g/consultancy-report',
-            'ContractRequest': '/dashboard/c-and-g/contract-request'
-        };
-        
-        return routes[moduleType] || '/dashboard';
-    };
 
     const handleDeleteNotification = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -119,14 +100,11 @@ export default function NotificationItem({
                 isDeleting ? "opacity-50 pointer-events-none" : ""
             } ${isExpired ? "opacity-75" : ""}`}
             onClick={() => {
-                onSetActiveNotification(notification);
-                // Mark as read when clicked and navigate to relevant module
+                // Open the details panel; the "Go to" button there links to the module.
+                onSetActiveNotification({ ...notification, is_read: true });
                 if (isUnread) {
                     markAsRead(id);
                 }
-                // Navigate to action URL or module page
-                const route = action_url || getModuleRoute(module_type);
-                router.push(route);
             }}
         >
             <div className="flex items-start gap-3 flex-1">
@@ -149,12 +127,12 @@ export default function NotificationItem({
                         </h3>
                         
                         <div className="flex flex-col gap-1 ml-2 flex-shrink-0">
-                            <Badge variant={categoryConfig.variant} className="text-xs">
+                            {rawCategory && <Badge variant={categoryConfig.variant} className="text-xs">
                                 {category.toUpperCase()}
-                            </Badge>
-                            <Badge variant={priorityConfig.variant} className="text-xs">
+                            </Badge>}
+                            {rawPriority && <Badge variant={priorityConfig.variant} className="text-xs">
                                 {priority.toUpperCase()}
-                            </Badge>
+                            </Badge>}
                         </div>
                     </div>
                     
@@ -177,7 +155,7 @@ export default function NotificationItem({
 
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button className="bg-transparent p-0 w-[24px] h-[24px]">
+                    <Button className="bg-transparent p-0 w-[24px] h-[24px]" onClick={(e) => e.stopPropagation()} aria-label="Notification actions">
                         <VerticalDotsIcon />
                     </Button>
                 </DropdownMenuTrigger>

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useReactToPrint } from "react-to-print";
+import SharedCostPanel from "@/features/finance/components/payments/SharedCostPanel";
 
 import {
   useGetPaymentVoucher,
@@ -144,15 +145,35 @@ export default function PaymentVoucherDetailPage({
   }
 
   // Get line items or create single line from totals
-  const lineItems = pv.line_items && pv.line_items.length > 0
-    ? pv.line_items
-    : [{
-        line_number: 1,
-        account_code: pv.chart_account_details?.account_code || '',
-        description: pv.payment_description || 'Payment',
-        amount: pv.gross_amount,
-        is_deduction: false
-      }];
+  // Lines as on the AHNi voucher template: the expense line, then one negative line per deduction.
+  // Older vouchers have no saved lines, so build them from the totals.
+  const num = (v: any) => (v === null || v === undefined || v === '' ? 0 : Number(v) || 0);
+  const fallbackLines = () => {
+    const lines: any[] = [{
+      fco: pv.fco || pv.project_details?.project_id || '',
+      activity_code: pv.activity_code || pv.budget_line_details?.code || '',
+      account_code: pv.chart_account_details?.account_code || '',
+      description: pv.payment_description || 'Payment',
+      amount: num(pv.gross_amount),
+      is_deduction: false,
+    }];
+    const gross = num(pv.gross_amount);
+    const ded: [string, string, string][] = [
+      ['total_wht', '201030', 'WHT'], ['total_stamp_duty', '201040', 'Stamp Duty'], ['total_pension', '200220', 'Pension'],
+      ['total_nhis', '200260', 'NHIS'], ['total_paye', '200230', 'PAYE'], ['total_vat', '201020', 'VAT'],
+    ];
+    ded.forEach(([field, code, label]) => {
+      const amt = num(pv[field]);
+      if (amt > 0) lines.push({
+        fco: '', activity_code: '', account_code: code, is_deduction: true, amount: -amt,
+        description: field === 'total_wht' && gross > 0 ? `WHT - ${+(amt / gross * 100).toFixed(1)}%` : label,
+      });
+    });
+    return lines;
+  };
+  const lineItems = pv.line_items && pv.line_items.length > 0 ? pv.line_items : fallbackLines();
+  // the voucher total and the amount in words are what is paid: gross less deductions
+  const voucherTotal = lineItems.reduce((t: number, l: any) => t + num(l.amount), 0) || num(pv.net_amount);
 
   return (
     <div className="space-y-4 p-4">
@@ -190,6 +211,8 @@ export default function PaymentVoucherDetailPage({
           </Badge>
         </div>
       </div>
+
+      <SharedCostPanel pv={pv} />
 
       {/* Printable Payment Voucher Template */}
       <div ref={printRef} className="bg-white max-w-5xl mx-auto">
@@ -266,10 +289,10 @@ export default function PaymentVoucherDetailPage({
                 {lineItems.map((item: any, index: number) => (
                   <tr key={index} className="border-b border-gray-200">
                     <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-mono">
-                      {pv.fco || (index === 0 ? pv.project_details?.project_id || '' : '')}
+                      {item.fco ?? (index === 0 ? pv.fco || pv.project_details?.project_id || '' : '')}
                     </td>
                     <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-mono">
-                      {pv.activity_code || ''}
+                      {item.activity_code ?? (index === 0 ? pv.activity_code || '' : '')}
                     </td>
                     <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-mono">
                       {item.account_code || ''}
@@ -298,7 +321,7 @@ export default function PaymentVoucherDetailPage({
                 <tr className="border-t-2 border-gray-400 font-bold">
                   <td className="border-r border-gray-300 py-1.5 px-2" colSpan={4}></td>
                   <td className="py-1.5 px-2 text-right font-mono text-xs">
-                    {formatCurrencyAmount(pv.gross_amount).replace('₦', '')}
+                    {formatCurrencyAmount(voucherTotal).replace('₦', '')}
                   </td>
                 </tr>
               </tbody>
@@ -309,7 +332,7 @@ export default function PaymentVoucherDetailPage({
           <div className="border-b border-gray-300 py-2 px-2 bg-green-50">
             <span className="text-xs font-semibold italic">Amount in Words: </span>
             <span className="text-xs italic">
-              {pv.amount_in_words || numberToWords(parseFloat(pv.gross_amount) || 0)}
+              {numberToWords(voucherTotal)}
             </span>
           </div>
 

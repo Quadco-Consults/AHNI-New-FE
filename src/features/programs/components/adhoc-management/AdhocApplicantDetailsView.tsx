@@ -1,6 +1,7 @@
 "use client";
 
 import { IAdhocApplicant } from "@/features/programs/types/adhoc-management";
+import { StatusPill } from "@/components/ui/status-pill";
 import { format, isValid } from "date-fns";
 import InterviewScoresSection from "./InterviewScoresSection";
 
@@ -45,9 +46,7 @@ export default function AdhocApplicantDetailsView(props: AdhocApplicantDetailsVi
         </h2>
         <p className="text-gray-500 text-sm mt-1">Application: {application_number}</p>
         <div className="flex items-center gap-4 mt-3">
-          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-            {status_display}
-          </span>
+          <StatusPill status={status as string} />
           {applied_at && (
             <span className="text-sm text-gray-500">
               Applied: {isValid(new Date(applied_at)) ? format(new Date(applied_at), "MMM dd, yyyy") : "N/A"}
@@ -68,7 +67,7 @@ export default function AdhocApplicantDetailsView(props: AdhocApplicantDetailsVi
       )}
 
       {/* Interview Scores - Only show for interviewed/selected/hired applicants */}
-      {(status === "INTERVIEWED" || status === "SELECTED" || status === "HIRED" || status === "SHORTLISTED") && (
+      {(status === "INTERVIEWED" || status === "SELECTED" || status === "HIRED" || status === "SHORTLISTED" || status === "CONTRACT_ISSUED" || status === "APPROVED") && (
         <InterviewScoresSection applicantId={id} />
       )}
 

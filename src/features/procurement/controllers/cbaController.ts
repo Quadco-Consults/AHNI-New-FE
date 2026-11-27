@@ -465,7 +465,7 @@ export const useGetSignatureStatus = (cbaId: string, enabled: boolean = true) =>
     queryKey: ["cba-signature-status", cbaId],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}${cbaId}/signature_status/`);
+        const response = await AxiosWithToken.get(`${BASE_URL}${cbaId}/signature-status/`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -490,7 +490,7 @@ export const useGetWorkflowStatus = (cbaId: string, enabled: boolean = true) => 
     queryKey: ["cba-workflow-status", cbaId],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}${cbaId}/workflow_status/`);
+        const response = await AxiosWithToken.get(`${BASE_URL}${cbaId}/workflow-status/`);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;

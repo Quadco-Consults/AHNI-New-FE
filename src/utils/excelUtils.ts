@@ -225,3 +225,31 @@ export const XLSX = {
 
 // Default export for compatibility
 export default XLSX;
+/**
+ * Read the first sheet of an uploaded .xlsx (or a .csv) into objects keyed by the header row,
+ * the same shape the old XLSX.utils.sheet_to_json(worksheet) returned.
+ */
+export async function readSheetAsObjects(file: File): Promise<Record<string, any>[]> {
+  let rows: any[][];
+  if (/\.csv$/i.test(file.name)) {
+    const text = await file.text();
+    rows = text
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== "")
+      .map((line) => {
+        // split on commas outside quotes
+        const cells = line.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || [];
+        return cells
+          .slice(0, -1)
+          .map((c) => c.replace(/,$/, "").replace(/^"|"$/g, "").replace(/""/g, '"').trim());
+      });
+  } else {
+    rows = (await readXlsxFile(file)) as any[][];
+  }
+  if (!rows.length) return [];
+  const header = rows[0].map((h) => String(h ?? "").trim());
+  return rows
+    .slice(1)
+    .filter((r) => r.some((c) => c !== null && c !== undefined && String(c).trim() !== ""))
+    .map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ""])));
+}

@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -288,17 +289,17 @@ const SiteVisitList = () => {
     router.push(`${RouteEnum.PROGRAM_TRAVEL_REQUEST}/${item.id}/edit` || `/dashboard/programs/plan/site-visit/${item.id}/edit`);
   };
 
-  const handleDelete = (item: TSiteVisitPaginatedData, e: React.MouseEvent) => {
+  const handleDelete = async (item: TSiteVisitPaginatedData, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm(`Are you sure you want to delete "${item.title}"? This action cannot be undone.`)) {
+    if (await confirmDialog({ title: `Delete "${item.title}"?`, description: "This action cannot be undone.", confirmText: "Delete", destructive: true })) {
       // For now, show a message - we'll implement the actual deletion
       toast.info("Delete functionality will be implemented soon");
     }
   };
 
-  const handleApprove = (item: TSiteVisitPaginatedData, e: React.MouseEvent) => {
+  const handleApprove = async (item: TSiteVisitPaginatedData, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm(`Are you sure you want to approve "${item.title}"?`)) {
+    if (await confirmDialog({ title: `Approve "${item.title}"?`, confirmText: "Approve" })) {
       // For now, show a message - we'll implement the actual approval
       toast.info("Approval functionality will be implemented soon");
     }

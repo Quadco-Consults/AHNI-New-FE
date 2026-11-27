@@ -31,6 +31,8 @@ import {
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { usePermissions } from "@/hooks/usePermissions";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const descOptions = [
   {
     label: "Complaints",
@@ -324,7 +326,7 @@ export default function CreateAssetMaintenance() {
 
                 <FormSelect
                   label='Asset'
-                  name='asset'
+                  name='asset' info={adminFormHelp.maintenanceAsset}
                   placeholder={
                     !userLocation
                       ? 'Loading user location...'
@@ -389,7 +391,7 @@ export default function CreateAssetMaintenance() {
 
               <FormTextArea
                 label='Description of Problem'
-                name='description'
+                name='description' info={adminFormHelp.problemDescription}
                 placeholder='Enter Problem Description'
                 required
               />

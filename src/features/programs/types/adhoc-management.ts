@@ -45,6 +45,8 @@ export interface IAdhocAdvertisement {
   spoke_site_name?: string | null;
   lga?: string | null;
   cluster?: string | null;
+  cluster_ref?: string | null;
+  cluster_name?: string | null;
 
   // Dates
   start_date: string;
@@ -331,12 +333,19 @@ export const AdhocApplicantCreateSchema = z.object({
   alternative_phone: z.string().optional(),
   residential_address: z.string().optional(),
   qualifications: z.string().min(10, "Qualifications required"),
-  total_experience_years: z.number().min(0, "Experience years required"),
+  total_experience_years: z.coerce.number({ invalid_type_error: "Enter a number" }).min(0, "Experience years required"),
   current_employer: z.string().optional(),
   current_position: z.string().optional(),
   preferred_location: z.string().optional(),
   preferred_health_facility: z.string().optional(),
   willing_to_relocate: z.boolean().default(true),
+  // How HR received the candidate
+  source: z.enum(["EMAIL", "RECOMMENDED"], { required_error: "Select how the candidate came in" }),
+  recommended_by: z.string().optional(),
+  cluster_ref: z.string().optional(),
+}).refine((v) => v.source !== "RECOMMENDED" || !!v.recommended_by?.trim(), {
+  message: "Enter who recommended the candidate",
+  path: ["recommended_by"],
 });
 
 export type TAdhocApplicantCreatePayload = z.infer<typeof AdhocApplicantCreateSchema>;

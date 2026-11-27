@@ -36,11 +36,11 @@ const TableAction = ({ id }: TWorkPlanTrackerData) => {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { deleteActivityTracker: deleteWorkPlanTracker, isLoading } =
-    useDeleteActivityTracker();
+    useDeleteActivityTracker(id);
 
   const handleDeleteWorkPlanTracker = async () => {
     try {
-      await deleteWorkPlanTracker(id);
+      await deleteWorkPlanTracker();
       toast.success("Work Plan Tracker Deleted");
       setDialogOpen(false);
     } catch (error: any) {

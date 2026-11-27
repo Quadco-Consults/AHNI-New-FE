@@ -38,7 +38,7 @@ export default function PendingExitClearancesPage() {
     try {
       setLoading(true);
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/hr/separations/tracker-dashboard/`,
+        `${process.env.NEXT_PUBLIC_BASE_URL}/hr/separation-management/tracker-dashboard/`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("access_token")}`,
@@ -103,7 +103,7 @@ export default function PendingExitClearancesPage() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/hr/separations/${separationId}/${endpoint}/`,
+        `${process.env.NEXT_PUBLIC_BASE_URL}/hr/separation-management/${separationId}/${endpoint}/`,
         {
           method: "POST",
           headers: {

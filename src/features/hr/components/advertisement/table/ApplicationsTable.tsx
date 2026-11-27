@@ -24,16 +24,18 @@ import {
   usePatchJobApplicationPreferred,
   useUpdateJobApplicationToInterviewed,
   useBulkShortlistApplicants,
+  useBulkLonglistApplicants,
   useBulkRejectApplicants,
   useBulkUpdateStatus,
   useSendPreboarding,
 } from "@/features/hr/controllers/hrJobApplicationsController";
 import { useCombinedApplicationStatus, getStatusDisplay } from "@/features/hr/controllers/useCombinedApplicationStatus";
-import { useGetJobAdvertisements } from "@/features/hr/controllers/jobAdvertisementController";
+import { useGetJobAdvertisements, useGetJobAdvertisement } from "@/features/hr/controllers/jobAdvertisementController";
 import { Loading } from "@/components/Loading";
 import { CheckCheckIcon, ClipboardList, UserCheck, UserX, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
+import { usePaged } from "@/hooks/usePaged";
 import {
   Dialog,
   DialogContent,
@@ -79,7 +81,7 @@ const ApplicationsTable = ({
 
   // State for selected advertisement
   const [selectedAdvertId, setSelectedAdvertId] = useState<string | undefined>(
-    propId || urlId
+    propId || (urlId as string | undefined)
   );
 
   // State for advertisement search
@@ -93,6 +95,7 @@ const ApplicationsTable = ({
 
   // Bulk operation hooks
   const { mutate: bulkShortlist, isPending: isShortlisting } = useBulkShortlistApplicants();
+  const { mutate: bulkLonglist, isPending: isLonglisting } = useBulkLonglistApplicants();
   const { mutate: bulkReject, isPending: isRejecting } = useBulkRejectApplicants();
   const { mutate: bulkUpdateStatus, isPending: isUpdating } = useBulkUpdateStatus();
 
@@ -109,11 +112,15 @@ const ApplicationsTable = ({
     status
   );
 
-  // Fallback to original data structure for compatibility
-  const data = {
-    data: {
-      results: combinedData
-    }
+  // Client-side paging. Row selection keys are indexes within the visible
+  // page, so selection is cleared whenever the page changes.
+  const { pageRows, pagination: basePagination } = usePaged<any>(combinedData || []);
+  const pagination = {
+    ...basePagination,
+    onChange: (p: number) => {
+      setRowSelection({});
+      basePagination.onChange(p);
+    },
   };
 
   // Determine if we need to show the advertisement selector
@@ -123,13 +130,23 @@ const ApplicationsTable = ({
   const getSelectedIds = () => {
     return Object.keys(rowSelection)
       .filter((key) => rowSelection[key as keyof typeof rowSelection])
-      .map((index) => combinedData[Number(index)]?.id)
+      .map((index) => pageRows[Number(index)]?.id)
       .filter(Boolean);
   };
 
   const selectedCount = getSelectedIds().length;
 
   // Bulk action handlers
+  // HR step on the Submitted tab: APPLIED -> LONGLISTED
+  const handleBulkLonglist = () => {
+    const ids = getSelectedIds();
+    if (ids.length === 0) {
+      toast.error("Please select at least one applicant");
+      return;
+    }
+    bulkLonglist({ application_ids: ids }, { onSuccess: () => setRowSelection({}) });
+  };
+
   const handleBulkShortlist = () => {
     const ids = getSelectedIds();
     if (ids.length === 0) {
@@ -168,6 +185,25 @@ const ApplicationsTable = ({
           setRejectionReason("");
         },
       }
+    );
+  };
+
+  // Internal adverts may skip the test and/or interview (advert's assessment_plan).
+  const { data: advertData } = useGetJobAdvertisement(selectedAdvertId || "", !!selectedAdvertId);
+  // @ts-ignore
+  const plan = advertData?.data?.assessment_plan as { test: boolean; interview: boolean } | undefined;
+  const usesInterview = plan?.interview ?? true;
+  const selectFromShortlist = !!plan && !plan.test && !plan.interview;
+
+  const handleBulkSelect = () => {
+    const ids = getSelectedIds();
+    if (ids.length === 0) {
+      toast.error("Please select at least one applicant");
+      return;
+    }
+    bulkUpdateStatus(
+      { application_ids: ids, status: "ACCEPTED", notes: "Selected without aptitude test or interview (internal advert)" },
+      { onSuccess: () => setRowSelection({}) }
     );
   };
 
@@ -253,7 +289,7 @@ const ApplicationsTable = ({
       header: "Status",
       accessorKey: "status",
       cell: ({ row }) => {
-        const statusDisplay = getStatusDisplay(row.original);
+        const statusDisplay = getStatusDisplay(row.original as any);
         return (
           <Badge
             className={`p-1 rounded-lg ${statusDisplay.color}`}
@@ -332,7 +368,7 @@ const ApplicationsTable = ({
           </div>
         )}
 
-        {status === "SHORTLISTED" && (
+        {status === "SHORTLISTED" && usesInterview && (
           <div className='ml-auto'>
             <Button
               className='flex gap-2 py-6'
@@ -368,7 +404,22 @@ const ApplicationsTable = ({
           </div>
 
           <div className='ml-auto flex items-center gap-2'>
+            {/* Submitted tab: HR long-lists. Long List tab: Hiring Manager shortlists.
+                ("Shortlist Selected" used to sit on the Submitted tab and called a
+                route that didn't exist; shortlisting also requires a long-list first.) */}
             {status === "" && (
+              <Button
+                variant='default'
+                size='sm'
+                className='bg-green-600 hover:bg-green-700'
+                onClick={handleBulkLonglist}
+                disabled={isLonglisting}
+              >
+                <UserCheck className='h-4 w-4 mr-2' />
+                Long-list Selected
+              </Button>
+            )}
+            {status === "LONGLISTED" && (
               <Button
                 variant='default'
                 size='sm'
@@ -381,7 +432,7 @@ const ApplicationsTable = ({
               </Button>
             )}
 
-            {status === "SHORTLISTED" && (
+            {status === "SHORTLISTED" && usesInterview && (
               <Button
                 variant='default'
                 size='sm'
@@ -391,6 +442,18 @@ const ApplicationsTable = ({
               >
                 <ClipboardList className='h-4 w-4 mr-2' />
                 Move to Interview
+              </Button>
+            )}
+            {status === "SHORTLISTED" && selectFromShortlist && (
+              <Button
+                variant='default'
+                size='sm'
+                className='bg-green-600 hover:bg-green-700'
+                onClick={handleBulkSelect}
+                disabled={isUpdating}
+              >
+                <CheckCheckIcon className='h-4 w-4 mr-2' />
+                Select
               </Button>
             )}
 
@@ -424,10 +487,10 @@ const ApplicationsTable = ({
       ) : (
         <>
           <DataTable
-            // @ts-ignore
-            data={data?.data?.results}
+            data={pageRows}
             columns={getColumns()}
             isLoading={false}
+            pagination={pagination}
             state={{ rowSelection }}
             onRowSelectionChange={setRowSelection}
             enableRowSelection

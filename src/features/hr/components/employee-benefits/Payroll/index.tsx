@@ -1,178 +1,150 @@
-/* eslint-disable no-unused-vars */
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
-import FormButton from "@/components/FormButton";
-import AddSquareIcon from "@/components/icons/AddSquareIcon";
+import { toast } from "sonner";
+
+import Card from "@/components/Card";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 import DataTable from "@/components/Table/DataTable";
-import React from "react";
-
-import FilterIcon2 from "assets/svgs/FilterIcon2";
+import AddSquareIcon from "@/components/icons/AddSquareIcon";
+import DeleteIcon from "@/components/icons/DeleteIcon";
+import EyeIcon from "@/components/icons/EyeIcon";
+import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
+import SearchIcon from "@/components/icons/SearchIcon";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import Link from "next/link"; import { useRouter } from "next/navigation";
-import { HrRoutes, RouteEnum } from "@/constants/RouterConstants";
-import SearchBar from "@/components/SearchBar";
-import { Checkbox } from "@/components/ui/checkbox";
-import IconButton from "@/components/IconButton";
-import { Trash2 } from 'lucide-react';
-import { Icon } from "@iconify/react";
-import PayGroupModal from "../components/PayGroupModal";
-import { useGetPayRolls } from "@/features/hr/controllers/hrPayRollController";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import {
+  STATUS_STYLE,
+  monthLabel,
+  naira,
+  payrollError,
+  usePayrollActions,
+  useSavedPayrolls,
+  type PayrollRun,
+} from "./payrollApi";
 
-const Payroll: React.FC = () => {
+const PAGE_SIZE = 10;
+
+const PayRoll = () => {
   const router = useRouter();
+  const { data: runs = [], isLoading } = useSavedPayrolls();
+  const { remove } = usePayrollActions();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [deleting, setDeleting] = useState<PayrollRun | null>(null);
 
-  const { data: payRollsData, isLoading: isLoadingPayGroups } =
-    useGetPayRolls();
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? runs.filter((r) => `${monthLabel(r.month)} ${r.month} ${r.status}`.toLowerCase().includes(q)) : runs;
+  }, [runs, search]);
+  useEffect(() => setPage(1), [search]);
+  const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  console.log({ payRollsData, isLoadingPayGroups });
-
-  const [isModalOpen, setModalOpen] = React.useState(false);
-  const [payrolls, setPayrolls] = React.useState<any[]>([]);
-
-  // Load payrolls from localStorage
-  React.useEffect(() => {
-    const savedPayrolls = JSON.parse(localStorage.getItem("payrolls") || "[]");
-    setPayrolls(savedPayrolls);
-  }, []);
-
-  const handleDeletePayroll = (id: string) => {
-    const updatedPayrolls = payrolls.filter((p) => p.payroll_id !== id);
-    setPayrolls(updatedPayrolls);
-    localStorage.setItem("payrolls", JSON.stringify(updatedPayrolls));
-  };
-
-  const formatMonth = (month: string) => {
-    const date = new Date(month + "-01");
-    return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  };
-
-  const columns: ColumnDef<any>[] = [
+  const columns: ColumnDef<PayrollRun>[] = [
+    { header: "Period", id: "month", cell: ({ row }) => <span className="font-medium">{monthLabel(row.original.month)}</span> },
+    { header: "Employees", accessorKey: "total_employees" },
+    { header: "Gross Pay", id: "gross", cell: ({ row }) => naira(row.original.total_gross_payment) },
+    { header: "Deductions", id: "ded", cell: ({ row }) => naira(row.original.total_deductions) },
+    { header: "Net Pay", id: "net", cell: ({ row }) => <span className="font-semibold">{naira(row.original.total_net_payment)}</span> },
     {
-      id: "select",
-      size: 50,
-      header: ({ table }) => {
-        return (
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={(value) => {
-              table.toggleAllPageRowsSelected(!!value);
-            }}
-          />
-        );
-      },
-      cell: ({ row }) => {
-        return (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => {
-              row.toggleSelected(!!value);
-            }}
-          />
-        );
-      },
+      header: "Status",
+      id: "status",
+      cell: ({ row }) => (
+        <Badge variant="default" className={cn("p-1 rounded-lg capitalize shadow-none hover:bg-inherit", STATUS_STYLE[row.original.status || "draft"])}>
+          {row.original.status}
+        </Badge>
+      ),
     },
+    { header: "Prepared By", id: "by", cell: ({ row }) => row.original.created_by_name || "—" },
     {
-      header: "Month",
-      accessorKey: "month",
-      size: 200,
-      cell: ({ row }) => <p>{formatMonth(row?.original?.month)}</p>,
-    },
-    {
-      header: "Total Employees",
-      accessorKey: "total_employees",
-      size: 150,
-      cell: ({ row }) => <p>{row?.original?.total_employees || 0}</p>,
-    },
-    {
-      header: "Gross Payment",
-      accessorKey: "total_gross_payment",
-      size: 200,
-      cell: ({ row }) => <p>₦{row?.original?.total_gross_payment?.toLocaleString() || '0.00'}</p>,
-    },
-    {
-      header: "Total Deduction",
-      accessorKey: "total_deductions",
-      size: 200,
-      cell: ({ row }) => <p>₦{row?.original?.total_deductions?.toLocaleString() || '0.00'}</p>,
-    },
-    {
-      header: "Net Payment",
-      accessorKey: "total_net_payment",
-      size: 200,
-      cell: ({ row }) => <p>₦{row?.original?.total_net_payment?.toLocaleString() || '0.00'}</p>,
-    },
-    {
-      header: "",
+      header: "Action",
       id: "actions",
-      size: 150,
-      cell: ({ row }) => <ActionListAction data={row} />,
+      size: 50,
+      cell: ({ row }) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" className="flex gap-2 py-6" aria-label="Payroll actions">
+                <MoreOptionsHorizontalIcon />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-fit">
+              <Link href={`/dashboard/hr/employee-benefit/pay-roll/${row.original.id}`}>
+                <Button className="w-full flex items-center justify-start gap-2" variant="ghost">
+                  <EyeIcon /> View
+                </Button>
+              </Link>
+              {row.original.status === "draft" && (
+                <Button
+                  className="w-full flex items-center justify-start gap-2 text-red-600"
+                  variant="ghost"
+                  onClick={() => setDeleting(row.original)}
+                >
+                  <DeleteIcon /> Delete
+                </Button>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>
+      ),
     },
   ];
 
-  const ActionListAction = ({ data }: any) => {
-    const payrollId = data?.original?.payroll_id;
-
-    return (
-      <div className='flex gap-2'>
-        <Link href={`/dashboard/hr/employee-benefit/pay-roll/${payrollId}`}>
-          <IconButton className='bg-alternate-light hover:text-primary'>
-            <Icon icon='ph:eye-duotone' fontSize={15} />
-          </IconButton>
-        </Link>
-        <IconButton
-          className='bg-alternate-light hover:text-primary'
-          onClick={() => {
-            if (confirm('Are you sure you want to delete this payroll?')) {
-              handleDeletePayroll(payrollId);
-            }
-          }}
-        >
-          <Icon icon='ant-design:delete-twotone' fontSize={15} />
-        </IconButton>
-      </div>
-    );
-  };
-
   return (
-    <div className='flex flex-col justify-center items-center gap-y-[1rem]'>
-      <div className='w-full flex justify-between items-center'>
-        <div className='flex items-center justify-center'>
-          <SearchBar onchange={() => ""} />
-
-          <Button variant='ghost' className=''>
-            <FilterIcon2 />
+    <div className="space-y-6">
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <p className="text-sm text-gray-600">Saved payrolls: {runs.length}</p>
+        <Link href="/dashboard/hr/employee-benefit/pay-roll/create">
+          <Button>
+            <AddSquareIcon /> Generate Payroll
           </Button>
-        </div>
-        <div className='flex items-center'>
-          <Link
-            className='w-full'
-            href="/dashboard/hr/employee-benefit/pay-roll/create"
-          >
-            <Button>
-              <AddSquareIcon />
-              <p>Generate Payroll</p>
-            </Button>
-          </Link>
-        </div>
+        </Link>
       </div>
-      <div className='w-full'>
+
+      <Card className="space-y-4">
+        <span className="flex items-center w-full sm:w-1/3 px-2 py-2 border rounded-lg">
+          <SearchIcon />
+          <input
+            className="ml-2 h-6 border-none bg-none focus:outline-none outline-none w-full"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by month or status…"
+            aria-label="Search payrolls"
+          />
+        </span>
         <DataTable
+          data={rows}
           columns={columns}
-          data={payrolls}
-          isLoading={false}
-          pagination={{
-            total: payrolls.length,
-            pageSize: 10,
-            onChange: (page: number) => {},
-          }}
+          isLoading={isLoading}
+          onRowClick={(row) => router.push(`/dashboard/hr/employee-benefit/pay-roll/${row.original.id}`)}
+          pagination={{ total: filtered.length, pageSize: PAGE_SIZE, page, onChange: setPage }}
         />
-        <PayGroupModal
-          isOpen={isModalOpen}
-          onCancel={() => setModalOpen(false)}
-          onOk={() => {}}
-        />
-      </div>
+      </Card>
+
+      <ConfirmationDialog
+        open={!!deleting}
+        title="Delete this draft payroll?"
+        description={`The draft payroll for ${monthLabel(deleting?.month)} will be removed. You can generate it again.`}
+        loading={remove.isPending}
+        onCancel={() => setDeleting(null)}
+        onOk={async () => {
+          try {
+            await remove.mutateAsync(deleting!.id!);
+            toast.success("Payroll deleted");
+          } catch (e) {
+            toast.error(payrollError(e));
+          } finally {
+            setDeleting(null);
+          }
+        }}
+      />
     </div>
   );
 };
 
-export default Payroll;
+export default PayRoll;

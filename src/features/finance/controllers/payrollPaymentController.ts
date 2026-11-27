@@ -107,10 +107,7 @@ export const useProcessPayrollPayment = () => {
   ) => {
     try {
       console.log("Processing payroll payment:", payrollBatchId, paymentData);
-      await callApi({
-        endpoint: `${BASE_URL}${payrollBatchId}/process_payment/`,
-        data: paymentData,
-      });
+      await callApi(paymentData, `${BASE_URL}${payrollBatchId}/process_payment/`);
     } catch (err) {
       console.error("Error processing payroll payment:", err);
       throw err;

@@ -1,5 +1,8 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { projectsFormHelp } from "@/content/fieldHelp/projects";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -67,14 +70,17 @@ export default function TargetDefinitionTable({ targets, onTargetsChange, viewMo
     toast.success(`New ${viewMode === 'quarterly' ? 'quarterly' : 'simple'} target added`);
   };
 
-  const handleRemoveTarget = (targetId: string) => {
+  const handleRemoveTarget = async (targetId: string) => {
     const target = targets.find(t => t.id === targetId);
     const hasData = target && target.indicator_code && target.annual_target;
 
     if (hasData) {
-      const confirmed = window.confirm(
-        `Are you sure you want to remove this target for ${target.indicator_code}? This action cannot be undone.`
-      );
+      const confirmed = await confirmDialog({
+        title: `Remove the target for ${target.indicator_code}?`,
+        description: "This action cannot be undone.",
+        confirmText: "Remove",
+        destructive: true,
+      });
       if (!confirmed) return;
     }
 
@@ -265,9 +271,9 @@ export default function TargetDefinitionTable({ targets, onTargetsChange, viewMo
                     <div className="space-y-4">
                       {/* Indicator Selection */}
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">
-                          Performance Indicator <span className="text-red-500">*</span>
-                        </Label>
+                        <FieldLabel className="text-sm font-medium text-gray-700" required infoLabel="Performance Indicator" info={projectsFormHelp.indicator}>
+                          Performance Indicator
+                        </FieldLabel>
                         <select
                           className="w-full p-2.5 border border-gray-300 rounded-md text-sm font-medium bg-gray-100 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
                           value={target.indicator_code}
@@ -301,7 +307,7 @@ export default function TargetDefinitionTable({ targets, onTargetsChange, viewMo
                       {/* Fiscal Year & Annual Target */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label className="text-sm font-medium text-gray-700">Fiscal Year</Label>
+                          <FieldLabel className="text-sm font-medium text-gray-700" info={projectsFormHelp.fiscalYear}>Fiscal Year</FieldLabel>
                           <select
                             className="w-full p-2.5 border border-gray-300 rounded-md text-sm font-medium bg-gray-100 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                             value={target.fiscal_year}
@@ -314,9 +320,9 @@ export default function TargetDefinitionTable({ targets, onTargetsChange, viewMo
                         </div>
 
                         <div className="space-y-2">
-                          <Label className="text-sm font-medium text-gray-700">
-                            Annual Target <span className="text-red-500">*</span>
-                          </Label>
+                          <FieldLabel className="text-sm font-medium text-gray-700" required infoLabel="Annual Target" info={projectsFormHelp.annualTarget}>
+                            Annual Target
+                          </FieldLabel>
                           <input
                             type="number"
                             className="w-full p-2.5 border border-gray-300 rounded-md text-sm font-medium bg-gray-100 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
@@ -331,7 +337,7 @@ export default function TargetDefinitionTable({ targets, onTargetsChange, viewMo
                       {/* Quarterly Targets */}
                       {viewMode === 'quarterly' && (
                         <div className="space-y-2">
-                          <Label className="text-sm font-medium text-gray-700">Quarterly Breakdown</Label>
+                          <FieldLabel className="text-sm font-medium text-gray-700" info={projectsFormHelp.quarterlyBreakdown}>Quarterly Breakdown</FieldLabel>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                             {['q1', 'q2', 'q3', 'q4'].map((quarter, qIndex) => (
                               <div key={quarter} className="space-y-1">

@@ -89,7 +89,7 @@ export default function AnnouncementsPage() {
 
       return {
         id: `job_${job.id}`,
-        title: `${job.title || job.position?.name} - ${job.number_of_positions} Position${job.number_of_positions > 1 ? 's' : ''}`,
+        title: `${job.display_title || job.title || job.position?.name} - ${job.number_of_positions} Position${job.number_of_positions > 1 ? 's' : ''}`,
         content: job.background || job.role_description || "View full job details and requirements. Click to apply.",
         priority,
         category: "Job Vacancies",
@@ -99,10 +99,12 @@ export default function AnnouncementsPage() {
           department: "Human Resources"
         },
         created_date: job.published_date || job.created_datetime,
-        is_pinned: job.job_type === "INTERNAL", // Pin internal job postings
-        target_audience: job.job_type === "INTERNAL" ? ["all"] : ["external"],
+        // Pin vacancies that are only open to staff. (Was compared with "INTERNAL";
+        // the backend value is "Internal", so nothing was ever pinned.)
+        is_pinned: job.job_type === "Internal",
+        target_audience: ["all"], // every vacancy is advertised to staff (policy 5.2.1)
         job_metadata: {
-          position: job.title || job.position?.name || "Position",
+          position: job.display_title || job.title || job.position?.name || "Position",
           locations: locationNames,
           deadline: job.application_deadline || "",
           number_of_positions: job.number_of_positions,
@@ -145,7 +147,8 @@ export default function AnnouncementsPage() {
   const handleJobClick = (announcement: Announcement) => {
     if (announcement.type === "job_vacancy" && announcement.job_metadata) {
       // Navigate to job advertisement details page
-      router.push(`/dashboard/hr/jobs/advertisements/${announcement.job_metadata.advertisement_id}`);
+      // Was /dashboard/hr/jobs/advertisements/<id>, which doesn't exist (404).
+      router.push(`/dashboard/global-hub/vacancies/${announcement.job_metadata.advertisement_id}`);
     }
   };
 

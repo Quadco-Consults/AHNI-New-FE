@@ -23,7 +23,6 @@ import {
   ArrowRight,
   Paperclip,
   Calendar,
-  Priority,
   FileText
 } from "lucide-react";
 import { useRouter } from "next/navigation";

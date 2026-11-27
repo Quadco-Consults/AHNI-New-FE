@@ -368,6 +368,9 @@ export const useUpdateRemittanceStatus = (id: string) => {
       if (data.remittance_date) formData.append('remittance_date', data.remittance_date);
       if (data.payment_reference) formData.append('payment_reference', data.payment_reference);
       if (data.receipt_file) formData.append('receipt_file', data.receipt_file);
+      // (these were never sent, so the chosen bank / account was ignored)
+      if (data.bank_account_id) formData.append('bank_account_id', data.bank_account_id);
+      if (data.chart_account_id) formData.append('chart_account_id', data.chart_account_id);
 
       const response = await AxiosWithToken.post(
         `finance/tax-remittances/${id}/update-status/`,

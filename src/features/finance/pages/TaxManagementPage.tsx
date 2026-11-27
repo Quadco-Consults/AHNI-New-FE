@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -75,7 +76,7 @@ export default function TaxManagementPage() {
   };
 
   const handleDeleteTaxType = async (taxType: TaxType) => {
-    if (!confirm(`Are you sure you want to delete tax type "${taxType.name}"?`)) return;
+    if (!(await confirmDialog({ title: `Delete tax type "${taxType.name}"?`, confirmText: "Delete", destructive: true }))) return;
 
     try {
       await deleteTaxType.mutateAsync(taxType.id);
@@ -86,7 +87,7 @@ export default function TaxManagementPage() {
   };
 
   const handleDeleteTaxAuthority = async (authority: TaxAuthority) => {
-    if (!confirm(`Are you sure you want to delete tax authority "${authority.name}"?`)) return;
+    if (!(await confirmDialog({ title: `Delete tax authority "${authority.name}"?`, confirmText: "Delete", destructive: true }))) return;
 
     try {
       await deleteTaxAuthority.mutateAsync(authority.id);

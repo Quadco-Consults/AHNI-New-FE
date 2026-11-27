@@ -274,7 +274,7 @@ export default function ContractRequestDetails() {
                                                 }`}
                                                 onClick={() => {
                                                     const basePath = pathname?.includes("adhoc")
-                                                        ? "/dashboard/programs/adhoc/adhoc-acceptance"
+                                                        ? "/dashboard/hr/adhoc/acceptance"
                                                         : "/dashboard/c-and-g/consultant/consultance-acceptance";
                                                     router.push(`${basePath}/applicant/${applicant.id}`);
                                                 }}

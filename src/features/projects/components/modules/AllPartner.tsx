@@ -3,7 +3,6 @@ import { useAppDispatch } from "@/hooks/useStore";
 import { openDialog } from "@/store/ui";
 import { DialogType } from "@/constants/dialogs";
 import {
-    useDeletePartner,
     useGetAllPartners,
 } from "@/features/modules/controllers/project/partnerController";
 import { useState } from "react";

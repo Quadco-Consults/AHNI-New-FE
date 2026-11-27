@@ -19,6 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { InfoTip } from "@/components/ui/info-tip";
+import { procurementFormHelp } from "@/content/fieldHelp/procurement";
 
 interface VendorSubmission {
   id: string;
@@ -350,7 +352,10 @@ export default function CommitteeMemberEvaluationPage() {
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Technical Score (0-40)</label>
+                <div className="mb-2 flex items-center gap-1">
+                  <label className="text-sm font-medium">Technical Score (0-40)</label>
+                  <InfoTip label="Technical Score" content={procurementFormHelp.committeeTechnicalScore} />
+                </div>
                 <Input
                   type="number"
                   min="0"
@@ -380,7 +385,10 @@ export default function CommitteeMemberEvaluationPage() {
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Financial Score (0-20)</label>
+                <div className="mb-2 flex items-center gap-1">
+                  <label className="text-sm font-medium">Financial Score (0-20)</label>
+                  <InfoTip label="Financial Score" content={procurementFormHelp.committeeFinancialScore} />
+                </div>
                 <Input
                   type="number"
                   min="0"
@@ -410,7 +418,10 @@ export default function CommitteeMemberEvaluationPage() {
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Commercial Score (0-30)</label>
+                <div className="mb-2 flex items-center gap-1">
+                  <label className="text-sm font-medium">Commercial Score (0-30)</label>
+                  <InfoTip label="Commercial Score" content={procurementFormHelp.committeeCommercialScore} />
+                </div>
                 <Input
                   type="number"
                   min="0"
@@ -440,7 +451,10 @@ export default function CommitteeMemberEvaluationPage() {
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Documents Score (0-10)</label>
+                <div className="mb-2 flex items-center gap-1">
+                  <label className="text-sm font-medium">Documents Score (0-10)</label>
+                  <InfoTip label="Documents Score" content={procurementFormHelp.committeeDocumentsScore} />
+                </div>
                 <Input
                   type="number"
                   min="0"

@@ -39,7 +39,7 @@ export default function CreateSubGrantUpload() {
 
     const handleDelete = async (id: string) => {
         try {
-            await deleteSubGrantUpload(id)();
+            await deleteSubGrantUpload(id);
             toast.success("Document Deleted");
         } catch (error: any) {
             toast.error(error?.data?.message ?? error?.message ?? "Something went wrong");

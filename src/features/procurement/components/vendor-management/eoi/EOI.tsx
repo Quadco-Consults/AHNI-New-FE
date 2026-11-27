@@ -59,6 +59,8 @@ import DeleteIcon from "@/components/icons/DeleteIcon";
 import { useQueryClient } from "@tanstack/react-query";
 import { EOIDataTable } from "./EOIDataTable";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { InfoTip } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 const EOI = () => {
   const [startDate, setStartDate] = useState<Date>();
@@ -447,7 +449,8 @@ const EOI = () => {
                       />
                       <div className="grid grid-cols-1 gap-5 items-center md:grid-cols-3">
                         <div>
-                          <Label>Start Date</Label>
+                          <Label>Start Date</Label>{" "}
+                          <InfoTip label="Start Date" content={procurementFormHelp.eoiStartDate} />
                           <br />
                           <Popover>
                             <PopoverTrigger asChild>
@@ -489,7 +492,8 @@ const EOI = () => {
                           </Popover>
                         </div>
                         <div>
-                          <Label>End Date</Label>
+                          <Label>End Date</Label>{" "}
+                          <InfoTip label="End Date" content={procurementFormHelp.eoiEndDate} />
                           <br />
                           <Popover>
                             <PopoverTrigger asChild>
@@ -560,6 +564,7 @@ const EOI = () => {
                           <FormSelect
                             name="type"
                             label="Tender"
+                            info={procurementFormHelp.eoiType}
                             placeholder="Select Tender Type"
                             required
                             options={tenderOptions}
@@ -570,6 +575,7 @@ const EOI = () => {
                             <FormSelect
                               name="solicitation"
                               label="Solicitation"
+                              info={procurementFormHelp.eoiSolicitation}
                               placeholder="Select Solicitation Type"
                               required
                               options={solOptions}

@@ -99,7 +99,7 @@ export const useCreateBankAccount = () => {
   const createBankAccount = async (accountData: CreateBankAccount) => {
     try {
       console.log("Creating bank account:", accountData);
-      await callApi({ data: accountData });
+      await callApi(accountData);
     } catch (err) {
       console.error("Error creating bank account:", err);
       throw err;
@@ -132,10 +132,7 @@ export const useSetDefaultBankAccount = () => {
 
   const setDefaultAccount = async (accountId: string) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}bank-accounts/${accountId}/set_default/`,
-        data: {},
-      });
+      await callApi({}, `${BASE_URL}bank-accounts/${accountId}/set_default/`);
     } catch (err) {
       console.error("Error setting default account:", err);
       throw err;
@@ -220,7 +217,7 @@ export const useCreateBankStatement = () => {
   const createBankStatement = async (statementData: CreateBankStatement) => {
     try {
       console.log("Creating bank statement:", statementData);
-      await callApi({ data: statementData });
+      await callApi(statementData);
     } catch (err) {
       console.error("Error creating bank statement:", err);
       throw err;
@@ -268,10 +265,7 @@ export const useImportBankStatementTransactions = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      await callApi({
-        endpoint: `${BASE_URL}bank-statements/${statementId}/import_transactions/`,
-        data: formData,
-      });
+      await callApi(formData, `${BASE_URL}bank-statements/${statementId}/import_transactions/`);
     } catch (err) {
       console.error("Error importing transactions:", err);
       throw err;
@@ -357,7 +351,7 @@ export const useCreateBankTransaction = () => {
   ) => {
     try {
       console.log("Creating bank transaction:", transactionData);
-      await callApi({ data: transactionData });
+      await callApi(transactionData);
     } catch (err) {
       console.error("Error creating bank transaction:", err);
       throw err;
@@ -393,10 +387,7 @@ export const useReconcileTransaction = () => {
     reconcileData: ReconcileTransaction
   ) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}bank-transactions/${transactionId}/reconcile/`,
-        data: reconcileData,
-      });
+      await callApi(reconcileData, `${BASE_URL}bank-transactions/${transactionId}/reconcile/`);
     } catch (err) {
       console.error("Error reconciling transaction:", err);
       throw err;
@@ -429,10 +420,7 @@ export const useClearTransaction = () => {
 
   const clearTransaction = async (transactionId: string, notes?: string) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}bank-transactions/${transactionId}/clear/`,
-        data: { notes },
-      });
+      await callApi({ notes }, `${BASE_URL}bank-transactions/${transactionId}/clear/`);
     } catch (err) {
       console.error("Error clearing transaction:", err);
       throw err;
@@ -523,7 +511,7 @@ export const useCreateBankReconciliation = () => {
   ) => {
     try {
       console.log("Creating bank reconciliation:", reconciliationData);
-      await callApi({ data: reconciliationData });
+      await callApi(reconciliationData);
     } catch (err) {
       console.error("Error creating bank reconciliation:", err);
       throw err;
@@ -559,10 +547,7 @@ export const useCompleteBankReconciliation = () => {
     completeData: CompleteBankReconciliation
   ) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}bank-reconciliations/${reconciliationId}/complete/`,
-        data: completeData,
-      });
+      await callApi(completeData, `${BASE_URL}bank-reconciliations/${reconciliationId}/complete/`);
     } catch (err) {
       console.error("Error completing reconciliation:", err);
       throw err;
@@ -595,10 +580,7 @@ export const useRecalculateReconciliation = () => {
 
   const recalculateReconciliation = async (reconciliationId: string) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}bank-reconciliations/${reconciliationId}/recalculate/`,
-        data: {},
-      });
+      await callApi({}, `${BASE_URL}bank-reconciliations/${reconciliationId}/recalculate/`);
     } catch (err) {
       console.error("Error recalculating reconciliation:", err);
       throw err;
@@ -658,7 +640,7 @@ export const useCreateOutstandingCheck = () => {
   const createOutstandingCheck = async (checkData: CreateOutstandingCheck) => {
     try {
       console.log("Creating outstanding check:", checkData);
-      await callApi({ data: checkData });
+      await callApi(checkData);
     } catch (err) {
       console.error("Error creating outstanding check:", err);
       throw err;
@@ -694,10 +676,7 @@ export const useClearOutstandingCheck = () => {
     clearData: ClearOutstandingCheck
   ) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}outstanding-checks/${checkId}/clear/`,
-        data: clearData,
-      });
+      await callApi(clearData, `${BASE_URL}outstanding-checks/${checkId}/clear/`);
     } catch (err) {
       console.error("Error clearing check:", err);
       throw err;
@@ -730,10 +709,7 @@ export const useVoidOutstandingCheck = () => {
 
   const voidCheck = async (checkId: string, void_date?: string) => {
     try {
-      await callApi({
-        endpoint: `${BASE_URL}outstanding-checks/${checkId}/void/`,
-        data: { void_date },
-      });
+      await callApi({ void_date }, `${BASE_URL}outstanding-checks/${checkId}/void/`);
     } catch (err) {
       console.error("Error voiding check:", err);
       throw err;

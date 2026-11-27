@@ -15,6 +15,8 @@ import {
 
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 const Form = FormProvider;
 
@@ -89,17 +91,36 @@ FormItem.displayName = "FormItem";
 
 const FormLabel = React.forwardRef<
     React.ElementRef<typeof LabelPrimitive.Root>,
-    React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
->(({ className, ...props }, ref) => {
-    const { error, formItemId } = useFormField();
+    React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & {
+        /** ⓘ help; by default looked up by the field's name for the current module. `false` hides it. */
+        info?: InfoContent | false;
+    }
+>(({ className, info, children, ...props }, ref) => {
+    const { error, formItemId, name } = useFormField();
+    // Same lookup as the shared AHNi fields (FormInput, FormSelect...), so screens built with
+    // <FormField>/<FormLabel> get the ⓘ too once help text exists for the field.
+    const help = useResolvedHelp(name, info);
+    // a label that already holds its own <InfoTip> keeps just that one
+    const hasOwnTip = React.Children.toArray(children).some(
+        (c) => React.isValidElement(c) && c.type === InfoTip
+    );
 
-    return (
+    const label = (
         <Label
             ref={ref}
             className={cn(error && "text-destructive", className)}
             htmlFor={formItemId}
             {...props}
-        />
+        >
+            {children}
+        </Label>
+    );
+    if (!help || hasOwnTip) return label;
+    return (
+        <span className="inline-flex items-center gap-1">
+            {label}
+            <InfoTip content={help} label={typeof children === "string" ? children.replace(/\s*\*\s*$/, "") : String(name)} />
+        </span>
     );
 });
 FormLabel.displayName = "FormLabel";

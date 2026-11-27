@@ -1,5 +1,6 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -83,6 +84,7 @@ const AddInterventionArea = () => {
           <FormInput
             label='Code'
             name='code'
+            info={programsFormHelp.interventionCode}
             placeholder='Enter Code'
           />
 
@@ -95,6 +97,7 @@ const AddInterventionArea = () => {
           <FormMultiSelect
             label='Budget Lines'
             name='budget_lines'
+            info={programsFormHelp.interventionBudgetLines}
             placeholder='Select Budget Lines'
             options={budgetLinesData?.data?.results?.map((budgetLine: any) => ({
               label: budgetLine.name,

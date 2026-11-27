@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 
 import React, { useState } from "react";
 import { useFormContext } from "react-hook-form";
@@ -67,7 +68,7 @@ const TeamMembersSection: React.FC<TeamMembersSectionProps> = ({
       // Check if user is already added
       const exists = currentMembers.find(member => member.user === newMember.user);
       if (exists) {
-        alert("This team member is already added to the visit.");
+        toast.error("This team member is already added to the visit.");
         return;
       }
 

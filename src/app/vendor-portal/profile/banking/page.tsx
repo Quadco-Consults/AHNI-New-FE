@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   CreditCard,
@@ -201,7 +203,7 @@ export default function VendorBankingPage() {
 
             {/* Account Number */}
             <div>
-              <Label htmlFor="account_number">Account Number</Label>
+              <FieldLabel htmlFor="account_number" info={portalsFormHelp.vendorAccountNumber}>Account Number</FieldLabel>
               {isEditing ? (
                 <Input
                   id="account_number"
@@ -229,7 +231,7 @@ export default function VendorBankingPage() {
 
             {/* Routing Number */}
             <div>
-              <Label htmlFor="routing_number">Routing Number / Sort Code</Label>
+              <FieldLabel htmlFor="routing_number" info={portalsFormHelp.vendorSortCode}>Routing Number / Sort Code</FieldLabel>
               {isEditing ? (
                 <Input
                   id="routing_number"
@@ -244,7 +246,7 @@ export default function VendorBankingPage() {
 
             {/* SWIFT Code */}
             <div>
-              <Label htmlFor="swift_code">SWIFT Code (for international transfers)</Label>
+              <FieldLabel htmlFor="swift_code" info={portalsFormHelp.vendorSwiftCode}>SWIFT Code (for international transfers)</FieldLabel>
               {isEditing ? (
                 <Input
                   id="swift_code"
@@ -259,7 +261,7 @@ export default function VendorBankingPage() {
 
             {/* Currency */}
             <div>
-              <Label htmlFor="currency">Preferred Currency</Label>
+              <FieldLabel htmlFor="currency" info={portalsFormHelp.vendorCurrency}>Preferred Currency</FieldLabel>
               {isEditing ? (
                 <Select value={formData.currency} onValueChange={(value) => setFormData({ ...formData, currency: value })}>
                   <SelectTrigger className="mt-1">
@@ -295,7 +297,7 @@ export default function VendorBankingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Tax ID */}
             <div>
-              <Label htmlFor="tax_id">Tax Identification Number</Label>
+              <FieldLabel htmlFor="tax_id" info={portalsFormHelp.vendorTaxId}>Tax Identification Number</FieldLabel>
               {isEditing ? (
                 <Input
                   id="tax_id"
@@ -310,7 +312,7 @@ export default function VendorBankingPage() {
 
             {/* Payment Terms */}
             <div>
-              <Label htmlFor="payment_terms">Payment Terms (Days)</Label>
+              <FieldLabel htmlFor="payment_terms" info={portalsFormHelp.vendorPaymentTerms}>Payment Terms (Days)</FieldLabel>
               {isEditing ? (
                 <Select value={formData.payment_terms} onValueChange={(value) => setFormData({ ...formData, payment_terms: value })}>
                   <SelectTrigger className="mt-1">

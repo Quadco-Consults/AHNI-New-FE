@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -150,9 +151,9 @@ const TableMenu = ({ data }: { data: FundRequestPaginatedData }) => {
   const canEdit = data.status === "DRAFT" || data.status === "PENDING" || data.status === "REJECTED";
   const canDelete = data.status === "DRAFT";
 
-  const handleDelete = (e: React.MouseEvent) => {
+  const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm(`Are you sure you want to delete this fund request (${data.uuid_code})? This action cannot be undone.`)) {
+    if (await confirmDialog({ title: `Delete fund request ${data.uuid_code}?`, description: "This action cannot be undone.", confirmText: "Delete", destructive: true })) {
       // TODO: Implement delete functionality
       console.log("Delete fund request:", data.id);
     }

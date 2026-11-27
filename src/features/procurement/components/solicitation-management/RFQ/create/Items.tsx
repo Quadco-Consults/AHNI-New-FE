@@ -22,6 +22,7 @@ import { useCreateSolicitation } from "@/features/procurement/controllers/solici
 import { useGetAllItems } from "@/features/modules/controllers";
 import { useGetAllLots } from "@/features/procurement/controllers/lotsController";
 import { LoadingSpinner } from "@/components/Loading";
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 // Schema for RFQ Items
 const RFQItemSchema = z.object({
@@ -518,6 +519,7 @@ const Items = () => {
                       <FormInput
                         name={`items.${index}.quantity`}
                         label="Quantity"
+                        info={procurementFormHelp.rfqItemQuantity}
                         placeholder="e.g., 10"
                         type="number"
                         required

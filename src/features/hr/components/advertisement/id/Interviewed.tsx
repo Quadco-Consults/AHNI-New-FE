@@ -14,6 +14,7 @@ import { JobAdvertisement } from "@/features/hr/types/job-advertisement";
 import Link from "next/link";
 import { CheckCheckIcon } from "lucide-react";
 import { toast } from "sonner";
+import { usePaged } from "@/hooks/usePaged";
 
 interface InterviewedApplicant {
   id: string;
@@ -29,7 +30,7 @@ interface InterviewedApplicant {
 
 const Interviewed = ({ id }: JobAdvertisement) => {
   // Get all applications with interview status
-  const { data: combinedData, isLoading } = useCombinedApplicationStatus(id, "");
+  const { data: combinedData, isLoading } = useCombinedApplicationStatus(id || "", "");
 
   // Filter only interviewed applicants and sort by score (highest to lowest)
   const interviewedApplicants = (combinedData || [])
@@ -39,28 +40,33 @@ const Interviewed = ({ id }: JobAdvertisement) => {
       const scoreB = Number(b.interviewScore) || 0;
       return scoreB - scoreA; // Descending order
     });
+  const { pageRows, pagination } = usePaged<any>(interviewedApplicants);
 
   const columns: ColumnDef<InterviewedApplicant>[] = [
     {
       header: "Rank",
       size: 80,
-      cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <Badge
-            className={`px-3 py-1 ${
-              row.index === 0
-                ? "bg-yellow-400 text-black"
-                : row.index === 1
-                ? "bg-gray-300 text-black"
-                : row.index === 2
-                ? "bg-orange-300 text-black"
-                : "bg-gray-100 text-black"
-            }`}
-          >
-            #{row.index + 1}
-          </Badge>
-        </div>
-      ),
+      cell: ({ row }) => {
+        // Rank across the whole sorted list, not just the visible page.
+        const rank = interviewedApplicants.indexOf(row.original as any);
+        return (
+          <div className="flex items-center justify-center">
+            <Badge
+              className={`px-3 py-1 ${
+                rank === 0
+                  ? "bg-yellow-400 text-black"
+                  : rank === 1
+                  ? "bg-gray-300 text-black"
+                  : rank === 2
+                  ? "bg-orange-300 text-black"
+                  : "bg-gray-100 text-black"
+              }`}
+            >
+              #{rank + 1}
+            </Badge>
+          </div>
+        );
+      },
     },
     {
       header: "Applicant Name",
@@ -158,9 +164,10 @@ const Interviewed = ({ id }: JobAdvertisement) => {
       ) : (
         <DataTable
           // @ts-ignore
-          data={interviewedApplicants}
+          data={pageRows}
           columns={columns}
           isLoading={false}
+          pagination={pagination}
         />
       )}
 

@@ -87,7 +87,6 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
 
   const handleUpload = async () => {
     // VERSION: 2025-01-09-17:45 - Name to UUID preprocessing active
-    alert('🚀 NEW CODE V2 LOADED! Upload button clicked with file: ' + (selectedFile?.name || 'none'));
     console.log('🚀 NEW CODE V2 - handleUpload called at', new Date().toISOString());
 
     if (!selectedFile) {

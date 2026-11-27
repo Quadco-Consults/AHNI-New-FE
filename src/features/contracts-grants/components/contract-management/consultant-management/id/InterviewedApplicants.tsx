@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { useParams, usePathname } from "next/navigation";
@@ -223,9 +224,10 @@ export default function InterviewedApplicants() {
 
   // Accept applicant handler
   const handleAcceptApplicant = async (applicantId: string, applicantName: string) => {
-    const confirmAccept = window.confirm(
-      `Are you sure you want to accept ${applicantName} as a candidate?`
-    );
+    const confirmAccept = await confirmDialog({
+      title: `Accept ${applicantName} as a candidate?`,
+      confirmText: "Accept",
+    });
 
     if (!confirmAccept) return;
 

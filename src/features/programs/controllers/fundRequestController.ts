@@ -391,14 +391,16 @@ interface FundRequestApprovalPayload {
   comments?: string;
 }
 
-// Review Fund Request (PENDING → REVIEWED)
+// Review Fund Request (PENDING → LOCATION_REVIEWED)
+// BE `/review/` sets the legacy REVIEWED status, which is not a valid transition from PENDING
+// (FUND_REQUEST_STATUS_APPROVAL_MAPPING), so we use `/approve/` with status LOCATION_REVIEWED.
 export const useReviewFundRequest = (id: string) => {
   const { callApi, isLoading, isSuccess, error, data } = useApiManager<
     TFundRequestResponseData,
     Error,
     Record<string, never>
   >({
-    endpoint: `${BASE_URL}${id}/review/`,
+    endpoint: `${BASE_URL}${id}/approve/`,
     queryKey: ["fund-requests", "fund-request"],
     isAuth: true,
     method: "POST",
@@ -413,7 +415,7 @@ export const useReviewFundRequest = (id: string) => {
   }) => {
     try {
       await callApi({
-        status: actionType,
+        status: actionType === "REVIEWED" ? "LOCATION_REVIEWED" : actionType,
         comments: formData?.comments,
       } as any);
     } catch (error) {

@@ -18,6 +18,7 @@ import {
 } from "@/features/contracts-grants/types/modification";
 import { useCreateSubGrantModification } from "@/features/contracts-grants/controllers/subGrantModificationController";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const SubGrantModificationModal = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
 
@@ -85,6 +86,7 @@ const SubGrantModificationModal = () => {
 
           <FormInput
             name='amount'
+            info={contractsGrantsFormHelp.subGrantModificationAmount}
             label='Modification Amount'
             required
             placeholder='Enter modification amount'
@@ -101,6 +103,7 @@ const SubGrantModificationModal = () => {
           <FormInput
             label='Modification Date'
             name='date'
+            info={contractsGrantsFormHelp.subGrantModificationDate}
             required
             placeholder='Select modification date'
             type='date'

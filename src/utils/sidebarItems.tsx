@@ -15,13 +15,17 @@ import {
   ScrollText,
   Users,
   UserPlus,
+  Briefcase,
   Droplet,
   Clock,
   Calendar,
   MapPin,
   ClipboardList,
   MessageSquare,
-  CheckSquare
+  CheckSquare,
+  BarChart3,
+  Target,
+  Award
 } from "lucide-react";
 import ProgramsIcon from "@/components/icons/sidebar-icons/ProgramsIcon";
 import ProcurementManagementIcon from "@/components/icons/sidebar-icons/ProcurementManagementIcon";
@@ -195,7 +199,7 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
-        name: "Adhoc Database",
+        name: "Adhoc Staff Database",
         path: "/dashboard/programs/adhoc-database",
         permissions: [
           {
@@ -793,7 +797,7 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Onboarding",
+            name: "Pre-boarding & Onboarding",
             path: "/dashboard/hr/onboarding",
             permissions: [
               {
@@ -801,27 +805,68 @@ export const departmentalLinks: SidebarItem[] = [
                 codenames: ["view_employee"]
               }
             ]
+          },
+          {
+            // IT: recruited staff waiting for a work e-mail / ERP account
+            name: "New Staff Accounts",
+            path: "/dashboard/hr/new-staff-accounts",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_employee"]
+              }
+            ]
+          },
+          {
+            name: "Terms & Conditions",
+            path: "/dashboard/hr/employment-terms",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_jobapplication"]
+              }
+            ]
           }
         ]
       },
       {
         name: "Performance Management",
-        permissions: [
-          {
-            module: "hr",
-            codenames: ["view_assessment", "view_goal"]
-          }
-        ],
         children: [
           {
-            name: "Performance Appraisal",
-            path: "/dashboard/hr/performance-management",
+            name: "Dashboard",
+            path: "/dashboard/performance",
+          },
+          {
+            name: "My Appraisals",
+            path: "/dashboard/performance/my-reviews",
+          },
+          {
+            name: "Evaluations To Do",
+            path: "/dashboard/performance/evaluations",
+          },
+          {
+            name: "All Appraisals",
+            path: "/dashboard/performance/reviews",
             permissions: [
               {
                 module: "hr",
                 codenames: ["view_assessment"]
               }
             ]
+          },
+          {
+            name: "Appraisal Templates",
+            path: "/dashboard/performance/templates",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_assessment"]
+              }
+            ]
+          },
+          {
+            name: "KPIs",
+            path: "/dashboard/performance/kpis",
           },
           {
             name: "Goal Setting",
@@ -929,7 +974,7 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
-        name: "Timesheet Management",
+        name: "Time Management",
         permissions: [
           {
             module: "hr",
@@ -939,7 +984,7 @@ export const departmentalLinks: SidebarItem[] = [
         children: [
           {
             name: "My Timesheets",
-            path: "/dashboard/hr/timesheet-management",
+            path: "/dashboard/time-management",
             permissions: [
               {
                 module: "hr",
@@ -949,7 +994,27 @@ export const departmentalLinks: SidebarItem[] = [
           },
           {
             name: "Approvals",
-            path: "/dashboard/hr/timesheet-management/approvals",
+            path: "/dashboard/time-management/approvals",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_timesheet"]
+              }
+            ]
+          },
+          {
+            name: "Project Activities",
+            path: "/dashboard/time-management/projects",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_timesheet"]
+              }
+            ]
+          },
+          {
+            name: "Analytics",
+            path: "/dashboard/time-management/analytics",
             permissions: [
               {
                 module: "hr",
@@ -959,7 +1024,7 @@ export const departmentalLinks: SidebarItem[] = [
           },
           {
             name: "Reports",
-            path: "/dashboard/hr/timesheet-management/reports",
+            path: "/dashboard/time-management/reports",
             permissions: [
               {
                 module: "hr",
@@ -979,8 +1044,8 @@ export const departmentalLinks: SidebarItem[] = [
         ],
         children: [
           {
-            name: "My Dashboard",
-            path: "/dashboard/hr/leave-management",
+            name: "Dashboard",
+            path: "/dashboard/leave",
             permissions: [
               {
                 module: "hr",
@@ -989,8 +1054,18 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Assign",
-            path: "/dashboard/hr/leave-management/assign-leave",
+            name: "Apply",
+            path: "/dashboard/leave/apply",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_leaverequest"]
+              }
+            ]
+          },
+          {
+            name: "My Leave",
+            path: "/dashboard/leave/my-leave",
             permissions: [
               {
                 module: "hr",
@@ -1000,7 +1075,7 @@ export const departmentalLinks: SidebarItem[] = [
           },
           {
             name: "Leave List",
-            path: "/dashboard/hr/leave-management/leave-list",
+            path: "/dashboard/leave/list",
             permissions: [
               {
                 module: "hr",
@@ -1009,8 +1084,48 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Configuration",
-            path: "/dashboard/hr/leave-management/configuration",
+            name: "Assign Leave",
+            path: "/dashboard/leave/assign",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_leaverequest"]
+              }
+            ]
+          },
+          {
+            name: "Entitlements",
+            path: "/dashboard/leave/entitlements",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_leaverequest"]
+              }
+            ]
+          },
+          {
+            name: "My Entitlements",
+            path: "/dashboard/leave/entitlements/mine",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_leaverequest"]
+              }
+            ]
+          },
+          {
+            name: "Reports",
+            path: "/dashboard/leave/reports",
+            permissions: [
+              {
+                module: "hr",
+                codenames: ["view_leaverequest"]
+              }
+            ]
+          },
+          {
+            name: "Configure",
+            path: "/dashboard/leave/configure",
             permissions: [
               {
                 module: "hr",
@@ -1021,17 +1136,27 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
-        name: "Adhoc Management",
+        name: "Adhoc Staff",
         permissions: [
           {
             module: "adhoc_requisitions",
-            codenames: ["view_adhocrequisition", "view_adhocadvertisement"]
+            codenames: ["view_adhocrequisition", "view_adhocadvertisement", "view_adhocapplicant"]
           }
         ],
         children: [
           {
-            name: "Adhoc Management",
-            path: "/dashboard/programs/adhoc-management",
+            name: "Adhoc Requisitions",
+            path: "/dashboard/hr/adhoc/requisitions",
+            permissions: [
+              {
+                module: "adhoc_requisitions",
+                codenames: ["view_adhocrequisition"]
+              }
+            ]
+          },
+          {
+            name: "Adverts & Applicants",
+            path: "/dashboard/hr/adhoc/adverts",
             permissions: [
               {
                 module: "adhoc_requisitions",
@@ -1040,28 +1165,18 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Adhoc Database",
-            path: "/dashboard/programs/adhoc-database",
-            permissions: [
-              {
-                module: "adhoc_requisitions",
-                codenames: ["view_adhocapplicant"]
-              }
-            ]
-          },
-          {
-            name: "Adhoc Acceptance",
-            path: "/dashboard/programs/adhoc/adhoc-acceptance",
-            permissions: [
-              {
-                module: "adhoc_requisitions",
-                codenames: ["view_adhocapplicant"]
-              }
-            ]
-          },
-          {
             name: "Contract Recipients",
-            path: "/dashboard/programs/adhoc/contract-recipients",
+            path: "/dashboard/hr/adhoc/contract-recipients",
+            permissions: [
+              {
+                module: "adhoc_requisitions",
+                codenames: ["view_adhocapplicant"]
+              }
+            ]
+          },
+          {
+            name: "Contract Acceptance",
+            path: "/dashboard/hr/adhoc/acceptance",
             permissions: [
               {
                 module: "adhoc_requisitions",
@@ -1071,7 +1186,7 @@ export const departmentalLinks: SidebarItem[] = [
           },
           {
             name: "Accepted Contracts",
-            path: "/dashboard/programs/adhoc/accepted-contracts",
+            path: "/dashboard/hr/adhoc/accepted-contracts",
             permissions: [
               {
                 module: "adhoc_requisitions",
@@ -1080,12 +1195,12 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Adhoc Staff Requisition",
-            path: "/dashboard/adhoc-requisition",
+            name: "Adhoc Staff Database",
+            path: "/dashboard/hr/adhoc/staff",
             permissions: [
               {
                 module: "adhoc_requisitions",
-                codenames: ["view_adhocrequisition"]
+                codenames: ["view_adhocapplicant"]
               }
             ]
           }
@@ -1354,8 +1469,11 @@ export const departmentalLinks: SidebarItem[] = [
       }
     ],
     children: [
+      // Grouped like QuickBooks Online (nonprofit terms). Pages with sample data or duplicates were
+      // taken off the menu (not deleted): dashboards, analysis, financial/budget report hubs, sales
+      // orders, mock invoices, expenses/expense tracking, integration dashboard, old donor report.
       {
-        name: "Overview",
+        name: "Home",
         path: "/dashboard/finance",
         permissions: [
           {
@@ -1365,604 +1483,417 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
-        name: "Finance Dashboards",
+        name: "Grants & Projects",
         permissions: [
-        {
-          module: "finance",
-          codenames: ["view_financialdashboard"]
-        }
-      ],
-        children: [
           {
-            name: "Grant Portfolio",
-            path: "/dashboard/finance/dashboards/grant-portfolio",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialdashboard"]
-            }
-          ]
+            module: "finance",
+            codenames: ["view_financeobligation", "view_financeexpenditure", "view_financialreport"]
           },
           {
-            name: "Budget vs Actuals",
-            path: "/dashboard/finance/dashboards/budget-vs-actuals",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialdashboard"]
-            }
-          ]
-          },
-          {
-            name: "Financial Pipeline",
-            path: "/dashboard/finance/dashboards/financial-pipeline",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialdashboard"]
-            }
-          ]
-          },
-          {
-            name: "Cash Flow Analysis",
-            path: "/dashboard/finance/dashboards/cash-flow",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialdashboard"]
-            }
-          ]
-          },
-          {
-            name: "Financial Health",
-            path: "/dashboard/finance/dashboards/financial-health",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialdashboard"]
-            }
-          ]
-          },
-          {
-            name: "Financial Analysis",
-            path: "/dashboard/finance/analysis",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+            module: "programs",
+            codenames: ["view_fundrequest"]
           }
-        ]
-      },
-      {
-        name: "Payments & Disbursements",
-        permissions: [
-        {
-          module: "finance",
-          codenames: ["view_paymentdisbursement"]
-        }
-      ],
-        children: [
-          {
-            name: "Approved Payment Requests",
-            path: "/dashboard/finance/approved-payment-requests",
-            permissions: [
-            {
-              module: "adminapp",
-              codenames: ["view_paymentrequest"]
-            }
-          ]
-          },
-          {
-            name: "Pending Payroll Payments",
-            path: "/dashboard/finance/pending-payments",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_paymentdisbursement"]
-            }
-          ]
-          },
-          {
-            name: "Payment Vouchers",
-            path: "/dashboard/finance/payment-vouchers",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_paymentvoucher"]
-            }
-          ]
-          },
-          {
-            name: "Payment Disbursements",
-            path: "/dashboard/finance/disbursements",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_paymentdisbursement"]
-            }
-          ]
-          },
-          {
-            name: "Honour Certificates",
-            path: "/dashboard/finance/honour-certificates",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_honourcertificate"]
-            }
-          ]
-          },
-          {
-            name: "Petty Cash",
-            path: "/dashboard/finance/petty-cash",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_pettycash"]
-            }
-          ]
-          }
-        ]
-      },
-      {
-        name: "Grant Operations",
-        permissions: [
-        {
-          module: "finance",
-          codenames: ["view_financeobligation"]
-        }
-      ],
+        ],
         children: [
           {
             name: "Obligations",
             path: "/dashboard/finance/obligations",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financeobligation"]
-            }
-          ]
-          },
-          {
-            name: "Recorded Expenditures",
-            path: "/dashboard/finance/expenditures",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financeexpenditure"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_financeobligation"]
+              }
+            ]
           },
           {
             name: "Approved Fund Requests",
             path: "/dashboard/finance/approved-fund-requests",
             permissions: [
-            {
-              module: "programs",
-              codenames: ["view_fundrequest"]
-            }
-          ]
+              {
+                module: "programs",
+                codenames: ["view_fundrequest"]
+              }
+            ]
+          },
+          {
+            name: "Recorded Expenditures",
+            path: "/dashboard/finance/expenditures",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financeexpenditure"]
+              }
+            ]
+          },
+          {
+            name: "Project Budget Lines",
+            path: "/dashboard/finance/project-budget-lines",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           }
         ]
       },
       {
-        name: "Revenue Management",
+        name: "Expenses & Bills",
         permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
-        children: [
           {
-            name: "Customers",
-            path: "/dashboard/finance/customers",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+            module: "adminapp",
+            codenames: ["view_paymentrequest"]
           },
           {
-            name: "Invoices",
-            path: "/dashboard/finance/invoices",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
-          },
-          {
-            name: "Sales Orders",
-            path: "/dashboard/finance/sales-orders",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
-          },
-          {
-            name: "Expense Recovery",
-            path: "/dashboard/finance/expense-recovery",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_vendorbill"]
-            }
-          ]
+            module: "finance",
+            codenames: ["view_paymentvoucher", "view_chartofaccounts", "view_paymentdisbursement", "view_pettycash", "view_honourcertificate"]
           }
-        ]
-      },
-      {
-        name: "Accounts Payable",
-        permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
+        ],
         children: [
+          {
+            name: "Approved Payment Requests",
+            path: "/dashboard/finance/approved-payment-requests",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_paymentrequest"]
+              }
+            ]
+          },
+          {
+            name: "Payment Vouchers",
+            path: "/dashboard/finance/payment-vouchers",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_paymentvoucher"]
+              }
+            ]
+          },
           {
             name: "Vendor Bills",
             path: "/dashboard/finance/accounts-payable",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
           },
           {
-            name: "AP Aging Report",
-            path: "/dashboard/finance/reports/ap-aging",
+            name: "Payroll Payments",
+            path: "/dashboard/finance/pending-payments",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
-          }
-        ]
-      },
-      {
-        name: "Accounts Receivable",
-        permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
-        children: [
-          {
-            name: "Customer Invoicing",
-            path: "/dashboard/finance/accounts-receivable",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_paymentdisbursement"]
+              }
+            ]
           },
           {
-            name: "AR Aging Report",
-            path: "/dashboard/finance/reports/ar-aging",
+            name: "Petty Cash",
+            path: "/dashboard/finance/petty-cash",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
-          }
-        ]
-      },
-      {
-        name: "Expense Management",
-        permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
-        children: [
-          {
-            name: "Expenses",
-            path: "/dashboard/finance/expenses",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_pettycash"]
+              }
+            ]
           },
           {
-            name: "Expense Tracking",
-            path: "/dashboard/finance/expense-tracking",
+            name: "Honour Certificates",
+            path: "/dashboard/finance/honour-certificates",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_honourcertificate"]
+              }
+            ]
           },
           {
             name: "Travel Reconciliation",
             path: "/dashboard/finance/travel-reconciliation",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
+          },
+          {
+            name: "Payment Disbursements",
+            path: "/dashboard/finance/disbursements",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_paymentdisbursement"]
+              }
+            ]
+          },
+          {
+            name: "Shared Facilities",
+            path: "/dashboard/finance/shared-facilities",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_paymentvoucher"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Donors & Income",
+        permissions: [
+          {
+            module: "finance",
+            codenames: ["view_chartofaccounts", "view_vendorbill"]
+          }
+        ],
+        children: [
+          {
+            name: "Customers / Donors",
+            path: "/dashboard/finance/customers",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
+          },
+          {
+            name: "Invoices",
+            path: "/dashboard/finance/accounts-receivable",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
+          },
+          {
+            name: "Expense Recovery",
+            path: "/dashboard/finance/expense-recovery",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_vendorbill"]
+              }
+            ]
           }
         ]
       },
       {
         name: "Banking",
         permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
+          {
+            module: "finance",
+            codenames: ["view_chartofaccounts", "view_bankreconcialiation"]
+          }
+        ],
         children: [
           {
             name: "Bank Accounts",
             path: "/dashboard/finance/bank-accounts",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
           },
           {
             name: "Bank Reconciliation",
             path: "/dashboard/finance/bank-reconciliation",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_bankreconcialiation"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_bankreconcialiation"]
+              }
+            ]
           }
         ]
       },
       {
-        name: "Accounting Core",
+        name: "Taxes",
         permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
-        children: [
           {
-            name: "Chart of Accounts",
-            path: "/dashboard/finance/chart-of-accounts",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
-          },
-          {
-            name: "Journal Entries",
-            path: "/dashboard/finance/journal-entries",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_journalentry"]
-            }
-          ]
-          },
-          {
-            name: "Financial Classifications",
-            path: "/dashboard/finance/classifications",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
-          },
-          {
-            name: "Fixed Assets & Depreciation",
-            path: "/dashboard/finance/fixed-assets",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+            module: "finance",
+            codenames: ["view_taxtype", "view_taxremittance", "view_taxauthority"]
           }
-        ]
-      },
-      {
-        name: "Tax Management",
-        permissions: [
-        {
-          module: "finance",
-          codenames: ["view_taxtype"]
-        }
-      ],
+        ],
         children: [
+          {
+            name: "Tax Withholdings",
+            path: "/dashboard/finance/tax-withholdings",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_taxtype"]
+              }
+            ]
+          },
+          {
+            name: "Tax Remittances",
+            path: "/dashboard/finance/tax-remittance",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_taxremittance"]
+              }
+            ]
+          },
           {
             name: "Tax Types",
             path: "/dashboard/finance/tax-types",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_taxtype"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_taxtype"]
+              }
+            ]
           },
           {
             name: "Tax Authorities",
             path: "/dashboard/finance/tax-authorities",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_taxauthority"]
-            }
-          ]
-          },
-          {
-            name: "Tax Remittance",
-            path: "/dashboard/finance/tax-remittance",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_taxremittance"]
-            }
-          ]
-          },
-          {
-            name: "Tax Withholdings",
-            path: "/dashboard/finance/tax-withholdings",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_taxtype"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_taxauthority"]
+              }
+            ]
           }
         ]
       },
       {
-        name: "Integrations",
+        name: "Accounting",
         permissions: [
-        {
-          module: "finance",
-          codenames: ["view_chartofaccounts"]
-        }
-      ],
+          {
+            module: "finance",
+            codenames: ["view_chartofaccounts", "view_journalentry"]
+          }
+        ],
         children: [
           {
-            name: "QuickBooks Settings",
-            path: "/dashboard/finance/quickbooks-settings",
+            name: "Chart of Accounts",
+            path: "/dashboard/finance/chart-of-accounts",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
           },
           {
-            name: "Integration Dashboard",
-            path: "/dashboard/finance/integration-dashboard",
+            name: "Journal Entries",
+            path: "/dashboard/finance/journal-entries",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_chartofaccounts"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_journalentry"]
+              }
+            ]
+          },
+          {
+            name: "Classifications",
+            path: "/dashboard/finance/classifications",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
+          },
+          {
+            name: "Fixed Assets & Depreciation",
+            path: "/dashboard/finance/fixed-assets",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
           }
         ]
       },
       {
         name: "Reports",
         permissions: [
-        {
-          module: "finance",
-          codenames: ["view_financialreport"]
-        }
-      ],
+          {
+            module: "finance",
+            codenames: ["view_financialreport"]
+          }
+        ],
         children: [
           {
-            name: "Financial Reports",
-            path: "/dashboard/finance/financial-reports",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
-          },
-          {
-            name: "Budget Reports",
-            path: "/dashboard/finance/budget-reports",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_budgetreports"]
-            }
-          ]
-          },
-          {
-            name: "Trial Balance",
-            path: "/dashboard/finance/reports/trial-balance",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
-          },
-          {
-            name: "Balance Sheet",
+            name: "Statement of Financial Position",
             path: "/dashboard/finance/reports/balance-sheet",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           },
           {
-            name: "Income Statement",
+            name: "Statement of Activity",
             path: "/dashboard/finance/reports/income-statement",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
-          },
-          {
-            name: "Donor Financial Report",
-            path: "/dashboard/finance/reports/donor-report",
-            permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           },
           {
             name: "Cash Flow Statement",
             path: "/dashboard/finance/reports/cash-flow",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
+          },
+          {
+            name: "Trial Balance",
+            path: "/dashboard/finance/reports/trial-balance",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           },
           {
             name: "General Ledger",
             path: "/dashboard/finance/reports/general-ledger",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           },
           {
-            name: "Budget Variance",
+            name: "Budget vs Actual",
             path: "/dashboard/finance/reports/budget-variance",
             permissions: [
-            {
-              module: "finance",
-              codenames: ["view_financialreport"]
-            }
-          ]
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
+          },
+          {
+            name: "Donor Financial Report (SFR)",
+            path: "/dashboard/finance/reports/sfr",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           }
         ]
       }
@@ -2212,7 +2143,7 @@ export const globalHubLinks: GlobalHubItem[] = [
   // HR - Staff Self-Service
   {
     label: "My Timesheet",
-    path: "/dashboard/hr/timesheet-management",
+    path: "/dashboard/time-management",
     icon: <Clock className="w-4 h-4" />,
     category: "hr",
     permissions: [
@@ -2224,7 +2155,7 @@ export const globalHubLinks: GlobalHubItem[] = [
   },
   {
     label: "Apply for Leave",
-    path: "/dashboard/hr/leave-management/apply",
+    path: "/dashboard/leave/apply",
     icon: <Calendar className="w-4 h-4" />,
     category: "hr",
     permissions: [
@@ -2236,7 +2167,7 @@ export const globalHubLinks: GlobalHubItem[] = [
   },
   {
     label: "My Leave Dashboard",
-    path: "/dashboard/hr/leave-management",
+    path: "/dashboard/leave",
     icon: <Calendar className="w-4 h-4" />,
     category: "hr",
     permissions: [
@@ -2248,7 +2179,7 @@ export const globalHubLinks: GlobalHubItem[] = [
   },
   {
     label: "Adhoc Staff Requisition",
-    path: "/dashboard/adhoc-requisition",
+    path: "/dashboard/hr/adhoc/requisitions",
     icon: <Users className="w-4 h-4" />,
     category: "hr",
     permissions: [
@@ -2257,6 +2188,14 @@ export const globalHubLinks: GlobalHubItem[] = [
         codenames: ["view_adhocrequisition"]
       }
     ]
+  },
+  {
+    label: "Internal Vacancies",
+    path: "/dashboard/global-hub/vacancies",
+    icon: <Briefcase className="w-4 h-4" />,
+    category: "hr"
+    // Open AHNi positions staff can apply for. No permissions = every staff member
+    // (policy 5.2.1: vacancies are always advertised internally).
   },
   {
     label: "Staff Requisition",
@@ -2460,7 +2399,7 @@ export const moduleLinks: SidebarItem[] = [
       },
       {
         name: "Audit Log",
-        path: "/dashboard/modules/audit-log",
+        path: "/dashboard/audit-log",
         permissions: [
           {
             module: "superuser",

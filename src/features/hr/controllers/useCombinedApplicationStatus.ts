@@ -27,7 +27,7 @@ interface CandidateWithRealStatus {
 // Hook to get applications with real status based on interview completion
 export const useCombinedApplicationStatus = (advertisementId: string, statusFilter = "") => {
   // Get applications
-  const { data: applicationsData, isLoading: applicationsLoading, error: applicationsError } =
+  const { data: applicationsData, isLoading: applicationsLoading, error: applicationsError, dataUpdatedAt: applicationsUpdatedAt } =
     useGetJobApplications({
       id: advertisementId,
       status: statusFilter,
@@ -35,7 +35,7 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
     });
 
   // Get interviews for this advertisement
-  const { data: interviewsData, isLoading: interviewsLoading, error: interviewsError } =
+  const { data: interviewsData, isLoading: interviewsLoading, error: interviewsError, dataUpdatedAt: interviewsUpdatedAt } =
     useGetInterviews({
       id: advertisementId,
       size: 1000, // Get all interviews
@@ -43,7 +43,10 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
 
   // Combine the data
   const combinedQuery = useQuery({
-    queryKey: ["combined-application-status", advertisementId, statusFilter],
+    // Include the source queries' update times: without them the combined list was
+    // computed once and never refreshed (e.g. a candidate interviewed after the page
+    // loaded never appeared on the Interviewed tab).
+    queryKey: ["combined-application-status", advertisementId, statusFilter, applicationsUpdatedAt, interviewsUpdatedAt],
     queryFn: async (): Promise<CandidateWithRealStatus[]> => {
       console.log("🔄 Combining application and interview data...");
 

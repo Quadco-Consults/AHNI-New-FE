@@ -106,9 +106,9 @@ const WorkforceNeedAnalysisView: React.FC<WorkforceNeedAnalysisViewProps> = ({ i
     }
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     try {
-      const filename = exportToPDF([analysis]);
+      const filename = await exportToPDF([analysis]);
       toast.success(`PDF file exported: ${filename}`);
     } catch (error) {
       console.error("Export error:", error);

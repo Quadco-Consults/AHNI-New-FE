@@ -6,7 +6,7 @@ import Modal from "react-modal";
 import { Button } from "@/components/ui/button";
 import { Download, CheckCircle, Loader2, FileDown, FileUp, Upload } from 'lucide-react';
 import { Icon } from "@iconify/react";
-import { XLSX } from "@/utils/excelUtils";
+import { XLSX, readSheetAsObjects } from "@/utils/excelUtils";
 import readXlsxFile from 'read-excel-file';
 import { useCreateCompensation } from "@/features/hr/controllers/compensationController";
 import { useGetPayGroups } from "@/features/hr/controllers/payGroupController";
@@ -153,24 +153,15 @@ const BulkUploadCompensationModal = (props: PropsType) => {
     }
   };
 
-  const parseExcelFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = new Uint8Array(e.target?.result as ArrayBuffer);
-        // TODO: Replace with readXlsxFile - const workbook = XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet);
-
-        setParsedData(jsonData);
-        toast.success(`File parsed successfully! ${jsonData.length} records found.`);
-      } catch (error) {
-        toast.error("Error parsing file. Please check the format.");
-        setFile(null);
-      }
-    };
-    reader.readAsArrayBuffer(file);
+  const parseExcelFile = async (file: File) => {
+    try {
+      const jsonData = await readSheetAsObjects(file);
+      setParsedData(jsonData);
+      toast.success(`File parsed successfully! ${jsonData.length} records found.`);
+    } catch (error) {
+      toast.error("Error parsing file. Please check the format.");
+      setFile(null);
+    }
   };
 
   const handleUpload = async () => {

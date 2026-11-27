@@ -134,7 +134,7 @@ const CheckApprovalRedesigned = () => {
       <div className="min-h-screen bg-slate-50">
         {/* Header */}
         <div className="bg-white shadow-sm border-b sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
                 <GoBack />
@@ -161,7 +161,7 @@ const CheckApprovalRedesigned = () => {
         </div>
 
         {/* Main Content */}
-        <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        <div className="px-4 py-6 space-y-6">
           {/* Analysis Summary */}
           <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
             <div className="bg-slate-50 border-b border-slate-200 p-6">

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +22,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { useCreateBankAccount, useUpdateBankAccount } from "../../controllers/accountingController";
+import { useCreateBankAccount, useUpdateBankAccount, useGetChartOfAccounts } from "../../controllers/accountingController";
+import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 import { BankAccount, BankAccountType, BankAccountFormData } from "../../types/accounting.types";
 
 // Nigerian Banks List
@@ -46,17 +49,6 @@ const nigerianBanks = [
   { name: "Zenith Bank Plc", code: "057" }
 ];
 
-// AHNI GL Accounts for bank accounts
-const bankGLAccounts = [
-  { code: "1100", name: "Cash and Cash Equivalents" },
-  { code: "1110", name: "Checking Account - NGN" },
-  { code: "1111", name: "Checking Account - USD" },
-  { code: "1120", name: "Savings Account - NGN" },
-  { code: "1121", name: "Savings Account - USD" },
-  { code: "1130", name: "Money Market Account" },
-  { code: "1140", name: "Petty Cash" },
-  { code: "1150", name: "Bank Drafts and Cashier's Checks" }
-];
 
 interface BankAccountFormProps {
   open: boolean;
@@ -80,6 +72,17 @@ export default function BankAccountForm({
     gl_account: "",
     is_active: true
   });
+  // each project has its own bank account; the prefix numbers its vouchers (e.g. GC7 -> GC72606023)
+  const [projectId, setProjectId] = useState<string>("");
+  const [voucherPrefix, setVoucherPrefix] = useState<string>("");
+
+  // ledger accounts for the bank: the real asset accounts in the chart of accounts
+  const { data: chartData } = useGetChartOfAccounts({ account_type: "ASSET" as any, page_size: 1000 });
+  const assetAccounts = (Array.isArray(chartData?.data) ? chartData.data : []).filter(
+    (a: any) => String(a.account_type || "").toUpperCase().startsWith("ASSET")
+  );
+  const { data: projectsData } = useGetAllProjects({ page: 1, size: 1000, search: "" } as any);
+  const projects: any[] = (projectsData as any)?.data?.results || [];
 
   const createBankAccount = useCreateBankAccount();
   const updateBankAccount = useUpdateBankAccount(account?.id || "");
@@ -91,11 +94,13 @@ export default function BankAccountForm({
         account_name: account.account_name,
         account_number: account.account_number,
         bank_name: account.bank_name,
-        account_type: account.account_type,
+        account_type: String(account.account_type || "checking").toUpperCase() as BankAccountType,
         currency: account.currency,
-        gl_account: typeof account.gl_account === 'string' ? account.gl_account : account.gl_account.id,
+        gl_account: (account as any).chart_account || (typeof account.gl_account === 'string' ? account.gl_account : account.gl_account?.id) || "",
         is_active: account.is_active
       });
+      setProjectId(String((account as any).project?.id ?? (account as any).project ?? ""));
+      setVoucherPrefix((account as any).voucher_prefix || "");
     } else {
       // Reset form for new account
       setFormData({
@@ -107,6 +112,8 @@ export default function BankAccountForm({
         gl_account: "",
         is_active: true
       });
+      setProjectId("");
+      setVoucherPrefix("");
     }
   }, [account]);
 
@@ -130,11 +137,24 @@ export default function BankAccountForm({
     }
 
     try {
+      // the API takes lowercase account types and the ledger account's id
+      const payload: any = {
+        account_name: formData.account_name,
+        account_number: formData.account_number,
+        bank_name: formData.bank_name,
+        account_type: String(formData.account_type || "checking").toLowerCase(),
+        currency: formData.currency,
+        is_active: formData.is_active,
+        project: projectId || null,
+        voucher_prefix: voucherPrefix.trim().toUpperCase(),
+      };
+      if (account) payload.chart_account = formData.gl_account;
+      else payload.chart_account_id = formData.gl_account;
       if (account) {
-        await updateBankAccount.updateBankAccount(formData);
+        await updateBankAccount.updateBankAccount(payload);
         toast.success("Bank account updated successfully");
       } else {
-        await createBankAccount.createBankAccount(formData);
+        await createBankAccount.createBankAccount(payload);
         toast.success("Bank account created successfully");
       }
 
@@ -221,7 +241,7 @@ export default function BankAccountForm({
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="account_type">Account Type *</Label>
+              <FieldLabel htmlFor="account_type" infoLabel="Account Type" info={financeFormHelp.bankAccountType}>Account Type *</FieldLabel>
               <Select
                 value={formData.account_type}
                 onValueChange={(value) => setFormData({...formData, account_type: value as BankAccountType})}
@@ -239,7 +259,7 @@ export default function BankAccountForm({
               </Select>
             </div>
             <div>
-              <Label htmlFor="currency">Currency *</Label>
+              <FieldLabel htmlFor="currency" infoLabel="Currency" info={financeFormHelp.bankCurrency}>Currency *</FieldLabel>
               <Select
                 value={formData.currency}
                 onValueChange={(value) => setFormData({...formData, currency: value})}
@@ -255,7 +275,7 @@ export default function BankAccountForm({
               </Select>
             </div>
             <div>
-              <Label htmlFor="gl_account">GL Account *</Label>
+              <FieldLabel htmlFor="gl_account" infoLabel="GL Account" info={financeFormHelp.bankGlAccount}>GL Account *</FieldLabel>
               <Select
                 value={formData.gl_account}
                 onValueChange={(value) => setFormData({...formData, gl_account: value})}
@@ -265,13 +285,43 @@ export default function BankAccountForm({
                   <SelectValue placeholder="Select GL account" />
                 </SelectTrigger>
                 <SelectContent>
-                  {bankGLAccounts.map((account) => (
-                    <SelectItem key={account.code} value={account.code}>
-                      {account.code} - {account.name}
+                  {assetAccounts.map((a: any) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.account_code} - {a.account_name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="bank_project">Project</Label>
+              <Select value={projectId || "none"} onValueChange={(v) => setProjectId(v === "none" ? "" : v)} disabled={isLoading}>
+                <SelectTrigger id="bank_project"><SelectValue placeholder="Operations (no project)" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Operations account (no project)</SelectItem>
+                  {projects.map((p: any) => (
+                    <SelectItem key={p.id} value={String(p.id)}>{p.project_id} - {p.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-500 mt-1">Vouchers for this project are paid from this account by default.</p>
+            </div>
+            <div>
+              <Label htmlFor="voucher_prefix">Voucher prefix</Label>
+              <Input
+                id="voucher_prefix"
+                value={voucherPrefix}
+                maxLength={10}
+                placeholder="e.g. GC7, AC5, AHOP"
+                onChange={(e) => setVoucherPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                disabled={isLoading}
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Vouchers paid from this account are numbered {voucherPrefix || "PREFIX"}{"YYMM"}001, {voucherPrefix || "PREFIX"}{"YYMM"}002…
+              </p>
             </div>
           </div>
 

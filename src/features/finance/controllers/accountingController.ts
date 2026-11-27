@@ -47,7 +47,7 @@ export const useGetChartOfAccounts = (filters?: {
         if (filters?.search) params.append('search', filters.search);
         if (filters?.parent_account) params.append('parent_account', filters.parent_account);
         if (filters?.page) params.append('page', filters.page.toString());
-        if (filters?.page_size) params.append('page_size', filters.page_size.toString());
+        if (filters?.page_size) { params.append('page_size', filters.page_size.toString()); params.append('size', filters.page_size.toString()); } // the API reads `size`
         if (filters?.ordering) params.append('ordering', filters.ordering);
 
         // Use the actual backend API endpoint
@@ -244,7 +244,7 @@ export const useGetJournalEntries = (filters?: {
         if (filters?.date_to) params.append('date_to', filters.date_to);
         if (filters?.search) params.append('search', filters.search);
         if (filters?.page) params.append('page', filters.page.toString());
-        if (filters?.page_size) params.append('page_size', filters.page_size.toString());
+        if (filters?.page_size) { params.append('page_size', filters.page_size.toString()); params.append('size', filters.page_size.toString()); } // the API reads `size`
 
         const response = await AxiosWithToken.get(`finance/journal-entries/?${params.toString()}`);
 

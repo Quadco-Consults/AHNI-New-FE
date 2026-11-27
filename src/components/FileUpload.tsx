@@ -46,7 +46,7 @@ const FileUpload: FC<PageProps> = ({
           <Input
             className='w-full h-10 rounded-md border'
             value={
-              file ? (typeof file === "object" ? file[0]?.name : file) : ""
+              (file ? (typeof file === "object" ? file[0]?.name : file) : "") ?? ""
             }
             disabled
           />

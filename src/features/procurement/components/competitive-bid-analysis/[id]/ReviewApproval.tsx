@@ -22,8 +22,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useGetCbaQuery } from "@/features/procurement/controllers/cbaController";
+import CbaAPI, { useGetCbaQuery } from "@/features/procurement/controllers/cbaController";
 import * as CommitteeEvaluationController from "@/features/procurement/controllers/committeeEvaluationController";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { procurementFormHelp } from "@/content/fieldHelp/procurement";
+import BackNavigation from "@/components/BackNavigation";
 
 interface ReviewApprovalProps {
   cbaId: string;
@@ -121,6 +124,7 @@ export const ReviewApproval = ({ cbaId, onApproved, onRejected }: ReviewApproval
 
   return (
     <div className="space-y-6 p-6">
+      <BackNavigation />
       {/* Header */}
       <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
         <div className="flex items-center justify-between">
@@ -289,7 +293,7 @@ export const ReviewApproval = ({ cbaId, onApproved, onRejected }: ReviewApproval
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="signature">Your Signature *</Label>
+            <FieldLabel htmlFor="signature" required info={procurementFormHelp.approvalSignature}>Your Signature</FieldLabel>
             <Input
               id="signature"
               placeholder="Type your name to sign"

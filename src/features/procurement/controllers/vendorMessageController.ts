@@ -1,6 +1,6 @@
 import useApiManager from "@/constants/mainController";
 
-const BASE_URL = "/procurements/vendor-messages/";
+const BASE_URL = "/procurements/vendor/messages/";
 
 export type TMessageAttachment = {
   id: string;

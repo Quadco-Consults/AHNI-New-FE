@@ -21,6 +21,8 @@ import {
   useUpdateExchangeRateMutation,
 } from "@/features/modules/controllers/config/exchangeRateController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddExchangeRate = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
 
@@ -96,7 +98,7 @@ const AddExchangeRate = () => {
         <div className="grid grid-cols-2 gap-4">
           <FormSelect
             label='Base Currency'
-            name='base_currency'
+            name='base_currency' info={adminFormHelp.baseCurrency}
             placeholder='Select base currency'
             options={currencyOptions}
             required
@@ -104,7 +106,7 @@ const AddExchangeRate = () => {
 
           <FormSelect
             label='Target Currency'
-            name='target_currency'
+            name='target_currency' info={adminFormHelp.targetCurrency}
             placeholder='Select target currency'
             options={currencyOptions}
             required
@@ -114,7 +116,7 @@ const AddExchangeRate = () => {
         <div className="grid grid-cols-2 gap-4">
           <FormInput
             label='Exchange Rate'
-            name='exchange_rate'
+            name='exchange_rate' info={adminFormHelp.exchangeRate}
             placeholder='Enter exchange rate'
             type="number"
             step="0.0001"
@@ -123,7 +125,7 @@ const AddExchangeRate = () => {
 
           <FormSelect
             label='Source'
-            name='source'
+            name='source' info={adminFormHelp.exchangeRateSource}
             placeholder='Select source'
             options={sourceOptions}
             required
@@ -133,7 +135,7 @@ const AddExchangeRate = () => {
         <div className="grid grid-cols-2 gap-4">
           <FormInput
             label='Effective Date'
-            name='effective_date'
+            name='effective_date' info={adminFormHelp.exchangeRateEffectiveDate}
             placeholder='Select effective date'
             type="date"
             required
@@ -141,7 +143,7 @@ const AddExchangeRate = () => {
 
           <FormInput
             label='Expiry Date'
-            name='expiry_date'
+            name='expiry_date' info={adminFormHelp.exchangeRateExpiryDate}
             placeholder='Select expiry date (optional)'
             type="date"
           />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
+import { adhocStaffBase } from "@/features/programs/utils/adhocStaffBase";
 import Card from "@/components/Card";
 import BackNavigation from "@/components/BackNavigation";
 import { LoadingSpinner } from "@/components/Loading";
@@ -125,7 +126,7 @@ export default function AdhocStaffView() {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              onClick={() => router.push(`/dashboard/programs/adhoc-database/${staffId}/edit`)}
+              onClick={() => router.push(`${adhocStaffBase()}/${staffId}/edit`)}
               className="flex items-center gap-2"
             >
               <PencilIcon />

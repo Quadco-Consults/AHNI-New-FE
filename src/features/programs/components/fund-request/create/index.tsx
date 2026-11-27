@@ -1,5 +1,6 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
 import { useRouter, usePathname } from "next/navigation";
 import { Form } from "@/components/ui/form";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -23,7 +24,6 @@ import { useGetAllProjects } from "@/features/projects/controllers/projectContro
 // import { useGetAllPartners } from "@/features/modules/controllers/project/partners";
 import {
   useGetAllFinancialYearsManager,
-  useGetFinancialYearPaginate,
 } from "@/features/modules/controllers/config/financialYearController";
 import {
   useGetAllLocationsManager,
@@ -434,6 +434,7 @@ const CreateFundRequest = () => {
               <FormSelect
                 label='Location'
                 name='location'
+                info={programsFormHelp.fundRequestLocation}
                 required
                 options={locationOptions}
                 placeholder='Select Location'
@@ -497,6 +498,7 @@ const CreateFundRequest = () => {
             <FormSelect
               label='Type'
               name='type'
+              info={programsFormHelp.fundRequestType}
               required
               options={[
                 { label: "Main", value: "MAIN" },

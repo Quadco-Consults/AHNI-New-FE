@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   ArrowLeft,
@@ -150,7 +152,7 @@ export default function BulkTimesheetUploadPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="outline" size="icon" onClick={() => router.back()}>
@@ -199,7 +201,7 @@ export default function BulkTimesheetUploadPage() {
           {/* Date Range Selection */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="start_date">Start Date *</Label>
+              <FieldLabel htmlFor="start_date" info={portalsFormHelp.timesheetPeriod} infoLabel="Timesheet Period">Start Date *</FieldLabel>
               <Input
                 id="start_date"
                 type="date"
@@ -276,10 +278,10 @@ export default function BulkTimesheetUploadPage() {
           <CardContent className="space-y-4">
             {/* Template File Upload */}
             <div>
-              <Label htmlFor="template_file" className="flex items-center gap-2">
+              <FieldLabel htmlFor="template_file" className="flex items-center gap-2" info={portalsFormHelp.bulkTemplateFile} infoLabel="Filled Excel Template">
                 <FileSpreadsheet className="h-4 w-4" />
                 Filled Excel Template *
-              </Label>
+              </FieldLabel>
               <Input
                 id="template_file"
                 type="file"

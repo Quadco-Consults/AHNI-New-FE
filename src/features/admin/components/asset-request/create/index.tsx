@@ -28,6 +28,8 @@ import { useGetAHNIOfficeLocations } from "@/features/modules/controllers/config
 import { useGetAllItemsQuery } from "@/features/modules/controllers";
 import { CATEGORY_IDS } from "@/constants/categories";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateAssetRequestDetails() {
   const { data: asset } = useGetAllItemsQuery({
     page: 1,
@@ -169,7 +171,7 @@ export default function CreateAssetRequestDetails() {
               <div className='grid grid-cols-2 gap-10'>
                 <FormSelect
                   label='Asset'
-                  name='asset'
+                  name='asset' info={adminFormHelp.assetRequestAsset}
                   required
                   placeholder='Select Asset'
                   options={assetOptions}
@@ -177,7 +179,7 @@ export default function CreateAssetRequestDetails() {
 
                 <FormSelect
                   label='Request Type'
-                  name='type'
+                  name='type' info={adminFormHelp.assetRequestType}
                   placeholder='Select Request Type'
                   required
                   options={[
@@ -217,14 +219,14 @@ export default function CreateAssetRequestDetails() {
 
               <FormInput
                 label='Recommendation'
-                name='recommendation'
+                name='recommendation' info={adminFormHelp.assetRecommendation}
                 placeholder='Enter Recommendation'
                 required
               />
 
               <FormTextArea
                 label='Description'
-                name='description'
+                name='description' info={adminFormHelp.assetRequestDescription}
                 placeholder='Enter Description'
                 required
               />

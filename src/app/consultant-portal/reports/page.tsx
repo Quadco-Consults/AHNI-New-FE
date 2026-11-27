@@ -42,7 +42,8 @@ export default function ConsultantReportsPage() {
   });
 
   const reports = reportsData?.data?.results || [];
-  const totalCount = reportsData?.data?.paginator?.count || 0;
+  // the list reply carries pagination.count (paginator was never sent, so the card showed 0)
+  const totalCount = (reportsData as any)?.data?.pagination?.count ?? (reportsData as any)?.data?.paginator?.count ?? reports.length;
 
   // Calculate statistics from reports
   const statistics = useMemo(() => {

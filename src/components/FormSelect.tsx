@@ -2,6 +2,7 @@
 
 import { FC } from "react";
 import SmartFormSelect from "./SmartFormSelect";
+import type { InfoContent } from "@/components/ui/info-tip";
 import { useDisableNumberInputScroll } from "../hooks/useDisableNumberInputScroll";
 
 // Support for legacy IOptions interface from definations/schema
@@ -24,6 +25,8 @@ interface SelectProps {
   searchPlaceholder?: string;
   emptyMessage?: string;
   onValueChange?: (value: string) => void;
+  /** Optional ⓘ help shown next to the label. */
+  info?: InfoContent | false;
 }
 
 /**

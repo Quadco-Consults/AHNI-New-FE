@@ -3,17 +3,16 @@
 import { ColumnDef } from "@tanstack/react-table";
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import DeleteIcon from "@/components/icons/DeleteIcon";
-import DownIcon from "@/components/icons/DownIcon";
 import EyeIcon from "@/components/icons/EyeIcon";
-import FilterIcon from "@/components/icons/FilterIcon";
 import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Card from "@/components/Card";
 import DataTable from "@/components/Table/DataTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HrRoutes } from "@/constants/RouterConstants";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -23,129 +22,119 @@ import { useGetSeparationManagement, useDeleteSeparationManagement } from "@/fea
 import { SeparationManagement as SeparationManagementType } from "@/features/hr/types/separation-management";
 import useDebounce from "@/utils/useDebounce";
 
+const PAGE_SIZE = 20;
+
+const STATUS_STYLES: Record<string, string> = {
+  Pending: "bg-yellow-50 text-yellow-500",
+  "In Progress": "bg-blue-50 text-blue-500",
+  Completed: "bg-green-50 text-green-500",
+  Cancelled: "bg-red-50 text-red-500",
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "N/A";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "N/A" : d.toLocaleDateString();
+};
+
 const SeparationManagement = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
-  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<SeparationManagementType | null>(null);
+  const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(searchQuery, 500);
+
+  React.useEffect(() => setPage(1), [debouncedSearch, selectedStatus]);
 
   const { data: separationData, isLoading, refetch } = useGetSeparationManagement({
     search: debouncedSearch,
     status: selectedStatus,
-    page: 1,
-    size: 20,
+    page,
+    size: PAGE_SIZE,
   });
 
-  const { deleteSeparationManagement } = useDeleteSeparationManagement(itemToDelete || "");
+  // The delete endpoint is bound to the record awaiting confirmation.
+  const { deleteSeparationManagement, isLoading: isDeleting } = useDeleteSeparationManagement(
+    itemToDelete?.id || ""
+  );
 
-  const handleDelete = (id: string) => {
-    setItemToDelete(id);
-  };
-
-  // Handle delete effect
-  React.useEffect(() => {
-    if (itemToDelete && deleteSeparationManagement) {
-      const performDelete = async () => {
-        try {
-          await deleteSeparationManagement();
-          toast.success("Separation record deleted successfully");
-          refetch();
-        } catch (error) {
-          toast.error("Failed to delete separation record");
-        } finally {
-          setItemToDelete(null);
-        }
-      };
-      performDelete();
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
+    try {
+      await deleteSeparationManagement();
+      toast.success("Separation record deleted successfully");
+      refetch();
+    } catch (error) {
+      toast.error("Failed to delete separation record");
+    } finally {
+      setItemToDelete(null);
     }
-  }, [itemToDelete, deleteSeparationManagement, refetch]);
+  };
 
   const columns: ColumnDef<SeparationManagementType>[] = [
     {
-      id: "select",
-      size: 80,
-      header: ({ table }) => {
-        return (
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={(value) => {
-              table.toggleAllPageRowsSelected(!!value);
-            }}
-          />
-        );
-      },
-      cell: ({ row }) => {
-        return (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => {
-              row.toggleSelected(!!value);
-            }}
-          />
-        );
-      },
-    },
-    {
-      header: "Name",
-      accessorKey: "employee",
-      size: 250,
+      header: "Employee",
+      id: "employee",
+      size: 200,
       cell: ({ row }) => (
-        <p>{row.original.employee?.legal_firstname} {row.original.employee?.legal_lastname}</p>
+        <div className='max-w-[200px]'>
+          <p className='font-medium text-black dark:text-white truncate'>
+            {[row.original.employee?.legal_firstname, row.original.employee?.legal_lastname]
+              .filter(Boolean)
+              .join(" ") || "N/A"}
+          </p>
+          <p className='text-xs text-gray-500 truncate'>
+            {row.original.employee?.position?.name || "N/A"}
+          </p>
+        </div>
       ),
     },
     {
-      header: "Position",
-      accessorKey: "employee.position",
-      size: 250,
-      cell: ({ row }) => <p>{row.original.employee?.position?.name || "N/A"}</p>,
-    },
-    {
       header: "Method",
-      accessorKey: "exit_method",
-      cell: ({ row }) => <p>{row.original.exit_method}</p>,
+      id: "exit_method",
+      size: 120,
+      cell: ({ row }) => <p className='whitespace-nowrap'>{row.original.exit_method || "N/A"}</p>,
     },
     {
-      header: "Location",
-      accessorKey: "employee.location",
-      cell: ({ row }) => <p>{row.original.employee?.location?.name || "N/A"}</p>,
-    },
-    {
-      header: "Project",
-      accessorKey: "project",
-      cell: ({ row }) => <p>{row.original.project?.title || row.original.project?.project_name || "N/A"}</p>,
-    },
-    {
-      header: "Grade",
-      accessorKey: "employee.grade",
-      cell: ({ row }) => <p>{row.original.employee?.grade || "N/A"}</p>,
+      header: "Location / Project",
+      id: "location_project",
+      size: 180,
+      cell: ({ row }) => (
+        <div className='max-w-[180px]'>
+          <p className='truncate'>{row.original.employee?.location?.name || "N/A"}</p>
+          <p className='text-xs text-gray-500 truncate'>
+            {row.original.project?.title || row.original.project?.project_name || "No project"}
+          </p>
+        </div>
+      ),
     },
     {
       header: "Submit Date",
-      accessorKey: "submit_date",
-      cell: ({ row }) => <p>{new Date(row.original.submit_date).toLocaleDateString()}</p>,
+      id: "submit_date",
+      size: 110,
+      cell: ({ row }) => <p className='whitespace-nowrap'>{formatDate(row.original.submit_date)}</p>,
     },
     {
       header: "Exit Date",
-      accessorKey: "exit_date",
-      cell: ({ row }) => <p>{new Date(row.original.exit_date).toLocaleDateString()}</p>,
+      id: "exit_date",
+      size: 110,
+      cell: ({ row }) => <p className='whitespace-nowrap'>{formatDate(row.original.exit_date)}</p>,
     },
     {
       header: "Status",
       accessorKey: "status",
-      size: 100,
+      size: 110,
       cell: ({ getValue }) => {
+        // Older records store the status in lower case ("pending")
+        const raw = ((getValue() as string) || "Pending").replace(/_/g, " ");
+        const value = raw.replace(/\b\w/g, (c) => c.toUpperCase());
         return (
           <Badge
             variant='default'
-            className={cn(
-              "p-1 rounded-lg",
-              getValue() === "Completed"
-                ? "bg-green-200 text-green-500"
-                : "bg-red-200 text-red-500"
-            )}
+            className={cn("p-1 rounded-lg whitespace-nowrap", STATUS_STYLES[value] || "bg-gray-50 text-gray-500")}
           >
-            {getValue() as string}
+            {value}
           </Badge>
         );
       },
@@ -153,18 +142,14 @@ const SeparationManagement = () => {
     {
       header: "Actions",
       id: "actions",
-      size: 50,
-      cell: ({ row }) => <ActionList id={row.original.id} onDelete={handleDelete} />,
+      size: 70,
+      cell: ({ row }) => <ActionList id={row.original.id} onDelete={() => setItemToDelete(row.original)} />,
     },
   ];
 
   return (
     <div className='space-y-6'>
-      <div className='flex-items'>
-        <Button variant='custom' className='bg-brand-light text-primary'>
-          <p>Bulk Actions</p>
-          <DownIcon />
-        </Button>
+      <div className='flex justify-end items-center'>
         <Link href={HrRoutes.SEPARATION_MANAGEMENT_CREATE}>
           <Button>
             <AddSquareIcon />
@@ -175,31 +160,63 @@ const SeparationManagement = () => {
 
       <Card className='space-y-4'>
         <div className='flex items-center justify-start gap-2'>
-          <span className='flex items-center w-1/3 px-2 py-2 border rounded-lg'>
+          <span className='flex items-center w-full sm:w-1/3 px-2 py-2 border rounded-lg'>
             <SearchIcon />
             <input
               placeholder='Search by name'
               type='text'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className='ml-2 h-6 border-none bg-none focus:outline-none outline-none'
+              className='ml-2 h-6 border-none bg-none focus:outline-none outline-none w-[100%]'
+              aria-label='Search separations'
             />
           </span>
-          <Button className='shadow-sm' variant='ghost'>
-            <FilterIcon />
-          </Button>
+          <Select
+            value={selectedStatus || "all"}
+            onValueChange={(v) => setSelectedStatus(v === "all" ? "" : v)}
+          >
+            <SelectTrigger className='w-[180px]' aria-label='Filter by status'>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='all'>All statuses</SelectItem>
+              {Object.keys(STATUS_STYLES).map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <DataTable
-          data={separationData?.data?.results || []}
-          columns={columns}
-          isLoading={isLoading}
-          pagination={{
-            total: separationData?.data?.pagination?.count || 0,
-            pageSize: 20,
-            onChange: (page: number) => {},
-          }}
-        />
+        <div className='w-full overflow-x-auto'>
+          <DataTable
+            data={separationData?.data?.results || []}
+            columns={columns}
+            isLoading={isLoading}
+            pagination={{
+              total: separationData?.data?.pagination?.count || separationData?.data?.results?.length || 0,
+              pageSize: PAGE_SIZE,
+              page,
+              onChange: (p: number) => setPage(p),
+            }}
+          />
+        </div>
       </Card>
+
+      <ConfirmationDialog
+        open={!!itemToDelete}
+        title='Delete this separation record?'
+        description={
+          itemToDelete
+            ? `The separation record for ${[itemToDelete.employee?.legal_firstname, itemToDelete.employee?.legal_lastname]
+                .filter(Boolean)
+                .join(" ") || "this employee"} will be permanently deleted.`
+            : undefined
+        }
+        loading={isDeleting}
+        onCancel={() => setItemToDelete(null)}
+        onOk={confirmDelete}
+      />
     </div>
   );
 };
@@ -208,15 +225,11 @@ export default SeparationManagement;
 
 interface ActionListProps {
   id: string;
-  onDelete: (id: string) => void;
+  onDelete: () => void;
 }
 
 const ActionList: React.FC<ActionListProps> = ({ id, onDelete }) => {
-  const handleDeleteClick = () => {
-    if (window.confirm("Are you sure you want to delete this separation record?")) {
-      onDelete(id);
-    }
-  };
+  const handleDeleteClick = () => onDelete();
 
   return (
     <div className='flex items-center gap-2'>

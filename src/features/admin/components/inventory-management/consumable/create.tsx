@@ -33,6 +33,8 @@ import {
 } from "@/utils/categoryHelpers";
 import { useState } from "react";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateConsumablePage() {
   const query = useQuery();
   const consumableId = query?.get("id") || null;
@@ -302,7 +304,7 @@ export default function CreateConsumablePage() {
 
                   {/* Step 3: Final Category */}
                   <FormSelect
-                    name='category'
+                    name='category' info={adminFormHelp.consumableCategory}
                     label='Category'
                     required
                     placeholder={
@@ -336,7 +338,7 @@ export default function CreateConsumablePage() {
                 {/* Consumable Type Dropdown - Only show if there are subcategories */}
                 {consumableTypeOptions.length > 0 && (
                   <FormSelect
-                    name='category'
+                    name='category' info={adminFormHelp.consumableType}
                     label='Consumable Type'
                     placeholder="Select Consumable Type"
                     options={consumableTypeOptions}

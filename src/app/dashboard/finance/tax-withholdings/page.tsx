@@ -71,11 +71,12 @@ export default function TaxWithholdingsPage() {
   // Tax Withholdings columns
   const columns = [
     {
-      id: "withholding_number",
-      accessorKey: "withholding_number",
-      header: "Withholding #",
+      // tax is remitted per project
+      id: "project_code",
+      accessorKey: "project_code",
+      header: "Project",
       cell: ({ row }: any) => (
-        <span className="font-mono text-sm font-medium">{row.getValue("withholding_number") || "-"}</span>
+        <span className="font-mono text-sm font-medium">{row.getValue("project_code") || "-"}</span>
       ),
     },
     {

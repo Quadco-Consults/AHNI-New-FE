@@ -19,7 +19,8 @@ import { useGetAllCategories } from "@/features/modules/controllers/config/categ
 import { CategoryResultsData } from "@/features/admin/types/config/category";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 // Schema for individual lot
 const LotSchema = z.object({
@@ -224,9 +225,9 @@ const Lots = () => {
                     </div>
 
                     <div className="space-y-3">
-                      <Label className="text-sm font-medium">
-                        Categories for this Lot *
-                      </Label>
+                      <FieldLabel className="text-sm font-medium" required info={procurementFormHelp.lotCategories}>
+                        Categories for this Lot
+                      </FieldLabel>
                       {selectedCategories.length > 0 && (
                         <div className="flex flex-wrap gap-2 mb-2">
                           {selectedCategories.map((cat: CategoryResultsData) => (

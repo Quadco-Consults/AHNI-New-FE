@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 
 import Card from "@/components/Card";
 import DataTable from "@/components/Table/DataTable";
@@ -259,7 +260,7 @@ export default function GoodReceiveNoteDetails() {
       console.error('Download failed:', error);
       // Show error toast if PDF format fails (not implemented on backend)
       if (format === 'pdf') {
-        alert('PDF download is not yet implemented. Downloaded as text file instead.');
+        toast.error("PDF download is not yet implemented. Downloaded as a text file instead.");
       }
     } finally {
       setDownloading(false);
@@ -267,7 +268,7 @@ export default function GoodReceiveNoteDetails() {
   };
 
   return (
-    <div className='bg-white p-6 max-w-6xl mx-auto'>
+    <div className='bg-white p-6'>
       {/* Back Button */}
       <div className='mb-4'>
         <Button

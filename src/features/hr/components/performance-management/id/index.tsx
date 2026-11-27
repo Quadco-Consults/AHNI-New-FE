@@ -413,7 +413,7 @@ const PerformanceDetails = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="w-full">
       {/* Header Section */}
       <div className='flex justify-between items-start w-full mb-6'>
         <div className='flex gap-3 items-center'>

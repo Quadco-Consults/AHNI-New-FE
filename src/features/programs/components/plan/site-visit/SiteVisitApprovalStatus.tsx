@@ -288,7 +288,8 @@ const SiteVisitApprovalStatus = ({
           {siteVisit.status === SiteVisitStatus.APPROVED && (
             <p>Travel request has been fully approved and is ready for execution.</p>
           )}
-          {siteVisit.status === SiteVisitStatus.REJECTED && (
+          {/* BE sets CANCELLED on rejection (site_visit_approval.py) */}
+          {(siteVisit.status === SiteVisitStatus.REJECTED || siteVisit.status === SiteVisitStatus.CANCELLED) && (
             <p>Travel request has been rejected. Please review the comments and resubmit if needed.</p>
           )}
           {siteVisit.status === SiteVisitStatus.EA_GENERATED && (

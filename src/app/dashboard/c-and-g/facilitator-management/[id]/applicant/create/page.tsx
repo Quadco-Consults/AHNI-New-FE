@@ -3,6 +3,7 @@
 export const dynamic = "force-dynamic";
 import { Loading } from "@/components/Loading";
 import dynamicImport from "next/dynamic";
+import BackNavigation from "@/components/BackNavigation";
 
 const CreateFacilitatorApplicant = dynamicImport(
   () =>
@@ -16,5 +17,10 @@ const CreateFacilitatorApplicant = dynamicImport(
 );
 
 export default function CreateFacilitatorApplicantPage() {
-  return <CreateFacilitatorApplicant />;
+  return (
+    <div className="space-y-4">
+      <BackNavigation />
+      <CreateFacilitatorApplicant />
+    </div>
+  );
 }

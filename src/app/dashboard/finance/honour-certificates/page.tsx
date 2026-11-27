@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -494,7 +496,7 @@ export default function HonourCertificatesPage() {
             </Badge>
           </div>
           <p className="text-gray-600">
-            Facilitator and consultant payment certificates (QuickBooks: Vendor Bills/Expenses with Tax)
+            Facilitator and consultant payment certificates
           </p>
         </div>
         <div className="flex items-center space-x-2">
@@ -1186,7 +1188,10 @@ export default function HonourCertificatesPage() {
                       name="tax_rate"
                       render={({ field }) => (
                         <FormItem className="flex-1">
-                          <FormLabel>Tax Rate (%)</FormLabel>
+                          <div className="flex items-center gap-1">
+                            <FormLabel info={false}>Tax Rate (%)</FormLabel>
+                            <InfoTip label="Tax Rate" content={financeFormHelp.honourTaxRate} />
+                          </div>
                           <FormControl>
                             <Input
                               type="number"

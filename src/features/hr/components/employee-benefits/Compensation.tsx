@@ -31,8 +31,10 @@ const Compensation: React.FC = () => {
   const [isModalOpen, setModalOpen] = React.useState(false);
   const [isBulkUploadModalOpen, setBulkUploadModalOpen] = React.useState(false);
 
+  const PAGE_SIZE = 20;
+  const [page, setPage] = React.useState(1);
   const { data: compensationsData, isLoading: isLoadingCompensations, refetch } =
-    useGetCompensations();
+    useGetCompensations(true, { page, size: PAGE_SIZE });
 
   const columns: ColumnDef<any>[] = [
     {
@@ -207,9 +209,10 @@ const Compensation: React.FC = () => {
           data={compensationsData?.data?.results || []} // ✅ Ensure data is always an array
           isLoading={isLoadingCompensations}
           pagination={{
-            total: 10,
-            pageSize: 10,
-            onChange: (page: number) => {},
+            total: (compensationsData as any)?.data?.pagination?.count ?? (compensationsData as any)?.data?.results?.length ?? 0,
+            pageSize: PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
           }}
         />
         <PayGroupModal

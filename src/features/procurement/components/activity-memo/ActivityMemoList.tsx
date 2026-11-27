@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
@@ -143,7 +144,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
     if (!memoId) return;
 
     // Confirm deletion
-    if (!window.confirm("Are you sure you want to delete this activity memo? This action cannot be undone.")) {
+    if (!(await confirmDialog({ title: "Delete this activity memo?", description: "This action cannot be undone.", confirmText: "Delete", destructive: true }))) {
       return;
     }
 

@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { IVendorEvaluation, IItemSelection } from "@/features/procurement/types/cba";
+import { InfoTip } from "@/components/ui/info-tip";
+import { procurementFormHelp } from "@/content/fieldHelp/procurement";
 
 interface VendorData {
   id: string;
@@ -128,9 +130,12 @@ const VendorScoringCard = ({ vendor, evaluation, onUpdate, disabled = false }: V
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Technical Score (0-100)
-            </label>
+            <div className="mb-1 flex items-center gap-1">
+              <label className="text-sm font-medium text-gray-700">
+                Technical Score (0-100)
+              </label>
+              <InfoTip label="Technical Score" content={procurementFormHelp.memberTechnicalScore} />
+            </div>
             <Input
               type="number"
               value={evaluation?.technical_score || 0}
@@ -179,9 +184,12 @@ const VendorScoringCard = ({ vendor, evaluation, onUpdate, disabled = false }: V
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Price Score (0-100)
-            </label>
+            <div className="mb-1 flex items-center gap-1">
+              <label className="text-sm font-medium text-gray-700">
+                Price Score (0-100)
+              </label>
+              <InfoTip label="Price Score" content={procurementFormHelp.memberPriceScore} />
+            </div>
             <Input
               type="number"
               value={evaluation?.price_score || 0}

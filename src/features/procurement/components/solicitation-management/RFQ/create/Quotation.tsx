@@ -60,6 +60,8 @@ import { motion } from "framer-motion";
 import { Upload as UploadFile, Search } from 'lucide-react';
 import { CategoryResultsData } from "@/features/admin/types/configs-types/category";
 import Image from "next/image";
+import { FieldLabel } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 const Quotation = () => {
   const [categorySearchParams, setCategorySearchParams] = useState("");
@@ -379,6 +381,7 @@ const Quotation = () => {
                 <FormSelect
                   name="tender_type"
                   label="Tender Type"
+                  info={procurementFormHelp.rfqTenderType}
                 >
                   <SelectContent>
                     {[
@@ -420,9 +423,9 @@ const Quotation = () => {
                     name="selected_vendors"
                     render={({ field }) => (
                       <FormItem>
-                        <label className="text-sm font-medium">
-                          Select Vendors <span className="text-red-500">*</span>
-                        </label>
+                        <FieldLabel className="text-sm font-medium" required info={procurementFormHelp.selectedVendors}>
+                          Select Vendors
+                        </FieldLabel>
                         <FormControl>
                           <select
                             multiple

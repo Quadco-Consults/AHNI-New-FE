@@ -192,7 +192,7 @@ const Order = () => {
   }, [data]);
 
   return (
-    <section className='min-h-screen bg-gray-50 p-4 max-w-7xl mx-auto print:p-0 print:max-w-full print:min-h-0 print:bg-white'>
+    <section className='min-h-screen bg-gray-50 p-4 print:p-0 print:max-w-full print:min-h-0 print:bg-white'>
       {/* Back Button and Action Buttons - Hidden on Print */}
       <div className='mb-4 flex items-center justify-between print:hidden action-buttons'>
         <Link href='/dashboard/procurement/service-orders'>
@@ -338,15 +338,15 @@ const Order = () => {
               <div className='space-y-3'>
                 <div className='grid grid-cols-2 gap-3'>
                   <div>
-                    <p className='text-xs text-gray-600 uppercase font-semibold'>Purchase Date</p>
+                    <p className='text-xs text-gray-600 uppercase font-semibold'>Order Date</p>
                     <p className='text-sm font-bold text-gray-900'>
-                      {data?.data?.purchase_date ? formatDate(data.data.purchase_date, "dd MMM, yyyy") : 'N/A'}
+                      {data?.data?.order_date ? formatDate(data.data.order_date, "dd MMM, yyyy") : 'N/A'}
                     </p>
                   </div>
                   <div>
                     <p className='text-xs text-gray-600 uppercase font-semibold'>Status</p>
                     <span className='inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300'>
-                      {data?.data?.status_level || 'N/A'}
+                      {data?.data?.status || 'N/A'}
                     </span>
                   </div>
                 </div>

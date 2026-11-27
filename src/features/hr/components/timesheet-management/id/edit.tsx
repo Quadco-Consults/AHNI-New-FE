@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -149,9 +150,9 @@ const TimesheetEdit = () => {
     router.push(`/dashboard/hr/timesheet-management/${timesheetId}`);
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
     if (hasChanges) {
-      const confirmLeave = window.confirm("You have unsaved changes. Are you sure you want to leave?");
+      const confirmLeave = await confirmDialog({ title: "Leave without saving?", description: "You have unsaved changes.", confirmText: "Leave", destructive: true });
       if (!confirmLeave) return;
     }
     router.push(`/dashboard/hr/timesheet-management/${timesheetId}`);

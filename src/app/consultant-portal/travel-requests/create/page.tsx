@@ -19,6 +19,8 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
+import { InfoTip } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import {
   Select,
   SelectContent,
@@ -89,7 +91,7 @@ export default function CreateConsultantTravelRequestPage() {
       const payload = {
         ...values,
         facility: "no-facility", // Consultants typically don't visit AHNI facilities
-        location: "", // Will be set by backend based on state
+        location: values.state, // the backend maps a state name to its "<State> State (External)" location
         team_members: [], // Consultant is automatically added as requester
         travel_fees: {
           lodging_per_night: 0,
@@ -103,7 +105,7 @@ export default function CreateConsultantTravelRequestPage() {
           total_cost: 0,
           location: values.state,
         },
-        project: "none",
+        project: null,
         reviewer: "",
         authorizer: "",
         approver: "",
@@ -123,7 +125,7 @@ export default function CreateConsultantTravelRequestPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
           <Button
@@ -182,7 +184,10 @@ export default function CreateConsultantTravelRequestPage() {
                   name="visit_type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="required">Visit Type</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false} className="required">Visit Type</FormLabel>
+                        <InfoTip label="Visit Type" content={portalsFormHelp.travelVisitType} />
+                      </div>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -223,7 +228,10 @@ export default function CreateConsultantTravelRequestPage() {
                   name="purpose"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="required">Purpose</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false} className="required">Purpose</FormLabel>
+                        <InfoTip label="Purpose" content={portalsFormHelp.travelPurpose} />
+                      </div>
                       <FormControl>
                         <Textarea
                           placeholder="Describe the purpose and objectives of this travel..."
@@ -296,7 +304,10 @@ export default function CreateConsultantTravelRequestPage() {
                   name="specific_address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="required">Specific Address/Venue</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false} className="required">Specific Address/Venue</FormLabel>
+                        <InfoTip label="Specific Address/Venue" content={portalsFormHelp.travelAddress} />
+                      </div>
                       <FormControl>
                         <Textarea
                           placeholder="e.g., Excellence Hotel Conference Center, Bank Road, Kano"
@@ -366,7 +377,10 @@ export default function CreateConsultantTravelRequestPage() {
                   name="estimated_budget"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Estimated Budget (₦)</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false}>Estimated Budget (₦)</FormLabel>
+                        <InfoTip label="Estimated Budget" content={portalsFormHelp.travelBudget} />
+                      </div>
                       <FormControl>
                         <Input
                           type="number"

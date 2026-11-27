@@ -44,6 +44,8 @@ import CbaAPI from "@/features/procurement/controllers/cbaController";
 import { useGetSolicitationSubmission } from "@/features/procurement/controllers/vendorBidSubmissionsController";
 import { useGetSingleSolicitation } from "@/features/procurement/controllers/solicitationController";
 import { useGetAllLocationsManager } from "@/features/modules/controllers/config/locationController";
+import { FieldLabel, InfoTip } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 const PurchaseOrderNew = () => {
   const router = useRouter();
@@ -859,10 +861,9 @@ const PurchaseOrderNew = () => {
               name="purchase_request"
               render={({ field }) => (
                 <FormItem>
-                  <Label className="font-semibold">
+                  <FieldLabel className="font-semibold" required={!cbaId} info={procurementFormHelp.poPurchaseRequest}>
                     Purchase Request
-                    {!cbaId && <span className="text-red-500">*</span>}
-                  </Label>
+                  </FieldLabel>
                   <FormControl>
                     <Popover open={opensPurchase} onOpenChange={setOpensPurchase} modal={!cbaId}>
                   <PopoverTrigger asChild>
@@ -1103,9 +1104,9 @@ const PurchaseOrderNew = () => {
                   DESCRIPTION OF GOODS, WORKS OR SERVICES
                 </th>
                 <th className="px-2 py-5">Qty</th>
-                <th className="px-2 py-5">UOM</th>
-                <th className="px-2 py-5">FCO/BL</th>
-                <th className="px-2 py-5"> Unit price</th>
+                <th className="px-2 py-5"><span className="inline-flex items-center gap-1">UOM<InfoTip label="UOM" content={procurementFormHelp.itemUom} /></span></th>
+                <th className="px-2 py-5"><span className="inline-flex items-center gap-1">FCO/BL<InfoTip label="FCO/BL" content={procurementFormHelp.itemFco} /></span></th>
+                <th className="px-2 py-5"><span className="inline-flex items-center gap-1"> Unit price<InfoTip label="Unit price" content={procurementFormHelp.itemUnitCost} /></span></th>
                 <th className="px-2 py-5">Total</th>
               </tr>
             </thead>
@@ -1225,7 +1226,7 @@ const PurchaseOrderNew = () => {
 
                                   return fcoData.map((item: any) => ({
                                     id: item.id,
-                                    name: item.code || item.name || item.id
+                                    name: item.display || item.code || item.name || item.id
                                   }));
                                 })()}
                                 onValueChange={field.onChange}

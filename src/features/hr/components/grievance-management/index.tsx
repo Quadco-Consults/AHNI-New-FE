@@ -32,8 +32,10 @@ const GrievanceManagement: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>("");
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 20;
   const { data: grievants, isLoading: isLoadingCompliants } =
-    useGetGrievances({ page: 1, size: 20, search: searchQuery });
+    useGetGrievances({ page, size: PAGE_SIZE, search: searchQuery });
   const { deleteGrievance, isLoading: deleting } = useDeleteGrievance(
     selectedId
   );
@@ -151,15 +153,24 @@ const GrievanceManagement: React.FC = () => {
         </FormButton>
       </div>
       <div className='w-full'>
-        <TableFilters onSearchChange={(e) => setSearchQuery(e.target.value)}>
+        <TableFilters
+          onSearchChange={(e) => {
+            setSearchQuery(e.target.value);
+            setPage(1);
+          }}
+        >
           <DataTable
             columns={columns}
-            data={grievants?.data?.results ?? []}
+            data={(grievants as any)?.data?.results ?? []}
             isLoading={isLoadingCompliants}
             pagination={{
-              total: 10,
-              pageSize: 10,
-              onChange: (page: number) => {},
+              total:
+                (grievants as any)?.data?.pagination?.count ??
+                (grievants as any)?.data?.results?.length ??
+                0,
+              pageSize: PAGE_SIZE,
+              page,
+              onChange: (p: number) => setPage(p),
             }}
           />
         </TableFilters>

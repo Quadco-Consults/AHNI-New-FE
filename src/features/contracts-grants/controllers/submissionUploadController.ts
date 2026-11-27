@@ -1,5 +1,6 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import { ISubGrantUploadData } from "../types/contract-management/sub-grant/sub-grant-upload";
@@ -111,27 +112,33 @@ export const useCreateSubGrantUpload = () => {
 };
 
 // Delete Sub Grant Upload
-export const useDeleteSubGrantUpload = (id: string) => {
-  const { callApi, isLoading, isSuccess, error, data } = useApiManager<
-    ISubGrantUploadData,
-    Error,
-    Record<string, never>
-  >({
-    endpoint: `${BASE_URL}${id}`,
-    queryKey: ["subGrantUploads"],
-    isAuth: true,
-    method: "DELETE",
-  });
+export const useDeleteSubGrantUpload = (id?: string) => {
+  // The row id is usually only known when the delete button is clicked, so it can be passed
+  // either here or to the delete function (screens did deleteX(rowId)(), which always crashed).
+  const queryClient = useQueryClient();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
-  const deleteSubGrantUpload = async () => {
+  const deleteSubGrantUpload = async (rowId?: string) => {
+    const target = rowId ?? id;
+    if (!target) throw new Error("Nothing selected to delete.");
+    setIsLoading(true);
+    setError(null);
     try {
-      await callApi({} as Record<string, never>);
-    } catch (error) {
-      console.error("Sub grant upload delete error:", error);
+      const response = await AxiosWithToken.delete(`/contract-grants/sub-grants/submissions/documents/${target}/`);
+      setIsSuccess(true);
+      await queryClient.invalidateQueries({ queryKey: ["subGrantUploads"] });
+      return response.data as ISubGrantUploadData;
+    } catch (e) {
+      setError(e);
+      throw e;
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  return { deleteSubGrantUpload, data, isLoading, isSuccess, error };
+  return { deleteSubGrantUpload, isLoading, isSuccess, error };
 };
 
 // Legacy exports for backward compatibility with RTK Query naming

@@ -91,6 +91,42 @@ export const useDeleteTestQuestion = () => {
   });
 };
 
+export const useBulkUploadTestQuestions = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await AxiosWithToken.post(
+        `${BASE_URL}/test-questions/bulk-upload/`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["test-questions"] });
+      const totalUploaded = data?.data?.total_uploaded || 0;
+      const failed = data?.data?.failed || 0;
+
+      if (failed > 0) {
+        toast.success(`${totalUploaded} questions uploaded, ${failed} failed`);
+      } else {
+        toast.success(`${totalUploaded} questions uploaded successfully`);
+      }
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to upload questions");
+    },
+  });
+};
+
 // ==================== Aptitude Tests ====================
 
 export const useGetAptitudeTests = (advertisementId?: string, enabled = true) => {
@@ -172,6 +208,7 @@ export const useAddQuestionToTest = (testId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["aptitude-test", testId] });
+      queryClient.invalidateQueries({ queryKey: ["aptitude-tests"] }); // list's question count / total marks
       toast.success("Question added to test successfully");
     },
     onError: (error: any) => {
@@ -193,6 +230,7 @@ export const useRemoveQuestionFromTest = (testId: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["aptitude-test", testId] });
+      queryClient.invalidateQueries({ queryKey: ["aptitude-tests"] });
       toast.success("Question removed from test successfully");
     },
     onError: (error: any) => {
@@ -205,9 +243,14 @@ export const usePublishTest = (testId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
+    // Pass the test id when publishing from a list row: the hook's default id comes
+    // from "selected test" state, which is empty unless a test was opened first
+    // (that posted to /aptitude-tests//publish/ -> "Not found").
+    mutationFn: async (id?: string) => {
+      const target = id || testId;
+      if (!target) throw new Error("No test selected");
       const response = await AxiosWithToken.post(
-        `${BASE_URL}/aptitude-tests/${testId}/publish/`
+        `${BASE_URL}/aptitude-tests/${target}/publish/`
       );
       return response.data;
     },
@@ -312,7 +355,7 @@ export const useGetTestResults = (testId?: string, enabled = true) => {
     queryKey: ["test-results", testId],
     queryFn: async () => {
       const url = testId
-        ? `${BASE_URL}/test-results/?test=${testId}`
+        ? `${BASE_URL}/test-results/?assignment__test=${testId}&size=500`  // `test` is not a backend filter (returned every test's results)
         : `${BASE_URL}/test-results/`;
       const response = await AxiosWithToken.get(url);
       return response.data;
@@ -352,5 +395,196 @@ export const useManualGradeTest = (resultId: string) => {
     onError: (error: any) => {
       toast.error(error?.response?.data?.message || "Failed to grade test");
     },
+  });
+};
+
+export const useExportTestResults = () => {
+  return useMutation({
+    mutationFn: async (filters?: { test_id?: string; status?: string }) => {
+      const params = new URLSearchParams();
+      if (filters?.test_id) params.append("test_id", filters.test_id);
+      if (filters?.status) params.append("status", filters.status);
+
+      const url = `${BASE_URL}/test-results/export/${params.toString() ? `?${params.toString()}` : ""}`;
+
+      const response = await AxiosWithToken.get(url, {
+        responseType: "blob",
+      });
+
+      // Create download link
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `test_results_${new Date().toISOString().split("T")[0]}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success("Test results exported successfully");
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to export test results");
+    },
+  });
+};
+
+// ==================== Test Builder (questions written inside the test) ====================
+
+/** API bodies are wrapped one or two levels deep ({data: {data: {...}}}); return the innermost object. */
+export const unwrapApi = (body: any): any => {
+  let cur = body;
+  for (let i = 0; i < 3 && cur && typeof cur === "object" && cur.data && typeof cur.data === "object" && !Array.isArray(cur.data); i++) {
+    cur = cur.data;
+  }
+  return cur;
+};
+
+const apiError = (error: any, fallback: string) => {
+  const data = error?.response?.data;
+  const inner = data?.data && typeof data.data === "object" ? data.data : data;
+  if (inner?.message && typeof inner.message === "string") return inner.message;
+  // DRF field errors: {options: ["..."]} / {correct_answer: "..."}
+  const fields = inner?.errors || inner;
+  if (fields && typeof fields === "object") {
+    const first = Object.values(fields).find((v) => typeof v === "string" || Array.isArray(v));
+    if (first) return Array.isArray(first) ? String(first[0]) : String(first);
+  }
+  return fallback;
+};
+
+const useInvalidateTest = (testId: string) => {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ["aptitude-test", testId] });
+    queryClient.invalidateQueries({ queryKey: ["aptitude-tests"] });
+    queryClient.invalidateQueries({ queryKey: ["test-questions"] });
+  };
+};
+
+export interface BuilderQuestionInput {
+  question_text: string;
+  question_type: string;
+  options?: { key: string; text: string }[] | null;
+  correct_answer?: string | null;
+  marks: number;
+  section?: string;
+  category?: string;
+}
+
+export const useCreateQuestionInTest = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async (data: BuilderQuestionInput) =>
+      (await AxiosWithToken.post(`${BASE_URL}/aptitude-tests/${testId}/questions/`, data)).data,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Question added");
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't add the question")),
+  });
+};
+
+export const useUpdateQuestionInTest = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async ({ itemId, data }: { itemId: string; data: Partial<BuilderQuestionInput> }) =>
+      (await AxiosWithToken.patch(`${BASE_URL}/aptitude-tests/${testId}/questions/${itemId}/`, data)).data,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Question saved");
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't save the question")),
+  });
+};
+
+export const useRemoveQuestionFromBuilder = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async (questionId: string) =>
+      (await AxiosWithToken.post(`${BASE_URL}/aptitude-tests/${testId}/remove-question/`, { question_id: questionId })).data,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Question removed from the test");
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't remove the question")),
+  });
+};
+
+export const useReorderTestQuestions = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async (items: { id: string; section?: string }[]) =>
+      (await AxiosWithToken.post(`${BASE_URL}/aptitude-tests/${testId}/reorder/`, { items })).data,
+    onSuccess: () => invalidate(),
+    onError: (error: any) => toast.error(apiError(error, "Couldn't save the new order")),
+  });
+};
+
+export const useAddLibraryQuestions = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async (data: { question_ids: string[]; section?: string }) =>
+      (await AxiosWithToken.post(`${BASE_URL}/aptitude-tests/${testId}/add-questions/`, data)).data,
+    onSuccess: (data: any) => {
+      invalidate();
+      toast.success(unwrapApi(data)?.message || data?.message || "Questions added");
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't add the questions")),
+  });
+};
+
+export const useImportQuestionsToTest = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async ({ file, preview }: { file: File; preview: boolean }) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      if (preview) formData.append("preview", "true");
+      const response = await AxiosWithToken.post(
+        `${BASE_URL}/aptitude-tests/${testId}/import-questions/`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      return response.data;
+    },
+    onSuccess: (_data, vars) => {
+      if (!vars.preview) {
+        invalidate();
+        toast.success("Questions imported into the test");
+      }
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't read the file")),
+  });
+};
+
+export const useDuplicateTest = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ testId, advertisement, title }: { testId: string; advertisement?: string; title?: string }) =>
+      (await AxiosWithToken.post(`${BASE_URL}/aptitude-tests/${testId}/duplicate/`, { advertisement, title })).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["aptitude-tests"] });
+      toast.success("Test copied as a new draft");
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't copy the test")),
+  });
+};
+
+export const useUnpublishTest = (testId: string) => {
+  const invalidate = useInvalidateTest(testId);
+  return useMutation({
+    mutationFn: async () => (await AxiosWithToken.post(`${BASE_URL}/aptitude-tests/${testId}/unpublish/`)).data,
+    onSuccess: () => {
+      invalidate();
+      toast.success("Test moved back to draft");
+    },
+    onError: (error: any) => toast.error(apiError(error, "Couldn't unpublish the test")),
   });
 };

@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Card, CardContent } from "@/components/ui/card";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 // import FormErrorMessage from "@/components/FormErrorMessage";
 
 type PageProps = {
@@ -27,6 +29,8 @@ type PageProps = {
   description?: string;
   onValueChange?: () => void;
   isCardLayout?: boolean;
+  /** Optional ⓘ help shown next to the label. */
+  info?: InfoContent | false;
 };
 
 const FormRadio: FC<PageProps> = ({
@@ -38,7 +42,9 @@ const FormRadio: FC<PageProps> = ({
   onValueChange,
   isCardLayout = false,
   size,
+  info,
 }) => {
+  const help = useResolvedHelp(name, info);
   const {
     control,
     // formState: { errors },
@@ -48,7 +54,12 @@ const FormRadio: FC<PageProps> = ({
 
   return (
     <div className='space-y-4'>
-      {label && <FormLabel>{label}</FormLabel>}
+      {label && (
+        <div className='flex items-center gap-1'>
+          <FormLabel info={false}>{label}</FormLabel>
+          {help && <InfoTip content={help} label={label} />}
+        </div>
+      )}
       <FormField
         control={control}
         name={name}
@@ -72,7 +83,7 @@ const FormRadio: FC<PageProps> = ({
                             <FormControl>
                               <RadioGroupItem value={option.value as string} />
                             </FormControl>
-                            <FormLabel className='font-normal leading-6'>
+                            <FormLabel info={false} className='font-normal leading-6'>
                               {option.label}
                             </FormLabel>
                           </FormItem>
@@ -89,7 +100,7 @@ const FormRadio: FC<PageProps> = ({
                           <FormControl>
                             <RadioGroupItem value={option.value as string} />
                           </FormControl>
-                          <FormLabel className='font-normal'>
+                          <FormLabel info={false} className='font-normal'>
                             {option.label}
                           </FormLabel>
                         </FormItem>

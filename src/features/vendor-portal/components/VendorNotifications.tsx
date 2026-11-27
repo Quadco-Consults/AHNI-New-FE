@@ -17,7 +17,6 @@ import {
   Eye,
   Search,
   Filter,
-  MarkAsRead,
   AlertCircle,
   CheckCircle,
   ArrowRight,

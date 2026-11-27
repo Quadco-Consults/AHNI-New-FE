@@ -24,6 +24,7 @@ import {
 } from "@/features/hr/types/grieviance-management";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 // import ItemsAPI from "@/features/modules/controllers/config/itemsController";
 
@@ -124,6 +125,7 @@ const GrievanceManagementForm = () => {
                 <FormSelect
                   label='Type'
                   name='type'
+                  info={hrFormHelp.grievanceType}
                   placeholder='Select type'
                   required
                   options={options}
@@ -131,7 +133,7 @@ const GrievanceManagementForm = () => {
               </div>
 
               <div className='col-span-2'>
-                <FormInput label='Title' name='title' placeholder='Enter title' required />
+                <FormInput label='Title' name='title' placeholder='Enter title' required info={hrFormHelp.grievanceTitle} />
               </div>
 
               <div className='col-span-2'>
@@ -139,7 +141,7 @@ const GrievanceManagementForm = () => {
               </div>
 
               <div className='col-span-1'>
-                <FormInput label='Date' name='date' type='date' required />
+                <FormInput label='Date' name='date' type='date' required info={hrFormHelp.grievanceDate} />
               </div>
             </div>
 

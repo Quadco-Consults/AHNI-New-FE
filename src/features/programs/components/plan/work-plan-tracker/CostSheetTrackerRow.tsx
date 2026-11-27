@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -177,7 +179,7 @@ export default function CostSheetTrackerRow({ tracker, isEditable = true }: Cost
         </div>
 
         <div className="col-span-3 space-y-2">
-          <label className="text-xs font-medium text-gray-700">Variance</label>
+          <FieldLabel className="text-xs font-medium text-gray-700" info={programsFormHelp.trackerVariance}>Variance</FieldLabel>
           <div className={`text-lg font-semibold ${budgetVarianceColor}`}>
             {formatCurrency(tracker.budget_variance)}
             <span className="text-xs ml-2">
@@ -187,7 +189,7 @@ export default function CostSheetTrackerRow({ tracker, isEditable = true }: Cost
         </div>
 
         <div className="col-span-3 space-y-2">
-          <label className="text-xs font-medium text-gray-700">Achievement (%)</label>
+          <FieldLabel className="text-xs font-medium text-gray-700" info={programsFormHelp.trackerAchievement}>Achievement (%)</FieldLabel>
           {isEditing ? (
             <Input
               type="number"

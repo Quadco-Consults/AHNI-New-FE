@@ -18,6 +18,7 @@ import { Search, Plus, Eye, FileText, Filter } from "lucide-react";
 import { useGetAllAssessments } from "@/features/contracts-grants/controllers/assessmentController";
 import Pagination from "@/components/Pagination";
 import { format } from "date-fns";
+import BackNavigation from "@/components/BackNavigation";
 
 export default function AssessmentsList() {
   const [page, setPage] = useState(1);
@@ -74,6 +75,7 @@ export default function AssessmentsList() {
   if (isLoading) {
     return (
       <div className="w-full flex flex-col gap-y-6 p-4">
+        <BackNavigation />
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold">Assessments</h1>
         </div>
@@ -86,6 +88,7 @@ export default function AssessmentsList() {
 
   return (
     <div className="w-full flex flex-col gap-y-6 p-4">
+      <BackNavigation />
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold">Assessments</h1>

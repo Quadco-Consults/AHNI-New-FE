@@ -1,11 +1,12 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Calendar, Plus, Search, Trash2, Edit, AlertCircle } from "lucide-react";
+import { Calendar, Plus, Search, Trash2, AlertCircle } from "lucide-react";
 import DataTable from "@/components/Table/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
@@ -51,7 +52,7 @@ const HolidaysList = () => {
     : [];
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this holiday?")) return;
+    if (!(await confirmDialog({ title: "Delete this holiday?", confirmText: "Delete", destructive: true }))) return;
 
     try {
       await AxiosWithToken.delete(`hr/holidays/${id}/`);
@@ -95,14 +96,6 @@ const HolidaysList = () => {
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push(`/dashboard/hr/leave-management/holidays/${row.original.id}/edit`)}
-          >
-            <Edit className="w-4 h-4 mr-1" />
-            Edit
-          </Button>
           <Button
             variant="destructive"
             size="sm"

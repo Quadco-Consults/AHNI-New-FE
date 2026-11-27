@@ -42,6 +42,7 @@ import FileUpload from "@/components/FileUpload";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
 import { createFileObjectFromUrl } from "@/utils/get-file-extension";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 const Beneficiary = () => {
   const id = typeof window !== "undefined" ? localStorage.getItem("workforceID") || "" : "";
@@ -446,7 +447,7 @@ const Beneficiary = () => {
   return (
     <>
       <GoBack />
-      <Card className='space-y-6 mt-6 max-w-4xl mx-auto'>
+      <Card className='space-y-6 mt-6'>
         <div>
           <h4 className='font-semibold text-lg text-center'>
             Beneficiary Designation Form
@@ -478,6 +479,7 @@ const Beneficiary = () => {
                 name='name'
                 label='Beneficiary Names (Last, First)'
                 required
+                info={hrFormHelp.beneficiaryName}
               />
               <FormInput
                 name='percentage_of_benefit'
@@ -528,6 +530,7 @@ const Beneficiary = () => {
                 name='name'
                 label='Contingent Beneficiary Names (Last, First)'
                 required
+                info={hrFormHelp.contingentBeneficiaryName}
               />
               <FormInput
                 name='relationship'

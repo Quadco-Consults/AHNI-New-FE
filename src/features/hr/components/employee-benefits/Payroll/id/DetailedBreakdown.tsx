@@ -12,7 +12,7 @@ import { HrRoutes, RouteEnum } from "@/constants/RouterConstants";
 import SearchBar from "@/components/SearchBar";
 import { Checkbox } from "@/components/ui/checkbox";
 import IconButton from "@/components/IconButton";
-import { FileText } from 'lucide-react';import { Icon } from "@iconify/react";
+import { FileText, MoreVertical, Eye } from 'lucide-react';import { Icon } from "@iconify/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +34,9 @@ const BreakDown: React.FC<BreakDownPropsWithPayroll> = ({ employees = [], payrol
 
   const [isModalOpen, setModalOpen] = React.useState(false);
   const [selectedEmployee, setSelectedEmployee] = React.useState<any>(null);
+  const [page, setPage] = React.useState(1);
+  const PAGE_SIZE = 10;
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(employees.length / PAGE_SIZE)));
 
   // Handle view employee breakdown
   const handleViewBreakdown = (employee: any) => {
@@ -63,7 +66,7 @@ const BreakDown: React.FC<BreakDownPropsWithPayroll> = ({ employees = [], payrol
       header: "S/N",
       accessorKey: "serial_number",
       size: 50,
-      cell: ({ row }) => <p>{row.index + 1}</p>,
+      cell: ({ row }) => <p>{(currentPage - 1) * PAGE_SIZE + row.index + 1}</p>,
     },
     {
       header: "Employee Number",
@@ -156,11 +159,12 @@ const BreakDown: React.FC<BreakDownPropsWithPayroll> = ({ employees = [], payrol
       <div className='w-full mt-6'>
         <DataTable
           columns={columns}
-          data={employees}
+          data={employees.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)}
           pagination={{
             total: employees.length,
-            pageSize: 10,
-            onChange: (page: number) => {},
+            pageSize: PAGE_SIZE,
+            page: currentPage,
+            onChange: (p: number) => setPage(p),
           }}
         />
       </div>

@@ -206,6 +206,8 @@ export const AdhocRequisitionSchema = z.object({
   key_responsibilities: z.string().min(1, "Key responsibilities are required"),
   reporting_to: z.string().min(1, "Reporting manager is required"),
   location: z.string().min(1, "Location is required"),
+  cluster_ref: z.string().optional(),
+  lga: z.string().optional(),
   work_arrangement: z.enum(["ON_SITE", "REMOTE", "HYBRID"]).optional(),
 
   // Justification & Approval

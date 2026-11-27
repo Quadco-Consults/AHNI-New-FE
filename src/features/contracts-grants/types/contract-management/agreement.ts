@@ -300,7 +300,7 @@ export interface IAgreementSingleData {
     updated_by: string | null;
 
     // Contract workflow fields
-    status: 'DRAFT' | 'SUBMITTED' | 'PENDING_APPROVAL' | 'APPROVED' | 'ACTIVE' | 'EXPIRED' | 'TERMINATED';
+    status: 'DRAFT' | 'SUBMITTED' | 'PENDING_APPROVAL' | 'APPROVED' | 'ACTIVE' | 'EXPIRED' | 'TERMINATED' | 'SUSPENDED';
     status_display?: string;
     contract_number?: string | null;
     current_version?: number;

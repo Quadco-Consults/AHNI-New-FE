@@ -104,7 +104,7 @@ export const useCreateActivityTracker = () => {
     Error,
     TWorkPlanTrackerFormValues
   >({
-    endpoint: "programs/plans/activity-trackers/",
+    endpoint: "programs/plans/works/trackers/",
     queryKey: ["activity-trackers"],
     isAuth: true,
     method: "POST",

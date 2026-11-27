@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 interface LeaveFormData {
   leaveType: string;
@@ -432,6 +433,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
               <FormSelect
                 label="Duration"
                 name="duration"
+                info={hrFormHelp.leaveDuration}
                 required
                 options={[
                   { label: "Full Day", value: "full_day" },

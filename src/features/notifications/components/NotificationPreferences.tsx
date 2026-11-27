@@ -4,9 +4,11 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Card from "@/components/Card";
-import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { CheckCircle, AlertCircle, Loader2, Bell, Clock, Flag, Tag } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import { toast } from "sonner";
+import { InfoTip } from "@/components/ui/info-tip";
+import { generalFormHelp } from "@/content/fieldHelp/general";
 
 // Simple Switch component since the UI one might not be available
 const Switch = ({ checked, onCheckedChange, disabled = false, id }: {
@@ -267,7 +269,10 @@ export default function NotificationPreferences() {
           
           <div className="space-y-4">
             <div>
-              <Label className="text-sm font-medium">Digest Frequency</Label>
+              <div className="flex items-center gap-1">
+                <Label className="text-sm font-medium">Digest Frequency</Label>
+                <InfoTip label="Digest Frequency" content={generalFormHelp.digestFrequency} />
+              </div>
               <Select 
                 value={preferences.digest_frequency} 
                 onValueChange={(value: any) => 
@@ -290,7 +295,10 @@ export default function NotificationPreferences() {
             <Separator />
 
             <div className="flex items-center justify-between">
-              <Label htmlFor="quiet">Enable Quiet Hours</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="quiet">Enable Quiet Hours</Label>
+                <InfoTip label="Quiet Hours" content={generalFormHelp.quietHours} />
+              </div>
               <Switch
                 id="quiet"
                 checked={preferences.quiet_hours_enabled}

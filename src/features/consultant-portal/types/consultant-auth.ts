@@ -46,6 +46,7 @@ export interface ConsultantPortalUser {
   lga: string | null;
   lga2: string | null;
   cluster: string | null;
+  cluster_name?: string | null;
   contract_start_date: string | null;
   contract_end_date: string | null;
   monthly_pay: number | null;

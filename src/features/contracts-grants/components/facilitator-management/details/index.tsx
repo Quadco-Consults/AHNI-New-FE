@@ -9,6 +9,7 @@ import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { useGetSingleFacilitator } from "@/features/contracts-grants/controllers/facilitatorManagementController";
 import FacilitatorApplicants from "../applicants/FacilitatorApplicants";
+import BackNavigation from "@/components/BackNavigation";
 
 export default function FacilitatorDetails() {
   const { id } = useParams();
@@ -26,6 +27,7 @@ export default function FacilitatorDetails() {
   try {
     return (
     <section className="space-y-6">
+      <BackNavigation />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

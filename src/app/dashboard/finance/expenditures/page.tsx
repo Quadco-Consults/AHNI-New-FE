@@ -66,12 +66,10 @@ import {
   useApproveExpenditure,
   usePostExpenditure,
   useVoidExpenditure,
-  useSyncToQuickBooks,
   useCreateExpenditure,
   useExportExpenditures,
   useGetExpenditureMetadata,
   getExpenditureStatusColor,
-  getQuickBooksSyncStatusColor,
   formatExpenditureCategory,
   formatPaymentMethod,
   formatCurrencyAmount,
@@ -124,7 +122,6 @@ export default function RecordedExpensesPage() {
   const [filters, setFilters] = useState<ExpenditureFilters>({});
   const [selectedExpenditure, setSelectedExpenditure] = useState<Expenditure | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
-  const [selectedForSync, setSelectedForSync] = useState<string[]>([]);
 
   // Dialog states
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -146,7 +143,6 @@ export default function RecordedExpensesPage() {
   const { processApproval, isLoading: isApproving } = useApproveExpenditure(selectedExpenditure?.id || "");
   const { postExpenditure, isLoading: isPosting } = usePostExpenditure(selectedExpenditure?.id || "");
   const { voidExpenditure: voidExp, isLoading: isVoiding } = useVoidExpenditure(selectedExpenditure?.id || "");
-  const { syncToQuickBooks, isLoading: isSyncing } = useSyncToQuickBooks();
   const { createExpenditure, isLoading: isCreating } = useCreateExpenditure();
   const { exportExpenditures } = useExportExpenditures();
 
@@ -266,19 +262,6 @@ export default function RecordedExpensesPage() {
     }
   };
 
-  const handleSyncToQuickBooks = async () => {
-    try {
-      const result = await syncToQuickBooks({
-        expenditure_ids: selectedForSync.length > 0 ? selectedForSync : undefined,
-        sync_all: selectedForSync.length === 0
-      });
-      toast.success(`QuickBooks sync completed. Synced: ${result.data?.synced_count || 0}`);
-      setSelectedForSync([]);
-    } catch (error: any) {
-      toast.error(error?.message || "QuickBooks sync failed");
-    }
-  };
-
   const handleExport = async (format: 'excel' | 'pdf' | 'csv') => {
     try {
       await exportExpenditures({ format, filters });
@@ -352,21 +335,6 @@ export default function RecordedExpensesPage() {
     );
   };
 
-  const getQBSyncBadge = (syncStatus: string) => {
-    const variant = getQuickBooksSyncStatusColor(syncStatus);
-    const labels: Record<string, string> = {
-      not_synced: "Not Synced",
-      pending_sync: "Pending",
-      synced: "Synced",
-      sync_failed: "Failed",
-    };
-
-    return (
-      <Badge variant={variant} className="text-xs">
-        {labels[syncStatus] || syncStatus}
-      </Badge>
-    );
-  };
 
   // Table columns
   const columns: ColumnDef<Expenditure>[] = [
@@ -421,11 +389,6 @@ export default function RecordedExpensesPage() {
       accessorKey: "status",
       header: "Status",
       cell: ({ row }) => getStatusBadge(row.original.status),
-    },
-    {
-      accessorKey: "quickbooks_sync_status",
-      header: "QB Status",
-      cell: ({ row }) => getQBSyncBadge(row.original.quickbooks_sync_status),
     },
     {
       id: "actions",
@@ -520,18 +483,10 @@ export default function RecordedExpensesPage() {
             </Badge>
           </div>
           <p className="text-gray-600">
-            Actual expenses recorded in accounting books (QuickBooks: Posted Expenses)
+            Actual expenses recorded in accounting books
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            onClick={handleSyncToQuickBooks}
-            disabled={isSyncing}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
-            Sync to QB
-          </Button>
           <Button variant="outline" onClick={() => handleExport('excel')}>
             <FileSpreadsheet className="h-4 w-4 mr-2" />
             Export
@@ -590,20 +545,6 @@ export default function RecordedExpensesPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Synced to QB</CardTitle>
-            <RefreshCw className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-purple-600">
-              {summary?.quickbooks_synced_count || 0}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {summary?.quickbooks_pending_sync_count || 0} pending
-            </p>
-          </CardContent>
-        </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

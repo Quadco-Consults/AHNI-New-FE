@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { useParams, usePathname } from "next/navigation";
@@ -127,9 +128,10 @@ export default function AcceptedApplicants() {
 
   // Contract issuance handler
   const handleIssueContract = async (applicantId: string, applicantName: string) => {
-    const confirmIssue = window.confirm(
-      `Are you sure you want to issue a contract to ${applicantName}?`
-    );
+    const confirmIssue = await confirmDialog({
+      title: `Issue a contract to ${applicantName}?`,
+      confirmText: "Issue contract",
+    });
 
     if (!confirmIssue) return;
 

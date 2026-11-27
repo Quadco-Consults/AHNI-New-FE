@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useRef, useEffect } from "react";
 import {
   Dialog,
@@ -194,9 +196,9 @@ export default function UploadStatementDialog({
           {/* Step 2: Select Statement */}
           {selectedAccount && (
             <div className="space-y-2">
-              <Label htmlFor="statement">
+              <FieldLabel htmlFor="statement" infoLabel="Bank Statement Period" info={financeFormHelp.statementPeriod}>
                 2. Select Bank Statement Period *
-              </Label>
+              </FieldLabel>
               <Select
                 value={selectedStatement}
                 onValueChange={setSelectedStatement}
@@ -232,7 +234,7 @@ export default function UploadStatementDialog({
           {/* Step 3: Upload File */}
           {selectedStatement && (
             <div className="space-y-2">
-              <Label>3. Upload Bank Statement File *</Label>
+              <FieldLabel infoLabel="Bank Statement File" info={financeFormHelp.statementFile}>3. Upload Bank Statement File *</FieldLabel>
               <div
                 className={`border-2 border-dashed rounded-lg p-8 text-center ${
                   dragActive

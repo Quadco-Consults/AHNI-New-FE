@@ -9,7 +9,6 @@ import {
   ApproveExpenditureRequest,
   PostExpenditureRequest,
   VoidExpenditureRequest,
-  SyncToQuickBooksRequest,
   ExpenditureFilters,
   ExpenditureSummary,
   ExpenditureMetadata,
@@ -296,37 +295,6 @@ export const useVoidExpenditure = (id: string) => {
   return { voidExpenditure, isLoading, isSuccess, error };
 };
 
-// ===== QUICKBOOKS SYNC OPERATIONS =====
-
-/**
- * Sync expenditure to QuickBooks
- */
-export const useSyncToQuickBooks = () => {
-  const { callApi, isLoading, isSuccess, error } = useApiManager<
-    ExpenditureApiResponse<{ synced_count: number; failed_count: number; errors?: string[] }>,
-    Error,
-    SyncToQuickBooksRequest
-  >({
-    endpoint: `${BASE_URL}sync-to-quickbooks/`,
-    queryKey: ["expenditures"],
-    isAuth: true,
-    method: "POST",
-  });
-
-  const syncToQuickBooks = async (syncData: SyncToQuickBooksRequest) => {
-    try {
-      console.log("Syncing expenditures to QuickBooks:", syncData);
-      const result = await callApi(syncData);
-      console.log("QuickBooks sync completed:", result);
-      return result;
-    } catch (error) {
-      console.error("QuickBooks sync error:", error);
-      throw error;
-    }
-  };
-
-  return { syncToQuickBooks, isLoading, isSuccess, error };
-};
 
 // ===== MY PENDING APPROVALS =====
 
@@ -458,25 +426,6 @@ export const getExpenditureStatusColor = (
   }
 };
 
-/**
- * Get QuickBooks sync status badge color
- */
-export const getQuickBooksSyncStatusColor = (
-  status: string
-): "default" | "warning" | "success" | "destructive" => {
-  switch (status) {
-    case "not_synced":
-      return "default";
-    case "pending_sync":
-      return "warning";
-    case "synced":
-      return "success";
-    case "sync_failed":
-      return "destructive";
-    default:
-      return "default";
-  }
-};
 
 /**
  * Format expenditure category label

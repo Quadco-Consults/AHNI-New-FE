@@ -569,7 +569,7 @@ const TableComponent = () => {
     <div className="min-h-screen bg-gray-50 pb-10">
       {/* Header Navigation */}
       <div className="bg-white shadow-sm border-b sticky top-0 z-50 mb-6">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+        <div className="px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <GoBack />
@@ -589,7 +589,7 @@ const TableComponent = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4">
+      <div className="px-4">
         {/* Committee Consensus Warning Banner (COMMITTEE type only) */}
         {isCommitteeCBA && consensusResults && (
           <div className="mb-6 bg-gradient-to-r from-purple-50 to-indigo-50 border-2 border-purple-300 rounded-xl p-6 shadow-lg">

@@ -23,6 +23,8 @@ import { useGetAllLocationsManager } from "@/features/modules/controllers/config
 import { ApprovalThresholdData } from "@/features/modules/types/config";
 import { useMemo } from "react";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddApprovalThreshold = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
   const data = dialogProps?.data as unknown as ApprovalThresholdData;
@@ -123,7 +125,7 @@ const AddApprovalThreshold = () => {
       >
         <FormSelect
           label="Transaction Type"
-          name="transaction_type"
+          name="transaction_type" info={adminFormHelp.thresholdTransactionType}
           placeholder="Select transaction type"
           options={transactionTypeOptions}
           required
@@ -131,7 +133,7 @@ const AddApprovalThreshold = () => {
 
         <FormSelect
           label="Approval Level"
-          name="approval_level"
+          name="approval_level" info={adminFormHelp.thresholdApprovalLevel}
           placeholder="Select approval level"
           options={approvalLevelOptions}
           required
@@ -139,7 +141,7 @@ const AddApprovalThreshold = () => {
 
         <FormSelect
           label="Position"
-          name="position"
+          name="position" info={adminFormHelp.thresholdPosition}
           placeholder="Select position"
           options={positionOptions}
           required
@@ -147,7 +149,7 @@ const AddApprovalThreshold = () => {
 
         <FormInput
           label="Minimum Amount (₦)"
-          name="min_amount"
+          name="min_amount" info={adminFormHelp.thresholdMinAmount}
           type="number"
           placeholder="Enter minimum amount"
           required
@@ -155,21 +157,21 @@ const AddApprovalThreshold = () => {
 
         <FormInput
           label="Maximum Amount (₦)"
-          name="max_amount"
+          name="max_amount" info={adminFormHelp.thresholdMaxAmount}
           type="number"
           placeholder="Leave empty for unlimited"
         />
 
         <FormSelect
           label="Location"
-          name="location"
+          name="location" info={adminFormHelp.thresholdLocation}
           placeholder="Select location"
           options={locationOptions}
         />
 
         <FormInput
           label="Priority"
-          name="priority"
+          name="priority" info={adminFormHelp.thresholdPriority}
           type="number"
           placeholder="Enter priority (default: 1)"
         />

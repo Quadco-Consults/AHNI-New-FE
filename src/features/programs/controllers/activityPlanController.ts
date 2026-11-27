@@ -169,7 +169,7 @@ export const useCreateUnplannedActivity = () => {
     Error,
     TActivityPlanFormValues
   >({
-    endpoint: "programs/plans/activities/create-unplanned/",
+    endpoint: "programs/plans/activity/create-unplanned/",
     queryKey: ["activity-plans", "unplanned-activities"],
     isAuth: true,
     method: "POST",
@@ -365,7 +365,7 @@ export const useDownloadActivities = () => {
     Error,
     any
   >({
-    endpoint: "activities/download/",
+    endpoint: "programs/plans/activity/download/",
     queryKey: [],
     isAuth: true,
     method: "GET" as any, // Note: This is a special case for download
@@ -377,7 +377,7 @@ export const useDownloadActivities = () => {
       // For file downloads, we need to handle this differently
       // Using the same pattern as template and upload endpoints
       const response = await AxiosWithToken.get(
-        "/programs/plans/activity/sheet/download/",
+        "/programs/plans/activity/download/",
         {
           params: { ...params, format: "csv" },
           responseType: "blob",

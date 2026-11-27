@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
@@ -64,6 +65,8 @@ import {
 } from "@/features/modules/controllers/config/allConfigController";
 import { useGetAllFCONumbersUnrestricted } from "@/features/modules/controllers/finance/fcoNumberController";
 import { useGetAllCostCategoriesManager } from "@/features/modules/controllers/finance/costCategoryController";
+import { FieldLabel } from '@/components/ui/info-tip';
+import { procurementFormHelp, procurementHelp } from '@/content/fieldHelp/procurement';
 
 const CreateActivityMemo = () => {
   const dispatch = useDispatch();
@@ -408,7 +411,7 @@ const CreateActivityMemo = () => {
 
     const apiOptions = rawResults.map((item: any) => ({
       id: item.id,
-      name: item.name || item.number || item.code || `FCO-${item.id?.slice(0, 8) || 'Unknown'}`
+      name: item.display || item.name || item.number || item.code || `FCO-${item.id?.slice(0, 8) || 'Unknown'}`
     }));
 
     // Apply fallback merge only when no real API data is available
@@ -918,7 +921,7 @@ const CreateActivityMemo = () => {
 
             <div className='grid grid-cols-2 gap-5'>
               <div>
-                <Label className='font-semibold'>FCO Number</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.fco}>FCO Number</FieldLabel>
                 {(fcoLoading || dedicatedFCOLoading) ? (
                   <div className="p-4 text-center text-gray-500">Loading FCO numbers...</div>
                 ) : (
@@ -948,7 +951,7 @@ const CreateActivityMemo = () => {
               </div>
 
               <div>
-                <Label className='font-semibold'>Budget Line</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.budgetLine}>Budget Line</FieldLabel>
                 {backendBudgetLinesLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading budget lines...</div>
                 ) : (
@@ -978,7 +981,7 @@ const CreateActivityMemo = () => {
               </div>
 
               <div>
-                <Label className='font-semibold'>Module</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.module}>Module</FieldLabel>
                 {modulesLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading modules...</div>
                 ) : isModulesError ? (
@@ -1022,7 +1025,7 @@ const CreateActivityMemo = () => {
 
             <div className='grid grid-cols-2 gap-5'>
               <div>
-                <Label className='font-semibold'>Cost Categories</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.costCategory}>Cost Categories</FieldLabel>
                 {costCategoriesLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading cost categories...</div>
                 ) : (
@@ -1052,7 +1055,7 @@ const CreateActivityMemo = () => {
               </div>
 
               <div>
-                <Label className='font-semibold'>Cost Grouping</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.costGrouping}>Cost Grouping</FieldLabel>
                 {backendCostGroupingsLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading cost groupings...</div>
                 ) : (
@@ -1084,7 +1087,7 @@ const CreateActivityMemo = () => {
 
             <div className='grid grid-cols-2 gap-5'>
               <div>
-                <Label className='font-semibold'>Cost Input</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.costInput}>Cost Input</FieldLabel>
                 {costInputLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading cost inputs...</div>
                 ) : (
@@ -1116,7 +1119,7 @@ const CreateActivityMemo = () => {
 
             <div className='grid grid-cols-2 gap-5'>
               <div>
-                <Label className='font-semibold'>Funding Source</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.fundingSource}>Funding Source</FieldLabel>
                 {fundingSourceLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading funding sources...</div>
                 ) : (
@@ -1146,7 +1149,7 @@ const CreateActivityMemo = () => {
               </div>
 
               <div>
-                <Label className='font-semibold'>Intervention Area</Label>
+                <FieldLabel className='font-semibold' info={procurementFormHelp.interventionArea}>Intervention Area</FieldLabel>
                 {interventionsLoading ? (
                   <div className="p-4 text-center text-gray-500">Loading intervention areas...</div>
                 ) : (
@@ -1192,12 +1195,34 @@ const CreateActivityMemo = () => {
             <h3 className='font-semibold text-lg text-gray-800'>Approval & Routing</h3>
 
             <div className='grid grid-cols-3 gap-5'>
-              {/* Reviewer */}
+              {/* Through = Authoriser(s) (backend: through -> authorised_by) */}
               <div>
-                <Label className='font-semibold'>Reviewer</Label>
+                <FieldLabel className='font-semibold' info={procurementHelp.through}>Through (Authoriser)</FieldLabel>
                 <FormField
                   control={form.control}
                   name='through'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <MultiSelectFormField
+                          options={usersOptions || []}
+                          defaultValue={field.value}
+                          onValueChange={field.onChange}
+                          placeholder='Select Authoriser(s)'
+                          variant='inverted'
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* CC = Reviewer(s) (backend: copy -> reviewed_by) */}
+              <div>
+                <FieldLabel className='font-semibold' info={procurementHelp.copy}>CC (Reviewer)</FieldLabel>
+                <FormField
+                  control={form.control}
+                  name='copy'
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
@@ -1214,34 +1239,13 @@ const CreateActivityMemo = () => {
                 />
               </div>
 
-              {/* Authorizer */}
-              <div>
-                <Label className='font-semibold'>Authorizer</Label>
-                <FormField
-                  control={form.control}
-                  name='copy'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <MultiSelectFormField
-                          options={usersOptions || []}
-                          defaultValue={field.value}
-                          onValueChange={field.onChange}
-                          placeholder='Select Authorizer(s)'
-                          variant='inverted'
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
-
               {/* Approver (To) */}
               <div>
                 {usersOptionsFn && (
                   <FormSelect
                     label='Approver (To)'
                     name='approved_by'
+                    info={procurementFormHelp.memoApprover}
                     required
                     placeholder='Select Approver'
                     options={usersOptionsFn}
@@ -1304,8 +1308,8 @@ const CreateActivityMemo = () => {
               type='button'
               variant='outline'
               className='flex items-center justify-center gap-2'
-              onClick={() => {
-                if (confirm('Are you sure you want to clear the draft? This will remove all saved form data.')) {
+              onClick={async () => {
+                if (await confirmDialog({ title: "Clear the draft?", description: "This will remove all saved form data.", confirmText: "Clear draft", destructive: true })) {
                   clearSavedData();
                   form.reset();
                   toast.success('Draft cleared successfully');

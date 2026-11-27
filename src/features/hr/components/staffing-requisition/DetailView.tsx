@@ -57,6 +57,13 @@ interface DetailViewProps {
   requisitionId: string;
 }
 
+// Super-admin overrides store "[SUPER ADMIN OVERRIDE by <name>] <comment>" in each
+// level's comments, while the level still shows the ASSIGNED approver. Show who
+// actually approved, and the comment without the marker.
+const OVERRIDE_RE = /^\[SUPER ADMIN OVERRIDE by ([^\]]+)\]\s*/;
+const overrideBy = (comments?: string | null) => comments?.match(OVERRIDE_RE)?.[1] ?? null;
+const overrideText = (comments?: string | null) => (comments ?? "").replace(OVERRIDE_RE, "");
+
 export default function StaffingRequisitionDetailView({
   requisitionId,
 }: DetailViewProps) {
@@ -168,8 +175,16 @@ export default function StaffingRequisitionDetailView({
     try {
       const response = await createFromRequisition(requisitionId);
       toast.success("Draft job advertisement created successfully");
-      // Redirect to edit the advertisement
-      router.push(`/dashboard/hr/advertisement/${response.data.id}/edit`);
+      // The response is wrapped twice ({status, message, data: {status, data: advert}}),
+      // so data.id was undefined. And there is no /edit route: the editor is
+      // add-advertisement?edit=<id> (same as the advert page's "Edit Advert").
+      const advert = response?.data?.data ?? response?.data ?? response;
+      const advertId = advert?.id;
+      if (advertId) {
+        router.push(`/dashboard/hr/advertisement/add-advertisement?edit=${advertId}`);
+      } else {
+        router.push(`/dashboard/hr/advertisement`);
+      }
     } catch (error: any) {
       toast.error(error.message || "Failed to create job advertisement");
       setCreatingAdvert(false);
@@ -221,7 +236,7 @@ export default function StaffingRequisitionDetailView({
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
+    <div className="w-full px-3 pt-4">
       {/* Header */}
       <div className="mb-6">
         <Button
@@ -317,7 +332,7 @@ export default function StaffingRequisitionDetailView({
       {/* Position Details */}
       <Card className="p-6 mb-6">
         <h2 className="text-lg font-semibold mb-4">Position Details</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <div>
             <Label className="text-xs text-gray-500">Position</Label>
             <p className="font-medium">{requisition.position.title}</p>
@@ -360,7 +375,7 @@ export default function StaffingRequisitionDetailView({
           </div>
           <div>
             <Label className="text-xs text-gray-500">Supervisor</Label>
-            <p className="font-medium">{requisition.supervisor}</p>
+            <p className="font-medium">{requisition.supervisor_name || requisition.supervisor}</p>
           </div>
           <div>
             <Label className="text-xs text-gray-500">
@@ -479,11 +494,14 @@ export default function StaffingRequisitionDetailView({
                         new Date(requisition.hiring_manager_approved_at),
                         "PPP p"
                       )}
+                      {overrideBy(requisition.hiring_manager_comments) && (
+                        <> by <span className="font-medium">{overrideBy(requisition.hiring_manager_comments)}</span> (super-admin override)</>
+                      )}
                     </p>
                   )}
                   {requisition.hiring_manager_comments && (
                     <p className="text-xs text-gray-600 mt-1 italic">
-                      "{requisition.hiring_manager_comments}"
+                      "{overrideText(requisition.hiring_manager_comments)}"
                     </p>
                   )}
                 </div>
@@ -507,11 +525,14 @@ export default function StaffingRequisitionDetailView({
                     <p className="text-xs text-green-600 mt-1">
                       Approved on{" "}
                       {format(new Date(requisition.dof_approved_at), "PPP p")}
+                      {overrideBy(requisition.dof_comments) && (
+                        <> by <span className="font-medium">{overrideBy(requisition.dof_comments)}</span> (super-admin override)</>
+                      )}
                     </p>
                   )}
                   {requisition.dof_comments && (
                     <p className="text-xs text-gray-600 mt-1 italic">
-                      "{requisition.dof_comments}"
+                      "{overrideText(requisition.dof_comments)}"
                     </p>
                   )}
                 </div>
@@ -535,11 +556,14 @@ export default function StaffingRequisitionDetailView({
                     <p className="text-xs text-green-600 mt-1">
                       Approved on{" "}
                       {format(new Date(requisition.hr_approved_at), "PPP p")}
+                      {overrideBy(requisition.hr_comments) && (
+                        <> by <span className="font-medium">{overrideBy(requisition.hr_comments)}</span> (super-admin override)</>
+                      )}
                     </p>
                   )}
                   {requisition.hr_comments && (
                     <p className="text-xs text-gray-600 mt-1 italic">
-                      "{requisition.hr_comments}"
+                      "{overrideText(requisition.hr_comments)}"
                     </p>
                   )}
                 </div>
@@ -566,11 +590,14 @@ export default function StaffingRequisitionDetailView({
                         new Date(requisition.spm_stl_approved_at),
                         "PPP p"
                       )}
+                      {overrideBy(requisition.spm_stl_comments) && (
+                        <> by <span className="font-medium">{overrideBy(requisition.spm_stl_comments)}</span> (super-admin override)</>
+                      )}
                     </p>
                   )}
                   {requisition.spm_stl_comments && (
                     <p className="text-xs text-gray-600 mt-1 italic">
-                      "{requisition.spm_stl_comments}"
+                      "{overrideText(requisition.spm_stl_comments)}"
                     </p>
                   )}
                 </div>
@@ -597,11 +624,14 @@ export default function StaffingRequisitionDetailView({
                         new Date(requisition.director_of_operations_approved_at),
                         "PPP p"
                       )}
+                      {overrideBy(requisition.director_of_operations_comments) && (
+                        <> by <span className="font-medium">{overrideBy(requisition.director_of_operations_comments)}</span> (super-admin override)</>
+                      )}
                     </p>
                   )}
                   {requisition.director_of_operations_comments && (
                     <p className="text-xs text-gray-600 mt-1 italic">
-                      "{requisition.director_of_operations_comments}"
+                      "{overrideText(requisition.director_of_operations_comments)}"
                     </p>
                   )}
                 </div>
@@ -628,11 +658,14 @@ export default function StaffingRequisitionDetailView({
                         new Date(requisition.managing_director_approved_at),
                         "PPP p"
                       )}
+                      {overrideBy(requisition.managing_director_comments) && (
+                        <> by <span className="font-medium">{overrideBy(requisition.managing_director_comments)}</span> (super-admin override)</>
+                      )}
                     </p>
                   )}
                   {requisition.managing_director_comments && (
                     <p className="text-xs text-gray-600 mt-1 italic">
-                      "{requisition.managing_director_comments}"
+                      "{overrideText(requisition.managing_director_comments)}"
                     </p>
                   )}
                 </div>

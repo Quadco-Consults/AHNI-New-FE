@@ -1,3 +1,5 @@
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import FormButton from "@/components/FormButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -167,9 +169,9 @@ export default function ActivityCostSheetModal() {
             <div className="grid grid-cols-2 gap-4">
                 {/* Units */}
                 <div className="space-y-2">
-                    <Label htmlFor="units" className="required">
-                        Units <span className="text-red-500">*</span>
-                    </Label>
+                    <FieldLabel htmlFor="units" className="required" required info={programsFormHelp.costUnits} infoLabel="Units">
+                        Units
+                    </FieldLabel>
                     <Input
                         id="units"
                         type="number"
@@ -184,9 +186,9 @@ export default function ActivityCostSheetModal() {
 
                 {/* Days */}
                 <div className="space-y-2">
-                    <Label htmlFor="days" className="required">
-                        Days <span className="text-red-500">*</span>
-                    </Label>
+                    <FieldLabel htmlFor="days" className="required" required info={programsFormHelp.costDays} infoLabel="Days">
+                        Days
+                    </FieldLabel>
                     <Input
                         id="days"
                         type="number"
@@ -201,9 +203,9 @@ export default function ActivityCostSheetModal() {
 
                 {/* Frequency */}
                 <div className="space-y-2">
-                    <Label htmlFor="frequency" className="required">
-                        Frequency <span className="text-red-500">*</span>
-                    </Label>
+                    <FieldLabel htmlFor="frequency" className="required" required info={programsFormHelp.costFrequency} infoLabel="Frequency">
+                        Frequency
+                    </FieldLabel>
                     <Input
                         id="frequency"
                         type="number"
@@ -218,9 +220,9 @@ export default function ActivityCostSheetModal() {
 
                 {/* Rate */}
                 <div className="space-y-2">
-                    <Label htmlFor="rate_ngn" className="required">
-                        Rate (₦) <span className="text-red-500">*</span>
-                    </Label>
+                    <FieldLabel htmlFor="rate_ngn" className="required" required info={programsFormHelp.costRate} infoLabel="Rate">
+                        Rate (₦)
+                    </FieldLabel>
                     <Input
                         id="rate_ngn"
                         type="number"

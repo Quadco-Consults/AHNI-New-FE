@@ -1,4 +1,5 @@
 import ApprovalStatus from "@/features/programs/components/plan/ssp/[id]/ApprovalStatus";
+import BackNavigation from "@/components/BackNavigation";
 
 
 export async function generateStaticParams() {
@@ -7,5 +8,10 @@ export async function generateStaticParams() {
   return [];
 }
 export default function SSPApprovalStatusPage() {
-  return <ApprovalStatus />;
+  return (
+    <div className="space-y-4">
+      <BackNavigation />
+      <ApprovalStatus />
+    </div>
+  );
 }

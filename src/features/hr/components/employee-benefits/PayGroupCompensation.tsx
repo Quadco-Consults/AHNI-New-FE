@@ -24,7 +24,12 @@ const PayGroupCompensation: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const [selectedCompensation, setSelectedCompensation] = useState<PayGroupCompensationType | null>(null);
 
-  const { data: compensationsData, isLoading, refetch } = useGetPayGroupCompensations();
+  const PAGE_SIZE = 20;
+  const [page, setPage] = useState(1);
+  const { data: compensationsData, isLoading, refetch } = useGetPayGroupCompensations(true, {
+    page,
+    size: PAGE_SIZE,
+  });
 
   const columns: ColumnDef<PayGroupCompensationType>[] = [
     {
@@ -179,9 +184,10 @@ const PayGroupCompensation: React.FC = () => {
           data={compensationsData?.data?.results || []}
           isLoading={isLoading}
           pagination={{
-            total: 10,
-            pageSize: 10,
-            onChange: (page: number) => {},
+            total: (compensationsData as any)?.data?.pagination?.count ?? (compensationsData as any)?.data?.results?.length ?? 0,
+            pageSize: PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
           }}
         />
         <PayGroupCompensationModal

@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -130,7 +131,7 @@ export default function ClassificationsPage() {
   };
 
   const handleDelete = async (item: any) => {
-    if (!confirm("Are you sure you want to delete this item?")) return;
+    if (!(await confirmDialog({ title: "Delete this item?", confirmText: "Delete", destructive: true }))) return;
 
     try {
       switch (activeTab) {

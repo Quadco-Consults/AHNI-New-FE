@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -131,8 +132,8 @@ export default function MyAdhocRequisitionsPage() {
                 size="sm"
                 variant="ghost"
                 className="text-red-600 hover:text-red-700"
-                onClick={() => {
-                  if (confirm("Are you sure you want to delete this requisition?")) {
+                onClick={async () => {
+                  if (await confirmDialog({ title: "Delete this requisition?", description: "This cannot be undone.", confirmText: "Delete", destructive: true })) {
                     deleteRequisition(row.original.id);
                   }
                 }}

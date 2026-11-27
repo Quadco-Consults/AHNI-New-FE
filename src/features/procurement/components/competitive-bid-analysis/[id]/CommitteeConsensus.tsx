@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import * as CommitteeEvaluationController from "@/features/procurement/controllers/committeeEvaluationController";
 import { ICommitteeMemberEvaluation, IVendorConsensusScore } from "@/features/procurement/types/cba";
+import BackNavigation from "@/components/BackNavigation";
 
 interface CommitteeConsensusProps {
   cbaId: string;
@@ -91,6 +92,7 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
 
   return (
     <div className="space-y-6 p-6">
+      <BackNavigation />
       {/* Header */}
       <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
         <div className="flex items-center justify-between">

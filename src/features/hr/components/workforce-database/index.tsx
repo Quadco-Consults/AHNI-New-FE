@@ -45,16 +45,25 @@ import {
   useDeleteEmployeeOnboarding,
 } from "@/features/hr/controllers/employeeOnboardingController";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
+import { useGetAllProjects } from "@/features/projects/controllers/projectController";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import { toast } from "sonner";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 import EmployeeUploadModal from "@/features/hr/components/modals/EmployeeUploadModal";
+import AssignProjectsDialog from "./AssignProjectsDialog";
+import { Briefcase } from "lucide-react";
 
 const WorkforceDatabase = () => {
   const [employeeID, setEmployeedId] = useState("");
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [projectFilter, setProjectFilter] = useState("all");
+  const [assignFor, setAssignFor] = useState<{ id: string; name: string; record: any } | null>(null);
+  const { data: projectsData } = useGetAllProjects({ page: 1, size: 1000, search: "" });
+  const projectOptions: { id: string; title: string }[] =
+    (projectsData as any)?.data?.results || (projectsData as any)?.results || [];
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(20); // Set reasonable page size
 
@@ -162,7 +171,15 @@ const WorkforceDatabase = () => {
   ];
 
   // Apply search filtering on combined data
+  // Ids of every project a row works on (main + assigned).
+  const projectIdsOf = (item: any): string[] => {
+    const ids = (item.assigned_projects || []).map((p: any) => String(p?.id ?? p));
+    const main = item.project?.id ?? (typeof item.project === "string" ? item.project : "");
+    return main && !ids.includes(String(main)) ? [...ids, String(main)] : ids;
+  };
+
   const filteredData = combinedData.filter((item: any) => {
+    if (projectFilter !== "all" && !projectIdsOf(item).includes(projectFilter)) return false;
     if (!searchTerm) return true;
 
     const searchLower = searchTerm.toLowerCase();
@@ -251,6 +268,36 @@ const WorkforceDatabase = () => {
       },
     },
     {
+      header: "Projects",
+      id: "projects",
+      size: 200,
+      cell: ({ row }) => {
+        const item: any = row.original;
+        const list: { id: string; title: string }[] = item.assigned_projects?.length
+          ? item.assigned_projects
+          : item.project?.title
+          ? [item.project]
+          : [];
+        if (!list.length) return <span className='text-gray-400'>Not assigned</span>;
+        const mainId = item.project?.id ?? item.project;
+        return (
+          <div className='flex flex-wrap gap-1'>
+            {list.slice(0, 2).map((p) => (
+              <span key={p.id} className='rounded-md bg-gray-100 px-2 py-0.5 text-xs' title={p.title}>
+                {p.title}
+                {list.length > 1 && p.id === mainId ? " (main)" : ""}
+              </span>
+            ))}
+            {list.length > 2 && (
+              <span className='text-xs' title={list.slice(2).map((p) => p.title).join(", ")}>
+                +{list.length - 2} more
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       header: "Employment Type",
       accessorFn: (data) => `${data.employment_type}`,
       size: 130,
@@ -283,6 +330,22 @@ const WorkforceDatabase = () => {
             </PopoverTrigger>
             <PopoverContent className=' w-fit'>
               <div className='flex flex-col items-start justify-between gap-1'>
+                {!data.original.is_from_user_table && (
+                  <Button
+                    className='w-full flex items-center justify-start gap-2'
+                    variant='ghost'
+                    onClick={() =>
+                      setAssignFor({
+                        id: data.original.id,
+                        name: `${data.original.legal_firstname || ""} ${data.original.legal_lastname || ""}`.trim(),
+                        record: data.original,
+                      })
+                    }
+                  >
+                    <Briefcase size={18} />
+                    Assign Projects
+                  </Button>
+                )}
                 <Link
                   href={HrRoutes.WORKFORCE_DATABASE_DETAIL.replace(":id", data.original.id)}
                 >
@@ -355,6 +418,25 @@ const WorkforceDatabase = () => {
               value={searchTerm}
             />
           </span>
+          <Select
+            value={projectFilter}
+            onValueChange={(v) => {
+              setProjectFilter(v);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className='w-[260px]' aria-label='Filter by project'>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='all'>All projects</SelectItem>
+              {projectOptions.map((p) => (
+                <SelectItem key={p.id} value={String(p.id)}>
+                  {p.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button className='shadow-sm' variant='ghost'>
             <FilterIcon />
           </Button>
@@ -367,10 +449,13 @@ const WorkforceDatabase = () => {
           pagination={{
             total: totalItems,
             pageSize: pageSize,
+            page: currentPage,
             onChange: (page: number) => setCurrentPage(page),
           }}
         />
       </Card>
+
+      <AssignProjectsDialog staff={assignFor} onClose={() => setAssignFor(null)} />
 
       <ConfirmationDialog
         open={isDialogOpen}

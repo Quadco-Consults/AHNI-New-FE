@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Save, Send, AlertCircle, Calculator } from "lucide-react";
@@ -226,9 +227,9 @@ export function RFQBidForm({
                     {/* Pricing Inputs */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor={`items.${globalIndex}.unit_price`}>
-                          Unit Price (NGN) <span className="text-red-500">*</span>
-                        </Label>
+                        <FieldLabel htmlFor={`items.${globalIndex}.unit_price`} required info={portalsFormHelp.rfqUnitPrice}>
+                          Unit Price (NGN)
+                        </FieldLabel>
                         <Input
                           id={`items.${globalIndex}.unit_price`}
                           type="number"
@@ -245,7 +246,7 @@ export function RFQBidForm({
                         )}
                       </div>
                       <div>
-                        <Label>Total Price (NGN)</Label>
+                        <FieldLabel info={portalsFormHelp.rfqTotalPrice}>Total Price (NGN)</FieldLabel>
                         <div className="flex items-center h-10 px-3 bg-blue-50 border border-blue-200 rounded-md">
                           <Calculator className="h-4 w-4 mr-2 text-blue-600" />
                           <span className="font-semibold text-blue-900">
@@ -288,9 +289,9 @@ export function RFQBidForm({
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="delivery_time">
-              Delivery Time <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel htmlFor="delivery_time" required info={portalsFormHelp.rfqDeliveryTime}>
+              Delivery Time
+            </FieldLabel>
             <Input
               id="delivery_time"
               placeholder="e.g., 30 days from order confirmation"
@@ -303,9 +304,9 @@ export function RFQBidForm({
           </div>
 
           <div>
-            <Label htmlFor="payment_terms">
-              Payment Terms <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel htmlFor="payment_terms" required info={portalsFormHelp.rfqPaymentTerms}>
+              Payment Terms
+            </FieldLabel>
             <Textarea
               id="payment_terms"
               placeholder="e.g., 50% advance, 50% on delivery"
@@ -319,9 +320,9 @@ export function RFQBidForm({
           </div>
 
           <div>
-            <Label htmlFor="validity_period">
-              Bid Validity Period <span className="text-red-500">*</span>
-            </Label>
+            <FieldLabel htmlFor="validity_period" required info={portalsFormHelp.rfqValidityPeriod}>
+              Bid Validity Period
+            </FieldLabel>
             <Input
               id="validity_period"
               placeholder="e.g., 90 days from submission"
@@ -334,7 +335,7 @@ export function RFQBidForm({
           </div>
 
           <div>
-            <Label htmlFor="warranty">Warranty Terms (Optional)</Label>
+            <FieldLabel htmlFor="warranty" info={portalsFormHelp.rfqWarranty}>Warranty Terms (Optional)</FieldLabel>
             <Textarea
               id="warranty"
               placeholder="e.g., 12 months manufacturer warranty"

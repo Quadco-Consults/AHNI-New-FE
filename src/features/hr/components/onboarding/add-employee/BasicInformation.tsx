@@ -26,7 +26,10 @@ import { HrRoutes } from "@/constants/RouterConstants";
 import { updateStepCompletion } from "@/store/stepTracker";
 import FormCheckBox from "@/components/FormCheckBox";
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
-import { IProjectSingleData } from "definitions/project";
+import ProjectAssignmentFields, {
+  appendProjects,
+  projectIdsFrom,
+} from "@/features/hr/components/workforce-database/ProjectAssignmentFields";
 import {
   useCreateEmployeeOnboarding,
   usePatchEmployeeOnboarding,
@@ -36,6 +39,8 @@ import { useGetPositionPaginate } from "@/features/modules/controllers/config/po
 import { PositionsResultsData } from "definitions/configs/positions";
 
 import { createFileObjectFromUrl } from "@/utils/get-file-extension";
+import { InfoTip } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 const BasicInformation = ({
   info,
@@ -143,6 +148,7 @@ const BasicInformation = ({
       location: "",
       department: "",
       project: "",
+      assigned_projects: [],
     },
   });
   const { handleSubmit, reset, getValues } = form;
@@ -182,6 +188,7 @@ const BasicInformation = ({
     // formData.append("group", data.group);
     formData.append("location", data.location);
     formData.append("project", data.project);
+    appendProjects(formData, data.assigned_projects, data.project);
     formData.append("department", data.department);
 
     // Determine if we're updating existing employee or creating new one
@@ -387,7 +394,8 @@ const BasicInformation = ({
           designation: data.designation || '',
           location: data.location || '',
           department: data.department || '',
-          project: data.project || '',
+          project: projectIdsFrom(data).main,
+          assigned_projects: projectIdsFrom(data).assigned,
         });
       } else {
         // This is job application data - use existing logic
@@ -587,7 +595,7 @@ const BasicInformation = ({
         designationValue = findMatchingOption(positionsArray, data?.designation);
         locationValue = findMatchingOption(locationsArray, data?.location);
         departmentValue = findMatchingOption(departmentsArray, data?.department);
-        projectValue = findMatchingOption(projectsArray, data?.project, 'title');
+        projectValue = findMatchingOption(projectsArray, projectIdsFrom(data).main || data?.project, 'title');
         employmentTypeValue = data?.employment_type || '';
       } else {
         // For job application data, use advertisement data for location and employment type
@@ -664,10 +672,13 @@ const BasicInformation = ({
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
           <div>
-            <FormLabel className='font-semibold'>
-              Employee Legal Name:
-              <span className='text-red-500'>*</span>
-            </FormLabel>
+            <div className='flex items-center gap-1'>
+              <FormLabel info={false} className='font-semibold'>
+                Employee Legal Name:
+                <span className='text-red-500'>*</span>
+              </FormLabel>
+              <InfoTip label='Employee Legal Name' content={hrFormHelp.legalName} />
+            </div>
             <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
               <FormInput name='legal_firstname' placeholder='First name' />
               <FormInput name='legal_middlename' placeholder='Middle name' />
@@ -796,21 +807,10 @@ const BasicInformation = ({
               </SelectContent>
             </FormSelect>
 
-            <FormSelect
-              name='project'
-              label='Project'
-              placeholder='Select project'
-              required
-            >
-              <SelectContent>
-                {projectsIsLoading && <LoadingSpinner />}
-                {(projects?.results || projects?.data?.results || [])?.map((project: IProjectSingleData) => (
-                  <SelectItem key={project?.id} value={String(project?.id)}>
-                    {project?.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </FormSelect>
+            <ProjectAssignmentFields
+              projects={projects?.results || projects?.data?.results || []}
+              loading={projectsIsLoading}
+            />
           </div>
 
           <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>

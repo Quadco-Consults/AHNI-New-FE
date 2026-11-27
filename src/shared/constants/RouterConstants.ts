@@ -573,9 +573,9 @@ export const OpportunityRoutes = {
   CONSULTANT_JOBS_DETAIL: "/dashboard/c-and-g/consultancy/:id/details",
 
   // Adhoc advertisements (Project-based)
-  ADHOC_JOBS: "/dashboard/programs/adhoc-management",
-  ADHOC_JOBS_ADD: "/dashboard/programs/adhoc-management/create-adhoc-details",
-  ADHOC_JOBS_DETAIL: "/dashboard/programs/adhoc-management/:id/details",
+  ADHOC_JOBS: "/dashboard/hr/adhoc/adverts",
+  ADHOC_JOBS_ADD: "/dashboard/hr/adhoc/adverts/create-adhoc-details",
+  ADHOC_JOBS_DETAIL: "/dashboard/hr/adhoc/adverts/:id/details",
 
   // Facilitator advertisements
   FACILITATOR_JOBS: "/dashboard/c-and-g/facilitator-management",
@@ -662,27 +662,27 @@ export const HrRoutes = {
 export enum ProgramRoutes {
   SUPERVISION_PLAN_EVALUATION_DETAILS = "/dashboard/programs/plan/supportive-supervision-plan/:supervisionPlanId/view-evaluation/",
 
-  ADHOC_MANAGEMENT = "/dashboard/programs/adhoc-management/",
-  CREATE_ADHOC_DETAILS = "/dashboard/programs/adhoc-management/create-adhoc-details/",
-  CREATE_ADHOC_WORK_SCOPE = "/dashboard/programs/adhoc-management/create-scope-of-work/",
-  ADHOC_DETAILS = "/dashboard/programs/adhoc-management/:id/details/",
-  CREATE_ADHOC_INTERVIEW = "/dashboard/programs/adhoc-management/:id/create-interview/",
-  CREATE_ADHOC_APPLICANT = "/dashboard/programs/adhoc-management/:id/applicant/create/",
-  ADHOC_APPLICANT_DETAILS = "/dashboard/programs/adhoc-management/:adhocId/applicant/:applicantId/details/",
-  ADHOC_APPLICANT_INTERVIEW = "/dashboard/programs/adhoc-management/:adhocId/applicant/:applicantId/adhoc-interview/",
+  ADHOC_MANAGEMENT = "/dashboard/hr/adhoc/adverts/",
+  CREATE_ADHOC_DETAILS = "/dashboard/hr/adhoc/adverts/create-adhoc-details/",
+  CREATE_ADHOC_WORK_SCOPE = "/dashboard/hr/adhoc/adverts/create-scope-of-work/",
+  ADHOC_DETAILS = "/dashboard/hr/adhoc/adverts/:id/details/",
+  CREATE_ADHOC_INTERVIEW = "/dashboard/hr/adhoc/adverts/:id/create-interview/",
+  CREATE_ADHOC_APPLICANT = "/dashboard/hr/adhoc/adverts/:id/applicant/create/",
+  ADHOC_APPLICANT_DETAILS = "/dashboard/hr/adhoc/adverts/:adhocId/applicant/:applicantId/details/",
+  ADHOC_APPLICANT_INTERVIEW = "/dashboard/hr/adhoc/adverts/:adhocId/applicant/:applicantId/adhoc-interview/",
   ADHOC_DATABASE = "/dashboard/programs/adhoc-database/",
 
-  ADHOC_ACCEPTANCE = "/dashboard/programs/adhoc/adhoc-acceptance",
-  ADHOC_ACCEPTANCE_DETAILS = "/dashboard/programs/adhoc/adhoc-acceptance/details/:id",
-  ADHOC_CONTRACT_RECIPIENTS = "/dashboard/programs/adhoc/contract-recipients",
-  ADHOC_ACCEPTED_CONTRACTS = "/dashboard/programs/adhoc/accepted-contracts",
+  ADHOC_ACCEPTANCE = "/dashboard/hr/adhoc/acceptance",
+  ADHOC_ACCEPTANCE_DETAILS = "/dashboard/hr/adhoc/acceptance/details/:id",
+  ADHOC_CONTRACT_RECIPIENTS = "/dashboard/hr/adhoc/contract-recipients",
+  ADHOC_ACCEPTED_CONTRACTS = "/dashboard/hr/adhoc/accepted-contracts",
 
   // ADHOC STAFF REQUISITION (Global Hub)
-  ADHOC_REQUISITION = "/dashboard/adhoc-requisition",
-  ADHOC_REQUISITION_CREATE = "/dashboard/adhoc-requisition/create",
-  ADHOC_REQUISITION_DETAIL = "/dashboard/adhoc-requisition/:id",
-  MY_ADHOC_REQUISITIONS = "/dashboard/adhoc-requisition/my-requisitions",
-  ADHOC_REQUISITION_APPROVALS = "/dashboard/adhoc-requisition/approvals",
+  ADHOC_REQUISITION = "/dashboard/hr/adhoc/requisitions",
+  ADHOC_REQUISITION_CREATE = "/dashboard/hr/adhoc/requisitions/create",
+  ADHOC_REQUISITION_DETAIL = "/dashboard/hr/adhoc/requisitions/:id",
+  MY_ADHOC_REQUISITIONS = "/dashboard/hr/adhoc/requisitions/my-requisitions",
+  ADHOC_REQUISITION_APPROVALS = "/dashboard/hr/adhoc/requisitions/approvals",
 }
 
 // FINANCE MODULE ROUTES
@@ -723,7 +723,4 @@ export const FINANCE_ROUTES = {
 
   // Integration
   INTEGRATION_DASHBOARD: "/dashboard/finance/integration-dashboard",
-  QUICKBOOKS_SETTINGS: "/dashboard/finance/quickbooks-settings",
-  QUICKBOOKS_SYNC: "/dashboard/finance/quickbooks/sync",
-  QUICKBOOKS_CONFIG: "/dashboard/finance/quickbooks/settings",
 }

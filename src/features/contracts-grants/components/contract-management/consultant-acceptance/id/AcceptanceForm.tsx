@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { UploadFileSvg } from "assets/svgs/CAndGSvgs";
 import FormButton from "@/components/FormButton";
@@ -68,9 +69,12 @@ export default function AcceptanceForm() {
             return;
         }
 
-        const confirmReject = window.confirm(
-            "Are you sure you want to reject this contract? This action cannot be undone."
-        );
+        const confirmReject = await confirmDialog({
+            title: "Reject this contract?",
+            description: "This action cannot be undone.",
+            confirmText: "Reject",
+            destructive: true,
+        });
 
         if (!confirmReject) return;
 
@@ -92,7 +96,7 @@ export default function AcceptanceForm() {
             const applicantType = applicant?.type || "ADHOC_STAFF";
             const isAdhocType = applicantType === "ADHOC_STAFF" || applicantType === "ADHOC";
             const rejectionRedirectPath = isAdhocType
-                ? "/dashboard/programs/adhoc/adhoc-acceptance"
+                ? "/dashboard/hr/adhoc/acceptance"
                 : "/dashboard/c-and-g/consultant/consultance-acceptance";
 
             console.log(`✅ Redirecting to ${rejectionRedirectPath} after rejection (User type: ${applicantType}, isAdhoc: ${isAdhocType})`);

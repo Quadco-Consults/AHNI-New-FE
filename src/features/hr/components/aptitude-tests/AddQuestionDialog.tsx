@@ -38,6 +38,8 @@ import {
 import { CreateTestQuestionForm, TestQuestion } from "@/features/hr/types";
 import { Plus, X } from "lucide-react";
 import { Loading } from "@/components/Loading";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 interface AddQuestionDialogProps {
   open: boolean;
@@ -218,7 +220,7 @@ const AddQuestionDialog = ({
               {/* Question Type and Category */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Question Type *</Label>
+                  <FieldLabel info={hrFormHelp.questionType} infoLabel="Question Type">Question Type *</FieldLabel>
                   <Select
                     value={form.watch("question_type")}
                     onValueChange={(value) =>
@@ -240,7 +242,7 @@ const AddQuestionDialog = ({
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Category *</Label>
+                  <FieldLabel info={hrFormHelp.questionCategory} infoLabel="Category">Category *</FieldLabel>
                   <Select
                     value={form.watch("category")}
                     onValueChange={(value) =>
@@ -306,7 +308,7 @@ const AddQuestionDialog = ({
               {(questionType === "MULTIPLE_CHOICE" ||
                 questionType === "TRUE_FALSE") && (
                 <div className="space-y-2">
-                  <Label>Correct Answer *</Label>
+                  <FieldLabel info={hrFormHelp.correctAnswer} infoLabel="Correct Answer">Correct Answer *</FieldLabel>
                   {questionType === "MULTIPLE_CHOICE" ? (
                     <Select
                       value={form.watch("correct_answer")}
@@ -348,7 +350,7 @@ const AddQuestionDialog = ({
 
               {/* Marks */}
               <div className="space-y-2">
-                <Label htmlFor="marks">Marks *</Label>
+                <FieldLabel htmlFor="marks" info={hrFormHelp.questionMarks} infoLabel="Marks">Marks *</FieldLabel>
                 <Input
                   id="marks"
                   type="number"

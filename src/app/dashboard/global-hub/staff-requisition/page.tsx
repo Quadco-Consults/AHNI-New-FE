@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -112,21 +113,21 @@ export default function GlobalHubStaffRequisitionPage() {
   };
 
   // Handle submit for review
-  const handleSubmitForReview = (id: string) => {
-    if (confirm("Submit this requisition for review? You won't be able to edit it after submission.")) {
+  const handleSubmitForReview = async (id: string) => {
+    if (await confirmDialog({ title: "Submit this requisition for review?", description: "You won't be able to edit it after submission.", confirmText: "Submit" })) {
       submitForReview(id);
     }
   };
 
   // Handle cancel
-  const handleCancel = (id: string) => {
-    if (confirm("Cancel this requisition? This action cannot be undone.")) {
+  const handleCancel = async (id: string) => {
+    if (await confirmDialog({ title: "Cancel this requisition?", description: "This action cannot be undone.", confirmText: "Cancel requisition", cancelText: "Keep", destructive: true })) {
       cancelRequisition(id);
     }
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">

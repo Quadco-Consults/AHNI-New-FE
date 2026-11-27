@@ -39,6 +39,8 @@ import {
 } from "@/utils/categoryHelpers";
 import { useState } from "react";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 export default function CreateAsset() {
   // State for cascading category selection
   const [selectedItemType, setSelectedItemType] = useState<string>("");
@@ -446,7 +448,7 @@ export default function CreateAsset() {
             <div className='grid grid-cols-3 gap-x-5 gap-y-10'>
               <FormInput
                 label='Asset Name'
-                name='name'
+                name='name' info={adminFormHelp.assetName}
                 placeholder='Enter Asset Name'
                 required
               />
@@ -462,7 +464,7 @@ export default function CreateAsset() {
 
               <FormSelect
                 label='Project'
-                name='project'
+                name='project' info={adminFormHelp.assetProject}
                 placeholder='Select Project'
                 required
                 options={projectOptions}
@@ -747,7 +749,7 @@ export default function CreateAsset() {
 
               <FormSelect
                 label='Location'
-                name='location'
+                name='location' info={adminFormHelp.assetLocation}
                 placeholder='Select Location'
                 required
                 options={locationOptions}
@@ -850,7 +852,7 @@ export default function CreateAsset() {
                   {/* Step 3: Final Category (Vehicles, IT Equipment, etc.) */}
                   <FormSelect
                     label='Category'
-                    name='category'
+                    name='category' info={adminFormHelp.assetCategory}
                     required
                     placeholder={
                       !selectedItemType

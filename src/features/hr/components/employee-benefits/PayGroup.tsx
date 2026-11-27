@@ -18,9 +18,12 @@ import { useGetPayGroups } from "@/features/hr/controllers/payGroupController";
 import useDebounce from "@/utils/useDebounce";
 import { Icon } from "@iconify/react";
 
+const PAGE_SIZE = 20;
+
 const PayGroup: React.FC = () => {
+  const [page, setPage] = useState(1);
   const { data: payGroupsData, isLoading: isLoadingPayGroups, refetch } =
-    useGetPayGroups();
+    useGetPayGroups(true, { page, size: PAGE_SIZE });
   const [isModalOpen, setModalOpen] = useState(false);
   const [isBulkUploadModalOpen, setBulkUploadModalOpen] = useState(false);
 
@@ -105,12 +108,13 @@ const PayGroup: React.FC = () => {
       <div className='w-full'>
         <DataTable
           columns={columns}
-          data={payGroupsData?.data?.results || []} // ✅ Ensure data is always an array
+          data={(payGroupsData as any)?.data?.results || []} // ✅ Ensure data is always an array
           isLoading={isLoadingPayGroups}
           pagination={{
-            total: 10,
-            pageSize: 10,
-            onChange: (page: number) => {},
+            total: (payGroupsData as any)?.data?.pagination?.count ?? (payGroupsData as any)?.data?.results?.length ?? 0,
+            pageSize: PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
           }}
         />
         <PayGroupModal

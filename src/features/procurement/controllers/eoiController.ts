@@ -1,5 +1,5 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import Axios from "@/constants/api_management/MyHttpHelper";
 import { AxiosError } from "axios";
@@ -309,7 +309,7 @@ export const useGetEOISubmissions = (eoiId: string) => {
   return useQuery({
     queryKey: ['eoi-submissions', eoiId],
     queryFn: async () => {
-      const response = await AxiosWithToken.get(`${BASE_URL}/eoi/${eoiId}/submissions/`);
+      const response = await AxiosWithToken.get(`${BASE_URL}${eoiId}/vendor-submissions/`);
       return response.data;
     },
     enabled: !!eoiId,

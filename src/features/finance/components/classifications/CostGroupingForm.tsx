@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -135,7 +137,10 @@ export default function CostGroupingForm({
               name="cost_category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cost Category *</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Cost Category *</FormLabel>
+                    <InfoTip label="Cost Category" content={financeFormHelp.costGroupingParent} />
+                  </div>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}

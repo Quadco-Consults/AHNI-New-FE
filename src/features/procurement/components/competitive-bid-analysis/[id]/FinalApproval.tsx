@@ -21,8 +21,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useGetCbaQuery } from "@/features/procurement/controllers/cbaController";
+import CbaAPI, { useGetCbaQuery } from "@/features/procurement/controllers/cbaController";
 import * as CommitteeEvaluationController from "@/features/procurement/controllers/committeeEvaluationController";
+import BackNavigation from "@/components/BackNavigation";
 
 interface FinalApprovalProps {
   cbaId: string;
@@ -122,6 +123,7 @@ export const FinalApproval = ({ cbaId, onApproved, onRejected }: FinalApprovalPr
 
   return (
     <div className="space-y-6 p-6">
+      <BackNavigation />
       {/* Header */}
       <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
         <div className="flex items-center justify-between">

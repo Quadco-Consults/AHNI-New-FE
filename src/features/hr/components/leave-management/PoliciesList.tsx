@@ -1,11 +1,12 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Shield, Plus, Search, Trash2, Edit, CheckCircle, XCircle } from "lucide-react";
+import { Shield, Plus, Search, Trash2, CheckCircle, XCircle } from "lucide-react";
 import DataTable from "@/components/Table/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import GoBack from "@/components/GoBack";
@@ -64,7 +65,7 @@ const PoliciesList = () => {
     : [];
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this policy?")) return;
+    if (!(await confirmDialog({ title: "Delete this policy?", confirmText: "Delete", destructive: true }))) return;
 
     try {
       await AxiosWithToken.delete(`hr/leave-policies/${id}/`);
@@ -154,14 +155,6 @@ const PoliciesList = () => {
       header: "Actions",
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push(`/dashboard/hr/leave-management/policies/${row.original.id}/edit`)}
-          >
-            <Edit className="w-4 h-4 mr-1" />
-            Edit
-          </Button>
           <Button
             variant="destructive"
             size="sm"

@@ -1,5 +1,5 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import {
@@ -147,3 +147,23 @@ export const useGetJobAdvertisementsQuery = useGetJobAdvertisements;
 export const useGetJobAdvertisementQuery = useGetJobAdvertisement;
 export const useCreateJobAdvertisementMutation = useCreateJobAdvertisement;
 export const useUpdateJobAdvertisementMutation = useUpdateJobAdvertisement;
+
+/**
+ * Publish or close an advert (POST advertisements/{id}/publish|close/).
+ * Publishing sets published_by / published_date; the backend checks the advert
+ * has a title, role description, location and a deadline (or rolling basis).
+ */
+export const useAdvertStatusAction = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (action: "publish" | "close") => {
+      const response = await AxiosWithToken.post(`${BASE_URL}${id}/${action}/`);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["job-advertisement", id] });
+      queryClient.invalidateQueries({ queryKey: ["job-advertisements"] });
+      queryClient.invalidateQueries({ queryKey: ["internal-vacancies"] });
+    },
+  });
+};

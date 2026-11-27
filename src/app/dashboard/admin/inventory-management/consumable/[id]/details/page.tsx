@@ -1,4 +1,5 @@
 import ConsumableDetails from "@/features/admin/components/inventory-management/ConsumableDetails";
+import BackNavigation from "@/components/BackNavigation";
 
 
 export async function generateStaticParams() {
@@ -7,5 +8,10 @@ export async function generateStaticParams() {
   return [];
 }
 export default function ConsumableDetailsPage() {
-  return <ConsumableDetails />;
+  return (
+    <div className="space-y-4">
+      <BackNavigation />
+      <ConsumableDetails />
+    </div>
+  );
 }

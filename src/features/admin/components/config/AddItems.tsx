@@ -31,6 +31,8 @@ import {
 } from "@/utils/categoryHelpers";
 import { TCategoryData } from "@/features/admin/types/config/category";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddItems = () => {
   const { data: categories } = useGetAllCategoriesQuery({
     page: 1,
@@ -220,12 +222,12 @@ const AddItems = () => {
             required
           />
 
-          <FormInput label='Unit of Measurement (UOM)' name='uom' required placeholder='Enter UOM (e.g., pcs, kg, liters)' />
+          <FormInput label='Unit of Measurement (UOM)' name='uom' info={adminFormHelp.itemUom} required placeholder='Enter UOM (e.g., pcs, kg, liters)' />
 
           {/* Item Type Selection */}
           <FormSelect
             label='Item Type'
-            name='item_type'
+            name='item_type' info={adminFormHelp.itemType}
             required
             placeholder='Select Item Type (GOODS/SERVICE/WORK)'
             options={itemTypeOptions}
@@ -235,7 +237,7 @@ const AddItems = () => {
           {selectedItemType && parentCategoryOptions.length > 0 && (
             <FormSelect
               label='Parent Category'
-              name='parent_category'
+              name='parent_category' info={adminFormHelp.itemParentCategory}
               required
               placeholder={`Select ${selectedItemType} Category (e.g., Assets, Consumables)`}
               options={parentCategoryOptions}
@@ -246,7 +248,7 @@ const AddItems = () => {
           {selectedParentCategory && parentHasChildren && subcategoryOptions.length > 0 && (
             <FormSelect
               label='Subcategory'
-              name='category'
+              name='category' info={adminFormHelp.itemSubcategory}
               required
               placeholder='Select Subcategory (e.g., Fixed Assets, IT Equipment)'
               options={subcategoryOptions}

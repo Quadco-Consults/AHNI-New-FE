@@ -8,7 +8,6 @@ import Card from "@/components/Card";
 import { useDebounce } from "ahooks";
 // import { useGetAllGrants } from "@/features/contracts-grants/controllers/grant/grant";
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
-import { getMockGrants } from "@/utils/mockCGData";
 
 export default function GrantHomePage() {
   const [page, setPage] = useState(1);
@@ -33,21 +32,13 @@ export default function GrantHomePage() {
     }
   );
 
-  // Use mock grants if no project data or if it's empty
-  const mockGrantsData = getMockGrants();
-  const displayData = (project?.data?.results && project.data.results.length > 0)
-    ? project.data.results
-    : mockGrantsData.data.results;
+  // Show real data only (empty state when there are no results)
+  const displayData = project?.data?.results ?? [];
 
-  const displayPagination = (project?.data?.results && project.data.results.length > 0)
-    ? {
-        total: project?.data.pagination.count ?? 0,
-        pageSize: project?.data.pagination.page_size ?? 0,
-      }
-    : {
-        total: mockGrantsData.data.paginator.count,
-        pageSize: mockGrantsData.data.paginator.page_size,
-      };
+  const displayPagination = {
+    total: project?.data?.pagination?.count ?? 0,
+    pageSize: project?.data?.pagination?.page_size ?? 10,
+  };
 
   return (
     <section className='space-y-5'>

@@ -114,7 +114,7 @@ export const useTasksAndApprovals = () => {
         dueDate: leave.start_date,
         createdAt: leave.created_datetime || leave.created_at,
         metadata: leave,
-        detailsUrl: `/dashboard/hr/leave-management/leave-list/${leave.id}`,
+        detailsUrl: `/dashboard/leave/requests/${leave.id}`,
       }));
     } catch (error: any) {
       console.warn('Leave requests endpoint not available:', error.response?.status);
@@ -140,7 +140,7 @@ export const useTasksAndApprovals = () => {
         requestor: timesheet.employee?.full_name,
         createdAt: timesheet.created_datetime || timesheet.created_at,
         metadata: timesheet,
-        detailsUrl: `/dashboard/hr/timesheet-management/approvals`,
+        detailsUrl: `/dashboard/time-management/approvals`,
       }));
     } catch (error) {
       console.error('Error fetching timesheets:', error);
@@ -397,7 +397,7 @@ export const useTasksAndApprovals = () => {
   // Fetch Staff Requisitions pending approval
   const fetchStaffRequisitions = async (): Promise<UnifiedTask[]> => {
     try {
-      const response = await AxiosWithToken.get('/hr/staffing-requisitions/pending-approvals/');
+      const response = await AxiosWithToken.get('/hr/staffing-requisitions/pending_approvals/');
       const data = response.data.results || response.data.data?.results || response.data.data || [];
 
       return data.map((req: any) => ({
@@ -450,7 +450,7 @@ export const useTasksAndApprovals = () => {
   // Fetch Item Requisitions pending approval
   const fetchItemRequisitions = async (): Promise<UnifiedTask[]> => {
     try {
-      const response = await AxiosWithToken.get('/inventory/item-requisitions/', {
+      const response = await AxiosWithToken.get('/admins/inventory/item-requisitions/', {
         params: { status: 'PENDING' }
       });
       const data = response.data.results || response.data.data?.results || [];
@@ -466,7 +466,7 @@ export const useTasksAndApprovals = () => {
         dueDate: item.required_date || item.needed_by_date,
         createdAt: item.created_datetime || item.created_at,
         metadata: item,
-        detailsUrl: `/dashboard/inventory/item-requisitions/${item.id}`,
+        detailsUrl: `/dashboard/admin/item-requisition/${item.id}`,
       }));
     } catch (error: any) {
       console.warn('Item requisitions endpoint not available:', error.response?.status);
@@ -551,9 +551,15 @@ export const useTasksAndApprovals = () => {
       const baseId = parts[parts.length - 1]; // Get last part (UUID)
 
       switch (task.type) {
-        case 'purchase_request':
-          endpoint = `/procurements/purchase-request/${baseId}/approve/`;
+        case 'purchase_request': {
+          // Backend has no /approve/ action: PR workflow is PATCH on the detail with an `action`
+          // that must match the current status (Pending→review, Reviewed→authorise, Authorised→approve)
+          endpoint = `/procurements/purchase-request/${baseId}/`;
+          const prStatus = task.metadata?.status;
+          const prAction = prStatus === 'Reviewed' ? 'authorise' : prStatus === 'Authorised' ? 'approve' : 'review';
+          await AxiosWithToken.patch(endpoint, { action: prAction });
           break;
+        }
         case 'leave_request':
           endpoint = `/hr/leave-request/${baseId}/approve/`;
           break;
@@ -600,7 +606,7 @@ export const useTasksAndApprovals = () => {
           throw new Error('Unknown task type');
       }
 
-      if (!endpoint.includes('cbas')) {
+      if (!endpoint.includes('cbas') && task.type !== 'purchase_request') {
         await AxiosWithToken.post(endpoint, { status: 'approved', comments });
       }
 

@@ -394,11 +394,11 @@ export default function CreateAdhocInterview() {
   const onSubmit = async (interview_data: any) => {
     // Get eligible applicants
     const eligibleApplicants = applicantsData?.data?.results
-      ?.filter((applicant: any) =>
-        applicant.status === "SHORTLISTED" ||
-        applicant.status === "SUBMITTED" ||
-        applicant.status === "APPLIED"
-      ) || [];
+      ?.filter((applicant: any) => {
+        const adId = applicant.advertisement?.id ?? applicant.advertisement ?? applicant.advertisement_details?.id;
+        // only this advert's shortlisted candidates are interviewed
+        return applicant.status === "SHORTLISTED" && (!adId || adId === advertisementId);
+      }) || [];
 
     console.log('📋 Creating AdHoc interviews for applicants:', {
       applicantsCount: eligibleApplicants.length,
@@ -452,7 +452,7 @@ export default function CreateAdhocInterview() {
     }
 
     if (eligibleApplicants.length === 0) {
-      toast.error("No eligible applicants found. Please ensure there are shortlisted or submitted applicants.");
+      toast.error("No shortlisted candidates on this advert. Shortlist candidates first.");
       return;
     }
 
@@ -556,11 +556,6 @@ export default function CreateAdhocInterview() {
                 <label className="text-gray-600 font-medium">Total Applicants:</label>
                 <p className="text-gray-900 font-semibold mt-1">
                   {advertisementData?.data?.total_applicants || 0} applicants
-                  {advertisementData?.data?.total_applicants !== totalCount && (
-                    <span className="text-orange-500 text-xs ml-2">
-                      (Live: {totalCount})
-                    </span>
-                  )}
                 </p>
               </div>
 
@@ -568,11 +563,6 @@ export default function CreateAdhocInterview() {
                 <label className="text-gray-600 font-medium">Shortlisted Applicants:</label>
                 <p className="text-gray-900 font-semibold mt-1">
                   {shortlistedFormatted}
-                  {interviewEligibleCount > shortlistedCount && (
-                    <span className="text-blue-600 text-xs ml-2">
-                      (+{interviewEligibleCount - shortlistedCount} interview-eligible)
-                    </span>
-                  )}
                 </p>
               </div>
 
@@ -622,9 +612,9 @@ export default function CreateAdhocInterview() {
                 placeholder='Select type'
                 required
                 options={[
-                  { label: "COMMITTEE", value: "COMMITTEE" },
+                  { label: "Panel (committee)", value: "COMMITTEE" },
                   {
-                    label: "Non-COMMITTEE",
+                    label: "One interviewer",
                     value: "NON_COMMITTEE",
                   },
                 ]}

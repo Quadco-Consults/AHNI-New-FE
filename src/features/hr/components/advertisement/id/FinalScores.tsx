@@ -20,6 +20,7 @@ import { Loading } from "@/components/Loading";
 import { Calculator, Eye, Trophy, TrendingUp, Users } from "lucide-react";
 import FinalScoreDetailDialog from "../../final-scores/FinalScoreDetailDialog";
 import { RECOMMENDATION_LABELS } from "@/features/hr/types";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 interface FinalScoresProps {
   id: string;
@@ -48,9 +49,11 @@ const FinalScores = ({ id, title }: FinalScoresProps) => {
 
   const handleBulkCalculate = async () => {
     if (
-      confirm(
-        "This will calculate final scores for all candidates who have completed both the test and interview. Continue?"
-      )
+      await confirmDialog({
+        title: "Calculate final scores?",
+        description: "Final scores will be calculated for every candidate who has completed both the test and the interview.",
+        confirmText: "Calculate",
+      })
     ) {
       await bulkCalculate.mutateAsync({
         advertisement_id: id,

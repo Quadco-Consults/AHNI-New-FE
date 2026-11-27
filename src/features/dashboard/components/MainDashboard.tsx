@@ -58,8 +58,10 @@ import {
   FileText,
   Settings,
   Download,
-  RotateCcw
+  RotateCcw,
+  BarChart
 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 
 // Role-based permission system
 const _USER_ROLES = {

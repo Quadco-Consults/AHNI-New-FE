@@ -258,7 +258,7 @@ export default function CashFlowPage() {
                 >
                   <span className="text-gray-700">{activity.description}</span>
                   <span className={`font-mono font-semibold ${activity.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {activity.amount >= 0 ? '+' : ''}{activity.formatted}
+                    {activity.amount >= 0 ? '+' : '-'}₦{Math.abs(activity.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               ))}
@@ -293,7 +293,7 @@ export default function CashFlowPage() {
                 >
                   <span className="text-gray-700">{activity.description}</span>
                   <span className={`font-mono font-semibold ${activity.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {activity.amount >= 0 ? '+' : ''}{activity.formatted}
+                    {activity.amount >= 0 ? '+' : '-'}₦{Math.abs(activity.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               ))}
@@ -328,7 +328,7 @@ export default function CashFlowPage() {
                 >
                   <span className="text-gray-700">{activity.description}</span>
                   <span className={`font-mono font-semibold ${activity.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {activity.amount >= 0 ? '+' : ''}{activity.formatted}
+                    {activity.amount >= 0 ? '+' : '-'}₦{Math.abs(activity.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               ))}

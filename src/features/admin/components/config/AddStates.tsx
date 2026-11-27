@@ -13,6 +13,8 @@ import { closeDialog, dialogSelector } from "@/store/ui";
 import { StateSchema, TStateFormValues, TStateData } from "@/features/admin/types/config/state";
 import { useAddStateMutation, useUpdateStateMutation } from "@/features/modules/controllers/config/stateController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 // Nigerian Geopolitical Zones
 const geopoliticalZones = [
   { label: "North Central", value: "North Central" },
@@ -90,7 +92,7 @@ const AddStates = () => {
             {/* State Code */}
             <FormInput
               label="State Code"
-              name="code"
+              name="code" info={adminFormHelp.stateCode}
               required
               placeholder="e.g., LA"
               description="Abbreviated code for the state"
@@ -109,7 +111,7 @@ const AddStates = () => {
             {/* Geopolitical Zone */}
             <FormSelect
               label="Geopolitical Zone"
-              name="zone"
+              name="zone" info={adminFormHelp.geopoliticalZone}
               required
               placeholder="Select zone"
               options={geopoliticalZones}
@@ -119,7 +121,7 @@ const AddStates = () => {
             {/* Number of LGAs */}
             <FormInput
               label="Number of LGAs"
-              name="lgas"
+              name="lgas" info={adminFormHelp.stateLgas}
               type="number"
               required
               placeholder="20"

@@ -184,7 +184,7 @@ export function hasPermission(
             const financeManagerPermissions = [
               'view_budgetline', 'view_chartofaccounts', 'view_journalentry',
               'view_financialreport', 'view_bankreconcialiation', 'view_integrationdashboard',
-              'view_financialanalysis', 'view_quickbookssettings', 'view_quickbookssync',
+              'view_financialanalysis', 
               'view_customersmanagement', 'view_invoices', 'view_salesorders',
               'view_accountsreceivable', 'view_taxmanagement', 'view_accountspayable',
               'view_fixedassets', 'view_expensetracking', 'view_budgetreports',

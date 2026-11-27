@@ -1,7 +1,6 @@
 import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { AHNI_LOGO_BASE64 } from './ahniLogoBase64';
+import { format } from 'date-fns';
+import { AhniPdf } from '@/utils/ahniPdf';
 
 interface WorkforceAnalysisData {
   id: string;
@@ -26,9 +25,9 @@ export const exportToExcel = (
   }
 ) => {
   // Transform data for Excel
-  const excelData = data.map((item) => ({
-    'Position': typeof item.position === 'object' ? item.position.name : item.position,
-    'Location': typeof item.location === 'object' ? item.location.name : item.location,
+  const excelData: Record<string, unknown>[] = data.map((item) => ({
+    'Position': (typeof item.position === 'object' ? item.position?.name : item.position) ?? '—',
+    'Location': (typeof item.location === 'object' ? item.location?.name : item.location) ?? '—',
     'Current Staff': item.current_staff_count,
     'Required Staff (WISN)': item.wisn_required_staff_count,
     'Shortage/Excess': item.shortage_excess_count,
@@ -110,82 +109,27 @@ export const exportToExcel = (
 };
 
 /**
- * Export Workforce Need Analysis data to PDF
+ * Export Workforce Need Analysis data to PDF (AHNI-branded, landscape).
  */
-export const exportToPDF = (
+export const exportToPDF = async (
   data: WorkforceAnalysisData[],
   filters?: {
     position?: string;
     location?: string;
   }
 ) => {
-  const doc = new jsPDF('landscape');
-  const pageWidth = doc.internal.pageSize.width;
+  const ref =
+    data.length === 1 && data[0]?.id
+      ? `WNA/${String(data[0].id).slice(0, 8).toUpperCase()}`
+      : `WNA/${format(new Date(), 'yyyyMMdd')}`;
+  const pdf = await AhniPdf.create({ title: 'Workforce Need Analysis Report', ref, orientation: 'landscape' });
 
-  // ============ AHNI BRANDED HEADER ============
+  const meta: [string, unknown][] = [['Generated', new Date().toLocaleString()]];
+  if (filters?.position) meta.push(['Position filter', filters.position]);
+  if (filters?.location) meta.push(['Location filter', filters.location]);
+  pdf.details(meta, 3);
 
-  // Add top border
-  doc.setFillColor(41, 128, 185); // Primary blue color
-  doc.rect(0, 0, pageWidth, 3, 'F');
-
-  // Add logo (centered at top)
-  try {
-    doc.addImage(AHNI_LOGO_BASE64, 'PNG', (pageWidth / 2) - 15, 8, 30, 30);
-  } catch (error) {
-    console.warn('Logo could not be added to PDF:', error);
-  }
-
-  // Organization Name (centered, below logo)
-  doc.setFontSize(18);
-  doc.setTextColor(40, 40, 40);
-  doc.setFont('helvetica', 'bold');
-  doc.text('Achieving Health Nigeria Initiative (AHNI)', pageWidth / 2, 45, { align: 'center' });
-
-  // Address (centered)
-  doc.setFontSize(9);
-  doc.setTextColor(80, 80, 80);
-  doc.setFont('helvetica', 'normal');
-  doc.text('No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria', pageWidth / 2, 50, { align: 'center' });
-
-  // Contact Information (centered)
-  doc.setFontSize(8);
-  doc.setTextColor(100, 100, 100);
-  doc.text('Tel: +234-09-4615555 / +234-09-461500  |  Fax: +234-09-4615511  |  Email: info@ahnigeria.org.ng',
-    pageWidth / 2, 55, { align: 'center' });
-
-  // Separator line
-  doc.setDrawColor(200, 200, 200);
-  doc.setLineWidth(0.5);
-  doc.line(14, 58, pageWidth - 14, 58);
-
-  // Report Title
-  doc.setFillColor(41, 128, 185);
-  doc.rect((pageWidth / 2) - 55, 62, 110, 12, 'F');
-  doc.setFontSize(16);
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.text('WORKFORCE NEED ANALYSIS REPORT', pageWidth / 2, 70, { align: 'center' });
-
-  // Metadata section
-  doc.setFontSize(9);
-  doc.setTextColor(80, 80, 80);
-  doc.setFont('helvetica', 'normal');
-  const generatedDate = new Date().toLocaleString();
-  doc.text(`Generated: ${generatedDate}`, 14, 80);
-
-  let currentY = 80;
-
-  if (filters?.position || filters?.location) {
-    let filterText = 'Filters Applied: ';
-    const filterParts = [];
-    if (filters.position) filterParts.push(`Position: ${filters.position}`);
-    if (filters.location) filterParts.push(`Location: ${filters.location}`);
-    filterText += filterParts.join(' | ');
-    doc.text(filterText, 14, 85);
-    currentY = 85;
-  }
-
-  // Calculate summary statistics
+  // Summary statistics
   const totalShortage = data.reduce((sum, item) =>
     item.shortage_excess_count < 0 ? sum + Math.abs(item.shortage_excess_count) : sum, 0
   );
@@ -196,183 +140,48 @@ export const exportToPDF = (
   const shortageCount = data.filter(item => item.shortage_excess_count < 0).length;
   const surplusCount = data.filter(item => item.shortage_excess_count > 0).length;
 
-  // Add summary boxes (adjust startY based on header)
-  const startY = currentY + 8;
-
-  // Summary statistics
-  doc.setFontSize(11);
-  doc.setTextColor(40);
-  doc.setFillColor(240, 240, 240);
-  doc.rect(14, startY, 60, 25, 'F');
-  doc.text('Summary Statistics', 16, startY + 6);
-  doc.setFontSize(9);
-  doc.text(`Total Positions: ${data.length}`, 16, startY + 12);
-  doc.text(`Shortage Positions: ${shortageCount}`, 16, startY + 17);
-  doc.text(`Surplus Positions: ${surplusCount}`, 16, startY + 22);
-
-  doc.setFillColor(255, 240, 240);
-  doc.rect(78, startY, 60, 25, 'F');
-  doc.setFontSize(11);
-  doc.setTextColor(200, 0, 0);
-  doc.text('Total Shortage', 80, startY + 6);
-  doc.setFontSize(16);
-  doc.text(`${totalShortage}`, 80, startY + 16);
-  doc.setFontSize(9);
-  doc.setTextColor(100);
-  doc.text('Staff needed', 80, startY + 22);
-
-  doc.setFillColor(240, 255, 240);
-  doc.rect(142, startY, 60, 25, 'F');
-  doc.setFontSize(11);
-  doc.setTextColor(0, 150, 0);
-  doc.text('Total Surplus', 144, startY + 6);
-  doc.setFontSize(16);
-  doc.text(`${totalSurplus}`, 144, startY + 16);
-  doc.setFontSize(9);
-  doc.setTextColor(100);
-  doc.text('Staff available', 144, startY + 22);
-
-  doc.setFillColor(240, 248, 255);
-  doc.rect(206, startY, 60, 25, 'F');
-  doc.setFontSize(11);
-  doc.setTextColor(0, 100, 200);
-  doc.text('Optimal', 208, startY + 6);
-  doc.setFontSize(16);
-  doc.text(`${optimalCount}`, 208, startY + 16);
-  doc.setFontSize(9);
-  doc.setTextColor(100);
-  doc.text('Balanced positions', 208, startY + 22);
-
-  // Prepare table data
-  const tableData = data.map((item) => [
-    typeof item.position === 'object' ? item.position.name : item.position,
-    typeof item.location === 'object' ? item.location.name : item.location,
-    item.current_staff_count.toString(),
-    item.wisn_required_staff_count.toString(),
-    item.shortage_excess_count.toString(),
-    item.workforce_problem,
-    item.wisn_ratio,
-    item.workload_problem,
+  pdf.heading('Summary Statistics');
+  pdf.stats([
+    ['Total Positions', data.length],
+    ['Shortage Positions', shortageCount],
+    ['Surplus Positions', surplusCount],
+    ['Total Shortage (staff needed)', totalShortage],
+    ['Total Surplus (staff available)', totalSurplus],
+    ['Optimal (balanced positions)', optimalCount],
   ]);
 
-  // Add table
-  autoTable(doc, {
-    startY: startY + 30,
-    head: [['Position', 'Location', 'Current\nStaff', 'Required\n(WISN)', 'Shortage/\nExcess', 'Workforce\nStatus', 'WISN\nRatio', 'Workload\nPressure']],
-    body: tableData,
-    theme: 'grid',
-    headStyles: {
-      fillColor: [41, 128, 185],
-      textColor: 255,
-      fontStyle: 'bold',
-      fontSize: 9,
-    },
-    bodyStyles: {
-      fontSize: 8,
-    },
-    columnStyles: {
-      0: { cellWidth: 35 },
-      1: { cellWidth: 40 },
-      2: { cellWidth: 20, halign: 'center' },
-      3: { cellWidth: 20, halign: 'center' },
-      4: { cellWidth: 20, halign: 'center' },
-      5: { cellWidth: 25, halign: 'center' },
-      6: { cellWidth: 18, halign: 'center' },
-      7: { cellWidth: 25, halign: 'center' },
-    },
-    didParseCell: (data) => {
-      // Color code shortage/excess column
-      if (data.column.index === 4 && data.section === 'body') {
-        const value = parseInt(data.cell.text[0]);
-        if (value < 0) {
-          data.cell.styles.textColor = [200, 0, 0]; // Red for shortage
-          data.cell.styles.fontStyle = 'bold';
-        } else if (value > 0) {
-          data.cell.styles.textColor = [0, 100, 200]; // Blue for surplus
-          data.cell.styles.fontStyle = 'bold';
-        } else {
-          data.cell.styles.textColor = [0, 150, 0]; // Green for balance
-        }
-      }
-      // Color code workforce status
-      if (data.column.index === 5 && data.section === 'body') {
-        const status = data.cell.text[0];
-        if (status === 'SHORTAGE') {
-          data.cell.styles.fillColor = [255, 240, 240];
-          data.cell.styles.textColor = [200, 0, 0];
-        } else if (status === 'SURPLUS') {
-          data.cell.styles.fillColor = [240, 248, 255];
-          data.cell.styles.textColor = [0, 100, 200];
-        } else {
-          data.cell.styles.fillColor = [240, 255, 240];
-          data.cell.styles.textColor = [0, 150, 0];
-        }
-      }
-      // Color code workload pressure
-      if (data.column.index === 7 && data.section === 'body') {
-        const pressure = data.cell.text[0];
-        if (pressure === 'HIGH') {
-          data.cell.styles.fillColor = [255, 240, 240];
-          data.cell.styles.textColor = [200, 0, 0];
-        } else if (pressure === 'NONE') {
-          data.cell.styles.fillColor = [245, 245, 245];
-          data.cell.styles.textColor = [100, 100, 100];
-        } else {
-          data.cell.styles.fillColor = [240, 255, 240];
-          data.cell.styles.textColor = [0, 150, 0];
-        }
-      }
-    },
-    margin: { top: 10, left: 14, right: 14 },
+  const RED: [number, number, number] = [200, 0, 0];
+  const BLUE: [number, number, number] = [0, 100, 200];
+  const GREEN: [number, number, number] = [0, 150, 0];
+  const statusCell = (v: string, red: boolean, blue: boolean) => ({
+    content: v || '—',
+    styles: { halign: 'center', fontStyle: 'bold', textColor: red ? RED : blue ? BLUE : GREEN },
   });
 
-  // Add branded footer to all pages
-  const pageCount = doc.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
+  pdf.heading('Workforce Analysis');
+  pdf.table(
+    ['Position', 'Location', 'Current Staff', 'Required (WISN)', 'Shortage/ Excess', 'Workforce Status', 'WISN Ratio', 'Workload Pressure'],
+    data.map((item) => [
+      (typeof item.position === 'object' ? item.position?.name : item.position) ?? '—',
+      (typeof item.location === 'object' ? item.location?.name : item.location) ?? '—',
+      item.current_staff_count,
+      item.wisn_required_staff_count,
+      statusCell(String(item.shortage_excess_count), item.shortage_excess_count < 0, item.shortage_excess_count > 0),
+      statusCell(item.workforce_problem, item.workforce_problem === 'SHORTAGE', item.workforce_problem === 'SURPLUS'),
+      item.wisn_ratio,
+      statusCell(item.workload_problem, item.workload_problem === 'HIGH', false),
+    ]),
+    {
+      0: { cellWidth: 50 },
+      1: { cellWidth: 55 },
+      2: { halign: 'center' },
+      3: { halign: 'center' },
+      6: { halign: 'center' },
+    },
+    8
+  );
 
-    // Footer separator line
-    doc.setDrawColor(200, 200, 200);
-    doc.setLineWidth(0.3);
-    doc.line(14, doc.internal.pageSize.height - 15, pageWidth - 14, doc.internal.pageSize.height - 15);
-
-    // Footer text
-    doc.setFontSize(7);
-    doc.setTextColor(100, 100, 100);
-    doc.setFont('helvetica', 'normal');
-
-    // Left: System name
-    doc.text(
-      'AHNI Workforce Analytics System | Confidential',
-      14,
-      doc.internal.pageSize.height - 8
-    );
-
-    // Center: Page number
-    doc.text(
-      `Page ${i} of ${pageCount}`,
-      pageWidth / 2,
-      doc.internal.pageSize.height - 8,
-      { align: 'center' }
-    );
-
-    // Right: Date
-    doc.text(
-      new Date().toLocaleDateString(),
-      pageWidth - 14,
-      doc.internal.pageSize.height - 8,
-      { align: 'right' }
-    );
-
-    // Bottom color bar
-    doc.setFillColor(41, 128, 185);
-    doc.rect(0, doc.internal.pageSize.height - 3, pageWidth, 3, 'F');
-  }
-
-  // Generate filename and save
-  const date = new Date().toISOString().split('T')[0];
-  const filename = `Workforce_Need_Analysis_${date}.pdf`;
-  doc.save(filename);
-
+  const filename = `Workforce_Need_Analysis_${format(new Date(), 'yyyy-MM-dd')}.pdf`;
+  pdf.save(filename);
   return filename;
 };

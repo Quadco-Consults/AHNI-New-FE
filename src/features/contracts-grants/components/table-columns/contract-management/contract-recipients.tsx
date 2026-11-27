@@ -5,9 +5,8 @@ import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalI
 import Link from "next/link";
 import { IAdhocApplicant } from "@/features/programs/types/adhoc-management";
 import EyeIcon from "@/components/icons/EyeIcon";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import { FileText } from "lucide-react";
+import { StatusPill } from "@/components/ui/status-pill";
 
 export const contractRecipientsColumns: ColumnDef<IAdhocApplicant>[] =
     [
@@ -62,9 +61,10 @@ export const contractRecipientsColumns: ColumnDef<IAdhocApplicant>[] =
             size: 150,
             cell: ({ row }) => {
                 const data = row.original as any;
-                // Use 'contract_number' from consultancy table, fallback to 'application_number'
-                const number = data.contract_number || data.application_number;
-                return <div className="font-mono text-sm">{number || 'N/A'}</div>;
+                // Only a real contract number; the application number is not one
+                return data.contract_number
+                    ? <div className="font-mono text-sm">{data.contract_number}</div>
+                    : <span className="text-sm text-gray-500">Not assigned</span>;
             },
         },
 
@@ -73,24 +73,7 @@ export const contractRecipientsColumns: ColumnDef<IAdhocApplicant>[] =
             id: "status",
             accessorKey: "status",
             size: 120,
-            cell: ({ getValue }) => {
-                const status = getValue() as string;
-                return (
-                    <Badge
-                        variant="default"
-                        className={cn(
-                            "p-1 rounded-lg flex items-center gap-1",
-                            status === "SELECTED" && "bg-blue-100 text-blue-700",
-                            status === "HIRED" && "bg-green-100 text-green-700",
-                            status === "REJECTED" && "bg-red-100 text-red-700",
-                            status === "INTERVIEWED" && "bg-purple-100 text-purple-700"
-                        )}
-                    >
-                        <FileText className="h-3 w-3" />
-                        {status}
-                    </Badge>
-                );
-            },
+            cell: ({ getValue }) => <StatusPill status={getValue() as string} />,
         },
 
         {
@@ -147,7 +130,7 @@ const TableMenu = ({ id }: IAdhocApplicant) => {
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-fit">
-                    <Link href={`/dashboard/programs/adhoc/adhoc-acceptance/applicant/${id}`}>
+                    <Link href={`/dashboard/hr/adhoc/acceptance/applicant/${id}`}>
                         <Button
                             className="w-full flex items-center justify-start gap-2"
                             variant="ghost"

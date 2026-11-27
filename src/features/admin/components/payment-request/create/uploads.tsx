@@ -121,6 +121,12 @@ export default function FileUploads() {
             amount_in_words: item.amount_in_words,
           };
 
+          // Deductions worked out on the form (they were left out, so every item saved ₦0 deductions)
+          (["wht_deduction", "pension_deduction", "nhis_deduction", "loan_deduction", "stamp_duty", "other_deductions"] as const).forEach((k) => {
+            const v = (item as any)[k];
+            if (v !== undefined && v !== null && v !== "" && Number(v) !== 0) baseItem[k] = String(v);
+          });
+
           // Add optional fields only if they have values
           if (item.tax_identification_number) {
             baseItem.tax_identification_number = item.tax_identification_number;

@@ -20,9 +20,9 @@ export default function AssetHomePage() {
     page,
     size: 20,
     search,
-    // Filter by "Assets" parent category to show all asset types (Vehicles, IT Equipment, etc.)
-    // This excludes Services and only shows GOODS under the Assets category
-    parent_category_id: "17ca9ee7-603a-43a9-91e8-979652a8231c", // Assets category
+    // Assets = items with an asset code (wherever they are filed, e.g. AC units under Consumables)
+    // or under the Assets category (Vehicles, IT Equipment...). Was a fixed category id only.
+    is_asset: true,
     // Expand all related fields to get full nested objects
     expand: "category,assignee,asset_type,project,donor,asset_condition,location,classification,implementer",
   });

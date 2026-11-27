@@ -115,12 +115,12 @@ export const getNextAvailableTimesheetId = async (): Promise<string> => {
  * Create timesheet URL path
  */
 export const createTimesheetUrl = (id: string): string => {
-  return `/dashboard/hr/timesheet-management/${id}`;
+  return `/dashboard/time-management/${id}`;
 };
 
 /**
  * Create timesheet edit URL path
  */
 export const createTimesheetEditUrl = (id: string): string => {
-  return `/dashboard/hr/timesheet-management/${id}/edit`;
+  return `/dashboard/time-management/${id}`;
 };

@@ -328,7 +328,7 @@ export default function ConsultantContractDashboard() {
                                     className="w-full flex items-center justify-center gap-2 bg-yellow-darker hover:bg-[#c48f04]"
                                     onClick={() => {
                                         const detailsPath = applicantType === "ADHOC"
-                                            ? `/dashboard/programs/adhoc/adhoc-acceptance/details/${advertisement.id}`
+                                            ? `/dashboard/hr/adhoc/acceptance/details/${advertisement.id}`
                                             : `/dashboard/c-and-g/consultant/consultance-acceptance/details/${advertisement.id}`;
                                         router.push(detailsPath);
                                     }}
@@ -444,7 +444,7 @@ export default function ConsultantContractDashboard() {
                                                         }`}
                                                         onClick={() => {
                                                             const basePath = pathname?.includes("adhoc")
-                                                                ? "/dashboard/programs/adhoc/adhoc-acceptance"
+                                                                ? "/dashboard/hr/adhoc/acceptance"
                                                                 : "/dashboard/c-and-g/consultant/consultance-acceptance";
                                                             router.push(`${basePath}/applicant/${applicant.id}`);
                                                         }}

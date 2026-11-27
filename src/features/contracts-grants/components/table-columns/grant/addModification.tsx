@@ -24,6 +24,7 @@ import DateInput from "@/components/DateInput";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useMemo } from "react";
 
+import { contractsGrantsFormHelp } from '@/content/fieldHelp/contractsGrants';
 const AddModification = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
   const [selectedModificationType, setSelectedModificationType] = useState<string>("");
@@ -248,6 +249,7 @@ const AddModification = () => {
 
           <FormInput
             name='modification_number'
+            info={contractsGrantsFormHelp.modificationNumber}
             label='Modification Number'
             required
             placeholder='Enter modification number'
@@ -256,6 +258,7 @@ const AddModification = () => {
 
           <FormSelect
             name='modification_type'
+            info={contractsGrantsFormHelp.modificationType}
             label='Modification Type'
             required
             placeholder='Select modification type'
@@ -271,6 +274,7 @@ const AddModification = () => {
           <FormTextArea
             label='Reason'
             name='reason'
+            info={contractsGrantsFormHelp.modificationReason}
             required
             placeholder='Enter reason for modification'
           />
@@ -280,6 +284,7 @@ const AddModification = () => {
             <>
               <FormInput
                 name='amount_usd'
+                info={contractsGrantsFormHelp.modificationAmountUsd}
                 label='Amount (USD)'
                 required
                 placeholder='Enter amount in USD'
@@ -288,6 +293,7 @@ const AddModification = () => {
 
               <FormInput
                 name='amount_ngn'
+                info={contractsGrantsFormHelp.modificationAmountNgn}
                 label='Amount (NGN)'
                 required
                 placeholder='Enter amount in NGN'
@@ -345,6 +351,7 @@ const AddModification = () => {
 
           <FormSelect
             name='approved_by'
+            info={contractsGrantsFormHelp.modificationApprovedBy}
             label='Approved By'
             required
             placeholder='Select approver'

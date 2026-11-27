@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -64,11 +65,12 @@ export default function SubGrantSubmissionDetailWithTabs() {
             // Enhanced workflow checking with testing bypass option
             if (subGrant?.status !== "SUBMISSION_CLOSED") {
                 // Show detailed error with option to proceed for testing
-                const proceedAnyway = window.confirm(
-                    `⚠️ WARNING: Sub-grant status is "${subGrant?.status}" but normally requires "SUBMISSION_CLOSED".\n\n` +
-                    `This may cause workflow issues and is not recommended for production use.\n\n` +
-                    `Do you want to proceed anyway for testing purposes?`
-                );
+                const proceedAnyway = await confirmDialog({
+                    title: "Proceed with shortlisting anyway?",
+                    description: `Sub-grant status is "${subGrant?.status}" but normally requires "SUBMISSION_CLOSED". This may cause workflow issues and is not recommended for production use. Proceed only for testing purposes.`,
+                    confirmText: "Proceed",
+                    destructive: true,
+                });
 
                 if (!proceedAnyway) {
                     toast.error(`Cannot shortlist submissions. Sub-grant status is "${subGrant?.status}". Please close submissions first.`);

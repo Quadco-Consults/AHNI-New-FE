@@ -19,9 +19,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useGetTestResults } from "@/features/hr/controllers/aptitudeTestController";
+import { useGetTestResults, useExportTestResults } from "@/features/hr/controllers/aptitudeTestController";
 import { Loading } from "@/components/Loading";
-import { CheckCircle2, Clock, AlertCircle, GraduationCap } from "lucide-react";
+import { CheckCircle2, Clock, AlertCircle, GraduationCap, Download } from "lucide-react";
 import GradeTestDialog from "./GradeTestDialog";
 
 interface TestResultsDialogProps {
@@ -38,16 +38,25 @@ const TestResultsDialog = ({
   const [selectedResult, setSelectedResult] = useState<any>(null);
   const [showGradeDialog, setShowGradeDialog] = useState(false);
 
-  const { data: resultsData, isLoading } = useGetTestResults(testId, open);
+  const { data: resultsData, isLoading, isError, refetch, isFetching } = useGetTestResults(testId, open);
+  const exportResults = useExportTestResults();
 
   // List endpoints return paginated response directly (not wrapped in data key)
-  const results = Array.isArray(resultsData?.results)
+  const rawResults: any[] = Array.isArray(resultsData?.results)
     ? resultsData.results
     : Array.isArray(resultsData?.data?.results)
     ? resultsData.data.results
     : Array.isArray(resultsData?.data)
     ? resultsData.data
     : [];
+  // The API nests the assignment as `assignment_detail` (incl. applicant_name);
+  // this dialog read `assignment`/`applicant_name`, so every row showed a blank
+  // candidate, "Not submitted", and nothing was gradeable.
+  const results = rawResults.map((r: any) => ({
+    ...r,
+    assignment: typeof r.assignment === "object" && r.assignment ? r.assignment : r.assignment_detail,
+    applicant_name: r.applicant_name ?? r.assignment_detail?.applicant_name,
+  }));
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -100,15 +109,34 @@ const TestResultsDialog = ({
     setShowGradeDialog(true);
   };
 
+  const handleExport = () => {
+    exportResults.mutate({ test_id: testId });
+  };
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Test Results & Grading</DialogTitle>
-            <DialogDescription>
-              View all test submissions and manually grade essay/short answer questions
-            </DialogDescription>
+            <div className="flex items-start justify-between">
+              <div>
+                <DialogTitle>Test Results & Grading</DialogTitle>
+                <DialogDescription>
+                  View all test submissions and manually grade essay/short answer questions
+                </DialogDescription>
+              </div>
+              {results.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleExport}
+                  disabled={exportResults.isPending}
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  {exportResults.isPending ? "Exporting..." : "Export to Excel"}
+                </Button>
+              )}
+            </div>
           </DialogHeader>
 
           {isLoading ? (
@@ -131,7 +159,17 @@ const TestResultsDialog = ({
               </TabsList>
 
               <TabsContent value="all" className="space-y-4">
-                {results.length === 0 ? (
+                {isError ? (
+                  // A failed request (e.g. server restarting) used to show "No test
+                  // submissions yet", which reads as "nobody has taken the test".
+                  <div className="border border-red-200 bg-red-50 rounded-lg p-8 text-center">
+                    <p className="text-red-700 font-medium">Couldn&apos;t load test results.</p>
+                    <p className="text-sm text-red-600 mt-1">Check your connection and try again.</p>
+                    <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
+                      {isFetching ? "Retrying..." : "Retry"}
+                    </Button>
+                  </div>
+                ) : results.length === 0 ? (
                   <div className="border rounded-lg p-12 text-center">
                     <p className="text-muted-foreground">
                       No test submissions yet
@@ -172,11 +210,12 @@ const TestResultsDialog = ({
                             </TableCell>
                             <TableCell>
                               <Badge className="bg-blue-100 text-blue-700">
-                                {result.final_score || 0} / {result.total_marks}
+                                {/* final_score is already a percentage of the test's marks */}
+                                {Number(result.final_score || 0).toFixed(1)}%
                               </Badge>
-                              <span className="text-xs text-muted-foreground ml-2">
-                                ({result.percentage_score?.toFixed(1) || 0}%)
-                              </span>
+                              {result.assignment?.status === "SUBMITTED" && !result.graded_at && (
+                                <span className="text-xs text-amber-600 ml-2">(written answers not marked yet)</span>
+                              )}
                             </TableCell>
                             <TableCell>
                               {result.assignment?.submitted_at
@@ -184,6 +223,9 @@ const TestResultsDialog = ({
                                     result.assignment.submitted_at
                                   ).toLocaleString()
                                 : "-"}
+                              {result.assignment?.auto_submitted && (
+                                <span className="block text-xs text-amber-600">Time ran out: saved answers submitted</span>
+                              )}
                             </TableCell>
                             <TableCell className="text-right">
                               {result.assignment?.status === "SUBMITTED" ||

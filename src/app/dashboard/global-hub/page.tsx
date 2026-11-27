@@ -93,7 +93,7 @@ export default function GlobalHubPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-6 space-y-6">
+    <div className="py-8 px-6 space-y-6">
       {/* Header */}
       <div className="space-y-4">
         <div className="flex items-center space-x-4">

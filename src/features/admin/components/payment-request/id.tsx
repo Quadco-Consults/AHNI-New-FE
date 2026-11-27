@@ -40,6 +40,8 @@ import {
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
+import AssignApproversCard from "./AssignApproversCard";
+import { useGetUserProfile } from "@/features/auth/controllers/userController";
 
 export default function PaymentRequestDetails() {
   const { id } = useParams() as { id: string };
@@ -70,6 +72,20 @@ export default function PaymentRequestDetails() {
     useRejectPaymentRequest(id);
 
   const form = useForm();
+
+  // Portal requests (consultants / ad hoc staff): the requester's supervisor reviews and, while
+  // reviewing, chooses the authorizer and approver. Steps without a person are "open".
+  const { data: meRes } = useGetUserProfile();
+  const meId = (meRes as any)?.data?.id;
+  const approvalsList: any[] = (data?.data as any)?.approvals ?? [];
+  const openLevels: string[] = ["REVIEW", "AUTHORIZE", "APPROVE"].filter(
+    (lvl) => !approvalsList.some((a) => a.approval_level === lvl && (a.user?.id || a.user))
+  );
+  const needsApprovers = data?.data?.status === "PENDING" && openLevels.length > 0;
+  const isReviewer = approvalsList.some(
+    (a) => a.approval_level === "REVIEW" && (a.user?.id ?? a.user) === meId
+  );
+  const canAssign = canManageApprovals || isReviewer;
 
   // Check if payment request is in final state
   const isInFinalState = () => {
@@ -406,6 +422,30 @@ export default function PaymentRequestDetails() {
                                 </p>
                               </div>
                             </div>
+                            {Number((item as any).gross_amount || 0) > 0 && Number((item as any).deduction_amount || 0) > 0 && (
+                              <dl className="mb-3 grid gap-1 border-t border-gray-200 pt-3 text-sm sm:max-w-md">
+                                {[
+                                  ["Gross amount", (item as any).gross_amount, false],
+                                  ["Less: WHT", (item as any).wht_deduction, true],
+                                  ["Less: Stamp duty", (item as any).stamp_duty, true],
+                                  ["Less: Pension", (item as any).pension_deduction, true],
+                                  ["Less: NHIS", (item as any).nhis_deduction, true],
+                                  ["Less: Loan repayment", (item as any).loan_deduction, true],
+                                  ["Less: Other deductions", (item as any).other_deductions, true],
+                                ]
+                                  .filter(([, v, isLess]) => !isLess || Number(v || 0) > 0)
+                                  .map(([label, v]) => (
+                                    <div key={label as string} className="flex justify-between gap-4">
+                                      <dt className="text-gray-600">{label as string}</dt>
+                                      <dd className="tabular-nums text-gray-900">{formatCurrency(v as string)}</dd>
+                                    </div>
+                                  ))}
+                                <div className="flex justify-between gap-4 border-t border-gray-200 pt-1 font-semibold">
+                                  <dt>Net amount payable</dt>
+                                  <dd className="tabular-nums">{formatCurrency(item.amount_in_figures)}</dd>
+                                </div>
+                              </dl>
+                            )}
                             <div className="pt-3 border-t border-gray-200">
                               <p className="text-xs text-gray-600 mb-1">Amount in Words</p>
                               <p className="font-medium text-gray-900 italic">{item.amount_in_words}</p>
@@ -439,7 +479,7 @@ export default function PaymentRequestDetails() {
                 )}
 
                 {/* Approval History - Only visible to users with approval management permissions */}
-                {canManageApprovals && data.data.approvals?.length > 0 && (
+                {(canManageApprovals || isReviewer) && data.data.approvals?.length > 0 && (
                   <Card>
                     <CardHeader>
                       <h3 className="text-xl font-semibold text-gray-900">
@@ -451,59 +491,94 @@ export default function PaymentRequestDetails() {
                     </CardHeader>
                     <Separator />
                     <CardContent className="pt-6 space-y-4">
-                      {data.data.approvals.map((approval: any, index: number) => (
-                        <div key={approval.id} className="flex gap-4">
-                          {/* Timeline indicator */}
-                          <div className="flex flex-col items-center">
-                            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                              <CheckCircleIcon className="w-5 h-5 text-blue-600" />
-                            </div>
-                            {index < data.data.approvals.length - 1 && (
-                              <div className="w-0.5 h-full bg-gray-200 my-2" />
-                            )}
-                          </div>
-
-                          {/* Content */}
-                          <Card className="flex-1 border-l-4 border-l-blue-500">
-                            <CardContent className="pt-4">
-                              <div className="flex items-start justify-between mb-3">
-                                <div>
-                                  <Badge variant="outline" className="mb-2">
-                                    {approval.approval_level}
-                                  </Badge>
-                                  <p className="font-semibold text-gray-900">
-                                    {approval.user?.full_name || "N/A"}
-                                  </p>
-                                  <p className="text-sm text-gray-600">
-                                    {approval.user?.email || ""}
-                                  </p>
+                      {(() => {
+                        // A step is ticked only once it has happened (the history ticked every step,
+                        // even on a brand-new request). Workflow order; the API lists them reversed.
+                        const ORDER = ["REVIEW", "AUTHORIZE", "APPROVE"];
+                        const DONE_AT: Record<string, string[]> = {
+                          REVIEW: ["REVIEWED", "AUTHORIZED", "APPROVED"],
+                          AUTHORIZE: ["AUTHORIZED", "APPROVED"],
+                          APPROVE: ["APPROVED"],
+                        };
+                        const LABEL: Record<string, string> = { REVIEW: "Review", AUTHORIZE: "Authorize", APPROVE: "Approve" };
+                        const status = data.data.status;
+                        const steps = [...data.data.approvals].sort(
+                          (x: any, y: any) => ORDER.indexOf(x.approval_level) - ORDER.indexOf(y.approval_level)
+                        );
+                        const firstOpen = steps.find((st: any) => !(DONE_AT[st.approval_level] || []).includes(status));
+                        return steps.map((approval: any, index: number) => {
+                          const done = (DONE_AT[approval.approval_level] || []).includes(status);
+                          const rejectedHere = status === "REJECTED" && firstOpen?.id === approval.id;
+                          const current = !done && !rejectedHere && status !== "REJECTED" && firstOpen?.id === approval.id;
+                          return (
+                            <div key={approval.id} className="flex gap-4">
+                              <div className="flex flex-col items-center">
+                                <div
+                                  className={cn(
+                                    "w-10 h-10 rounded-full flex items-center justify-center",
+                                    done ? "bg-green-100" : rejectedHere ? "bg-red-100" : current ? "bg-amber-100" : "bg-gray-100"
+                                  )}
+                                >
+                                  {done ? (
+                                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                                  ) : rejectedHere ? (
+                                    <XCircleIcon className="w-5 h-5 text-red-600" />
+                                  ) : (
+                                    <ClockIcon className={cn("w-5 h-5", current ? "text-amber-600" : "text-gray-400")} />
+                                  )}
                                 </div>
-                                <div className="text-right">
-                                  <p className="text-sm text-gray-600">
-                                    {format(new Date(approval.created_datetime), "dd MMM yyyy")}
-                                  </p>
-                                  <p className="text-xs text-gray-500">
-                                    {format(new Date(approval.created_datetime), "HH:mm")}
-                                  </p>
-                                </div>
+                                {index < steps.length - 1 && <div className="w-0.5 h-full bg-gray-200 my-2" />}
                               </div>
-                              {approval.comments && (
-                                <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                                  <p className="text-sm text-gray-700 italic">
-                                    &quot;{approval.comments}&quot;
-                                  </p>
-                                </div>
-                              )}
-                            </CardContent>
-                          </Card>
-                        </div>
-                      ))}
+                              <Card
+                                className={cn(
+                                  "flex-1 border-l-4",
+                                  done ? "border-l-green-500" : rejectedHere ? "border-l-red-500" : current ? "border-l-amber-500" : "border-l-gray-200"
+                                )}
+                              >
+                                <CardContent className="pt-4">
+                                  <div className="flex items-start justify-between mb-3">
+                                    <div>
+                                      <Badge variant="outline" className="mb-2">
+                                        {LABEL[approval.approval_level] ?? approval.approval_level}
+                                      </Badge>
+                                      <p className="font-semibold text-gray-900">
+                                        {approval.user?.full_name || "Not assigned yet"}
+                                      </p>
+                                      <p className="text-sm text-gray-600">{approval.user?.email || ""}</p>
+                                    </div>
+                                    <div className="text-right">
+                                      <p className={cn("text-sm font-medium", done ? "text-green-700" : rejectedHere ? "text-red-700" : current ? "text-amber-700" : "text-gray-500")}>
+                                        {done ? "Done" : rejectedHere ? "Rejected" : current ? "Waiting" : "Not started"}
+                                      </p>
+                                      {(done || rejectedHere) && approval.updated_datetime && (
+                                        <p className="text-xs text-gray-500">
+                                          {format(new Date(approval.updated_datetime), "dd MMM yyyy, HH:mm")}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {approval.comments && (
+                                    <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                      <p className="text-sm text-gray-700 italic">&quot;{approval.comments}&quot;</p>
+                                    </div>
+                                  )}
+                                </CardContent>
+                              </Card>
+                            </div>
+                          );
+                        });
+                      })()}
                     </CardContent>
                   </Card>
                 )}
 
+                {/* Portal requests arrive without approvers: assign them first */}
+                {canAssign && needsApprovers && (
+                  <AssignApproversCard paymentRequestId={id} openLevels={openLevels} asReviewer={isReviewer} />
+                )}
+
                 {/* Approval Action Section - Only visible to users with approval management permissions */}
-                {canManageApprovals && getApprovalAction() && (
+                {(canManageApprovals || isReviewer) && !needsApprovers && getApprovalAction() && (
                   <Card className="border-l-4 border-l-amber-500">
                     <CardHeader className="bg-amber-50">
                       <h3 className="text-xl font-semibold text-gray-900">

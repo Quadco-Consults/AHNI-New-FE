@@ -75,7 +75,7 @@ export default function PaymentAdvice() {
           </Button>
           <Button
             onClick={handleDownload}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
+            className="flex items-center gap-2"
           >
             <DownloadIcon className="w-4 h-4" />
             Download PDF
@@ -95,7 +95,7 @@ export default function PaymentAdvice() {
             </div>
           </div>
           <div className='text-center border-t pt-3'>
-            <h2 className='text-xl font-bold text-gray-900'>Achieving Health Nigeria Initiative (AHNI)</h2>
+            <h2 className='text-xl font-bold text-gray-900'>Achieving Health Nigeria Initiative (AHNi)</h2>
             <p className='text-xs text-gray-600 mt-1'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
             <p className='text-xs text-gray-600'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
           </div>
@@ -176,7 +176,7 @@ export default function PaymentAdvice() {
           <table className='w-full border-collapse text-lg print:text-base'>
             <tbody>
               <tr>
-                <td className='p-5 text-left font-bold print:p-3' style={{width: '70%'}}>TOTAL AMOUNT</td>
+                <td className='p-5 text-left font-bold print:p-3' style={{width: '70%'}}>{(paymentRequest.payment_items || []).some((i: any) => Number(i.deduction_amount || 0) > 0) ? "GROSS AMOUNT" : "TOTAL AMOUNT"}</td>
                 <td className='p-5 text-right font-bold text-xl print:p-3 print:text-lg' style={{width: '30%'}}>
                   {formatCurrency(paymentRequest.total_amount)}
                 </td>
@@ -184,6 +184,39 @@ export default function PaymentAdvice() {
             </tbody>
           </table>
         </div>
+
+        {/* Deductions and net pay (shown when any item has deductions) */}
+        {(() => {
+          const items: any[] = paymentRequest.payment_items || [];
+          const sum = (k: string) => items.reduce((t, i) => t + Number(i[k] || 0), 0);
+          const rows: [string, number][] = [
+            ["Withholding tax (WHT)", sum("wht_deduction")],
+            ["Pension", sum("pension_deduction")],
+            ["NHIS", sum("nhis_deduction")],
+            ["Loan repayment", sum("loan_deduction")],
+            ["Stamp duty", sum("stamp_duty")],
+            ["Other deductions", sum("other_deductions")],
+          ].filter(([, v]) => v > 0) as [string, number][];
+          if (!rows.length) return null;
+          const gross = Number(paymentRequest.total_amount || 0);
+          const totalDed = rows.reduce((t, [, v]) => t + v, 0);
+          return (
+            <table className='w-full border-collapse text-base print:text-sm'>
+              <tbody>
+                {rows.map(([label, v]) => (
+                  <tr key={label} className='border-b border-black'>
+                    <td className='p-3 pl-5 print:p-2' style={{width: '70%'}}>Less: {label}</td>
+                    <td className='p-3 text-right print:p-2' style={{width: '30%'}}>({formatCurrency(v)})</td>
+                  </tr>
+                ))}
+                <tr className='border-b-2 border-black bg-green-100'>
+                  <td className='p-4 font-bold print:p-3'>NET AMOUNT PAYABLE</td>
+                  <td className='p-4 text-right font-bold text-lg print:p-3'>{formatCurrency(gross - totalDed)}</td>
+                </tr>
+              </tbody>
+            </table>
+          );
+        })()}
 
         {/* Amount in Words */}
         <div className='border-b border-black p-4 bg-gray-50 print:p-3'>

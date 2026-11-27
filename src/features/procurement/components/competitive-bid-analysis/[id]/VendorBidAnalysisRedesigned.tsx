@@ -34,7 +34,6 @@ import { VendorComparisonTable } from "./vendor-analysis/VendorComparisonTable";
 import { EvaluationCriteriaPanel } from "./vendor-analysis/EvaluationCriteriaPanel";
 import { SelectedItemsSummary } from "./vendor-analysis/SelectedItemsSummary";
 import { AwardRecommendationPanel } from "./vendor-analysis/AwardRecommendationPanel";
-import { sampleVendorData } from "./vendor-analysis/sampleData";
 import { VendorData, SelectedItem, EvaluationScores } from "./vendor-analysis/types";
 
 /**
@@ -96,7 +95,7 @@ const VendorBidAnalysisRedesigned = () => {
     }
 
     if (!solicitationId) {
-      setVendorData(sampleVendorData);
+      setVendorData([]);
       return;
     }
 
@@ -141,7 +140,8 @@ const VendorBidAnalysisRedesigned = () => {
 
       setVendorData(processedVendors);
     } else {
-      setVendorData(sampleVendorData);
+      // No real submissions — show empty state rather than sample vendors
+      setVendorData([]);
     }
   }, [submissionData, solicitationId]);
 
@@ -370,7 +370,7 @@ const VendorBidAnalysisRedesigned = () => {
       <div className="min-h-screen bg-slate-50">
         {/* Header */}
         <div className="bg-white shadow-sm border-b sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
                 <GoBack />
@@ -397,7 +397,7 @@ const VendorBidAnalysisRedesigned = () => {
         </div>
 
         {/* Main Content */}
-        <div className="max-w-7xl mx-auto px-4 py-6">
+        <div className="px-4 py-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList className="grid w-full grid-cols-4 bg-white border border-slate-200 p-1 rounded-lg">
               <TabsTrigger

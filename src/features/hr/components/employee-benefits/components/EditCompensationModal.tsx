@@ -15,6 +15,7 @@ import { useGetPayGroups } from "@/features/hr/controllers/payGroupController";
 import { useUpdateCompensation } from "@/features/hr/controllers/compensationController";
 import { Compensation } from "@/features/hr/types/compensation";
 import { Grade } from "@/features/hr/types/pay-group";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 type PropsType = {
   isOpen: boolean;
@@ -136,7 +137,7 @@ const EditCompensationModal = (props: PropsType) => {
                 name="compensation_name"
                 type="text"
               />
-              <FormSelect name="type" label="Type">
+              <FormSelect name="type" label="Type" info={hrFormHelp.compensationType}>
                 <SelectContent>
                   {["Deduction", "Earning"].map(
                     (value: string, index: number) => (
@@ -164,10 +165,10 @@ const EditCompensationModal = (props: PropsType) => {
             </FormSelect>
 
             {amountOrPercentage === "Percentage" && (
-              <FormInput label="Percentage" name="percentage" type="number" />
+              <FormInput label="Percentage" name="percentage" type="number" info={hrFormHelp.compensationPercentage} />
             )}
             {amountOrPercentage === "Amount" && (
-              <FormInput label="Amount" name="amount" type="number" />
+              <FormInput label="Amount" name="amount" type="number" info={hrFormHelp.compensationAmount} />
             )}
 
             <div className="grid grid-cols-2 gap-6">
@@ -175,10 +176,11 @@ const EditCompensationModal = (props: PropsType) => {
                 label="Pay Group"
                 placeholder="Select Position"
                 name="position"
+                info={hrFormHelp.compensationPayGroup}
                 required
                 options={positionOptions}
               />
-              <FormSelect name="period" label="Period">
+              <FormSelect name="period" label="Period" info={hrFormHelp.compensationPeriod}>
                 <SelectContent>
                   {["Daily", "Weekly", "Monthly", "Annually", "One-Off"].map(
                     (value: string, index: number) => (

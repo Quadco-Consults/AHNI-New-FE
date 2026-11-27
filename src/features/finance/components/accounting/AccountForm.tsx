@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -196,7 +198,10 @@ export default function AccountForm({
                 name="account_code"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Account Code *</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Account Code *</FormLabel>
+                      <InfoTip label="Account Code" content={financeFormHelp.accountCode} />
+                    </div>
                     <FormControl>
                       <Input
                         placeholder="e.g., 1000"
@@ -234,7 +239,10 @@ export default function AccountForm({
                 name="account_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Account Type *</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Account Type *</FormLabel>
+                      <InfoTip label="Account Type" content={financeFormHelp.accountType} />
+                    </div>
                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger>
@@ -259,7 +267,10 @@ export default function AccountForm({
                 name="quickbooks_account_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>QuickBooks Type</FormLabel>
+                    <div className="flex items-center gap-1">
+                      <FormLabel info={false}>Detail Type</FormLabel>
+                      <InfoTip label="Detail Type" content={financeFormHelp.quickbooksAccountType} />
+                    </div>
                     <Select onValueChange={field.onChange} value={field.value} disabled={isLoading}>
                       <FormControl>
                         <SelectTrigger>
@@ -286,7 +297,10 @@ export default function AccountForm({
               name="parent_account"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Parent Account</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Parent Account</FormLabel>
+                    <InfoTip label="Parent Account" content={financeFormHelp.parentAccount} />
+                  </div>
                   <Select onValueChange={field.onChange} value={field.value} disabled={isLoading}>
                     <FormControl>
                       <SelectTrigger>
@@ -355,7 +369,10 @@ export default function AccountForm({
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                     <div className="space-y-0.5">
-                      <FormLabel>Header Account</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false}>Header Account</FormLabel>
+                        <InfoTip label="Header Account" content={financeFormHelp.headerAccount} />
+                      </div>
                       <div className="text-sm text-gray-600">
                         Use as parent for other accounts
                       </div>

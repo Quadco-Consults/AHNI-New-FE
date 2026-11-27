@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -313,9 +315,9 @@ const TravelFeesSection: React.FC = () => {
 
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm font-medium">
+                  <FieldLabel className="text-sm font-medium" info={programsFormHelp.travelTotalPerPerson} infoLabel="Total Per Person">
                     Total Per Person (₦)
-                  </Label>
+                  </FieldLabel>
                   <Input
                     value={`₦${(travelFees?.total_per_person || (Number(applicableRate.accommodation_rate || 0) + Number(applicableRate.meal_allowance || 0) + Number(applicableRate.transport_allowance || 0) + Number(applicableRate.per_diem_rate || 0))).toLocaleString()}`}
                     readOnly
@@ -323,9 +325,9 @@ const TravelFeesSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <Label className="text-sm font-medium">
+                  <FieldLabel className="text-sm font-medium" info={programsFormHelp.travelTotalCost} infoLabel="Total Cost">
                     Total Cost (₦)
-                  </Label>
+                  </FieldLabel>
                   <Input
                     value={`₦${(travelFees?.total_cost || totalCost).toLocaleString()}`}
                     readOnly

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -126,111 +128,6 @@ interface LegacyPettyCashRequest {
   notes?: string;
 }
 
-// Sample AHNI Petty Cash Data
-const samplePettyCashRequests: LegacyPettyCashRequest[] = [
-  {
-    id: "pc_001",
-    certificateNumber: "HC/2024/001",
-    date: "2024-07-13",
-    payeeName: "Daniel Otorkpa",
-    purpose: "Local transport from Grace land hotel to De-Mandoli Hotel & Suites in Nasarawa",
-    amountWords: "Two Thousand Five Hundred Naira Only",
-    amountFigures: 2500.00,
-    currency: "NGN",
-    status: "approved",
-    authorizedBy: {
-      name: "Elizabeth Ebeifenadi",
-      signature: "E. Ebeifenadi",
-      date: "2024-07-13"
-    },
-    payeeSignature: {
-      name: "Daniel Otorkpa",
-      signature: "D. Otorkpa",
-      date: "2024-07-13"
-    },
-    project: "GF-NAHI",
-    department: "Finance",
-    location: "Nasarawa",
-    requestedBy: {
-      name: "Daniel Otorkpa",
-      designation: "Senior Accountant",
-      date: "2024-07-13"
-    },
-    accountingEntry: {
-      accountCode: "5100-001",
-      description: "Travel & Transport",
-      debit: 2500.00,
-      credit: 0
-    },
-    attachments: ["receipt_001.pdf"],
-    notes: "Hotel to hotel transfer for official assignment"
-  },
-  {
-    id: "pc_002",
-    certificateNumber: "HC/2024/002",
-    date: "2024-10-15",
-    payeeName: "Sarah Johnson",
-    purpose: "Office supplies purchase - stationery and printing materials",
-    amountWords: "Five Thousand Naira Only",
-    amountFigures: 5000.00,
-    currency: "NGN",
-    status: "pending_approval",
-    project: "ACEBAY",
-    department: "Admin",
-    location: "Lagos",
-    requestedBy: {
-      name: "Sarah Johnson",
-      designation: "Admin Officer",
-      date: "2024-10-15"
-    },
-    accountingEntry: {
-      accountCode: "6200-001",
-      description: "Office Supplies",
-      debit: 5000.00,
-      credit: 0
-    },
-    attachments: ["quotation_001.pdf"],
-    notes: "Urgent office supplies needed for monthly reports"
-  },
-  {
-    id: "pc_003",
-    certificateNumber: "HC/2024/003",
-    date: "2024-10-20",
-    payeeName: "Michael Adebayo",
-    purpose: "Fuel for generator during power outage",
-    amountWords: "Three Thousand Naira Only",
-    amountFigures: 3000.00,
-    currency: "NGN",
-    status: "paid",
-    authorizedBy: {
-      name: "Charles Ihaza",
-      signature: "C. Ihaza",
-      date: "2024-10-20"
-    },
-    payeeSignature: {
-      name: "Michael Adebayo",
-      signature: "M. Adebayo",
-      date: "2024-10-20"
-    },
-    project: "PLANE",
-    department: "Facilities",
-    location: "Kano",
-    requestedBy: {
-      name: "Michael Adebayo",
-      designation: "Facilities Officer",
-      date: "2024-10-20"
-    },
-    accountingEntry: {
-      accountCode: "6300-001",
-      description: "Utilities",
-      debit: 3000.00,
-      credit: 0
-    },
-    attachments: ["fuel_receipt.pdf"],
-    notes: "Emergency generator fuel during extended power outage"
-  }
-];
-
 // Common petty cash purposes
 const commonPurposes = [
   "Local transport",
@@ -251,11 +148,9 @@ const ahniDepartments = ["Finance", "Admin", "HR", "Programs", "Procurement", "F
 const ahniLocations = ["Abuja", "Lagos", "Kano", "Gombe", "Nasarawa", "Kaduna"];
 
 export default function PettyCashPage() {
-  // Legacy state for demo data - will be replaced by API calls
-  const [requests, setRequests] = useState<LegacyPettyCashRequest[]>(samplePettyCashRequests);
   const [selectedProject, setSelectedProject] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
-  const [selectedPeriod, setSelectedPeriod] = useState("2024-10");
+  const [selectedPeriod, setSelectedPeriod] = useState("all");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<LegacyPettyCashRequest | null>(null);
   const [showCertificateView, setShowCertificateView] = useState(false);
@@ -263,7 +158,7 @@ export default function PettyCashPage() {
   const [currentTab, setCurrentTab] = useState("all");
 
   // API hooks
-  const { data: pettyCashData, isLoading: isLoadingRequests, refetch } = useGetPettyCashRequests({
+  const { data: pettyCashData, isLoading: isLoadingRequests, isError: isRequestsError, refetch } = useGetPettyCashRequests({
     status: selectedStatus !== "all" ? selectedStatus : undefined,
     project: selectedProject !== "all" ? selectedProject : undefined,
   });
@@ -286,19 +181,32 @@ export default function PettyCashPage() {
     },
   });
 
-  // Use API data if available, otherwise fallback to sample data
-  const displayRequests = pettyCashData?.data?.results
-    ? pettyCashData.data.results
-    : requests;
   const authorizers = authorizersData?.data?.results
     ? authorizersData.data.results
     : [];
 
-  // Convert API PettyCashRequest to LegacyPettyCashRequest for compatibility
+  // Convert API PettyCashRequest (backend returns snake_case, see finance/serializers/petty_cash.py)
+  // to the LegacyPettyCashRequest shape this page renders
   const convertToLegacy = (apiRequest: any): LegacyPettyCashRequest => ({
     ...apiRequest,
-    attachments: apiRequest.attachments?.map((att: any) => att.filename || att.url || '') || []
+    certificateNumber: apiRequest.certificateNumber ?? apiRequest.certificate_number ?? "",
+    date: apiRequest.date ?? "",
+    payeeName: apiRequest.payeeName ?? apiRequest.payee_name ?? "",
+    purpose: apiRequest.purpose ?? "",
+    amountWords: apiRequest.amountWords ?? apiRequest.amount_words ?? "",
+    amountFigures: Number(apiRequest.amountFigures ?? apiRequest.amount_figures ?? 0),
+    currency: apiRequest.currency ?? "NGN",
+    requestedBy: {
+      name: apiRequest.requestedBy?.name ?? apiRequest.requested_by?.name ?? "",
+      designation: apiRequest.requestedBy?.designation ?? apiRequest.requested_by?.designation ?? "",
+      date: apiRequest.requestedBy?.date ?? apiRequest.requested_by?.date ?? "",
+    },
+    attachments: apiRequest.attachments?.map((att: any) => (typeof att === "string" ? att : att.filename || att.url || '')) || []
   });
+
+  // Real API data only (no sample-data fallback)
+  const rawRequests: any[] = (pettyCashData as any)?.data?.results ?? (pettyCashData as any)?.results ?? [];
+  const requests: LegacyPettyCashRequest[] = rawRequests.map(convertToLegacy);
 
   const pendingApprovals = pendingApprovalsData?.data?.map(convertToLegacy) || [];
 
@@ -306,7 +214,7 @@ export default function PettyCashPage() {
   const filteredRequests = requests.filter((req: any) => {
     if (selectedProject !== "all" && req.project !== selectedProject) return false;
     if (selectedStatus !== "all" && req.status !== selectedStatus) return false;
-    if (selectedPeriod && !req.date.includes(selectedPeriod.replace("-", "-"))) return false;
+    if (selectedPeriod && selectedPeriod !== "all" && !req.date.includes(selectedPeriod.replace("-", "-"))) return false;
     return true;
   });
 
@@ -474,7 +382,7 @@ export default function PettyCashPage() {
             </Badge>
           </div>
           <p className="text-gray-600">
-            ACHIEVING HEALTH NIGERIA INITIATIVE - Petty Cash Requests & Approvals (QuickBooks: Cash Expenses)
+            ACHIEVING HEALTH NIGERIA INITIATIVE - Petty Cash Requests & Approvals
           </p>
         </div>
         <div className="flex items-center space-x-2">
@@ -570,6 +478,7 @@ export default function PettyCashPage() {
               <SelectValue placeholder="Period" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="all">All periods</SelectItem>
               <SelectItem value="2024-10">Oct 2024</SelectItem>
               <SelectItem value="2024-09">Sep 2024</SelectItem>
               <SelectItem value="2024-08">Aug 2024</SelectItem>
@@ -644,6 +553,17 @@ export default function PettyCashPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {(isLoadingRequests || isRequestsError || filteredRequests.length === 0) && (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                    {isLoadingRequests
+                      ? "Loading petty cash requests..."
+                      : isRequestsError
+                        ? "Failed to load petty cash requests."
+                        : "No petty cash requests found."}
+                  </TableCell>
+                </TableRow>
+              )}
               {filteredRequests.map((request) => (
                 <TableRow key={request.id}>
                   <TableCell className="font-mono">{request.certificateNumber}</TableCell>
@@ -1016,7 +936,7 @@ export default function PettyCashPage() {
                 )}
               </div>
               <div>
-                <Label htmlFor="authorizerId">Select Authorizer *</Label>
+                <FieldLabel htmlFor="authorizerId" infoLabel="Authorizer" info={financeFormHelp.pettyCashAuthorizer}>Select Authorizer *</FieldLabel>
                 <Select
                   value={form.watch("authorizerId")}
                   onValueChange={(value) => form.setValue("authorizerId", value)}
@@ -1172,7 +1092,7 @@ export default function PettyCashPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="accountCode">Account Code</Label>
+                <FieldLabel htmlFor="accountCode" info={financeFormHelp.pettyCashAccountCode}>Account Code</FieldLabel>
                 <Input
                   id="accountCode"
                   placeholder="e.g., 5100-001"

@@ -1,4 +1,6 @@
 "use client";
+import { InfoTip, type InfoContent } from "@/components/ui/info-tip";
+import { useResolvedHelp } from "@/components/ui/field-help-context";
 
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
@@ -41,6 +43,8 @@ interface ComboboxProps {
   options?: TOption[];
   disabled?: boolean;
   emptyText?: string;
+  /** Optional ⓘ help (false = none); defaults to the route's help for `name`. */
+  info?: InfoContent | false;
 }
 
 const FormCombobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
@@ -54,11 +58,13 @@ const FormCombobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       options = [],
       disabled = false,
       emptyText = "No option found.",
+      info,
     },
     ref
   ) => {
     const { control } = useFormContext();
     const [open, setOpen] = React.useState(false);
+    const help = useResolvedHelp(name, info);
 
     return (
       <FormField
@@ -72,14 +78,17 @@ const FormCombobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
           return (
             <FormItem className="flex flex-col w-full gap-0">
               {label && (
-                <FormLabel className="mb-1.5">
-                  {label}
-                  {required && (
-                    <span className="text-red-500" title="required">
-                      *
-                    </span>
-                  )}
-                </FormLabel>
+                <div className="mb-1.5 flex items-center gap-1">
+                  <FormLabel info={false}>
+                    {label}
+                    {required && (
+                      <span className="text-red-500" title="required">
+                        *
+                      </span>
+                    )}
+                  </FormLabel>
+                  {help && <InfoTip content={help} label={label} />}
+                </div>
               )}
               <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>

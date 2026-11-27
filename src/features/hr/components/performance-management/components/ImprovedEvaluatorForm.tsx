@@ -20,6 +20,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMemo, useEffect } from "react";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { hrFormHelp } from "@/content/fieldHelp/hr";
 
 // Rating scale: 1-5
 const RATING_OPTIONS = [
@@ -396,9 +398,9 @@ const ImprovedEvaluatorForm: React.FC<ImprovedEvaluatorFormProps> = ({
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <Label htmlFor={`goal-rating-${index}`} className="font-semibold">
+                      <FieldLabel htmlFor={`goal-rating-${index}`} className="font-semibold" info={hrFormHelp.ratingScale} infoLabel="Rating (1-5)">
                         Rating (1-5) *
-                      </Label>
+                      </FieldLabel>
                       <Controller
                         name={`goal_ratings.${index}.rating`}
                         control={control}
@@ -493,9 +495,9 @@ const ImprovedEvaluatorForm: React.FC<ImprovedEvaluatorFormProps> = ({
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <Label htmlFor={`comp-rating-${index}`} className="font-semibold">
+                      <FieldLabel htmlFor={`comp-rating-${index}`} className="font-semibold" info={hrFormHelp.ratingScale} infoLabel="Rating (1-5)">
                         Rating (1-5) *
-                      </Label>
+                      </FieldLabel>
                       <Controller
                         name={`competency_ratings.${index}.rating`}
                         control={control}

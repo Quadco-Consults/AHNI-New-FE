@@ -17,6 +17,7 @@ import { CheckCheckIcon } from "lucide-react";
 import { toast } from "sonner";
 import SearchBar from "@/components/SearchBar";
 import { useState } from "react";
+import { usePaged } from "@/hooks/usePaged";
 import { usePatchJobApplicationAccepted, usePatchJobApplicationPreferred, useUpdateJobApplicationToInterviewed, usePatchJobApplicationShortlisted } from "@/features/hr/controllers/hrJobApplicationsController";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -40,6 +41,7 @@ interface InterviewedCandidate {
 
 const InterviewedCandidatesTable = () => {
   const { data: interviewedCandidates, isLoading, error, refetch } = useAllInterviewedCandidates();
+  const { pageRows, pagination } = usePaged<InterviewedCandidate>(interviewedCandidates || []);
 
   if (isLoading) {
     return <Loading />;
@@ -70,9 +72,10 @@ const InterviewedCandidatesTable = () => {
         </div>
       ) : (
         <DataTable
-          data={interviewedCandidates}
+          data={pageRows}
           columns={getColumns(refetch)}
           isLoading={false}
+          pagination={pagination}
         />
       )}
     </div>
@@ -253,7 +256,9 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
       console.log("🚀 Step 1: Following proper status progression workflow");
 
       // Step 1: Ensure shortlisted status first (since backend says "must be shortlisted before interviewed")
-      if (data.status !== "SHORTLISTED") {
+      // The backend now accepts SHORTLISTED, TEST_PASSED and INTERVIEW_SCHEDULED for
+      // "interviewed"; only try re-shortlisting for other statuses.
+      if (!["SHORTLISTED", "TEST_PASSED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(data.status)) {
         console.log("🔄 Step 1a: Ensuring status is SHORTLISTED first");
         try {
           await patchJobApplicationShortlisted({});

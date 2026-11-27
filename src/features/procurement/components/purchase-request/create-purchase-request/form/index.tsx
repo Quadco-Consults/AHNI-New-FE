@@ -38,6 +38,8 @@ import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/index";
+import { InfoTip } from '@/components/ui/info-tip';
+import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 
 const CreatePurchaseRequestForm = ({ expenses }) => {
   const searchParams = useSearchParams();
@@ -1088,10 +1090,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                 <tr className='text-gray-700 whitespace-nowrap border-b-2 border-gray-300 text-sm font-semibold'>
                   <th className='px-4 py-4 text-left'>S/N</th>
                   <th className='px-4 py-4 text-left'>Description of Items/Services</th>
-                  <th className='px-4 py-4 text-left'>FCO</th>
+                  <th className='px-4 py-4 text-left'><span className='inline-flex items-center gap-1'>FCO<InfoTip label='FCO' content={procurementFormHelp.itemFco} /></span></th>
                   <th className='px-4 py-4 text-left'>Quantity</th>
-                  <th className='px-4 py-4 text-left'>UOM</th>
-                  <th className='px-4 py-4 text-left'>Unit Cost (₦)</th>
+                  <th className='px-4 py-4 text-left'><span className='inline-flex items-center gap-1'>UOM<InfoTip label='UOM' content={procurementFormHelp.itemUom} /></span></th>
+                  <th className='px-4 py-4 text-left'><span className='inline-flex items-center gap-1'>Unit Cost (₦)<InfoTip label='Unit Cost' content={procurementFormHelp.itemUnitCost} /></span></th>
                   <th className='px-4 py-4 text-left'>Total (₦)</th>
                   <th className='px-4 py-4 text-center'>Action</th>
                 </tr>
@@ -1190,7 +1192,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                               fco?.map((item) => {
                                 return (
                                   <SelectItem key={item?.id} value={String(item?.id)}>
-                                    {String(item?.name || item?.id || 'Unknown FCO')}
+                                    {String(item?.display || item?.name || item?.id || 'Unknown FCO')}
                                   </SelectItem>
                                 );
                               })
@@ -1203,7 +1205,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                           name={`items.${index}.fco_number` as any}
                           render={({ field }) => {
                             // Handle master config API response structure
-                            const fcoOptions = fco || [];
+                            // show "FCO-123 — Project" (the multi-select displays `name`)
+                            const fcoOptions = (fco || []).map((f: any) => ({ ...f, name: f.display || f.name }));
 
                             console.log("🔍 FCO Dropdown Debug:", {
                               itemIndex: index,

@@ -45,6 +45,8 @@ import {
 } from "@/utils/approvalFilters";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { usePermissions } from "@/hooks/usePermissions";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { adminFormHelp } from "@/content/fieldHelp/admin";
 
 const radioOptions = [
   { label: "Yes", value: true },
@@ -304,8 +306,8 @@ export default function CreateExpenseAuthorization() {
 
   const fcoOptions = useMemo(
     () =>
-      fco?.data.results.map(({ name, id }) => ({
-        label: name,
+      fco?.data.results.map(({ name, id, display }: any) => ({
+        label: display || name,
         value: id,
       })),
     [fco]
@@ -779,9 +781,9 @@ export default function CreateExpenseAuthorization() {
 
                       {/* Travel Fee for this destination */}
                       <div className='space-y-4'>
-                        <Label className='text-lg font-bold'>
+                        <FieldLabel info={adminFormHelp.travelFees} infoLabel='Travel Fees' className='text-lg font-bold'>
                           Travel Fees:
-                        </Label>
+                        </FieldLabel>
 
                         <div className='grid grid-cols-1 gap-5 md:grid-cols-3'>
                           <FormInput

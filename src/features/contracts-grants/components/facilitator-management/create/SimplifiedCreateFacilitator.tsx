@@ -72,7 +72,7 @@ export default function SimplifiedCreateFacilitator() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div>
       <BackNavigation extraText="Add New Facilitator" />
 
       <Card>
@@ -87,7 +87,7 @@ export default function SimplifiedCreateFacilitator() {
               {/* Personal Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-gray-700">Personal Information</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <FormInput
                     label="First Name"
                     name="first_name"
@@ -107,7 +107,7 @@ export default function SimplifiedCreateFacilitator() {
               {/* Contact Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-gray-700">Contact Information</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <FormInput
                     label="Email Address"
                     name="email"
@@ -150,7 +150,7 @@ export default function SimplifiedCreateFacilitator() {
                 {/* First Referee */}
                 <div className="p-6 border border-gray-200 rounded-lg bg-gray-50 space-y-4">
                   <h4 className="font-semibold text-md text-gray-700">Referee 1</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <FormInput
                       label="Name"
                       name="referee_one.name"
@@ -194,7 +194,7 @@ export default function SimplifiedCreateFacilitator() {
                 {/* Second Referee */}
                 <div className="p-6 border border-gray-200 rounded-lg bg-gray-50 space-y-4">
                   <h4 className="font-semibold text-md text-gray-700">Referee 2</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <FormInput
                       label="Name"
                       name="referee_two.name"

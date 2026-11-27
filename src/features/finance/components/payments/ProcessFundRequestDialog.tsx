@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -67,7 +69,8 @@ export default function ProcessFundRequestDialog({
 
   // Fetch real bank accounts
   const { data: bankAccountsData } = useGetBankAccounts({ is_active: true });
-  const bankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : [];
+  // the API returns a paged list ({ pagination, results }); older responses were a plain array
+  const bankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : ((bankAccountsData?.data as any)?.results || []);
 
   // Fetch users for approval workflow
   const { data: usersData } = useGetAllUsers({ page: 1, size: 100 });
@@ -97,6 +100,15 @@ export default function ProcessFundRequestDialog({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, fundRequest?.id]);
+
+  // Default to the project's own bank account (each project has its own; set on the bank account)
+  useEffect(() => {
+    const src: any = fundRequest;
+    const projectId = String(src?.project?.id ?? src?.project ?? "");
+    if (!open || !projectId || form.getValues("bank_account_id")) return;
+    const own = bankAccounts.find((b: any) => String(b.project?.id ?? b.project ?? "") === projectId);
+    if (own) form.setValue("bank_account_id", String(own.id));
+  }, [open, bankAccounts.length, fundRequest]);
 
   // Handle success
   useEffect(() => {
@@ -242,7 +254,10 @@ export default function ProcessFundRequestDialog({
               name="bank_account_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Receiving Bank Account *</FormLabel>
+                  <div className="flex items-center gap-1">
+                    <FormLabel info={false}>Receiving Bank Account *</FormLabel>
+                    <InfoTip label="Receiving Bank Account" content={financeFormHelp.receivingBankAccount} />
+                  </div>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>

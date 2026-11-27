@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -144,7 +145,7 @@ const TeamMemberManagement = ({
   };
 
   const handleRemoveTeamMember = async (member: ISiteVisitTeamMember) => {
-    if (!confirm(`Are you sure you want to remove ${member.user_name} from the team?`)) {
+    if (!(await confirmDialog({ title: `Remove ${member.user_name} from the team?`, confirmText: "Remove", destructive: true }))) {
       return;
     }
 
@@ -160,7 +161,7 @@ const TeamMemberManagement = ({
   };
 
   const handleGenerateEA = async (member: ISiteVisitTeamMember) => {
-    if (!confirm(`Generate Expense Authorization for ${member.user_name}?`)) {
+    if (!(await confirmDialog({ title: `Generate Expense Authorization for ${member.user_name}?`, confirmText: "Generate" }))) {
       return;
     }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -741,7 +743,10 @@ export default function CustomerForm({
                   name="payment_terms"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Terms</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false}>Payment Terms</FormLabel>
+                        <InfoTip label="Payment Terms" content={financeFormHelp.customerPaymentTerms} />
+                      </div>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -799,7 +804,10 @@ export default function CustomerForm({
                   name="credit_limit"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Credit Limit</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false}>Credit Limit</FormLabel>
+                        <InfoTip label="Credit Limit" content={financeFormHelp.creditLimit} />
+                      </div>
                       <FormControl>
                         <Input
                           type="number"
@@ -820,7 +828,10 @@ export default function CustomerForm({
                   name="tax_rate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Tax Rate (%)</FormLabel>
+                      <div className="flex items-center gap-1">
+                        <FormLabel info={false}>Tax Rate (%)</FormLabel>
+                        <InfoTip label="Tax Rate" content={financeFormHelp.customerTaxRate} />
+                      </div>
                       <FormControl>
                         <Input
                           type="number"

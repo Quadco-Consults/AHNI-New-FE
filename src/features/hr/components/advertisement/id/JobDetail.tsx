@@ -13,13 +13,18 @@ import {
   PersonStanding,
   Users,
   Calendar,
-  Mail,
-} from "lucide-react";
+  Mail, ClipboardCheck } from "lucide-react";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Send } from "lucide-react";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
+import { useAdvertStatusAction } from "@/features/hr/controllers/jobAdvertisementController";
 
 
 const JobDetail = (props: JobAdvertisement) => {
+  const advertStatus: string | undefined = (props as any).status;
+  const statusAction = useAdvertStatusAction(String((props as any).id ?? ""));
 
   // Helper function to safely extract string values from potentially object fields
   const safeStringValue = (value: any): string => {
@@ -117,7 +122,57 @@ const JobDetail = (props: JobAdvertisement) => {
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
         <h2 className='font-bold text-2xl text-blue-900'>JOB VACANCIES</h2>
-        <div className='ml-auto'>
+        <div className='ml-auto flex items-center gap-3'>
+          <Badge variant='outline' className='uppercase'>{advertStatus || "DRAFT"}</Badge>
+          {advertStatus !== "PUBLISHED" && advertStatus !== "CANCELLED" && (
+            <Button
+              className='flex gap-2 py-6 bg-green-600 hover:bg-green-700'
+              type='button'
+              disabled={statusAction.isPending}
+              onClick={async () => {
+                if (!(await confirmDialog({
+                  title: "Publish this advert?",
+                  description: (props as any).job_type === "Internal"
+                    ? "Staff will see it under Internal Vacancies and can apply."
+                    : "Staff will see it under Internal Vacancies, and it will appear on the public careers page.",
+                  confirmText: "Publish",
+                }))) return;
+                try {
+                  await statusAction.mutateAsync("publish");
+                  toast.success("Advert published");
+                } catch (err: any) {
+                  toast.error(err?.response?.data?.message || "Couldn't publish the advert");
+                }
+              }}
+            >
+              <Send className='h-4 w-4' />
+              <p>Publish</p>
+            </Button>
+          )}
+          {advertStatus === "PUBLISHED" && (
+            <Button
+              variant='outline'
+              className='flex gap-2 py-6'
+              type='button'
+              disabled={statusAction.isPending}
+              onClick={async () => {
+                if (!(await confirmDialog({
+                  title: "Close this advert?",
+                  description: "It will stop accepting applications and disappear from Internal Vacancies and the careers page.",
+                  confirmText: "Close advert",
+                  destructive: true,
+                }))) return;
+                try {
+                  await statusAction.mutateAsync("close");
+                  toast.success("Advert closed");
+                } catch (err: any) {
+                  toast.error(err?.response?.data?.message || "Couldn't close the advert");
+                }
+              }}
+            >
+              <p>Close advert</p>
+            </Button>
+          )}
           <Button
             className='flex gap-2 py-6'
             type='button'
@@ -195,6 +250,11 @@ const JobDetail = (props: JobAdvertisement) => {
           <Badge variant='md'>
             <Briefcase size={15} /> {safeStringValue(job_type)}
           </Badge>
+          {(props as any)?.assessment_plan && safeStringValue(job_type) === "Internal" && (
+            <Badge variant='md'>
+              <ClipboardCheck size={15} /> Assessment: {(props as any).assessment_plan.label}
+            </Badge>
+          )}
           {supervisor && (
             <Badge variant='md'>
               <PersonStanding size={15} /> Reports to: {safeStringValue(supervisor)}

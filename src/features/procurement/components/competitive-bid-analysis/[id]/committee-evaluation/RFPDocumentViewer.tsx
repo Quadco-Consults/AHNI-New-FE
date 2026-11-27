@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, CheckCircle, File } from 'lucide-react';
+import { BarChart, ClipboardList, Download, CheckCircle, Eye, File } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import Card from "@/components/Card";
 import { Badge } from "@/components/ui/badge";

@@ -1690,7 +1690,7 @@ function PurchaseRequest({
                   <Button
                     onClick={() => {
                       // Download functionality disabled - use Print to PDF instead
-                      alert('Please use Print button and select "Save as PDF" option');
+                      toast.info('To download, use the Print button and select "Save as PDF".');
                     }}
                     variant="outline"
                     size="sm"

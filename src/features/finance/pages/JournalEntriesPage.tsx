@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -100,7 +101,7 @@ export default function JournalEntriesPage() {
   };
 
   const handleDeleteEntry = async (entry: JournalEntry) => {
-    if (!confirm(`Are you sure you want to delete journal entry "${entry.entry_number}"?`)) {
+    if (!(await confirmDialog({ title: `Delete journal entry "${entry.entry_number}"?`, confirmText: "Delete", destructive: true }))) {
       return;
     }
 
@@ -267,12 +268,9 @@ export default function JournalEntriesPage() {
         <div>
           <div className="flex items-center space-x-3">
             <h1 className="text-3xl font-bold tracking-tight">Journal Entries</h1>
-            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-              ✓ QuickBooks Compatible
-            </Badge>
           </div>
           <p className="text-gray-600">
-            Create, review, and post journal entries to the general ledger (Syncs with QuickBooks)
+            Create, review, and post journal entries to the general ledger
           </p>
         </div>
         <Button onClick={() => setFormOpen(true)}>

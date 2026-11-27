@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { ChatWindowEnhanced } from './ChatWindowEnhanced';
 import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
+
+// The ERP assistant is for signed-in staff; candidates and the public never see it.
+const PUBLIC_PREFIXES = ['/opportunities', '/jobs', '/adhoc-jobs', '/consultant-jobs', '/apply', '/test', '/preboarding', '/careers', '/portal-setup'];
 
 interface ChatButtonProps {
   className?: string;
@@ -11,6 +15,8 @@ interface ChatButtonProps {
 
 export const ChatButton = ({ className }: ChatButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname() || '';
+  if (pathname === '/' || PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) return null;
 
   return (
     <>

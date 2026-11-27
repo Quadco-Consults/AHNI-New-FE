@@ -43,19 +43,20 @@ const AssignTestDialog = ({
   const [selectedApplicants, setSelectedApplicants] = useState<string[]>([]);
   const [selectAll, setSelectAll] = useState(false);
 
-  const { data: applicationsData, isLoading } = useGetJobApplications(
-    {
-      advertisement: advertisementId,
-      status: "SHORTLISTED", // Only show shortlisted candidates
-    },
-    open
-  );
+  // The hook takes `id` (not `advertisement`) and `enabled` inside the options;
+  // passing `advertisement` silently dropped the advert filter.
+  const { data: applicationsData, isLoading } = useGetJobApplications({
+    id: advertisementId,
+    status: "SHORTLISTED", // Only show shortlisted candidates
+    size: 100,
+    enabled: open,
+  });
 
   const bulkAssign = useBulkAssignTest();
 
-  const applications = Array.isArray(applicationsData?.data)
-    ? applicationsData.data
-    : [];
+  // API returns {data: {pagination, results}} (it was read as a plain array -> always empty)
+  const rawApps: any = applicationsData?.data;
+  const applications: any[] = Array.isArray(rawApps) ? rawApps : rawApps?.results ?? [];
 
   const form = useForm({
     defaultValues: {
@@ -87,8 +88,10 @@ const AssignTestDialog = ({
   const onSubmit = async (data: any) => {
     const assignData: BulkAssignTestForm = {
       test_id: test.id,
-      application_ids: selectedApplicants,
-      due_date: data.due_date,
+      applicant_ids: selectedApplicants,
+      // datetime-local has no timezone; the server is UTC, so "17:00" became 18:00 in
+      // Nigeria. Send the moment HR actually picked.
+      due_date: new Date(data.due_date).toISOString(),
     };
 
     await bulkAssign.mutateAsync(assignData);
@@ -177,10 +180,12 @@ const AssignTestDialog = ({
                           />
                         </TableCell>
                         <TableCell className="font-medium">
-                          {application.first_name} {application.last_name}
+                          {/* Application fields are applicant_* (first_name/email were always blank) */}
+                          {application.applicant_first_name ?? application.first_name}{" "}
+                          {application.applicant_last_name ?? application.last_name}
                         </TableCell>
-                        <TableCell>{application.email}</TableCell>
-                        <TableCell>{application.phone_number}</TableCell>
+                        <TableCell>{application.applicant_email ?? application.email}</TableCell>
+                        <TableCell>{application.applicant_phone ?? application.phone_number ?? "—"}</TableCell>
                         <TableCell>
                           {new Date(application.created_datetime).toLocaleDateString()}
                         </TableCell>

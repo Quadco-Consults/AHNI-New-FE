@@ -44,16 +44,12 @@ export default function AddPreAwardQuestion() {
         data
     ) => {
         try {
-            if (dialogProps?.type === "update") {
-                await editAssetClassification({
-                    // @ts-ignore
-                    id: String(dialogProps?.data?.id),
-                    body: data,
-                })();
-            } else {
-                await createAssetClassification(data)();
-            }
-
+            // This form was copied from asset classifications and saved there (creating stray asset
+            // classification records). The backend has no pre-award question API yet: the questions
+            // are built into the assessment, so nothing can be saved from here.
+            void data;
+            toast.error("Pre-award questions are built into the assessment and can't be edited here yet.");
+            return;
             toast.success("Asset Classification Created");
             dispatch(closeDialog());
             form.reset();

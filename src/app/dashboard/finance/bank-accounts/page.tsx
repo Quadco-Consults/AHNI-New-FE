@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -236,7 +237,7 @@ export default function BankAccountsPage() {
   };
 
   const handleDeleteAccount = async (account: BankAccount) => {
-    if (!confirm(`Are you sure you want to delete "${account.account_name}"?`)) return;
+    if (!(await confirmDialog({ title: `Delete "${account.account_name}"?`, confirmText: "Delete", destructive: true }))) return;
 
     try {
       // When backend is ready, use:

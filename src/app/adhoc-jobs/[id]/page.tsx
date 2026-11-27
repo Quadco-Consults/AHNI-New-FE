@@ -1,550 +1,365 @@
 "use client";
 
+/**
+ * Public ad hoc advert + online application.
+ * The application goes straight onto the advert's applicant list (same list HR adds e-mail
+ * submissions and recommended candidates to) and the applicant gets an application number.
+ */
 export const dynamic = "force-dynamic";
-import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useParams } from "next/navigation";
+import { useRef, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useGetPublicOpportunity } from "@/features/procurement/controllers/solicitationController";
-import { useSubmitAdhocApplication, useUploadApplicationDocument } from "@/features/contracts-grants/controllers/publicApplicationController";
-import BackNavigation from "@/components/BackNavigation";
-import Card from "@/components/Card";
-import { LoadingSpinner } from "@/components/Loading";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import { format, isValid } from "date-fns";
+import { toast } from "sonner";
+import { CalendarDays, FileText, MapPin, Upload, Users, X, Briefcase, Clock } from "lucide-react";
+import { useGetPublicOpportunity } from "@/features/procurement/controllers/solicitationController";
+import Axios from "@/constants/api_management/MyHttpHelper";
 import FormInput from "@/components/FormInput";
 import FormTextArea from "@/components/FormTextArea";
 import FormSelect from "@/components/FormSelect";
-import FormButton from "@/components/FormButton";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { nigeriaStates } from "@/constants/nigeria-states";
-import { toast } from "sonner";
-import { Upload, X } from "lucide-react";
-import { useState as useReactState } from "react";
-import {
-  Calendar,
-  Clock,
-  MapPin,
-  Users,
-  Building2,
-  Zap,
-  Mail,
-  AlertCircle,
-  DollarSign
-} from "lucide-react";
+import { PublicCard, PublicLoading, PublicMessage, PublicShell } from "@/components/public/PublicShell";
 
-// Simplified application form schema
-const ApplicationFormSchema = z.object({
-  surname: z.string().min(1, "Surname is required"),
-  other_names: z.string().min(1, "Other names are required"),
-  email: z.string().email("Valid email is required"),
-  phone_number: z.string().min(1, "Phone number is required"),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"], { required_error: "Gender is required" }),
+const MAX_MB = 10;
+
+const Schema = z.object({
+  surname: z.string().trim().min(1, "Surname is required"),
+  other_names: z.string().trim().min(1, "Other names are required"),
+  email: z.string().trim().email("Enter a valid e-mail address"),
+  phone_number: z
+    .string()
+    .trim()
+    .refine((v) => /^(\+?234|0)[7-9][01]\d{8}$/.test(v.replace(/[\s-]/g, "")), "Enter a valid Nigerian phone number, e.g. 08031234567"),
+  gender: z.enum(["MALE", "FEMALE"], { required_error: "Select your gender" }),
   date_of_birth: z.string().min(1, "Date of birth is required"),
   state_of_origin: z.string().min(1, "State of origin is required"),
-  qualification: z.string().min(1, "Qualification is required"),
-  years_of_experience: z.number().min(0, "Years of experience must be 0 or greater"),
+  lga_of_origin: z.string().optional(),
+  address: z.string().trim().min(1, "Address is required"),
+  qualification: z.string().trim().min(1, "Highest qualification is required"),
+  years_of_experience: z.coerce.number({ invalid_type_error: "Enter a number" }).min(0, "Enter 0 or more"),
+  cluster_ref: z.string().optional(),
+  cover_letter: z.string().optional(),
 });
+type FormData = z.infer<typeof Schema>;
 
-type ApplicationFormData = z.infer<typeof ApplicationFormSchema>;
+const fmt = (d?: string | null) => {
+  if (!d) return "—";
+  const x = new Date(d);
+  return isValid(x) ? format(x, "d MMM yyyy") : "—";
+};
 
-// DetailItem component matching staff portal design
-function DetailItem({ label, value }: { label: string; value: string | number }) {
+function Fact({ icon: Icon, label, value }: { icon: typeof MapPin; label: string; value?: string | number | null }) {
+  if (value === undefined || value === null || value === "") return null;
   return (
-    <div className="space-y-1">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="font-medium text-foreground">{value}</p>
+    <div className="flex items-start gap-3">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+      <div>
+        <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
+        <p className="font-medium text-gray-900">{value}</p>
+      </div>
     </div>
   );
 }
 
-export default function AdhocJobDetailsPage() {
-  const params = useParams();
-  const router = useRouter();
-  const id = Array.isArray(params?.id) ? params?.id[0] : params?.id;
-  const [showApplicationForm, setShowApplicationForm] = useState(false);
+function Block({ title, text }: { title: string; text?: string | null }) {
+  if (!text) return null;
+  return (
+    <div>
+      <h2 className="mb-2 text-lg font-semibold text-gray-900">{title}</h2>
+      <p className="whitespace-pre-wrap leading-relaxed text-gray-700">{text}</p>
+    </div>
+  );
+}
 
-  const { data, isLoading, error } = useGetPublicOpportunity(id as string);
-  const submitApplication = useSubmitAdhocApplication(id as string);
-  const uploadDocument = useUploadApplicationDocument();
+type Done = { application_number: string; position: string; location?: string | null; cluster?: string | null; email: string };
 
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
+export default function AdhocJobPage() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id ?? "";
+  const { data, isLoading, error } = useGetPublicOpportunity(id);
+  const [applying, setApplying] = useState(false);
+  const [done, setDone] = useState<Done | null>(null);
 
-  if (error || !data?.data) {
+  if (isLoading) return <PublicShell><PublicLoading /></PublicShell>;
+
+  const ad = data?.data;
+  if (error || !ad || ad.opportunity_type !== "ADHOC") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card>
-          <div className="p-8 text-center">
-            <AlertCircle className="h-16 w-16 mx-auto mb-4 text-gray-300" />
-            <h2 className="text-xl font-semibold text-foreground mb-2">Adhoc Job Not Found</h2>
-            <p className="text-muted-foreground mb-4">
-              The adhoc position you're looking for could not be found or may have expired.
-            </p>
-            <Button onClick={() => router.push('/opportunities')}>
-              View All Opportunities
-            </Button>
-          </div>
-        </Card>
-      </div>
+      <PublicShell>
+        <PublicMessage
+          title="Position not found"
+          message="This ad hoc position could not be found. It may have been withdrawn or the link may be incomplete."
+        />
+      </PublicShell>
     );
   }
 
-  const opportunity = data.data;
+  const title = ad.position_title || ad.name || "Ad hoc position";
+  const open = !!ad.accepting_applications;
+  const where = [ad.location, ad.cluster && `${ad.cluster} cluster`, ad.lga].filter(Boolean).join(" · ");
+  const salary = ad.proposed_salary ? `${ad.currency === "USD" ? "$" : "₦"}${Number(ad.proposed_salary).toLocaleString()} / month` : null;
+  const duration = ad.duration_months ? `${ad.duration_months} month${ad.duration_months === 1 ? "" : "s"}` : ad.start_date && ad.end_date ? `${fmt(ad.start_date)} – ${fmt(ad.end_date)}` : null;
 
-  // Format date function
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "Not specified";
-    const date = new Date(dateString);
-    return isValid(date) ? format(date, "MMM dd, yyyy") : "Invalid date";
-  };
-
-  // Get location display
-  const getLocationDisplay = () => {
-    if (opportunity.locations && Array.isArray(opportunity.locations) && opportunity.locations.length > 0) {
-      return opportunity.locations.map((loc: any) => loc.name || loc.city || "Unknown").join(", ");
-    }
-    if (opportunity.location || opportunity.location_name) {
-      return opportunity.location || opportunity.location_name;
-    }
-    return "To be determined";
-  };
-
-  // Calculate duration
-  const getDuration = () => {
-    if (opportunity.duration_months) {
-      return `${opportunity.duration_months} months`;
-    }
-    if (opportunity.start_date && opportunity.end_date) {
-      const start = new Date(opportunity.start_date);
-      const end = new Date(opportunity.end_date);
-      if (isValid(start) && isValid(end)) {
-        const months = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 30));
-        return `${months} months`;
-      }
-    }
-    return "Duration to be discussed";
-  };
-
-  // Gender options
-  const genderOptions = [
-    { label: "Male", value: "MALE" },
-    { label: "Female", value: "FEMALE" },
-    { label: "Other", value: "OTHER" },
-  ];
-
-  // State options
-  const stateOptions = nigeriaStates.map((state) => ({
-    label: state,
-    value: state,
-  }));
-
-  // Application Form Component
-  const ApplicationForm = () => {
-    const [documents, setDocuments] = useReactState<File[]>([]);
-
-    const form = useForm<ApplicationFormData>({
-      resolver: zodResolver(ApplicationFormSchema),
-      defaultValues: {
-        surname: "",
-        other_names: "",
-        email: "",
-        phone_number: "",
-        gender: "MALE",
-        date_of_birth: "",
-        state_of_origin: "",
-        qualification: "",
-        years_of_experience: 0,
-      },
-    });
-
-    const onSubmit = async (data: ApplicationFormData) => {
-      try {
-        // Transform to match backend API expectations
-        const applicationData = {
-          name: `${data.surname}, ${data.other_names}`,
-          email: data.email,
-          phone_number: data.phone_number,
-          type: "ADHOC" as const,
-          contractor_name: `${data.other_names} ${data.surname}`,
-          place_of_birth: data.state_of_origin,
-          // Store qualifications in education field
-          education: [{
-            degree: data.qualification,
-            institution: "See application details",
-            year: new Date().getFullYear().toString(),
-          }],
-        };
-
-        const response = await submitApplication.mutateAsync(applicationData);
-
-        if (response.status) {
-          // Upload documents if any were selected
-          if (documents.length > 0 && response.data?.id) {
-            const applicantId = response.data.id;
-
-            // Upload each document
-            for (const file of documents) {
-              try {
-                await uploadDocument.mutateAsync({
-                  applicantId,
-                  document: file,
-                  name: file.name,
-                });
-              } catch (docError) {
-                console.error('Failed to upload document:', file.name, docError);
-                // Continue with other documents even if one fails
-              }
-            }
-          }
-
-          toast.success(response.message || "Application submitted successfully!");
-          setShowApplicationForm(false);
-        }
-      } catch (error: any) {
-        toast.error(
-          error?.response?.data?.message ||
-          "Failed to submit application. Please try again."
-        );
-        console.error("Application submission error:", error);
-      }
-    };
-
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files && e.target.files.length > 0) {
-        const newFiles = Array.from(e.target.files);
-        setDocuments(prev => [...prev, ...newFiles]);
-      }
-    };
-
-    const removeDocument = (index: number) => {
-      setDocuments(prev => prev.filter((_, i) => i !== index));
-    };
-
+  if (done) {
     return (
-      <div className="space-y-6 p-6">
-        <div className="flex items-center justify-between border-b pb-4">
-          <h2 className="text-2xl font-bold">Apply for Adhoc Position</h2>
-          <Button
-            variant="outline"
-            onClick={() => setShowApplicationForm(false)}
-          >
-            Back to Job Details
-          </Button>
+      <PublicShell>
+        <PublicMessage
+          tone="success"
+          title="Application received"
+          message={
+            <>
+              Thank you for applying for <b>{done.position}</b>
+              {done.location ? ` (${done.location})` : ""}. A confirmation has been sent to <b>{done.email}</b>.
+            </>
+          }
+        >
+          <div className="mx-auto mt-5 max-w-sm rounded-lg border border-primary/30 bg-primary/5 p-4">
+            <p className="text-xs uppercase tracking-wide text-gray-500">Your application number</p>
+            <p className="mt-1 font-mono text-2xl font-bold text-gray-900">{done.application_number}</p>
+            <p className="mt-1 text-xs text-gray-500">Please quote it if you contact AHNi HR.</p>
+          </div>
+          <p className="mt-4 text-sm text-gray-600">
+            Your application will be reviewed. Only shortlisted candidates will be contacted, by phone or e-mail.
+          </p>
+        </PublicMessage>
+      </PublicShell>
+    );
+  }
+
+  return (
+    <PublicShell>
+      <div className="mb-4 text-sm">
+        <Link href="/opportunities" className="text-primary hover:underline">
+          ← All opportunities
+        </Link>
+      </div>
+
+      <PublicCard>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge className="border-orange-200 bg-orange-100 text-orange-800">Ad hoc position</Badge>
+          {ad.advertisement_number && <span className="text-sm text-gray-500">Ref: {ad.advertisement_number}</span>}
+          {!open && <Badge variant="outline" className="border-gray-300 text-gray-600">Closed</Badge>}
         </div>
+        <h1 className="mt-3 text-2xl font-bold text-gray-900 sm:text-3xl">{title}</h1>
+        {ad.project && <p className="mt-1 text-gray-600">{ad.project}</p>}
 
-        <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Personal Information */}
-            <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Personal Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormInput label="Surname" name="surname" required />
-                <FormInput label="Other Names" name="other_names" required />
-                <FormInput label="Email Address" name="email" type="email" required />
-                <FormInput label="Phone Number" name="phone_number" type="tel" required />
-                <FormSelect label="Gender" name="gender" required options={genderOptions} />
-                <FormInput label="Date of Birth" name="date_of_birth" type="date" required />
-                <FormSelect label="State of Origin" name="state_of_origin" required options={stateOptions} />
-              </div>
-            </section>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Fact icon={MapPin} label="Location" value={where || "To be confirmed"} />
+          <Fact icon={CalendarDays} label="Apply by" value={fmt(ad.application_deadline || ad.closing_date)} />
+          <Fact icon={Clock} label="Duration" value={duration} />
+          <Fact icon={Users} label="Positions" value={ad.number_of_positions} />
+          <Fact icon={Briefcase} label="Department" value={ad.department} />
+          <Fact icon={FileText} label="Pay" value={salary} />
+        </div>
+      </PublicCard>
 
-            {/* Professional Information */}
-            <section className="space-y-4">
-              <h3 className="text-lg font-semibold">Professional Information</h3>
-              <FormTextArea
-                label="Qualifications"
-                name="qualification"
-                required
-                placeholder="List your educational qualifications and certifications"
-                rows={4}
-              />
-              <FormInput
-                label="Years of Experience"
-                name="years_of_experience"
-                type="number"
-                required
-                placeholder="0"
-              />
-            </section>
+      {!applying ? (
+        <>
+          <PublicCard className="mt-6 space-y-6">
+            <Block title="About the role" text={ad.job_description || ad.description} />
+            <Block title="Key responsibilities" text={ad.key_responsibilities} />
+            <Block title="Qualifications and experience" text={ad.qualifications_required} />
+            <Block title="Additional requirements" text={ad.additional_requirements} />
+          </PublicCard>
 
-            {/* Position Info Display */}
-            <section className="bg-gray-50 p-4 rounded-lg space-y-2">
-              <h4 className="font-semibold text-gray-700">Applying For:</h4>
-              <p className="text-gray-900 font-medium">{opportunity.title || opportunity.position_title || "Adhoc Position"}</p>
-              {opportunity.advertisement_number && (
-                <p className="text-sm text-gray-600">
-                  Reference: {opportunity.advertisement_number}
-                </p>
-              )}
-            </section>
-
-            {/* Document Uploads */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Supporting Documents (Optional)</h3>
-                <p className="text-sm text-muted-foreground">Resume, certificates, etc.</p>
-              </div>
-
-              <div className="space-y-3">
-                {/* Upload Button */}
+          <PublicCard className="mt-6">
+            {open ? (
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="cursor-pointer flex items-center gap-2"
-                    onClick={() => {
-                      const input = document.querySelector('input[data-file-type="adhoc-documents"]') as HTMLInputElement;
-                      input?.click();
-                    }}
-                  >
-                    <Upload className="h-4 w-4" />
-                    Add Documents
-                  </Button>
-                  <input
-                    type="file"
-                    className="hidden"
-                    data-file-type="adhoc-documents"
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                    multiple
-                    onChange={handleFileSelect}
-                  />
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Accepted formats: PDF, DOC, DOCX, JPG, PNG (Max 5MB per file)
+                  <h2 className="text-lg font-semibold text-gray-900">How to apply</h2>
+                  <p className="text-gray-600">
+                    Apply online before {fmt(ad.application_deadline || ad.closing_date)}. Have your CV ready (PDF or Word, up to {MAX_MB} MB).
                   </p>
                 </div>
-
-                {/* Document List */}
-                {documents.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Selected Documents ({documents.length})</Label>
-                    <div className="space-y-2">
-                      {documents.map((file, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded border">
-                          <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <Upload className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                            <span className="text-sm text-gray-700 truncate">{file.name}</span>
-                            <span className="text-xs text-gray-500 flex-shrink-0">
-                              ({(file.size / 1024).toFixed(1)} KB)
-                            </span>
-                          </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => removeDocument(index)}
-                            className="flex-shrink-0"
-                          >
-                            <X className="h-4 w-4 text-red-500" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <Button size="lg" onClick={() => { setApplying(true); window.scrollTo({ top: 0 }); }}>
+                  Apply now
+                </Button>
               </div>
-            </section>
+            ) : (
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Applications closed</h2>
+                <p className="text-gray-600">This position is no longer accepting applications.</p>
+              </div>
+            )}
+          </PublicCard>
+        </>
+      ) : (
+        <ApplyForm ad={ad} title={title} onCancel={() => setApplying(false)} onDone={setDone} />
+      )}
+    </PublicShell>
+  );
+}
 
-            {/* Submit Button */}
-            <div className="flex justify-end space-x-4 pt-6 border-t">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setShowApplicationForm(false)}
-              >
-                Cancel
-              </Button>
-              <FormButton size="lg" loading={submitApplication.isPending}>
-                Submit Application
-              </FormButton>
-            </div>
-          </form>
-        </FormProvider>
-      </div>
-    );
+function ApplyForm({ ad, title, onCancel, onDone }: { ad: any; title: string; onCancel: () => void; onDone: (d: Done) => void }) {
+  const [cv, setCv] = useState<File | null>(null);
+  const [docs, setDocs] = useState<File[]>([]);
+  const [cvError, setCvError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const cvInput = useRef<HTMLInputElement>(null);
+  const docInput = useRef<HTMLInputElement>(null);
+  const clusters: { id: string; name: string }[] = ad.clusters ?? [];
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(Schema),
+    defaultValues: {
+      surname: "", other_names: "", email: "", phone_number: "", date_of_birth: "", state_of_origin: "",
+      lga_of_origin: "", address: "", qualification: "", years_of_experience: 0, cluster_ref: "", cover_letter: "",
+    },
+  });
+
+  const tooBig = (f: File) => f.size > MAX_MB * 1024 * 1024;
+
+  const submit = async (v: FormData) => {
+    if (!cv) {
+      setCvError("Please attach your CV.");
+      return;
+    }
+    const fd = new FormData();
+    Object.entries(v).forEach(([k, val]) => {
+      if (val !== undefined && val !== null && String(val).trim() !== "") fd.append(k, String(val).trim());
+    });
+    fd.append("cv", cv);
+    docs.forEach((d) => fd.append("documents", d));
+    setSaving(true);
+    try {
+      const res = await Axios.post(`public/adhoc/${ad.id}/apply/`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      onDone(res.data?.data);
+      window.scrollTo({ top: 0 });
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "Your application could not be submitted. Please try again.");
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="min-h-screen">
-      {/* Header with Back Navigation */}
-      <section className='flex items-center justify-between mb-6'>
-        <div className='flex items-center gap-5'>
-          <BackNavigation />
-        </div>
-      </section>
+    <PublicCard className="mt-6">
+      <div className="mb-6 border-b pb-4">
+        <h2 className="text-xl font-bold text-gray-900">Apply: {title}</h2>
+        <p className="text-sm text-gray-600">Fields marked * are required.</p>
+      </div>
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(submit)} className="space-y-8" noValidate>
+          <fieldset className="space-y-4">
+            <legend className="mb-2 text-base font-semibold text-gray-900">Personal details</legend>
+            <div className="grid gap-4 md:grid-cols-2">
+              <FormInput label="Surname" name="surname" required />
+              <FormInput label="Other names" name="other_names" required />
+              <FormInput label="E-mail address" name="email" type="email" required />
+              <FormInput label="Phone number" name="phone_number" type="tel" placeholder="08031234567" required />
+              <FormSelect label="Gender" name="gender" required options={[{ label: "Male", value: "MALE" }, { label: "Female", value: "FEMALE" }]} />
+              <FormInput label="Date of birth" name="date_of_birth" type="date" required />
+              <FormSelect label="State of origin" name="state_of_origin" required options={nigeriaStates.map((s) => ({ label: s, value: s }))} />
+              <FormInput label="LGA of origin" name="lga_of_origin" />
+            </div>
+            <FormTextArea label="Residential address" name="address" rows={2} required />
+          </fieldset>
 
-      {/* Main Content Card */}
-      <Card>
-        {showApplicationForm ? (
-          <ApplicationForm />
-        ) : (
-          <div className="space-y-6 p-6">
-          {/* Job Title and ID */}
-          <div className="space-y-3">
-            <h1 className="text-2xl font-bold text-foreground">
-              {opportunity.title || opportunity.position_title || "Adhoc Position"}
-            </h1>
-            <div className="flex items-center gap-3">
-              <Badge className="bg-orange-100 text-orange-800 border-orange-200">
-                <Zap className="h-3 w-3 mr-1" />
-                Adhoc Position
-              </Badge>
-              {opportunity.advertisement_number && (
-                <p className="text-muted-foreground text-sm">
-                  Ref: {opportunity.advertisement_number}
-                </p>
+          <fieldset className="space-y-4">
+            <legend className="mb-2 text-base font-semibold text-gray-900">Qualification and experience</legend>
+            <div className="grid gap-4 md:grid-cols-2">
+              <FormInput label="Highest qualification" name="qualification" placeholder="e.g. B.Sc Public Health" required />
+              <FormInput label="Years of relevant experience" name="years_of_experience" type="number" min={0} required />
+            </div>
+            {clusters.length > 0 && (
+              <FormSelect
+                label={`Preferred cluster (${ad.location})`}
+                name="cluster_ref"
+                placeholder="No preference"
+                options={clusters.map((c) => ({ label: c.name, value: c.id }))}
+              />
+            )}
+            <FormTextArea label="Why are you suitable for this role? (optional)" name="cover_letter" rows={4} />
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="mb-2 text-base font-semibold text-gray-900">Documents</legend>
+            <div>
+              <p className="mb-2 text-sm font-medium text-gray-700">CV *</p>
+              {cv ? (
+                <FileRow file={cv} onRemove={() => setCv(null)} />
+              ) : (
+                <Button type="button" variant="outline" onClick={() => cvInput.current?.click()}>
+                  <Upload className="mr-2 h-4 w-4" /> Attach CV
+                </Button>
               )}
+              <input
+                ref={cvInput}
+                type="file"
+                hidden
+                accept=".pdf,.doc,.docx"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  if (tooBig(f)) return setCvError(`The CV is larger than ${MAX_MB} MB.`);
+                  setCvError("");
+                  setCv(f);
+                }}
+              />
+              {cvError && <p className="mt-1 text-sm text-red-600">{cvError}</p>}
             </div>
-          </div>
-
-          {/* Key Details Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <DetailItem
-              label="Number of Positions"
-              value={opportunity.number_of_positions || opportunity.consultants_number || 1}
-            />
-            <DetailItem
-              label="Grade Level"
-              value={opportunity.grade_level || "Not specified"}
-            />
-            <DetailItem
-              label="Start Date"
-              value={formatDate(opportunity.start_date || opportunity.commencement_date)}
-            />
-            <DetailItem
-              label="End Date"
-              value={formatDate(opportunity.end_date || opportunity.closing_date)}
-            />
-            <DetailItem
-              label="Application Deadline"
-              value={formatDate(opportunity.application_deadline || opportunity.closing_date)}
-            />
-            <DetailItem
-              label="Duration"
-              value={getDuration()}
-            />
-            <DetailItem
-              label="Proposed Salary"
-              value={opportunity.proposed_salary ? `₦${parseFloat(opportunity.proposed_salary).toLocaleString()}/month` : "To be discussed"}
-            />
-            <DetailItem
-              label="Location"
-              value={getLocationDisplay()}
-            />
-            <DetailItem
-              label="Status"
-              value={opportunity.status_display || opportunity.status || "Active"}
-            />
-            <DetailItem
-              label="Department"
-              value={opportunity.department || "Programs"}
-            />
-          </div>
-
-          {/* Job Description */}
-          {(opportunity.job_description || opportunity.description || opportunity.background) && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">Job Description</h3>
-              <div className="prose max-w-none">
-                <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                  {opportunity.job_description || opportunity.description || opportunity.background}
-                </p>
+            <div>
+              <p className="mb-2 text-sm font-medium text-gray-700">Certificates and other documents (optional)</p>
+              <div className="space-y-2">
+                {docs.map((d, i) => (
+                  <FileRow key={`${d.name}-${i}`} file={d} onRemove={() => setDocs((x) => x.filter((_, j) => j !== i))} />
+                ))}
               </div>
+              <Button type="button" variant="outline" className="mt-2" onClick={() => docInput.current?.click()}>
+                <Upload className="mr-2 h-4 w-4" /> Add documents
+              </Button>
+              <input
+                ref={docInput}
+                type="file"
+                hidden
+                multiple
+                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  const big = files.filter(tooBig);
+                  if (big.length) toast.error(`${big.map((f) => f.name).join(", ")} is larger than ${MAX_MB} MB.`);
+                  setDocs((x) => [...x, ...files.filter((f) => !tooBig(f))]);
+                }}
+              />
+              <p className="mt-1 text-xs text-gray-500">PDF, Word, JPG or PNG, up to {MAX_MB} MB each.</p>
             </div>
-          )}
+          </fieldset>
 
-          {/* Key Responsibilities */}
-          {opportunity.key_responsibilities && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">Key Responsibilities</h3>
-              <div className="prose max-w-none">
-                <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                  {opportunity.key_responsibilities}
-                </p>
-              </div>
-            </div>
-          )}
+          <p className="rounded-md bg-gray-50 p-3 text-xs text-gray-600">
+            By submitting, you confirm the information is true. AHNi does not charge any fee at any stage of recruitment.
+          </p>
 
-          {/* Qualifications Required */}
-          {(opportunity.qualifications_required || opportunity.qualifications || opportunity.requirements) && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">Qualifications Required</h3>
-              <div className="prose max-w-none">
-                <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                  {opportunity.qualifications_required || opportunity.qualifications || opportunity.requirements}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Additional Requirements */}
-          {opportunity.additional_requirements && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">Additional Requirements</h3>
-              <div className="prose max-w-none">
-                <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                  {opportunity.additional_requirements}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Application Section */}
-          <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-              <Mail className="h-5 w-5" />
-              How to Apply
-            </h3>
-            <div className="text-blue-800">
-              <p className="mb-2">
-                To apply for this adhoc position, please fill out the application form below:
-              </p>
-              <div className="text-sm space-y-1">
-                <p>• Complete all required sections</p>
-                <p>• Provide accurate contact information</p>
-                <p>• Only shortlisted candidates will be contacted</p>
-                <p>• Application deadline: {formatDate(opportunity.application_deadline || opportunity.closing_date)}</p>
-                <p className="font-medium">• AHNI does not charge candidates any fees</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Important Notice */}
-          <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
-            <div className="flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5" />
-              <div className="text-xs text-yellow-800">
-                <strong>Important:</strong> AHNI has Zero Tolerance to Sexual Abuse and is committed to safeguarding and child protection.
-                We are an equal opportunity employer.
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-4 pt-6 border-t">
-            <Button
-              onClick={() => setShowApplicationForm(true)}
-              className="flex items-center gap-2"
-            >
-              <Mail className="h-4 w-4" />
-              Apply Now
+          <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
+              Back to the advert
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => router.push('/opportunities')}
-              className="flex items-center gap-2"
-            >
-              <Zap className="h-4 w-4" />
-              View All Opportunities
+            <Button type="submit" size="lg" disabled={saving}>
+              {saving ? "Submitting…" : "Submit application"}
             </Button>
           </div>
-        </div>
-        )}
-      </Card>
+        </form>
+      </FormProvider>
+    </PublicCard>
+  );
+}
+
+function FileRow({ file, onRemove }: { file: File; onRemove: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-md border bg-gray-50 px-3 py-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <FileText className="h-4 w-4 shrink-0 text-gray-500" />
+        <span className="truncate text-sm text-gray-800">{file.name}</span>
+        <span className="shrink-0 text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(1)} MB</span>
+      </div>
+      <button type="button" onClick={onRemove} aria-label={`Remove ${file.name}`} className="text-gray-400 hover:text-red-600">
+        <X className="h-4 w-4" />
+      </button>
     </div>
   );
 }

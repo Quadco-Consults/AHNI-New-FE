@@ -51,7 +51,9 @@ export interface MinimalUser {
 export interface MinimalPosition {
   id: string;
   name: string;
-  grade_level: string;
+  /** Backend sends both `title` and `name` (same value) */
+  title?: string;
+  grade_level?: string;
 }
 
 export interface MinimalDepartment {
@@ -102,6 +104,8 @@ export interface StaffingRequisition {
   department: MinimalDepartment;
   location: MinimalLocation | null;
   supervisor: string;
+  /** Display name (backend resolves the stored user ID) */
+  supervisor_name?: string | null;
   fco_number: string;
   number_of_staff: number;
   expected_date_of_resumption: string;
@@ -169,6 +173,8 @@ export interface StaffingRequisitionFormData {
   department: string; // UUID
   location?: string; // UUID
   supervisor: string;
+  /** Display name (backend resolves the stored user ID) */
+  supervisor_name?: string | null;
   fco_number?: string;
   number_of_staff: number;
   expected_date_of_resumption: string;
@@ -207,8 +213,9 @@ export interface ApprovalActionData {
 
 // Display labels
 export const NATURE_OF_HIRE_LABELS: Record<NatureOfHire, string> = {
-  [NatureOfHire.EXTERNAL_ADVERT]: "External Advert",
-  [NatureOfHire.INTERNAL_ADVERT]: "Internal Advert",
+  // An external advert is also shown to staff (policy 5.2.1: always advertised internally).
+  [NatureOfHire.EXTERNAL_ADVERT]: "Internal & External Advert",
+  [NatureOfHire.INTERNAL_ADVERT]: "Internal Advert only",
 };
 
 export const POSITION_TYPE_LABELS: Record<PositionType, string> = {

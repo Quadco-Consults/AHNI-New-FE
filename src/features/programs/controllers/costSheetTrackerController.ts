@@ -71,8 +71,8 @@ export const useCostSheetTrackersByActivity = (
         // For unplanned activities, use activity_plan query parameter
         // For planned activities, use the existing activity endpoint
         const endpoint = isUnplanned
-          ? `/programs/plan/cost-sheet-trackers/activity-plan/${activityId}/`
-          : `/programs/plan/cost-sheet-trackers/activity/${activityId}/`;
+          ? `/programs/plans/cost-sheet-trackers/activity-plan/${activityId}/`
+          : `/programs/plans/cost-sheet-trackers/activity/${activityId}/`;
 
         const response = await AxiosWithToken.get(endpoint);
         return response.data;
@@ -95,7 +95,7 @@ export const useActivityRollup = (activityId: string, enabled = true) => {
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(
-          `/programs/plan/cost-sheet-trackers/activity-rollup/${activityId}/`
+          `/programs/plans/cost-sheet-trackers/activity-rollup/${activityId}/`
         );
         return response.data;
       } catch (error) {
@@ -117,7 +117,7 @@ export const useCreateCostSheetTracker = () => {
     Error,
     CreateUpdateTrackerPayload
   >({
-    endpoint: "programs/plan/cost-sheet-trackers/",
+    endpoint: "programs/plans/cost-sheet-trackers/",
     queryKey: ["cost-sheet-trackers"],
     isAuth: true,
     method: "POST",
@@ -143,7 +143,7 @@ export const useUpdateCostSheetTracker = () => {
     Error,
     CreateUpdateTrackerPayload & { id: string }
   >({
-    endpoint: "programs/plan/cost-sheet-trackers/",
+    endpoint: "programs/plans/cost-sheet-trackers/",
     queryKey: ["cost-sheet-trackers"],
     isAuth: true,
     method: "PATCH",
@@ -154,7 +154,7 @@ export const useUpdateCostSheetTracker = () => {
     try {
       // Manually construct the request since we need dynamic endpoint
       const response = await AxiosWithToken.patch(
-        `/programs/plan/cost-sheet-trackers/${id}/`,
+        `/programs/plans/cost-sheet-trackers/${id}/`,
         updateData
       );
       return response.data;
@@ -192,7 +192,7 @@ export const useQuickUpdateTracker = () => {
   }) => {
     try {
       const response = await AxiosWithToken.patch(
-        `/programs/plan/cost-sheet-trackers/${id}/quick-update/`,
+        `/programs/plans/cost-sheet-trackers/${id}/quick-update/`,
         { status, percentage_achievement, amount_expended_ngn }
       );
       return response.data;
@@ -217,7 +217,7 @@ export const useBulkCreateTrackers = () => {
     Error,
     { activity_id?: string; activity_plan_id?: string }
   >({
-    endpoint: "programs/plan/cost-sheet-trackers/bulk-create/",
+    endpoint: "programs/plans/cost-sheet-trackers/bulk-create/",
     queryKey: ["cost-sheet-trackers"],
     isAuth: true,
     method: "POST",
@@ -254,7 +254,7 @@ export const useDeleteCostSheetTracker = (id: string) => {
     Error,
     Record<string, never>
   >({
-    endpoint: `/programs/plan/cost-sheet-trackers/${id}/`,
+    endpoint: `/programs/plans/cost-sheet-trackers/${id}/`,
     queryKey: ["cost-sheet-trackers"],
     isAuth: true,
     method: "DELETE",

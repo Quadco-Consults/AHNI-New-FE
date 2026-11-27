@@ -2,6 +2,7 @@
 
 import { Loading } from "@/components/Loading";
 import dynamic from "next/dynamic";
+import BackNavigation from "@/components/BackNavigation";
 
 const ApplicationDetails = dynamic(
   () =>
@@ -15,5 +16,10 @@ const ApplicationDetails = dynamic(
 );
 
 export default function FacilitatorApplicationDetailsPage() {
-  return <ApplicationDetails />;
+  return (
+    <div className="space-y-4">
+      <BackNavigation />
+      <ApplicationDetails />
+    </div>
+  );
 }

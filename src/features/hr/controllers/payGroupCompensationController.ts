@@ -31,12 +31,15 @@ interface PaginatedResponse<T> {
 const BASE_URL = "/hr/employee-benefits/pay-group-compensations/";
 
 // Get All Pay Group Compensations
-export const useGetPayGroupCompensations = (enabled: boolean = true) => {
+export const useGetPayGroupCompensations = (
+  enabled: boolean = true,
+  params?: { page?: number; size?: number }
+) => {
   return useQuery<PaginatedResponse<PayGroupCompensation>>({
-    queryKey: ["pay-group-compensations"],
+    queryKey: ["pay-group-compensations", params?.page ?? null, params?.size ?? null],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(BASE_URL);
+        const response = await AxiosWithToken.get(BASE_URL, { params });
         return response.data as PaginatedResponse<PayGroupCompensation>;
       } catch (error) {
         const axiosError = error as AxiosError;

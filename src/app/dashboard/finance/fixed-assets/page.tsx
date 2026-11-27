@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,6 +56,31 @@ export default function FixedAssetsPage() {
     page: 1,
     page_size: 20,
   });
+
+  // Assets recorded in Admin (config items) that are not in this register yet
+  const queryClient = useQueryClient();
+  const [missing, setMissing] = useState<{ count: number; total_cost_ngn: string } | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const loadMissing = () =>
+    AxiosWithToken.get("finance/fixed-assets/sync-from-items/")
+      .then((r) => setMissing(r.data?.data ?? null))
+      .catch(() => setMissing(null));
+  useEffect(() => {
+    loadMissing();
+  }, []);
+  const addMissing = async () => {
+    setSyncing(true);
+    try {
+      const r = await AxiosWithToken.post("finance/fixed-assets/sync-from-items/");
+      toast.success(r.data?.message || "Assets added to the register");
+      queryClient.invalidateQueries();
+      loadMissing();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "The assets could not be added.");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   // Fetch data
   const { data: assetsData, isLoading: assetsLoading } = useGetFixedAssets(filters);
@@ -120,6 +148,19 @@ export default function FixedAssetsPage() {
 
   return (
     <div className="space-y-6 p-6">
+      {missing && missing.count > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span>
+            {missing.count} asset(s) recorded in Admin are not in this register yet (cost ₦
+            {Number(missing.total_cost_ngn || 0).toLocaleString("en-NG")}). Adding them books each as an opening
+            balance: Dr Fixed Assets / Cr Opening Balance, with no cash movement.
+          </span>
+          <Button size="sm" onClick={addMissing} disabled={syncing}>
+            {syncing ? "Adding…" : "Add them to the register"}
+          </Button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

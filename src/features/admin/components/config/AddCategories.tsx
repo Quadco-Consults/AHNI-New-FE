@@ -24,6 +24,8 @@ import { useGetAllJobCategories } from "@/features/modules/controllers/config/jo
 import FormTextArea from "@/components/FormTextArea";
 import { useMemo } from "react";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddCategories = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
   const { data: jobCategoriesData, isLoading: jobCategoriesLoading } =
@@ -99,14 +101,14 @@ const AddCategories = () => {
 
           <FormInput
             label='Code'
-            name='code'
+            name='code' info={adminFormHelp.categoryCode}
             placeholder='Enter Code'
             required
           />
 
           <FormInput
             label='Serial Number'
-            name='serial_number'
+            name='serial_number' info={adminFormHelp.categorySerialNumber}
             type='number'
             placeholder='Enter Serial Number'
             required
@@ -114,7 +116,7 @@ const AddCategories = () => {
 
           <FormSelect
             label='Job Category'
-            name='job_category'
+            name='job_category' info={adminFormHelp.jobCategory}
             required
             placeholder={
               jobCategoriesLoading ? "Loading..." : "Select Job Category"

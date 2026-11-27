@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -143,7 +145,7 @@ export default function VendorCertificationsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
-                <Label htmlFor="cert-name">Certification Name</Label>
+                <FieldLabel htmlFor="cert-name" info={portalsFormHelp.certificationName}>Certification Name</FieldLabel>
                 <Input id="cert-name" placeholder="e.g., ISO 9001:2015" />
               </div>
               <div>
@@ -156,7 +158,7 @@ export default function VendorCertificationsPage() {
                   <Input id="issue-date" type="date" />
                 </div>
                 <div>
-                  <Label htmlFor="expiry-date">Expiry Date</Label>
+                  <FieldLabel htmlFor="expiry-date" info={portalsFormHelp.certificationExpiry}>Expiry Date</FieldLabel>
                   <Input id="expiry-date" type="date" />
                 </div>
               </div>
@@ -164,7 +166,7 @@ export default function VendorCertificationsPage() {
 
             <div className="space-y-4">
               <div>
-                <Label htmlFor="document">Document File</Label>
+                <FieldLabel htmlFor="document" info={portalsFormHelp.certificationDocument}>Document File</FieldLabel>
                 <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:border-gray-400 transition-colors">
                   <div className="space-y-1 text-center">
                     <Upload className="mx-auto h-12 w-12 text-gray-400" />

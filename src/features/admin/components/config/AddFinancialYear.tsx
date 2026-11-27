@@ -20,6 +20,8 @@ import {
   useUpdateFinancialYearMutation,
 } from "@/features/modules/controllers/config/financialYearController";
 
+import { adminFormHelp } from "@/content/fieldHelp/admin";
+
 const AddFinancialYear = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
 
@@ -68,7 +70,7 @@ const AddFinancialYear = () => {
         >
           <FormInput
             label='Year'
-            name='year'
+            name='year' info={adminFormHelp.financialYear}
             placeholder='Enter Year'
             required
           />

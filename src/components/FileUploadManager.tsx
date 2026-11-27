@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -152,7 +153,7 @@ export default function FileUploadManager({
   };
 
   const deleteAttachment = async (attachmentId: string, filename: string) => {
-    if (!confirm(`Delete "${filename}"?`)) return;
+    if (!(await confirmDialog({ title: `Delete "${filename}"?`, confirmText: "Delete", destructive: true }))) return;
 
     deleteMutation.mutate(attachmentId, {
       onSuccess: () => {

@@ -288,7 +288,7 @@ export default function TasksPage() {
   const hasActiveFilters = searchQuery !== '' || priorityFilter !== 'all' || dateFilter !== 'all';
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="p-6">
       {/* Error Alert */}
       {fetchError && (
         <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">

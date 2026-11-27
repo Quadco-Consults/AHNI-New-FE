@@ -1,4 +1,5 @@
 "use client";
+import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
@@ -345,7 +346,7 @@ const TimesheetManagementFull = () => {
           return;
         }
         // If no specific errors but invalid, ask user to proceed
-        const proceed = window.confirm("Validation returned no specific errors. Do you want to proceed with submission anyway?");
+        const proceed = await confirmDialog({ title: "Proceed with submission anyway?", description: "Validation returned no specific errors.", confirmText: "Submit" });
         if (!proceed) return;
       }
 
@@ -361,9 +362,8 @@ const TimesheetManagementFull = () => {
     try {
       console.log("Submitting timesheet. Selected approver:", selectedApprover);
 
-      // Since approver is already assigned on the backend, don't send approver_id
-      // This prevents the "approver does not exist" error
-      await submitTimesheet(undefined);
+      // Backend submit accepts optional approver_id (a User id); omit to keep the backend-assigned approver
+      await submitTimesheet(selectedApprover || undefined);
 
       toast.success("Timesheet submitted for approval");
       refetch();
@@ -912,7 +912,11 @@ const TimesheetManagementFull = () => {
                   </SelectItem>
                 ) : (
                   employeesData.data.results.map((employee: any) => (
-                    <SelectItem key={employee.id} value={employee.id}>
+                    <SelectItem
+                      key={employee.id}
+                      value={employee.user_id || `no-user-${employee.id}`}
+                      disabled={!employee.user_id}
+                    >
                       {employee.legal_firstname} {employee.legal_lastname}{" "}
                       {employee.position?.name ? `(${employee.position.name})` : ""}
                     </SelectItem>

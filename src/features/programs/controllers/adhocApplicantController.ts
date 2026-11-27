@@ -109,7 +109,7 @@ export const useGetAllAdhocApplicants = ({
             page,
             size,
             ...(search && { search }),
-            ...(advertisement_id && { advertisement_id }),
+            ...(advertisement_id && { advertisement: advertisement_id }),
             ...(status && { status }),
             ...(gender && { gender }),
             ...(state_of_origin && { state_of_origin }),
@@ -199,7 +199,9 @@ export const useGetApplicantsByAdvertisement = (
           params: {
             page,
             size,
-            advertisement_id: advertisementId,
+            // the API filters on "advertisement"; "advertisement_id" was ignored, so every
+            // advert's applicants came back (and interviews were scheduled for all of them)
+            advertisement: advertisementId,
             ...(status && { status }),
           },
         });
@@ -250,7 +252,7 @@ export const useGetShortlistedApplicants = ({
           params: {
             page,
             size,
-            ...(advertisement_id && { advertisement_id }),
+            ...(advertisement_id && { advertisement: advertisement_id }),
           },
         });
 
@@ -293,7 +295,7 @@ export const useCreateAdhocApplicant = () => {
         advertisement: data.advertisement_id,
         surname: data.sur_name,
         other_names: data.other_names,
-        email: data.email_address,
+        email: data.email_address.trim().toLowerCase(),
         phone_number: data.phone_number,
         gender: data.gender,
         date_of_birth: data.date_of_birth,
@@ -308,7 +310,9 @@ export const useCreateAdhocApplicant = () => {
         spoke_site_name: "", // Not in current form
         lga: "", // Not in current form
         lga2: "", // Not in current form
-        cluster: "", // Not in current form
+        cluster_ref: data.cluster_ref || null,
+        source: data.source,
+        recommended_by: data.recommended_by?.trim() || "",
         cover_letter: "", // Not in current form
         additional_info: data.current_employer && data.current_position
           ? `Current Employer: ${data.current_employer}, Current Position: ${data.current_position}, Willing to Relocate: ${data.willing_to_relocate ? 'Yes' : 'No'}`

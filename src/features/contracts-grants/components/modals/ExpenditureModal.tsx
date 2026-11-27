@@ -31,6 +31,7 @@ import { useGetAllSubGrantObligations } from "@/features/contracts-grants/contro
 import { useMemo } from "react";
 import { formatNumberCurrency } from "@/utils/utls";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 export default function ExpenditureModal() {
   const { dialogProps } = useAppSelector((state) => state.ui.dialog);
 
@@ -198,6 +199,7 @@ export default function ExpenditureModal() {
         <FormSelect
           label='Work Plan Activity (Optional)'
           name='work_plan_activity'
+          info={contractsGrantsFormHelp.expenditureWorkPlanActivity}
           placeholder='Select Work Plan Activity (Optional)'
           options={activityOptions}
         />
@@ -205,6 +207,7 @@ export default function ExpenditureModal() {
         <FormInput
           label='Amount'
           name='amount'
+          info={contractsGrantsFormHelp.expenditureAmount}
           placeholder='Enter Amount'
           required
         />
@@ -212,6 +215,7 @@ export default function ExpenditureModal() {
         <FormTextArea
           label='Description'
           name='description'
+          info={contractsGrantsFormHelp.expenditureDescription}
           placeholder='Enter Description'
           required
         />

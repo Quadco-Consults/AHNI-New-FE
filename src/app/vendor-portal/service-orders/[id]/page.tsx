@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { InfoTip } from "@/components/ui/info-tip";
+import { portalsFormHelp } from "@/content/fieldHelp/portals";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -609,7 +611,10 @@ export default function ServiceOrderDetailsPage() {
                       name="service_start_confirmation"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Service Start Confirmation *</FormLabel>
+                          <div className="flex items-center gap-1">
+                            <FormLabel info={false}>Service Start Confirmation *</FormLabel>
+                            <InfoTip label="Service Start Confirmation" content={portalsFormHelp.serviceStartConfirmation} />
+                          </div>
                           <FormControl>
                             <Input
                               type="date"

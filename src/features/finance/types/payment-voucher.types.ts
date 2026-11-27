@@ -11,7 +11,16 @@ export type PaymentMethod =
   | "CASH"
   | "MOBILE_MONEY";
 
-export type PaymentVoucherStatus = "DRAFT" | "ISSUED" | "PAID" | "CANCELLED";
+// Mirrors backend PaymentVoucher.STATUS_CHOICES (modules/finance/models/payment_voucher.py)
+export type PaymentVoucherStatus =
+  | "DRAFT"
+  | "PENDING_REVIEW"
+  | "PENDING_AUTHORISATION"
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "ISSUED"
+  | "PAID"
+  | "CANCELLED";
 
 export interface PaymentVoucherLineItem {
   id: string;
@@ -51,6 +60,7 @@ export interface PaymentVoucher {
   total_paye: number;
   total_pension: number;
   total_nhis: number;
+  total_stamp_duty?: number;
   net_amount: number;
   total_deductions: number;
 
@@ -190,6 +200,7 @@ export interface CreatePaymentVoucher {
   total_paye?: number;
   total_pension?: number;
   total_nhis?: number;
+  total_stamp_duty?: number;
   net_amount: number;
 
   // Payee information

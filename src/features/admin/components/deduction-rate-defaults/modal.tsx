@@ -20,6 +20,8 @@ import {
   useUpdateDeductionRateDefaults,
   type IDeductionRateDefaults,
 } from "@/features/admin/controllers/deductionRateDefaultsController";
+import { FieldLabel } from "@/components/ui/info-tip";
+import { adminFormHelp } from "@/content/fieldHelp/admin";
 
 interface DeductionRateDefaultsModalProps {
   isOpen: boolean;
@@ -139,9 +141,9 @@ export default function DeductionRateDefaultsModal({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="wht-rate">
-                WHT Rate (%) <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="wht-rate" required info={adminFormHelp.whtRate} infoLabel="WHT Rate (%)">
+                WHT Rate (%)
+              </FieldLabel>
               <Input
                 id="wht-rate"
                 type="number"
@@ -158,9 +160,9 @@ export default function DeductionRateDefaultsModal({
             </div>
 
             <div>
-              <Label htmlFor="pension-rate">
-                Pension Rate (%) <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="pension-rate" required info={adminFormHelp.pensionRate} infoLabel="Pension Rate (%)">
+                Pension Rate (%)
+              </FieldLabel>
               <Input
                 id="pension-rate"
                 type="number"
@@ -177,9 +179,9 @@ export default function DeductionRateDefaultsModal({
             </div>
 
             <div>
-              <Label htmlFor="nhis-rate">
-                NHIS Rate (%) <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="nhis-rate" required info={adminFormHelp.nhisRate} infoLabel="NHIS Rate (%)">
+                NHIS Rate (%)
+              </FieldLabel>
               <Input
                 id="nhis-rate"
                 type="number"
@@ -198,9 +200,9 @@ export default function DeductionRateDefaultsModal({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="effective-date">
-                Effective Date <span className="text-red-500">*</span>
-              </Label>
+              <FieldLabel htmlFor="effective-date" required info={adminFormHelp.rateEffectiveDate} infoLabel="Effective Date">
+                Effective Date
+              </FieldLabel>
               <Input
                 id="effective-date"
                 type="date"

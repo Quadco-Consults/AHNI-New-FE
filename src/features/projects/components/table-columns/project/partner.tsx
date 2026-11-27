@@ -20,7 +20,6 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { useState } from "react";
 import { IProjectSingleData } from "definitions/project";
 import { TPartnerData } from "@/features/projects/types/project/partners";
-import { useDeletePartner } from "@/features/modules/controllers/project/partnerController";
 
 export const modulePartnerColumn: ColumnDef<TPartnerData>[] = [
     {

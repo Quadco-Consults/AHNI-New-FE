@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { FieldLabel } from "@/components/ui/info-tip";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SupportiveSupervisionPlanLayout from "./SupportiveSupervisionPlanLayout";
@@ -209,7 +211,7 @@ const Composition = () => {
                 )}
 
                 <div className='space-y-1'>
-                  <Label>Month/Year</Label>
+                  <FieldLabel info={programsFormHelp.sspMonthYear}>Month/Year</FieldLabel>
                   <div className='grid grid-cols-2 w-1/3 col-span-3 gap-x-6 '>
                     <FormInput type='text' name='month' placeholder='MM' />
                     <FormInput type='text' name='year' placeholder='YYYY' />

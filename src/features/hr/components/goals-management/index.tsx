@@ -82,10 +82,14 @@ const GoalsManagement: React.FC = () => {
   }, []);
 
   // For admin: fetch all goals, For staff: fetch only their goals
+  const GOALS_PAGE_SIZE = 20;
+  const [page, setPage] = React.useState(1);
+  React.useEffect(() => setPage(1), [debouncedSearchTerm]);
+
   const { data: allGoalsData, isLoading: isLoadingAll, refetch: refetchAll } = useGetGoals({
     search: debouncedSearchTerm || "",
-    page: 1,
-    size: 20,
+    page,
+    size: GOALS_PAGE_SIZE,
     enabled: isAdmin,
   });
 
@@ -98,6 +102,7 @@ const GoalsManagement: React.FC = () => {
   const goalsData = isAdmin ? allGoalsData : myGoalsData;
   const isLoading = isAdmin ? isLoadingAll : isLoadingMy;
   const refetch = isAdmin ? refetchAll : refetchMy;
+  const goalRows: any[] = (goalsData?.data as any)?.results || (Array.isArray(goalsData?.data) ? (goalsData?.data as any) : []);
 
   // Debug: Log the actual API response
   React.useEffect(() => {
@@ -270,14 +275,20 @@ const GoalsManagement: React.FC = () => {
       <div className="w-full">
         <DataTable
           columns={columns}
-          data={goalsData?.data?.results || goalsData?.data || []}
+          data={
+            isAdmin
+              ? goalRows
+              : goalRows.slice((page - 1) * GOALS_PAGE_SIZE, page * GOALS_PAGE_SIZE)
+          }
           isLoading={isLoading}
           pagination={{
-            total: goalsData?.data?.pagination?.count || goalsData?.data?.length || 0,
-            pageSize: 20,
-            onChange: (page: number) => {
-              console.log("Page changed to:", page);
-            },
+            // Admins page on the server; staff see their own goals paged locally.
+            total: isAdmin
+              ? (goalsData?.data as any)?.pagination?.count || goalRows.length
+              : goalRows.length,
+            pageSize: GOALS_PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
           }}
         />
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { programsFormHelp } from "@/content/fieldHelp/programs";
+import { InfoTip } from "@/components/ui/info-tip";
 import { useRouter, usePathname } from "next/navigation";
 import FormButton from "@/components/FormButton";
 import { Button } from "@/components/ui/button";
@@ -104,10 +106,25 @@ const FundSummary: React.FC = () => {
                   Description of Activity
                 </TableHead>
                 <TableHead>Quantity</TableHead>
-                <TableHead>Unit Cost</TableHead>
+                <TableHead>
+                  <span className='inline-flex items-center gap-1'>
+                    Unit Cost
+                    <InfoTip label='Unit Cost' content={programsFormHelp.frUnitCost} />
+                  </span>
+                </TableHead>
 
-                <TableHead>Frequency</TableHead>
-                <TableHead>Cost Category</TableHead>
+                <TableHead>
+                  <span className='inline-flex items-center gap-1'>
+                    Frequency
+                    <InfoTip label='Frequency' content={programsFormHelp.frFrequency} />
+                  </span>
+                </TableHead>
+                <TableHead>
+                  <span className='inline-flex items-center gap-1'>
+                    Cost Category
+                    <InfoTip label='Cost Category' content={programsFormHelp.frCostCategory} />
+                  </span>
+                </TableHead>
                 <TableHead>Comment</TableHead>
                 <TableHead className="w-[120px]">Actions</TableHead>
               </TableRow>

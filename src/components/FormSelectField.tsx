@@ -2,6 +2,7 @@
 
 import React, { forwardRef } from "react";
 import SmartFormSelect from "./SmartFormSelect";
+import type { InfoContent } from "@/components/ui/info-tip";
 
 type TOption = {
   label: string;
@@ -23,6 +24,8 @@ interface SelectProps {
   forceSelect?: boolean;
   searchPlaceholder?: string;
   emptyMessage?: string;
+  /** Optional ⓘ help (false = none); defaults to the route's help for `name`. */
+  info?: InfoContent | false;
 }
 
 /**

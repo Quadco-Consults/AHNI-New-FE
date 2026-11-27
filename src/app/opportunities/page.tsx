@@ -223,7 +223,7 @@ export default function OpportunitiesPage() {
                 />
                 <div className="hidden md:block">
                   <h1 className="font-bold text-2xl text-foreground tracking-tight">AHNi Portal</h1>
-                  <p className="text-base text-muted-foreground font-medium">Achieving Health Nigeria initiative</p>
+                  <p className="text-base text-muted-foreground font-medium">Achieving Health Nigeria Initiative</p>
                 </div>
               </div>
             </div>
@@ -875,37 +875,37 @@ export default function OpportunitiesPage() {
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">Full-Time Jobs</span>
                         <Badge variant="outline" className="font-bold">
-                          {allOpportunities.filter((o: any) => o.type === 'Full Time').length}
+                          {(publicOpportunitiesData as any)?.data?.counts?.JOB ?? 0}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">Consultant Roles</span>
                         <Badge variant="outline" className="font-bold">
-                          {allOpportunities.filter((o: any) => o.type === 'Consultant').length}
+                          {(publicOpportunitiesData as any)?.data?.counts?.CONSULTANT ?? 0}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground">Adhoc Work</span>
+                        <span className="text-muted-foreground">Ad hoc Roles</span>
                         <Badge variant="outline" className="font-bold">
-                          {allOpportunities.filter((o: any) => o.type === 'Adhoc').length}
+                          {(publicOpportunitiesData as any)?.data?.counts?.ADHOC ?? 0}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">EOI Opportunities</span>
                         <Badge variant="outline" className="font-bold">
-                          {allOpportunities.filter((o: any) => o.type === 'EOI').length}
+                          {(publicOpportunitiesData as any)?.data?.counts?.EOI ?? 0}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">RFQ (Quotes)</span>
                         <Badge variant="outline" className="font-bold">
-                          {allOpportunities.filter((o: any) => o.type === 'RFQ').length}
+                          {(publicOpportunitiesData as any)?.data?.counts?.RFQ ?? 0}
                         </Badge>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-muted-foreground">RFP (Proposals)</span>
                         <Badge variant="outline" className="font-bold">
-                          {allOpportunities.filter((o: any) => o.type === 'RFP').length}
+                          {(publicOpportunitiesData as any)?.data?.counts?.RFP ?? 0}
                         </Badge>
                       </div>
                     </CardContent>
@@ -916,36 +916,27 @@ export default function OpportunitiesPage() {
                     <CardHeader>
                       <CardTitle className="text-lg font-bold flex items-center gap-2">
                         <AlertCircle className="h-5 w-5 text-primary" />
-                        Application Tips
+                        How to apply
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="space-y-3 text-sm">
-                        <div className="flex gap-3">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                          <div>
-                            <strong>Tailor your application</strong> to each specific role and requirements
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                          <div>
-                            <strong>Submit documents</strong> as a single MS Word file when possible
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                          <div>
-                            <strong>Include position title</strong> in your email subject line
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                          <div>
-                            <strong>Apply early</strong> - we review applications on a rolling basis
-                          </div>
-                        </div>
-                      </div>
+                      <ul className="space-y-3 text-sm">
+                        {[
+                          ["Apply online", "on the advert page and attach your CV (PDF or Word)."],
+                          ["Keep your reference", "from the confirmation screen and e-mail."],
+                          ["Track your application", "any time with your e-mail and reference."],
+                          ["Apply before the deadline", "shown on each advert. Late applications are not accepted."],
+                          ["AHNi never charges a fee", "at any stage of recruitment."],
+                        ].map(([b, t]) => (
+                          <li key={b} className="flex gap-3">
+                            <span className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                            <span><strong>{b}</strong> {t}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <Button variant="outline" className="w-full" onClick={() => router.push('/opportunities/track')}>
+                        Track my application
+                      </Button>
                     </CardContent>
                   </Card>
 
@@ -1105,8 +1096,8 @@ export default function OpportunitiesPage() {
           </div>
 
           <div className="border-t border-muted mt-8 pt-8 text-center text-muted-foreground text-sm">
-            <p>&copy; 2024 Achieving Health Initiatives Nigeria (AHNI). All rights reserved. Equal Opportunity Employer.</p>
-            <p className="mt-1">AHNI has Zero Tolerance to Sexual Abuse and is committed to safeguarding and child protection.</p>
+            <p>&copy; {new Date().getFullYear()} Achieving Health Nigeria Initiative (AHNi). All rights reserved. Equal Opportunity Employer.</p>
+            <p className="mt-1">AHNi has zero tolerance to sexual exploitation and abuse and is committed to safeguarding and child protection.</p>
           </div>
         </div>
       </footer>

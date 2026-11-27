@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { InfoTip } from "@/components/ui/info-tip";
+import { financeFormHelp } from "@/content/fieldHelp/finance";
+import { useState, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -77,14 +79,20 @@ export default function ProcessPaymentRequestDialog({
 
   // Fetch real bank accounts
   const { data: bankAccountsData } = useGetBankAccounts({ is_active: true });
-  const bankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : [];
+  // the API returns a paged list ({ pagination, results }); older responses were a plain array
+  const bankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : ((bankAccountsData?.data as any)?.results || []);
 
   // Fetch chart of accounts (active expense accounts)
+  // Fetch chart of accounts (active expense accounts). Filtered here too: older API versions
+  // ignored the filter and returned the first page of every account type.
   const { data: chartAccountsData } = useGetChartOfAccounts({
     is_active: true,
-    account_type: 'EXPENSE'
+    account_type: 'EXPENSE' as any,
+    page_size: 1000,
   });
-  const chartAccounts = Array.isArray(chartAccountsData?.data) ? chartAccountsData.data : [];
+  const chartAccounts = (Array.isArray(chartAccountsData?.data) ? chartAccountsData.data : []).filter(
+    (a: any) => String(a.account_type || '').toUpperCase().startsWith('EXPENSE')
+  );
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -106,6 +114,15 @@ export default function ProcessPaymentRequestDialog({
     }
   }, [open, form]);
 
+  // Default to the project's own bank account (each project has its own; set on the bank account)
+  useEffect(() => {
+    const src: any = paymentRequest;
+    const projectId = String(src?.project?.id ?? src?.project ?? "");
+    if (!open || !projectId || form.getValues("bank_account_id")) return;
+    const own = bankAccounts.find((b: any) => String(b.project?.id ?? b.project ?? "") === projectId);
+    if (own) form.setValue("bank_account_id", String(own.id));
+  }, [open, bankAccounts.length, paymentRequest]);
+
   // Handle success
   useEffect(() => {
     if (isSuccess) {
@@ -114,13 +131,32 @@ export default function ProcessPaymentRequestDialog({
     }
   }, [isSuccess, onSuccess]);
 
+  // Totals from the request's items (gross - WHT - pension - NHIS - stamp duty = net). The voucher
+  // checks that arithmetic, so its gross is net + the deductions it records.
+  const amounts = useMemo(() => {
+    const num = (v: any) => (v === null || v === undefined || v === "" ? 0 : Number(v) || 0);
+    const pr: any = paymentRequest;
+    const items: any[] = Array.isArray(pr?.items) ? pr.items : Array.isArray(pr?.payment_items) ? pr.payment_items : [];
+    const sum = (k: string) => items.reduce((t, it) => t + num(it?.[k]), 0);
+    const wht = items.length ? sum("wht_deduction") : num(paymentRequest?.total_wht);
+    const pension = items.length ? sum("pension_deduction") : num(paymentRequest?.total_pension);
+    const nhis = items.length ? sum("nhis_deduction") : num(paymentRequest?.total_nhis);
+    const stamp = items.length ? sum("stamp_duty") : 0;
+    const vat = num(paymentRequest?.total_vat);
+    const paye = num(paymentRequest?.total_paye);
+    const net = num(paymentRequest?.net_amount) || (items.length ? sum("net_amount") : 0)
+      || num(paymentRequest?.total_amount) || num(paymentRequest?.gross_amount);
+    const round = (x: number) => Math.round(x * 100) / 100;
+    const deductions = wht + pension + nhis + stamp + vat + paye;
+    return { gross: round(net + deductions), wht: round(wht), pension: round(pension), nhis: round(nhis),
+             stamp: round(stamp), vat: round(vat), paye: round(paye), net: round(net), deductions: round(deductions) };
+  }, [paymentRequest]);
+
   const onSubmit = async (data: FormValues) => {
     try {
       // Use gross_amount for payment requests without payment items, otherwise use total_amount
-      const grossAmount = paymentRequest.gross_amount || paymentRequest.total_amount || 0;
-      const netAmount = paymentRequest.net_amount ||
-                       ((paymentRequest.total_amount && paymentRequest.total_amount > 0) ? paymentRequest.total_amount : paymentRequest.gross_amount) ||
-                       0;
+      const grossAmount = amounts.gross;
+      const netAmount = amounts.net;
 
       // Determine payee name based on payment type
       let payeeName = paymentRequest.requested_by || "Unknown";
@@ -130,23 +166,32 @@ export default function ProcessPaymentRequestDialog({
         payeeName = paymentRequest.vendor.company_name;
       }
       // For other payments (consultant, adhoc staff, facilitator), use beneficiary name from items if available
-      else if (paymentRequest.items && paymentRequest.items.length > 0 && paymentRequest.items[0].recipient) {
-        payeeName = paymentRequest.items[0].recipient;
+      else {
+        // the person being paid (payment_to on each item), not the person who raised the request
+        const pr: any = paymentRequest;
+        const items: any[] = Array.isArray(pr.payment_items) ? pr.payment_items : Array.isArray(pr.items) ? pr.items : [];
+        const names = [...new Set(items.map((it: any) => it?.payment_to || it?.recipient).filter(Boolean))] as string[];
+        if (names.length === 1) payeeName = names[0];
+        else if (names.length > 1) payeeName = `${names[0]} and ${names.length - 1} other payee${names.length > 2 ? "s" : ""}`;
       }
 
-      // Create Payment Voucher (status = ISSUED by default)
+      // Create Payment Voucher (starts as DRAFT and goes through approval)
       await createPaymentVoucher({
         payment_request_id: paymentRequest.id,
+        // issued today; finance pays it through the bank and then marks it PAID
+        payment_date: new Date().toISOString().slice(0, 10),
+        payment_method: "BANK_TRANSFER",
         bank_account_id: data.bank_account_id,
         chart_account_id: data.chart_account_id,
 
         // Amounts
         gross_amount: grossAmount,
-        total_wht: paymentRequest.total_wht || 0,
-        total_vat: paymentRequest.total_vat || 0,
-        total_paye: paymentRequest.total_paye || 0,
-        total_pension: paymentRequest.total_pension || 0,
-        total_nhis: paymentRequest.total_nhis || 0,
+        total_wht: amounts.wht,
+        total_vat: amounts.vat,
+        total_paye: amounts.paye,
+        total_pension: amounts.pension,
+        total_nhis: amounts.nhis,
+        total_stamp_duty: amounts.stamp,
         net_amount: netAmount,
 
         // Payee information
@@ -176,7 +221,7 @@ export default function ProcessPaymentRequestDialog({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create Payment Voucher</DialogTitle>
+          <DialogTitle className="flex items-center gap-1.5">Create Payment Voucher <InfoTip label="Payment voucher" content={financeFormHelp.paymentVoucher} /></DialogTitle>
           <DialogDescription>
             Create a payment voucher for {paymentRequest.payment_reason}. The voucher will be issued and ready for printing/external payment.
           </DialogDescription>
@@ -242,7 +287,7 @@ export default function ProcessPaymentRequestDialog({
           </Card>
 
           {/* Tax Calculation Summary */}
-          {(paymentRequest.gross_amount || paymentRequest.total_wht || paymentRequest.total_vat || paymentRequest.total_paye) && (
+          {amounts.gross > 0 && (
             <Card className="border-blue-200 bg-blue-50/30">
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
@@ -255,41 +300,56 @@ export default function ProcessPaymentRequestDialog({
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Gross Amount (Before Tax):</span>
                     <span className="font-medium">
-                      ₦{(paymentRequest.gross_amount || 0).toLocaleString()}
+                      ₦{amounts.gross.toLocaleString()}
                     </span>
                   </div>
 
-                  {paymentRequest.total_wht > 0 && (
+                  {amounts.wht > 0 && (
                     <div className="flex justify-between text-sm pl-4 border-l-2 border-orange-300">
                       <span className="text-muted-foreground">Less: Withholding Tax (WHT)</span>
-                      <span className="font-medium text-orange-600">
-                        -₦{(paymentRequest.total_wht || 0).toLocaleString()}
-                      </span>
+                      <span className="font-medium text-orange-600">-₦{amounts.wht.toLocaleString()}</span>
                     </div>
                   )}
 
-                  {paymentRequest.total_vat > 0 && (
+                  {amounts.stamp > 0 && (
+                    <div className="flex justify-between text-sm pl-4 border-l-2 border-orange-300">
+                      <span className="text-muted-foreground">Less: Stamp Duty</span>
+                      <span className="font-medium text-orange-600">-₦{amounts.stamp.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  {amounts.pension > 0 && (
+                    <div className="flex justify-between text-sm pl-4 border-l-2 border-orange-300">
+                      <span className="text-muted-foreground">Less: Pension</span>
+                      <span className="font-medium text-orange-600">-₦{amounts.pension.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  {amounts.nhis > 0 && (
+                    <div className="flex justify-between text-sm pl-4 border-l-2 border-orange-300">
+                      <span className="text-muted-foreground">Less: NHIS</span>
+                      <span className="font-medium text-orange-600">-₦{amounts.nhis.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  {amounts.vat > 0 && (
                     <div className="flex justify-between text-sm pl-4 border-l-2 border-orange-300">
                       <span className="text-muted-foreground">Less: VAT</span>
-                      <span className="font-medium text-orange-600">
-                        -₦{(paymentRequest.total_vat || 0).toLocaleString()}
-                      </span>
+                      <span className="font-medium text-orange-600">-₦{amounts.vat.toLocaleString()}</span>
                     </div>
                   )}
 
-                  {paymentRequest.total_paye > 0 && (
+                  {amounts.paye > 0 && (
                     <div className="flex justify-between text-sm pl-4 border-l-2 border-orange-300">
                       <span className="text-muted-foreground">Less: PAYE</span>
-                      <span className="font-medium text-orange-600">
-                        -₦{(paymentRequest.total_paye || 0).toLocaleString()}
-                      </span>
+                      <span className="font-medium text-orange-600">-₦{amounts.paye.toLocaleString()}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between font-semibold text-base pt-2 border-t-2 border-blue-300">
                     <span className="text-blue-700">Net Amount to Pay:</span>
                     <span className="text-blue-700">
-                      ₦{(paymentRequest.net_amount || ((paymentRequest.total_amount && paymentRequest.total_amount > 0) ? paymentRequest.total_amount : paymentRequest.gross_amount) || 0).toLocaleString()}
+                      ₦{amounts.net.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -385,9 +445,9 @@ export default function ProcessPaymentRequestDialog({
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
                 <p className="text-sm text-blue-800">
-                  <strong>Note:</strong> This will create a Payment Voucher (PV) with status "ISSUED".
-                  After creating the PV, you can print it and make the payment through your external banking platform.
-                  Once payment is completed, return here to mark the PV as PAID.
+                  <strong>Note:</strong> This creates a Payment Voucher (PV) as a draft for approval.
+                  Once it is approved and issued, print it and make the payment through your bank, then
+                  mark the PV as PAID.
                 </p>
               </div>
 

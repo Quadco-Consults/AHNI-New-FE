@@ -89,7 +89,7 @@ const WFNA: React.FC = () => {
     });
 
   // Get all positions (increased page size to fetch all positions)
-  const { data: positions, isLoading: positionIsLoading } =
+  const { data: positionsRaw, isLoading: positionIsLoading } =
     useGetPositionPaginate({
       page: 1,
       size: 1000, // Increased size to get all positions
@@ -97,11 +97,20 @@ const WFNA: React.FC = () => {
       enabled: true
     });
 
-  const { data, isLoading: loadingWorkforce, error } =
+  // The hooks' declared types don't match the API envelope ({ data: { results, pagination } }).
+  const positions = positionsRaw as any;
+
+  const WNA_PAGE_SIZE = 20;
+  const [page, setPage] = React.useState(1);
+  React.useEffect(() => setPage(1), [selectedLocation, selectedPosition]);
+  const { data: workforceRaw, isLoading: loadingWorkforce, error } =
     useGetWorkforceNeedAnalysis({
+      page,
+      size: WNA_PAGE_SIZE,
       ...(selectedLocation && selectedLocation !== "all" && { location: selectedLocation }),
       ...(selectedPosition && selectedPosition !== "all" && { position: selectedPosition }),
     });
+  const data = workforceRaw as any;
 
   // Filter data by search term (client-side)
   const filteredData = React.useMemo(() => {
@@ -142,12 +151,13 @@ const WFNA: React.FC = () => {
   }, [data]);
 
   // Debug: Get actual employee data to see how MD user is stored
-  const { data: employeeData, isLoading: employeeLoading } = useGetWorkforces({
+  const { data: employeeDataRaw, isLoading: employeeLoading } = useGetWorkforces({
     page: 1,
     size: 100,
     search: "",
     enabled: true,
   });
+  const employeeData = employeeDataRaw as any;
 
   // Debug logging
   React.useEffect(() => {
@@ -264,7 +274,7 @@ const WFNA: React.FC = () => {
     }
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     try {
       const analysisData = data?.data?.results || [];
       if (analysisData.length === 0) {
@@ -282,7 +292,7 @@ const WFNA: React.FC = () => {
         filters.location = loc?.name;
       }
 
-      const filename = exportToPDF(analysisData, filters);
+      const filename = await exportToPDF(analysisData, filters);
       toast.success(`PDF file exported: ${filename}`);
     } catch (error) {
       console.error("Export error:", error);
@@ -747,9 +757,13 @@ const WFNA: React.FC = () => {
           data={filteredData}
           isLoading={loadingWorkforce}
           pagination={{
-            total: filteredData.length,
-            pageSize: data?.data?.pagination?.page_size || 20,
-            onChange: (page: number) => {},
+            // Server-paged; the search box filters within the loaded page.
+            total: searchTerm
+              ? filteredData.length
+              : data?.data?.pagination?.count ?? filteredData.length,
+            pageSize: WNA_PAGE_SIZE,
+            page,
+            onChange: (p: number) => setPage(p),
           }}
         />
       </div>

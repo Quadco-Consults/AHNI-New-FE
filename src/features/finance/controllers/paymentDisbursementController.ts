@@ -147,7 +147,7 @@ export const useCreatePaymentDisbursement = () => {
   const createDisbursement = async (disbursementData: CreatePaymentDisbursement) => {
     try {
       console.log("Creating payment disbursement:", disbursementData);
-      await callApi({ data: disbursementData });
+      await callApi(disbursementData);
     } catch (err) {
       console.error("Error creating disbursement:", err);
       throw err;
@@ -184,10 +184,7 @@ export const useUpdateDisbursementStatus = () => {
   ) => {
     try {
       console.log("Updating disbursement status:", disbursementId, statusData);
-      await callApi({
-        endpoint: `${BASE_URL}${disbursementId}/update_status/`,
-        data: statusData,
-      });
+      await callApi(statusData, `${BASE_URL}${disbursementId}/update_status/`);
     } catch (err) {
       console.error("Error updating disbursement status:", err);
       throw err;

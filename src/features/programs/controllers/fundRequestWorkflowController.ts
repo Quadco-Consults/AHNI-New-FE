@@ -12,7 +12,9 @@ export interface FundRequestReviewData {
   comments?: string;
 }
 
-// Review fund request at project office level (PENDING → REVIEWED)
+// Review fund request at location level (PENDING → LOCATION_REVIEWED)
+// BE `/review/` sets legacy REVIEWED, which is not a valid transition from PENDING
+// (FUND_REQUEST_STATUS_APPROVAL_MAPPING); use `/approve/` with status LOCATION_REVIEWED.
 export const useReviewFundRequest = () => {
   const queryClient = useQueryClient();
   
@@ -20,8 +22,8 @@ export const useReviewFundRequest = () => {
     mutationFn: async (fundRequestId: string) => {
       try {
         const response = await AxiosWithToken.post(
-          `/programs/fund-requests/${fundRequestId}/review/`
-          // No request body needed - automatically sets status to REVIEWED
+          `/programs/fund-requests/${fundRequestId}/approve/`,
+          { status: "LOCATION_REVIEWED" }
         );
         return response.data;
       } catch (error: any) {

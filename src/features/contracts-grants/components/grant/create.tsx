@@ -22,6 +22,7 @@ import {
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 import { toast } from "sonner";
 
+import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const awardTypeOptions = [
   { label: "CO_OPERATIVE_AGREEMENT", value: "CO_OPERATIVE_AGREEMENT" },
   { label: "CONTRACT", value: "CONTRACT" },
@@ -114,6 +115,7 @@ export default function CreateGrant() {
 
               <FormSelect
                 name='award_type'
+                info={contractsGrantsFormHelp.grantAwardType}
                 label='Award Type'
                 required={true}
                 options={awardTypeOptions}

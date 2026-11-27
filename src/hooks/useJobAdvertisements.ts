@@ -49,7 +49,17 @@ export interface JobAdvertisement {
     name: string;
   }>;
 
-  job_type: "INTERNAL" | "EXTERNAL" | "BOTH";
+  // Canonical backend values (backend normalises any other spelling)
+  job_type: "Internal" | "External" | "Both";
+  /** Published and not past the application deadline (from backend) */
+  is_active?: boolean;
+  /** Advertised outside AHNI (External or Both) */
+  is_public?: boolean;
+  days_until_deadline?: number | null;
+  /** Title, or the position name when the title is blank (staff vacancies endpoint) */
+  display_title?: string;
+  /** The logged-in staff member has already applied (staff vacancies endpoint) */
+  has_applied?: boolean;
   duration: string;
   commencement_date: string;
   number_of_positions: number;
@@ -150,19 +160,47 @@ export const useJobAdvertisements = (params?: {
  * Fetch published job advertisements (for announcements)
  */
 export const usePublishedJobAdvertisements = () => {
+  // Staff-facing list of every published vacancy (policy 5.2.1: all vacancies are
+  // advertised internally). The old call returned {pagination, results}, which the
+  // Announcements page treated as "not an array" and showed no vacancies at all.
   return useQuery<{ data: JobAdvertisement[] }>({
-    queryKey: ["published-job-advertisements"],
+    queryKey: ["internal-vacancies"],
     queryFn: async () => {
-      const response = await AxiosWithToken.get("/hr/jobs/advertisements/", {
-        params: {
-          is_published: true,
-          status: "PUBLISHED",
-        },
-      });
-      if (response.data.results) {
-        return { data: response.data.results };
-      }
+      const response = await AxiosWithToken.get("/hr/jobs/advertisements/internal-vacancies/");
+      const payload = response.data?.data ?? response.data;
+      return { data: Array.isArray(payload) ? payload : payload?.results ?? [] };
+    },
+  });
+};
+
+/** Staff applies for a vacancy with an up-to-date CV and a suitability statement. */
+export const useApplyInternalVacancy = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      advertisementId,
+      resume,
+      coverLetter,
+      suitabilityStatement,
+    }: {
+      advertisementId: string;
+      resume: File;
+      coverLetter?: File | null;
+      suitabilityStatement?: string;
+    }) => {
+      const form = new FormData();
+      form.append("resume", resume);
+      if (coverLetter) form.append("cover_letter", coverLetter);
+      if (suitabilityStatement) form.append("suitability_statement", suitabilityStatement);
+      const response = await AxiosWithToken.post(
+        `/hr/jobs/advertisements/${advertisementId}/apply-internal/`,
+        form,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
       return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["internal-vacancies"] });
     },
   });
 };
@@ -178,7 +216,7 @@ export const useInternalJobAdvertisements = () => {
         params: {
           is_published: true,
           status: "PUBLISHED",
-          job_type: "INTERNAL",
+          job_type: "Internal",
         },
       });
       if (response.data.results) {

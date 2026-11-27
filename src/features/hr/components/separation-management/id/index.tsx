@@ -7,16 +7,17 @@ import ExitSummary from "./ExitSummary";
 import Severance from "./Severance";
 import Feedback from "./Feedback";
 import ExitChecklist from "./ExitChecklist";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useGetSeparationManagementById } from "@/features/hr/controllers/separationManagementController";
 import { LoadingSpinner } from "@/components/Loading";
 
 const SeparationManagementDetail = () => {
-  const { id } = useParams();
-  const { data, isLoading } = useGetSeparationManagementById(id as string);
+  const id = (useParams<{ id: string }>()?.id ?? "") as string;
+  const tab = useSearchParams()?.get("tab") || "exit_summary";
+  const { data, isLoading } = useGetSeparationManagementById(id);
 
   // API returns deeply nested structure: response.data.data.data
-  const separationData = data?.data?.data || data?.data;
+  const separationData = (data as any)?.data?.data || data?.data;
 
   const TABS = [
     {
@@ -27,7 +28,7 @@ const SeparationManagementDetail = () => {
     {
       label: "Exit Checklist",
       value: "exit_checklist",
-      children: <ExitChecklist data={separationData} />,
+      children: <ExitChecklist id={id} />,
     },
     {
       label: "Severance and Benefit",
@@ -56,7 +57,7 @@ const SeparationManagementDetail = () => {
     <div className='space-y-6'>
       <GoBack />
 
-      <Tabs defaultValue='exit_summary'>
+      <Tabs defaultValue={tab}>
         <TabsList>
           {TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>

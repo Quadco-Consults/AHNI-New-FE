@@ -83,6 +83,7 @@ export interface PrepareRemittanceRequest {
   tax_type_id: string;
   period_from: string;
   period_to: string;
+  project_id?: string; // tax is remitted per project
 }
 
 export interface UpdateRemittanceStatusRequest {

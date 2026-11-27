@@ -140,7 +140,7 @@ const TableMenu = (applicant: any) => {
     interviewCreated,
     interview_scores,
     interviewUrl: type === "ADHOC"
-      ? `/dashboard/programs/adhoc-management/${adhocId}/applicant/${id}/adhoc-interview`
+      ? `/dashboard/hr/adhoc/adverts/${adhocId}/applicant/${id}/adhoc-interview`
       : `/dashboard/c-and-g/consultancy/${adhocId}/applicant/${id}/interview`
   });
 
@@ -157,7 +157,7 @@ const TableMenu = (applicant: any) => {
             <Link
               href={
                 type === "ADHOC"
-                  ? `/dashboard/programs/adhoc-management/${adhocId}/applicant/${id}/details`
+                  ? `/dashboard/hr/adhoc/adverts/${adhocId}/applicant/${id}/details`
                   : `/dashboard/c-and-g/consultancy/${adhocId}/applicant/${id}/details`
               }
             >
@@ -173,7 +173,7 @@ const TableMenu = (applicant: any) => {
               <Link
                 href={
                   type === "ADHOC"
-                    ? `/dashboard/programs/adhoc-management/${adhocId}/applicant/${id}/adhoc-interview`
+                    ? `/dashboard/hr/adhoc/adverts/${adhocId}/applicant/${id}/adhoc-interview`
                     : `/dashboard/c-and-g/consultancy/${adhocId}/applicant/${id}/interview`
                 }
               >

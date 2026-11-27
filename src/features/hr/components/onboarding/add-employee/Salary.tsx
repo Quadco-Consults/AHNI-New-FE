@@ -176,7 +176,7 @@ const Salary = () => {
   return (
     <>
       <GoBack />
-      <Card className='space-y-10 mt-6 max-w-4xl mx-auto'>
+      <Card className='space-y-10 mt-6'>
         <div>
           <h4 className='font-semibold text-lg text-center'>
             Salary Account Details Form

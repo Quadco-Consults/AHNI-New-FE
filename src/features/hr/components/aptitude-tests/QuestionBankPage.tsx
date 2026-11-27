@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { ColumnDef } from "@tanstack/react-table";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import DataTable from "@/components/Table/DataTable";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
+import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
+import EditIcon from "@/components/icons/EditIcon";
+import DeleteIcon from "@/components/icons/DeleteIcon";
+import { usePaged } from "@/hooks/usePaged";
 import {
   Select,
   SelectContent,
@@ -25,18 +26,21 @@ import {
   useDeleteTestQuestion,
 } from "@/features/hr/controllers/aptitudeTestController";
 import { Loading } from "@/components/Loading";
-import { Plus, Search, Edit, Trash2, Upload, BookOpen } from "lucide-react";
+import { Plus, Search, Upload, BookOpen } from "lucide-react";
 import { TestQuestion } from "@/features/hr/types";
 import CreateQuestionDialog from "./CreateQuestionDialog";
 import EditQuestionDialog from "./EditQuestionDialog";
+import BulkUploadQuestionsDialog from "./BulkUploadQuestionsDialog";
 
-const QuestionBankPage = () => {
+const QuestionBankPage = ({ embedded = false }: { embedded?: boolean }) => {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showBulkUploadDialog, setShowBulkUploadDialog] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState<TestQuestion | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
   const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [questionToDelete, setQuestionToDelete] = useState<TestQuestion | null>(null);
 
   const { data: questionsData, isLoading } = useGetTestQuestions(true);
   const deleteQuestion = useDeleteTestQuestion();
@@ -65,53 +69,151 @@ const QuestionBankPage = () => {
     setShowEditDialog(true);
   };
 
-  const handleDelete = async (questionId: string) => {
-    if (confirm("Are you sure you want to delete this question? This action cannot be undone.")) {
-      await deleteQuestion.mutateAsync(questionId);
+  const confirmDelete = async () => {
+    if (!questionToDelete) return;
+    try {
+      await deleteQuestion.mutateAsync(questionToDelete.id);
+      toast.success("Question deleted");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message || "Could not delete the question");
+    } finally {
+      setQuestionToDelete(null);
     }
   };
 
   const getQuestionTypeBadge = (type: string) => {
     const colors: Record<string, string> = {
-      MULTIPLE_CHOICE: "bg-blue-100 text-blue-700",
-      TRUE_FALSE: "bg-green-100 text-green-700",
-      SHORT_ANSWER: "bg-yellow-100 text-yellow-700",
-      ESSAY: "bg-purple-100 text-purple-700",
+      MULTIPLE_CHOICE: "bg-blue-50 text-blue-500",
+      TRUE_FALSE: "bg-green-50 text-green-500",
+      SHORT_ANSWER: "bg-yellow-50 text-yellow-500",
+      ESSAY: "bg-purple-50 text-purple-500",
     };
     return (
-      <Badge className={colors[type] || "bg-gray-100 text-gray-700"}>
-        {type.replace(/_/g, " ")}
+      <Badge className={`p-1 rounded-lg whitespace-nowrap ${colors[type] || "bg-gray-50 text-gray-500"}`}>
+        {(type || "").replace(/_/g, " ")}
       </Badge>
     );
   };
 
   const getCategoryBadge = (category: string) => {
     const colors: Record<string, string> = {
-      TECHNICAL: "bg-blue-100 text-blue-700",
-      ANALYTICAL: "bg-purple-100 text-purple-700",
-      COMMUNICATION: "bg-green-100 text-green-700",
-      GENERAL_KNOWLEDGE: "bg-yellow-100 text-yellow-700",
-      BEHAVIORAL: "bg-pink-100 text-pink-700",
+      TECHNICAL: "bg-blue-50 text-blue-500",
+      ANALYTICAL: "bg-purple-50 text-purple-500",
+      COMMUNICATION: "bg-green-50 text-green-500",
+      GENERAL_KNOWLEDGE: "bg-yellow-50 text-yellow-500",
+      BEHAVIORAL: "bg-pink-50 text-pink-500",
     };
     return (
-      <Badge className={colors[category] || "bg-gray-100 text-gray-700"}>
-        {category.replace(/_/g, " ")}
+      <Badge className={`p-1 rounded-lg whitespace-nowrap ${colors[category] || "bg-gray-50 text-gray-500"}`}>
+        {(category || "").replace(/_/g, " ")}
       </Badge>
     );
   };
+
+  const { pageRows, pagination } = usePaged<TestQuestion>(questions);
+
+  const columns: ColumnDef<TestQuestion>[] = [
+    {
+      header: "Question",
+      id: "question",
+      size: 420,
+      cell: ({ row }) => {
+        const question = row.original;
+        return (
+          <div className="max-w-md">
+            <p className="line-clamp-2 font-medium text-black dark:text-white">{question.question_text}</p>
+            {question.question_type === "MULTIPLE_CHOICE" && question.options && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {Array.isArray(question.options)
+                  ? `${question.options.length} options`
+                  : "Multiple choice"}
+              </p>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      header: "Type",
+      id: "type",
+      cell: ({ row }) => getQuestionTypeBadge(row.original.question_type),
+    },
+    {
+      header: "Category",
+      id: "category",
+      cell: ({ row }) => getCategoryBadge(row.original.category),
+    },
+    {
+      header: "Marks",
+      id: "marks",
+      size: 80,
+      cell: ({ row }) => <p className="whitespace-nowrap">{row.original.marks} pts</p>,
+    },
+    {
+      header: "Created",
+      id: "created",
+      size: 110,
+      cell: ({ row }) => (
+        <p className="text-sm text-muted-foreground whitespace-nowrap">
+          {row.original.created_datetime
+            ? new Date(row.original.created_datetime).toLocaleDateString()
+            : "-"}
+        </p>
+      ),
+    },
+    {
+      header: "",
+      id: "actions",
+      size: 70,
+      cell: ({ row }) => (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" className="flex gap-2 py-6" aria-label="Question actions">
+              <MoreOptionsHorizontalIcon />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-fit">
+            <div className="flex flex-col items-start justify-between gap-1">
+              <Button
+                className="w-full flex items-center justify-start gap-2"
+                variant="ghost"
+                onClick={() => handleEdit(row.original)}
+              >
+                <EditIcon />
+                Edit
+              </Button>
+              <Button
+                className="w-full flex items-center justify-start gap-2 text-red-500"
+                variant="ghost"
+                disabled={deleteQuestion.isPending}
+                onClick={() => setQuestionToDelete(row.original)}
+              >
+                <DeleteIcon />
+                Delete
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Question Bank</h1>
+          {embedded ? (
+            <h2 className="text-xl font-semibold">Question library</h2>
+          ) : (
+            <h1 className="text-3xl font-bold">Question Bank</h1>
+          )}
           <p className="text-muted-foreground mt-1">
-            Manage all test questions for aptitude tests
+            Every question written for an AHNi test is kept here so it can be reused in later tests.
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
+          <Button variant="outline" onClick={() => setShowBulkUploadDialog(true)}>
             <Upload className="w-4 h-4 mr-2" />
             Bulk Upload
           </Button>
@@ -229,63 +331,9 @@ const QuestionBankPage = () => {
             )}
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[50%]">Question</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Marks</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {questions.map((question: TestQuestion) => (
-                <TableRow key={question.id}>
-                  <TableCell className="max-w-md">
-                    <p className="line-clamp-2 font-medium">{question.question_text}</p>
-                    {question.question_type === "MULTIPLE_CHOICE" && question.options && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {Array.isArray(question.options)
-                          ? `${question.options.length} options`
-                          : "Multiple choice"}
-                      </p>
-                    )}
-                  </TableCell>
-                  <TableCell>{getQuestionTypeBadge(question.question_type)}</TableCell>
-                  <TableCell>{getCategoryBadge(question.category)}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{question.marks} pts</Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {question.created_datetime
-                      ? new Date(question.created_datetime).toLocaleDateString()
-                      : "-"}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleEdit(question)}
-                      >
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleDelete(question.id)}
-                        disabled={deleteQuestion.isPending}
-                      >
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <div className="p-4">
+            <DataTable data={pageRows} columns={columns} pagination={pagination} />
+          </div>
         )}
       </Card>
 
@@ -301,6 +349,18 @@ const QuestionBankPage = () => {
           question={selectedQuestion}
         />
       )}
+      <BulkUploadQuestionsDialog
+        open={showBulkUploadDialog}
+        onOpenChange={setShowBulkUploadDialog}
+      />
+      <ConfirmationDialog
+        open={!!questionToDelete}
+        title="Delete this question?"
+        description="This question will be removed from the question bank. This can't be undone."
+        loading={deleteQuestion.isPending}
+        onCancel={() => setQuestionToDelete(null)}
+        onOk={confirmDelete}
+      />
     </div>
   );
 };
