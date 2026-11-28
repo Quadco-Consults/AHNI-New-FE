@@ -19,6 +19,13 @@ import {
   useUpdateBudgetLineMutation,
 } from "@/features/modules/controllers/finance/budgetLineController";
 import FormTextArea from "@/components/FormTextArea";
+import FormMultiSelect from "@/components/FormMultiSelect";
+import { useGetAllModules } from "@/features/modules/controllers/project/moduleController";
+import { useGetAllInterventionAreas } from "@/features/modules/controllers/program/interventionAreaController";
+
+const rowsOf = (res: any): any[] => res?.data?.results ?? res?.results ?? res?.data ?? [];
+const toOptions = (rows: any[]) =>
+  rows.map((r: any) => ({ label: r.code && r.code !== r.name ? `${r.code} - ${r.name}` : r.name, value: String(r.id) }));
 
 const AddBudgetLine = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
@@ -30,8 +37,15 @@ const AddBudgetLine = () => {
       name: data?.name ?? "",
       description: data?.description ?? "",
       code: data?.code ?? "",
+      modules: (data?.modules ?? []).map(String),
+      intervention_areas: (data?.intervention_areas ?? []).map(String),
     },
   });
+
+  const { data: moduleRes } = useGetAllModules({ page: 1, size: 500 });
+  const { data: iaRes } = useGetAllInterventionAreas({ page: 1, size: 500 });
+  const moduleOptions = toOptions(rowsOf(moduleRes));
+  const iaOptions = toOptions(rowsOf(iaRes));
 
   const [addBudgetLine, { isLoading }] = useAddBudgetLineMutation();
 
@@ -48,7 +62,7 @@ const AddBudgetLine = () => {
             body: data,
           })
         : await addBudgetLine(data);
-      toast.success("Category Added Succesfully");
+      toast.success(dialogProps?.type === "update" ? "Budget line updated" : "Budget line added");
       dispatch(closeDialog());
       form.reset();
     } catch (error: any) {
@@ -83,6 +97,20 @@ const AddBudgetLine = () => {
             name='code'
             placeholder='Enter Code'
             required
+          />
+
+          <FormMultiSelect
+            label='Modules'
+            name='modules'
+            placeholder='Select the modules this budget line funds'
+            options={moduleOptions}
+          />
+
+          <FormMultiSelect
+            label='Intervention Areas'
+            name='intervention_areas'
+            placeholder='Select the intervention areas under this budget line'
+            options={iaOptions}
           />
 
           <div className='flex justify-start gap-4'>

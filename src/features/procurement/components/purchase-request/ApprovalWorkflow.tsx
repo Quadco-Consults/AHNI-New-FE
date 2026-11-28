@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -306,7 +307,7 @@ const ApprovalWorkflow = ({
           }
         } else {
           // For purchase request rejection, use the legacy approach
-          const currentDate = new Date().toISOString().split('T')[0];
+          const currentDate = localISODate();
           const currentUserId = currentUser.data.id;
 
           let updateData: any = {};

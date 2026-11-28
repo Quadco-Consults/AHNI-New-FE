@@ -112,7 +112,11 @@ export default function ActivityCostSheetModal() {
         try {
             if (mode === "create") {
                 const createPayload = {
-                    activity: activityId,  // Create uses 'activity'
+                    // the API takes activity_id (work plan activity) or monthly_activity_id (unplanned activity);
+                    // 'activity' is read-only there, so sending it created nothing
+                    ...(dialog?.dialogProps?.isUnplanned
+                        ? { monthly_activity_id: activityId }
+                        : { activity_id: activityId }),
                     description: description.trim(),
                     units,
                     days,

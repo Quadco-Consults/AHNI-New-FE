@@ -1,6 +1,6 @@
 "use client";
 
-import { expenseFactors, expenseKind, expenseName } from "@/features/procurement/utils/memoDisplay";
+import { expenseFactors, expenseKind, expenseName, uomOf } from "@/features/procurement/utils/memoDisplay";
 
 // The memo's expense lines as the AHNi expense sheet prints them:
 // Quantity × # of days × # of Facility × # Frequency × Unit cost = Total cost.
@@ -38,7 +38,7 @@ export default function MemoExpenseTable({ expenses }: { expenses: any[] }) {
                 <td className={td}>
                   {expenseName(e)} <span className="text-[10px] text-gray-500 print:text-black">({expenseKind(e)})</span>
                 </td>
-                <td className={`${td} text-center`}>{e?.item_detail?.uom || e?.uom || (e?.is_service ? "Person" : "Unit")}</td>
+                <td className={`${td} text-center`}>{uomOf(e)}</td>
                 <td className={`${td} text-right`}>{f.quantity.toLocaleString()}</td>
                 <td className={`${td} text-right`}>{f.days}</td>
                 <td className={`${td} text-right`}>{f.facility}</td>

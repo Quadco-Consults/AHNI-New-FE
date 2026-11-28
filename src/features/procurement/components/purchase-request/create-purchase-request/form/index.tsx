@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -15,7 +16,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import MultiSelectFormField from "@/components/ui/multiselect";
 import { SelectContent, SelectItem } from "@/components/ui/select";
 import { RouteEnum } from "@/constants/RouterConstants";
-import { memoDisplay, expenseName } from "@/features/procurement/utils/memoDisplay";
+import { memoDisplay, expenseName, uomOf } from "@/features/procurement/utils/memoDisplay";
 import { PurchaseRequestSchema } from "@/features/procurement/types/procurement-validator";
 import { MinusCircle } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -467,7 +468,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
             amount: exp?.total_cost ? Number(exp.total_cost) : 0,
             item: typeof exp?.item === 'object' ? (exp?.item?.id || "") : (exp?.item || ""), // Ensure we get the ID, not the object
             fco_number: Array.isArray(latestActivityMemo?.fconumber) ? latestActivityMemo.fconumber : [], // FCO numbers from memo level
-            uom: exp?.uom || exp?.item_detail?.uom || exp?.unit || "pieces", // Get UOM from expense, default to "pieces"
+            uom: uomOf(exp), // same unit the memo shows
             // ✅ SERVICE SUPPORT: Preserve service-specific fields
             is_service: exp?.is_service || false,
             duration: exp?.duration || 1,
@@ -499,7 +500,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
             amount: exp?.total_cost ? Number(exp.total_cost) : 0,
             item: typeof exp?.item === 'object' ? (exp?.item?.id || "") : (exp?.item || ""), // Ensure we get the ID, not the object
             fco_number: Array.isArray(apiMemo?.fconumber) ? apiMemo.fconumber : [], // FCO numbers from memo level
-            uom: exp?.uom || exp?.item_detail?.uom || exp?.unit || "pieces", // Get UOM from expense, default to "pieces"
+            uom: uomOf(exp), // same unit the memo shows
             // ✅ SERVICE SUPPORT: Preserve service-specific fields
             is_service: exp?.is_service || false,
             duration: exp?.duration || 1,
@@ -744,11 +745,11 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
         // Auto-populate some basic required fields if empty
         if (!currentValues.ref_number) setValue("ref_number", `PR-${Date.now()}`);
-        if (!currentValues.date_of_request) setValue("date_of_request", new Date().toISOString().split('T')[0]);
+        if (!currentValues.date_of_request) setValue("date_of_request", localISODate());
         if (!currentValues.date_required) {
           const futureDate = new Date();
           futureDate.setDate(futureDate.getDate() + 7); // 7 days from now
-          setValue("date_required", futureDate.toISOString().split('T')[0]);
+          setValue("date_required", localISODate(futureDate));
         }
         if (!currentValues.special_instruction) setValue("special_instruction", "Standard procurement request");
 
@@ -817,8 +818,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
           quantity: item.quantity || 1,
           unit_cost: item.unit_cost || 0,
           amount: item.amount || 0,
-          // ✅ UOM: Preserve unit of measurement from activity memo, default to "pieces" if missing
-          uom: typeof item.uom === 'object' ? (item.uom?.name || item.uom?.id || "pieces") : (item.uom || "pieces"),
+          // ✅ UOM: Preserve unit of measurement from activity memo, same rule as the memo (uomOf)
+          uom: uomOf(item),
           // ✅ SERVICE SUPPORT: Preserve service fields
           is_service: item.is_service || false,
           duration: item.duration || 1,
@@ -1163,12 +1164,12 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                                       // Auto-populate UOM when item is selected
                                       const selected = (items as any)?.data?.results?.find((item: any) => item.id === value);
                                       if (selected) {
-                                        let uomValue = "pieces"; // Default value
+                                        let uomValue = "Unit"; // Default value
 
                                         if (selected.uom) {
                                           uomValue = typeof selected.uom === 'object'
-                                            ? (selected.uom?.name || selected.uom?.id || "pieces")
-                                            : (selected.uom || "pieces");
+                                            ? (selected.uom?.name || selected.uom?.id || "Unit")
+                                            : (selected.uom || "Unit");
                                         }
 
                                         setValue(`items.${index}.uom`, uomValue);
@@ -1378,7 +1379,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                     item: "",
                     fco_number: [],
                     amount: 0,
-                    uom: "pieces", // Default UOM value
+                    uom: "Unit", // Default UOM value
                     unit_cost: 0,
                     quantity: 1,
                   });

@@ -22,7 +22,9 @@ export interface TActivityCostSheet {
 }
 
 export interface TActivityCostSheetCreate {
-  activity: string;
+  // one of these: a work plan activity, or an unplanned (monthly plan) activity
+  activity_id?: string;
+  monthly_activity_id?: string;
   description: string;
   units: number;
   days: number;

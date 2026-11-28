@@ -111,13 +111,28 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
     // "BL 290.1 · Drop In Clinics operational cost · GC-7 NTHRIP – 2025/2026": the same activity number
     // exists in several work plans, so the project and year are part of the label (and searchable).
+    // Several activity plan entries can point at the same work plan activity (one per monthly/activity
+    // plan upload), so the label ends with what tells them apart: the entry's own name and its date.
+    const day = (d?: string) => {
+      const t = d ? new Date(d) : null;
+      return t && !isNaN(t.getTime())
+        ? t.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+        : "";
+    };
     return sortedActivities.map((a: any) => {
+      const wording = a.work_plan_activity_name || a.activity_name || a.activity_description;
+      const ownName = a.activity_name && a.activity_name !== wording ? a.activity_name : "";
+      const when = a.start_date ? `from ${day(a.start_date)}` : a.created_datetime ? `added ${day(a.created_datetime)}` : "";
+      const tail = [ownName, when].filter(Boolean).join(", ");
       const parts = [
         a.work_plan_activity_identifier || a.activity_code,
-        a.work_plan_activity_name || a.activity_name || a.activity_description,
+        wording,
         a.work_plan_title,
       ].filter(Boolean);
-      return { label: `${parts.join(' · ')}${a.is_memo_required ? ' ✓' : ''}`, value: a.id };
+      return {
+        label: `${parts.join(' · ')}${tail ? ` (${tail})` : ''}${a.is_memo_required ? ' ✓' : ''}`,
+        value: a.id,
+      };
     });
   }, [activites]);
 

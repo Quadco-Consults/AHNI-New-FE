@@ -194,7 +194,7 @@ export const PurchaseRequestSchema = z.object({
         z.string().optional(),
         z.number().optional(),
       ]).default("0"),
-      uom: z.string().min(1, "Unit of Measure is required").default("pieces"),
+      uom: z.string().min(1, "Unit of Measure is required").default("Unit"),
       item: z.string().min(1, "Field is required"),
       description: z.string().optional(),
       fco_number: z.array(z.string()).optional().default([]),

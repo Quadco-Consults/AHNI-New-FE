@@ -111,3 +111,15 @@ export const expenseFactors = (exp: any) => {
     frequency: Number(exp?.frequency) || 1,
   };
 };
+
+// One rule for a line's unit of measure, on the memo and on the purchase request: the line's own
+// UOM, else the item's, else "Person" for a service and "Unit" for goods.
+export const uomOf = (line: any): string => {
+  const name = (u: any) => (u && typeof u === "object" ? u.name || u.code || "" : u || "");
+  return (
+    name(line?.uom) ||
+    name(line?.item_detail?.uom) ||
+    name(line?.unit) ||
+    (line?.is_service ? "Person" : "Unit")
+  );
+};
