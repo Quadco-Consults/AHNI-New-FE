@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import React, { useState, useEffect } from "react";
 import {
   Table,
@@ -114,7 +115,7 @@ const TechnicalEvaluationMatrix = ({
     try {
       const result = await createCba({
         solicitation: solicitationId,
-        cba_date: new Date().toISOString().split("T")[0],
+        cba_date: localISODate(),
         status: "DRAFT",
       });
 

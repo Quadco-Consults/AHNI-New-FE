@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Users,
@@ -29,7 +30,7 @@ async function countOf(url: string, params: Record<string, string> = {}): Promis
   return Number(d?.pagination?.count ?? (Array.isArray(d?.results) ? d.results.length : 0));
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localISODate();
 
 function useHrCounts() {
   return useQuery({

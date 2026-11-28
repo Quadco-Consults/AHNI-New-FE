@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -214,11 +215,11 @@ export default function CreateActivityPlan() {
             // Format dates to YYYY-MM-DD format
             if (submitData.start_date) {
                 const startDate = new Date(submitData.start_date);
-                submitData.start_date = startDate.toISOString().split('T')[0];
+                submitData.start_date = localISODate(startDate);
             }
             if (submitData.end_date) {
                 const endDate = new Date(submitData.end_date);
-                submitData.end_date = endDate.toISOString().split('T')[0];
+                submitData.end_date = localISODate(endDate);
             }
 
             // Handle unplanned activities

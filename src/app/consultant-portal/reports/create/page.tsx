@@ -1,4 +1,5 @@
 "use client";
+import { localISODate } from "@/utils/localDate";
 import { z } from "zod";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,7 +29,7 @@ export default function CreateConsultantReportPage() {
     // Get today's date in YYYY-MM-DD format for report_date default
     const getTodayDate = () => {
         const today = new Date();
-        return today.toISOString().split('T')[0];
+        return localISODate(today);
     };
 
     // Ad hoc staff and facilitators have no consultancy engagement: their report goes to their ERP

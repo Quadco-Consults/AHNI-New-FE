@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, FormProvider } from "react-hook-form";
@@ -258,7 +259,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
         if (!date) return "";
         const d = new Date(date);
         if (isNaN(d.getTime())) return "";
-        return d.toISOString().split('T')[0];
+        return localISODate(d);
       };
 
       // Auto-add current user as team member if no team members added

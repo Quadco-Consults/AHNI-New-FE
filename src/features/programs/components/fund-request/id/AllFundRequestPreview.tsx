@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { ColumnDef } from "@tanstack/react-table";
 import logoPng from "assets/imgs/logo.png";
 import BackNavigation from "@/components/BackNavigation";
@@ -196,7 +197,7 @@ export default function AllFundRequestPreview() {
 
     const projectTitle = project.title || 'Project';
     const projectId = project.project_id || 'Unknown';
-    const fileName = `fund-request-summary-${projectId.replace(/\s+/g, '-').toLowerCase()}-${new Date().toISOString().split('T')[0]}.txt`;
+    const fileName = `fund-request-summary-${projectId.replace(/\s+/g, '-').toLowerCase()}-${localISODate()}.txt`;
 
     const content = `
 ACHIEVING HEALTH NIGERIA INITIATIVE (AHNI)

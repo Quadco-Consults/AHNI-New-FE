@@ -1,6 +1,7 @@
 // Finance Integration Service
 // Connects admin modules (Payment Request, Expense Auth, etc.) to Finance/Accounting
 
+import { localISODate } from "@/utils/localDate";
 import { JournalEntryFormData } from "../types/accounting.types";
 import { useCreateJournalEntry } from "../controllers/accountingController";
 
@@ -516,7 +517,7 @@ export class FinanceIntegrationService {
           {
             id: `${ea.id}-lodging-reversal`,
             amount: parseFloat(ea.travel_fee.lodging),
-            date: new Date().toISOString().split('T')[0],
+            date: localISODate(),
             description: `Reversal of lodging accrual for EA ${ea.ta_number}`,
             expense_type: "LODGING_REVERSAL",
           }
@@ -530,7 +531,7 @@ export class FinanceIntegrationService {
           {
             id: `${ea.id}-meals-reversal`,
             amount: parseFloat(ea.travel_fee.meals),
-            date: new Date().toISOString().split('T')[0],
+            date: localISODate(),
             description: `Reversal of meals accrual for EA ${ea.ta_number}`,
             expense_type: "MEALS_REVERSAL",
           }
@@ -546,7 +547,7 @@ export class FinanceIntegrationService {
           {
             id: `${ea.id}-transport-reversal`,
             amount: transportTotal,
-            date: new Date().toISOString().split('T')[0],
+            date: localISODate(),
             description: `Reversal of transportation accrual for EA ${ea.ta_number}`,
             expense_type: "TRANSPORTATION_REVERSAL",
           }
@@ -560,7 +561,7 @@ export class FinanceIntegrationService {
           {
             id: `${ea.id}-car-hire-reversal`,
             amount: parseFloat(ea.travel_fee.car_hire),
-            date: new Date().toISOString().split('T')[0],
+            date: localISODate(),
             description: `Reversal of car hire accrual for EA ${ea.ta_number}`,
             expense_type: "CAR_HIRE_REVERSAL",
           }
@@ -705,7 +706,7 @@ export class FinanceIntegrationService {
           {
             id: `${ter.id}-reimbursement`,
             amount: totalReimbursement,
-            date: new Date().toISOString().split('T')[0],
+            date: localISODate(),
             description: `Employee reimbursement for TER ${ter.id}`,
             expense_type: "EMPLOYEE_REIMBURSEMENT",
             project: linkedEA?.project?.id,
@@ -772,7 +773,7 @@ export class FinanceIntegrationService {
           {
             id: `${fundRequest.id}-${activity.id}`,
             amount: parseFloat(activity.amount),
-            date: fundRequest.created_datetime?.split('T')[0] || new Date().toISOString().split('T')[0],
+            date: fundRequest.created_datetime?.split('T')[0] || localISODate(),
             description: activity.activity_description,
             transaction_type: this.getCostCategoryTransactionType(activity.category),
             cost_category: activity.category?.name,
@@ -845,7 +846,7 @@ export class FinanceIntegrationService {
         {
           id: `${fundRequest.id}-${activity.id}-encumbrance`,
           amount: parseFloat(activity.amount),
-          date: fundRequest.created_datetime?.split('T')[0] || new Date().toISOString().split('T')[0],
+          date: fundRequest.created_datetime?.split('T')[0] || localISODate(),
           description: `Budget encumbrance: ${activity.activity_description}`,
           transaction_type: "ENCUMBRANCE",
           cost_category: activity.category?.name,

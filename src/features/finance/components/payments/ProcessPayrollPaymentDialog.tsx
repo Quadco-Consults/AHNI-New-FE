@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -82,7 +83,7 @@ export default function ProcessPayrollPaymentDialog({
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      payment_date: new Date().toISOString().split("T")[0],
+      payment_date: localISODate(),
       bank_account_id: "",
       payment_reference: "",
     },
@@ -92,7 +93,7 @@ export default function ProcessPayrollPaymentDialog({
   useEffect(() => {
     if (open) {
       form.reset({
-        payment_date: new Date().toISOString().split("T")[0],
+        payment_date: localISODate(),
         bank_account_id: "",
         payment_reference: "",
       });

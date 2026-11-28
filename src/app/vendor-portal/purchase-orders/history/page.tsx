@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,7 +158,7 @@ export default function PurchaseOrderHistoryPage() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `purchase_orders_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `purchase_orders_${localISODate()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

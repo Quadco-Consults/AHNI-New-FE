@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useRef, useState, useMemo } from "react";
 import BackNavigation from "@/components/BackNavigation";
@@ -130,7 +131,7 @@ export default function ConsultancyReportDetails() {
 
     const handlePrint = useReactToPrint({
         contentRef: printRef,
-        documentTitle: `Consultancy_Report_${data?.data?.consultant?.title || 'Report'}_${new Date().toISOString().split('T')[0]}`,
+        documentTitle: `Consultancy_Report_${data?.data?.consultant?.title || 'Report'}_${localISODate()}`,
         pageStyle: `
             @page {
                 size: A4;

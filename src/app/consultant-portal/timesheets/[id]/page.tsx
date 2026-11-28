@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export default function TimesheetDetailPage() {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Timesheet_${new Date().toISOString().split('T')[0]}`,
+    documentTitle: `Timesheet_${localISODate()}`,
     pageStyle: `
       @page {
         size: A4;

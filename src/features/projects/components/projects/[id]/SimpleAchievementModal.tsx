@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -35,7 +36,7 @@ export default function SimpleAchievementModal({
 }: SimpleAchievementModalProps) {
   const [achievementValue, setAchievementValue] = useState<string>('');
   const [achievementDate, setAchievementDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
+    localISODate()
   );
   const [comments, setComments] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
@@ -46,7 +47,7 @@ export default function SimpleAchievementModal({
       console.log('Modal opened - resetting form');
       setAchievementValue('');
       setComments('');
-      setAchievementDate(new Date().toISOString().split('T')[0]);
+      setAchievementDate(localISODate());
       setIsSaving(false);
     }
   }, [isOpen]);
@@ -86,7 +87,7 @@ export default function SimpleAchievementModal({
       // Reset form
       setAchievementValue('');
       setComments('');
-      setAchievementDate(new Date().toISOString().split('T')[0]);
+      setAchievementDate(localISODate());
 
       toast.success("Achievement recorded successfully!");
       onClose();

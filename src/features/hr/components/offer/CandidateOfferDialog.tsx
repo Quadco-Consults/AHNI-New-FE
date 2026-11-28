@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useEffect, useState } from "react";
 import {
   Dialog,
@@ -74,7 +75,7 @@ const CandidateOfferDialog = ({ candidate, onOpenChange }: Props) => {
   const canDecline = !["DECLINED", "HIRED"].includes(c.status);
   const docs = c.documents.filter((d) => d.category !== "OFFER_ACCEPTANCE");
   const offerDocs = c.documents.filter((d) => d.category === "OFFER_ACCEPTANCE");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localISODate();
 
   return (
     <Dialog open={!!candidate} onOpenChange={onOpenChange}>

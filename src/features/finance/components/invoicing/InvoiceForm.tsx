@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -183,7 +184,7 @@ export default function InvoiceForm({
 }: InvoiceFormProps) {
   const [formData, setFormData] = useState<InvoiceFormData>({
     customer_id: "",
-    invoice_date: new Date().toISOString().split('T')[0],
+    invoice_date: localISODate(),
     due_date: "",
     payment_terms: "NET_30",
     currency: "USD",
@@ -227,7 +228,7 @@ export default function InvoiceForm({
 
       setFormData(prev => ({
         ...prev,
-        due_date: dueDate.toISOString().split('T')[0]
+        due_date: localISODate(dueDate)
       }));
     }
   }, [formData.invoice_date, formData.payment_terms]);
@@ -279,7 +280,7 @@ export default function InvoiceForm({
       // Reset form for new invoice
       setFormData({
         customer_id: "",
-        invoice_date: new Date().toISOString().split('T')[0],
+        invoice_date: localISODate(),
         due_date: "",
         payment_terms: "NET_30",
         currency: "USD",

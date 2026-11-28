@@ -1,6 +1,7 @@
 "use client";
 
 export const dynamic = "force-dynamic";
+import { localISODate } from "@/utils/localDate";
 import { useState } from "react";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
@@ -162,7 +163,7 @@ export default function AdhocRequisitionDetailPage() {
     // Set default deadline to 30 days from now
     const defaultDeadline = new Date();
     defaultDeadline.setDate(defaultDeadline.getDate() + 30);
-    setApplicationDeadline(defaultDeadline.toISOString().split('T')[0]);
+    setApplicationDeadline(localISODate(defaultDeadline));
     setShowConvertDialog(true);
   };
 
@@ -747,7 +748,7 @@ export default function AdhocRequisitionDetailPage() {
                   type="date"
                   value={applicationDeadline}
                   onChange={(e) => setApplicationDeadline(e.target.value)}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={localISODate()}
                   required
                 />
                 <p className="text-sm text-gray-500">

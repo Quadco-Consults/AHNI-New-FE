@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useMemo } from "react";
 import { Loading } from "@/components/Loading";
@@ -197,7 +198,7 @@ const AnalysisResults = ({ cbaId: propCbaId }: AnalysisResultsProps) => {
       }
 
       // Save the PDF
-      doc.save(`CBA-Analysis-Results-${cbaId.slice(0, 8)}-${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`CBA-Analysis-Results-${cbaId.slice(0, 8)}-${localISODate()}.pdf`);
       toast.success("Analysis results downloaded successfully!");
     } catch (error) {
       console.error("PDF generation error:", error);
@@ -220,7 +221,7 @@ const AnalysisResults = ({ cbaId: propCbaId }: AnalysisResultsProps) => {
       const url = URL.createObjectURL(dataBlob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `CBA-Analysis-Results-${cbaId.slice(0, 8)}-${new Date().toISOString().split('T')[0]}.json`;
+      link.download = `CBA-Analysis-Results-${cbaId.slice(0, 8)}-${localISODate()}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

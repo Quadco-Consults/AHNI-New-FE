@@ -1,4 +1,5 @@
 "use client";
+import { localISODate } from "@/utils/localDate";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { UploadFileSvg } from "assets/svgs/CAndGSvgs";
@@ -36,7 +37,7 @@ export default function AcceptanceForm() {
 
     const form = useForm<AcceptanceFormData>({
         defaultValues: {
-            date: applicant?.acceptance_date || new Date().toISOString().split('T')[0],
+            date: applicant?.acceptance_date || localISODate(),
             country: applicant?.acceptance_country || '',
             city: applicant?.acceptance_city || '',
             full_name_confirmation: applicant?.acceptance_confirmed_name || '',

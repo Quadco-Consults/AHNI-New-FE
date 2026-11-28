@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -466,8 +467,8 @@ export default function EditUserModal() {
       
       // Required fields for facilitator update
       duration: "365", // One year in days
-      commencement_date: new Date().toISOString().split('T')[0],
-      end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      commencement_date: localISODate(),
+      end_date: localISODate(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)),
       facilitator_number: "1", // Fixed typo in schema
       evaluation_comments: "⚠️ UPDATED FROM USER MANAGEMENT - Professional evaluation and competency assessment may be incomplete",
       advertisement_document: "https://placeholder.com/advertisement",
@@ -544,7 +545,7 @@ export default function EditUserModal() {
 
     // Add metadata about the update source (optional fields)
     updateData.last_updated_from = "USER_MANAGEMENT";
-    updateData.extra_info = `⚠️ UPDATED FROM USER MANAGEMENT on ${new Date().toISOString().split('T')[0]} - Basic employee information updated from user management. Complete HR onboarding process if additional details are needed (date of birth, SSN, marital status, bank account details, PFA information, beneficiaries, emergency contacts, qualifications, passport/signature uploads, system authorizations).`;
+    updateData.extra_info = `⚠️ UPDATED FROM USER MANAGEMENT on ${localISODate()} - Basic employee information updated from user management. Complete HR onboarding process if additional details are needed (date of birth, SSN, marital status, bank account details, PFA information, beneficiaries, emergency contacts, qualifications, passport/signature uploads, system authorizations).`;
 
     return updateData;
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -145,11 +146,11 @@ export default function ExpenditureModal() {
       let formattedDate = submitData.date;
       if (typeof formattedDate === 'object' && (formattedDate as Date).toISOString) {
         // Safely cast and format if it's a Date object
-        formattedDate = (formattedDate as Date).toISOString().split('T')[0];
+        formattedDate = localISODate(formattedDate as Date);
       } else if (typeof formattedDate === 'string' && !/^\d{4}-\d{2}-\d{2}$/.test(formattedDate)) {
         const dateObj = new Date(formattedDate);
         if (!isNaN(dateObj.getTime())) {
-          formattedDate = dateObj.toISOString().slice(0, 10);
+          formattedDate = localISODate(dateObj);
         }
       }
       submitData.date = formattedDate;

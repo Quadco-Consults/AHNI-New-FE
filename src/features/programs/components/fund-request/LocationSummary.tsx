@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useMemo } from "react";
 import Card from "@/components/Card";
 import { useGetAllFundRequests } from "@/features/programs/controllers/fundRequestController";
@@ -64,7 +65,7 @@ export default function FundRequestLocationSummary() {
   };
 
   const handleDownload = () => {
-    const fileName = `fund-request-location-summary-${new Date().toISOString().split('T')[0]}.txt`;
+    const fileName = `fund-request-location-summary-${localISODate()}.txt`;
 
     const content = `
 ACHIEVING HEALTH NIGERIA INITIATIVE (AHNI)

@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useMemo } from "react";
 import {
   Dialog,
@@ -137,7 +138,7 @@ export default function BulkAssignToStoreDialog({
               expiry_date: null,
             },
           ],
-          received_date: new Date().toISOString().split("T")[0],
+          received_date: localISODate(),
           reference_number: `BULK-ASSIGN-${Date.now()}-${i}`,
           description: `Bulk assignment of existing consumables to store`,
           status: "received", // Mark as already received

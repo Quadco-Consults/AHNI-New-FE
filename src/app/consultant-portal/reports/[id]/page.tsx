@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useRef, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoadingSpinner } from "@/components/Loading";
@@ -28,7 +29,7 @@ export default function ConsultantReportDetailPage() {
 
     const handlePrint = useReactToPrint({
         contentRef: printRef,
-        documentTitle: `Consultancy_Report_${new Date().toISOString().split('T')[0]}`,
+        documentTitle: `Consultancy_Report_${localISODate()}`,
         pageStyle: `
             @page {
                 size: A4;

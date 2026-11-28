@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import {
   ClockTimingSvg,
   DataCalenderSvg,
@@ -360,7 +361,7 @@ export default function AdhocAdvertisementCard(advertisement: IAdhocAdvertisemen
                 type="date"
                 value={applicationDeadline}
                 onChange={(e) => setApplicationDeadline(e.target.value)}
-                min={new Date().toISOString().split('T')[0]}
+                min={localISODate()}
                 required
               />
               <p className="text-xs text-muted-foreground">

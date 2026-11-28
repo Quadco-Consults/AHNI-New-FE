@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,7 +98,7 @@ export default function PaymentForm({
   onSuccess
 }: PaymentFormProps) {
   const [formData, setFormData] = useState<PaymentRecord>({
-    payment_date: new Date().toISOString().split('T')[0],
+    payment_date: localISODate(),
     amount: 0,
     payment_method: "BANK_TRANSFER",
     reference_number: "",
@@ -118,7 +119,7 @@ export default function PaymentForm({
   useEffect(() => {
     if (open) {
       setFormData({
-        payment_date: new Date().toISOString().split('T')[0],
+        payment_date: localISODate(),
         amount: 0,
         payment_method: "BANK_TRANSFER",
         reference_number: "",

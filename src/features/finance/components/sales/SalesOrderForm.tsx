@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -223,7 +224,7 @@ export default function SalesOrderForm({
 }: SalesOrderFormProps) {
   const [formData, setFormData] = useState<SalesOrderFormData>({
     customer_id: "",
-    order_date: new Date().toISOString().split('T')[0],
+    order_date: localISODate(),
     delivery_date: "",
     line_items: [],
     shipping_amount: 0,
@@ -262,7 +263,7 @@ export default function SalesOrderForm({
 
       setFormData(prev => ({
         ...prev,
-        delivery_date: deliveryDate.toISOString().split('T')[0]
+        delivery_date: localISODate(deliveryDate)
       }));
     }
   }, [formData.order_date]);
@@ -322,7 +323,7 @@ export default function SalesOrderForm({
       // Reset form for new order
       setFormData({
         customer_id: "",
-        order_date: new Date().toISOString().split('T')[0],
+        order_date: localISODate(),
         delivery_date: "",
         line_items: [],
         shipping_amount: 0,

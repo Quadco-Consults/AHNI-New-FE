@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { InfoTip } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -103,7 +104,7 @@ export default function UpdateRemittanceStatusDialog({
     if (open && remittance) {
       form.reset({
         status: remittance.status === "PREPARED" ? "SUBMITTED" : "PAID",
-        remittance_date: remittance.remittance_date || new Date().toISOString().split("T")[0],
+        remittance_date: remittance.remittance_date || localISODate(),
         payment_reference: remittance.payment_reference || "",
         bank_account_id: "",
         chart_account_id: "",

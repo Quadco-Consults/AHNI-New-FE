@@ -3,6 +3,7 @@
  * Handles test questions, tests, assignments, and grading
  */
 
+import { localISODate } from "@/utils/localDate";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
@@ -418,7 +419,7 @@ export const useExportTestResults = () => {
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `test_results_${new Date().toISOString().split("T")[0]}.xlsx`;
+      link.download = `test_results_${localISODate()}.xlsx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

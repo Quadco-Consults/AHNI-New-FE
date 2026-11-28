@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,8 +33,8 @@ import {
 
 export default function FinancialReportsPage() {
   const [filters, setFilters] = useState<ReportFilters>({
-    date_from: new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0], // Start of current year
-    date_to: new Date().toISOString().split('T')[0], // Today
+    date_from: localISODate(new Date(new Date().getFullYear(), 0, 1)), // Start of current year
+    date_to: localISODate(), // Today
   });
 
   const [activeReport, setActiveReport] = useState("trial-balance");

@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, use } from "react";
@@ -63,10 +64,8 @@ export default function CreateRecoveryInvoicePage() {
   const createRecoveryMutation = useCreateRecoveryInvoice();
 
   const [formData, setFormData] = useState({
-    invoice_date: new Date().toISOString().split("T")[0],
-    due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .split("T")[0],
+    invoice_date: localISODate(),
+    due_date: localISODate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
     description: "",
     notes: "",
   });

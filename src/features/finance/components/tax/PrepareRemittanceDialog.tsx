@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { InfoTip } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -105,8 +106,8 @@ export default function PrepareRemittanceDialog({
       form.reset({
         tax_authority_id: "",
         tax_type_id: "",
-        period_from: firstDay.toISOString().split("T")[0],
-        period_to: lastDay.toISOString().split("T")[0],
+        period_from: localISODate(firstDay),
+        period_to: localISODate(lastDay),
       });
     }
   }, [open, form]);

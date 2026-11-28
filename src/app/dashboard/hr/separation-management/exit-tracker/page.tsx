@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
@@ -135,7 +136,7 @@ const ExitTrackerDashboard = () => {
       const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
       downloadBlob(
         new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-        `AHNi_Exit_Tracker_${new Date().toISOString().slice(0, 10)}.xlsx`
+        `AHNi_Exit_Tracker_${localISODate()}.xlsx`
       );
     } catch (e) {
       toast.error(exitError(e, "Could not export the tracker"));

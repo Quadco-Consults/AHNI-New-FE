@@ -1,3 +1,4 @@
+import { localISODate } from "@/utils/localDate";
 import useApiManager from "@/constants/mainController";
 import { useQuery } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
@@ -359,7 +360,7 @@ export const useExportObligations = () => {
       const link = document.createElement('a');
       link.href = url;
 
-      const timestamp = new Date().toISOString().split('T')[0];
+      const timestamp = localISODate();
       link.setAttribute('download', `obligations-${timestamp}.${options.format}`);
 
       document.body.appendChild(link);

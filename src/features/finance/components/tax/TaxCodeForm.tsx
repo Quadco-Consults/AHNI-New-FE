@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -147,7 +148,7 @@ export default function TaxCodeForm({
     tax_rate: 0,
     tax_type: "VAT",
     status: "ACTIVE",
-    effective_date: new Date().toISOString().split('T')[0],
+    effective_date: localISODate(),
     expiry_date: "",
     applies_to_sales: true,
     applies_to_purchases: false,
@@ -189,7 +190,7 @@ export default function TaxCodeForm({
           tax_rate: 0,
           tax_type: "VAT",
           status: "ACTIVE",
-          effective_date: new Date().toISOString().split('T')[0],
+          effective_date: localISODate(),
           expiry_date: "",
           applies_to_sales: true,
           applies_to_purchases: false,

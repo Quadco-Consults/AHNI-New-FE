@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export default function AddMarketItemModal({ open, onOpenChange, preselectedItem
     item: preselectedItemId || "",
     unit_price: 0,
     source: "Market Survey",
-    date: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD
+    date: localISODate(), // Today's date in YYYY-MM-DD
   });
 
   // Sync with parent controlled open state
@@ -72,7 +73,7 @@ export default function AddMarketItemModal({ open, onOpenChange, preselectedItem
         item: preselectedItemId || "",
         unit_price: 0,
         source: "Market Survey",
-        date: new Date().toISOString().split('T')[0],
+        date: localISODate(),
       });
       setSearchTerm("");
     }
@@ -248,7 +249,7 @@ export default function AddMarketItemModal({ open, onOpenChange, preselectedItem
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                 className="pl-10"
                 required
-                max={new Date().toISOString().split('T')[0]} // Can't select future dates
+                max={localISODate()} // Can't select future dates
               />
             </div>
             <p className="text-xs text-gray-500">

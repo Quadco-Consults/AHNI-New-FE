@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
@@ -146,14 +147,14 @@ const AddModification = () => {
       // If it's a Date object or other format, convert to YYYY-MM-DD
       const date = new Date(dateValue);
       if (!isNaN(date.getTime())) {
-        return date.toISOString().split('T')[0];
+        return localISODate(date);
       }
 
       return dateValue;
     };
 
     // Auto-generate approval date as today's date
-    const today = new Date().toISOString().split('T')[0];
+    const today = localISODate();
     const formattedApprovalDate = today;
 
     const formattedStartDate = formatDate(submitData.start_date || '');

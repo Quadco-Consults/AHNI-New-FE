@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +41,7 @@ export default function DeductionRateDefaultsModal({
     default_wht_rate: "",
     default_pension_rate: "",
     default_nhis_rate: "",
-    effective_date: new Date().toISOString().split('T')[0],
+    effective_date: localISODate(),
     is_active: true,
     notes: "",
   });
@@ -67,7 +68,7 @@ export default function DeductionRateDefaultsModal({
         default_wht_rate: "",
         default_pension_rate: "",
         default_nhis_rate: "",
-        effective_date: new Date().toISOString().split('T')[0],
+        effective_date: localISODate(),
         is_active: true,
         notes: "",
       });

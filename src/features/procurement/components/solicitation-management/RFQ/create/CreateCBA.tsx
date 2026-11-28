@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import FormButton from "@/components/FormButton";
 import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelectField";
@@ -337,7 +338,7 @@ const CreateCBA = () => {
     if (formattedDate && !/^\d{4}-\d{2}-\d{2}$/.test(formattedDate)) {
       const dateObj = new Date(formattedDate);
       if (!isNaN(dateObj.getTime())) {
-        formattedDate = dateObj.toISOString().slice(0, 10);
+        formattedDate = localISODate(dateObj);
       }
     }
 

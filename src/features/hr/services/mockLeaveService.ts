@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { LeaveRequest, LeaveType, LeaveBalance, LeaveDashboardData, LeaveApprovalWorkflow } from '../types/leave';
 
 // Mock Data
@@ -275,7 +276,7 @@ export class MockLeaveService {
       duration: data.duration,
       reason: data.reason,
       status: "pending_approval",
-      appliedDate: new Date().toISOString().split('T')[0],
+      appliedDate: localISODate(),
       workDaysCount: 3,
       isEmergency: data.isEmergency
     };
@@ -349,7 +350,7 @@ export class MockLeaveService {
     if (request) {
       return { 
         success: true, 
-        data: { ...request, status: "approved", approvedDate: new Date().toISOString().split('T')[0] }
+        data: { ...request, status: "approved", approvedDate: localISODate() }
       };
     }
     throw new Error('Leave request not found');

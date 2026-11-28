@@ -1,3 +1,4 @@
+import { localISODate } from "@/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
@@ -498,7 +499,7 @@ export const useGenerateEvaluationReport = () => {
         link.href = url;
 
         const fileExtension = data.format === 'PDF' ? 'pdf' : 'xlsx';
-        const timestamp = new Date().toISOString().split('T')[0];
+        const timestamp = localISODate();
         link.setAttribute('download', `supervision-evaluation-report-${timestamp}.${fileExtension}`);
 
         document.body.appendChild(link);

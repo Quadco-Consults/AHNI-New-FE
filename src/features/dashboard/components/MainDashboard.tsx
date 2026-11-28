@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Card from "@/components/Card";
@@ -267,14 +268,14 @@ export default function Dashboard() {
   // Financial reports - disabled temporarily due to missing API endpoints
   // TODO: Enable when /api/finance/reports/trial-balance/ and /api/finance/reports/income-statement/ are available
   const { data: trialBalanceData, isLoading: _isLoadingTrialBalance } = useGetTrialBalance({
-    date_from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    date_to: new Date().toISOString().split('T')[0],
+    date_from: localISODate(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)),
+    date_to: localISODate(),
     enabled: false // Temporarily disabled - API endpoints return 404
   });
 
   const { data: incomeStatementData, isLoading: _isLoadingIncomeStatement } = useGetIncomeStatement({
-    date_from: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    date_to: new Date().toISOString().split('T')[0],
+    date_from: localISODate(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)),
+    date_to: localISODate(),
     enabled: false // Temporarily disabled - API endpoints return 404
   });
 

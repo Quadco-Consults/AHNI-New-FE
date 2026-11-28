@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -205,7 +206,7 @@ export default function VendorSettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${vendorProfile?.company_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'vendor'}-data-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `${vendorProfile?.company_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'vendor'}-data-${localISODate()}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

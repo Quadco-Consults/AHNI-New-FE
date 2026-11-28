@@ -1,3 +1,4 @@
+import { localISODate } from "@/utils/localDate";
 /**
  * Vendor Bulk Upload Template Generator
  *
@@ -95,7 +96,7 @@ export const downloadVendorTemplate = () => {
   const url = URL.createObjectURL(blob);
 
   link.setAttribute('href', url);
-  link.setAttribute('download', `vendor_upload_template_${new Date().toISOString().split('T')[0]}.csv`);
+  link.setAttribute('download', `vendor_upload_template_${localISODate()}.csv`);
   link.style.visibility = 'hidden';
 
   document.body.appendChild(link);

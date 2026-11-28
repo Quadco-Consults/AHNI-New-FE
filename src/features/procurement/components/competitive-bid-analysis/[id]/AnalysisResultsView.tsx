@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useState, useMemo } from "react";
 import { Loading } from "@/components/Loading";
@@ -278,7 +279,7 @@ const AnalysisResultsView = () => {
         doc.text(splitText, 15, yPosition);
       }
 
-      doc.save(`CBA-Final-Results-${cbaId.slice(0, 8)}-${new Date().toISOString().split('T')[0]}.pdf`);
+      doc.save(`CBA-Final-Results-${cbaId.slice(0, 8)}-${localISODate()}.pdf`);
       toast.success("Analysis results downloaded successfully!");
     } catch (error) {
       console.error("PDF generation error:", error);

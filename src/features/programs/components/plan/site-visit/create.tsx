@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useRouter } from "next/navigation";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -277,7 +278,7 @@ const SiteVisitCreate = () => {
         if (!date) return "";
         const d = new Date(date);
         if (isNaN(d.getTime())) return "";
-        return d.toISOString().split('T')[0]; // YYYY-MM-DD format
+        return localISODate(d); // YYYY-MM-DD format
       };
 
       // Include annual plan and planned visit references if selected

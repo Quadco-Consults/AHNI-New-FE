@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -175,7 +176,7 @@ export default function PerformanceTracking({ projectId, projectTargets = [] }: 
           project_target: targetId,
           quarter,
           value,
-          achievement_date: new Date().toISOString().split('T')[0],
+          achievement_date: localISODate(),
         };
 
         const response = await saveAchievement(achievementData);
@@ -194,7 +195,7 @@ export default function PerformanceTracking({ projectId, projectTargets = [] }: 
                 target_id: targetId,
                 quarter,
                 achievement_value: value,
-                achievement_date: new Date().toISOString().split('T')[0],
+                achievement_date: localISODate(),
                 comments: ''
               });
             }

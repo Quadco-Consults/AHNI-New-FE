@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useAppDispatch } from "@/hooks/useStore";
 import { closeDialog } from "@/store/ui";
 import { useRouter } from "next/navigation";
@@ -240,7 +241,7 @@ export default function EmployeeUploadModal({ onClose, onUpload }: EmployeeUploa
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `Employee_Upload_Template_${new Date().toISOString().split('T')[0]}.xlsx`);
+      link.setAttribute('download', `Employee_Upload_Template_${localISODate()}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -288,7 +289,7 @@ export default function EmployeeUploadModal({ onClose, onUpload }: EmployeeUploa
       ];
       ws['!cols'] = colWidths;
 
-      const fileName = `Employee_Upload_Template_${new Date().toISOString().split('T')[0]}.xlsx`;
+      const fileName = `Employee_Upload_Template_${localISODate()}.xlsx`;
       XLSX.writeFile(wb, fileName);
 
       toast.success("Template downloaded successfully!");

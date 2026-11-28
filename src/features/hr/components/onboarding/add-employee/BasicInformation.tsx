@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { Form, FormLabel } from "@/components/ui/form";
@@ -434,7 +435,7 @@ const BasicInformation = ({
           phone_number: data.phone_number || '',
           other_number: data.other_number || '',
           date_of_birth: data.date_of_birth || '',
-          date_of_hire: data.date_of_hire || new Date().toISOString().split('T')[0], // Default to today
+          date_of_hire: data.date_of_hire || localISODate(), // Default to today
           serial_id_code: data.serial_id_code || '',
 
           // File fields - usually empty for new onboarding

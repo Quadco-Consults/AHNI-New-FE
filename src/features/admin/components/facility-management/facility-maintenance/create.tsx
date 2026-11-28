@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import BackNavigation from "@/components/BackNavigation";
 import FormButton from "@/components/FormButton";
@@ -67,7 +68,7 @@ export default function CreateFacilityManagementTicket() {
   const { user: currentUser } = usePermissions();
 
   // Get current date in YYYY-MM-DD format
-  const currentDate = new Date().toISOString().split('T')[0];
+  const currentDate = localISODate();
 
   // Get user's office location for context display
   // Try multiple location sources

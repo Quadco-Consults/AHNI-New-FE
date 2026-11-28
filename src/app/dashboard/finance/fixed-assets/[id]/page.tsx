@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export default function FixedAssetDetailPage() {
 
   const [isDisposeDialogOpen, setIsDisposeDialogOpen] = useState(false);
   const [disposeData, setDisposeData] = useState({
-    disposal_date: new Date().toISOString().split("T")[0],
+    disposal_date: localISODate(),
     disposal_amount: "",
     notes: "",
   });

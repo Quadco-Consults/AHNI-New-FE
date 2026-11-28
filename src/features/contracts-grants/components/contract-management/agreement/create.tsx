@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Form } from "@/components/ui/form";
@@ -1407,8 +1408,8 @@ export default function CreateAgreement() {
 
                                                 // Get current date for contract dates
                                                 const today = new Date();
-                                                const startDate = today.toISOString().split('T')[0];
-                                                const endDate = new Date(today.setMonth(today.getMonth() + 6)).toISOString().split('T')[0];
+                                                const startDate = localISODate(today);
+                                                const endDate = localISODate(new Date(today.setMonth(today.getMonth() + 6)));
 
                                                 // Get available adhoc staff
                                                 let adhocStaffId = null;

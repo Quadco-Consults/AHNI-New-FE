@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect, useMemo } from "react";
@@ -218,7 +219,7 @@ export default function VendorBillForm({
     payment_request_id: "",
     vendor_id: "",
     bill_number: "",
-    bill_date: new Date().toISOString().split('T')[0],
+    bill_date: localISODate(),
     due_date: "",
     reference_number: "",
     description: "",
@@ -278,7 +279,7 @@ export default function VendorBillForm({
           payment_request_id: "",
           vendor_id: "",
           bill_number: "",
-          bill_date: new Date().toISOString().split('T')[0],
+          bill_date: localISODate(),
           due_date: "",
           reference_number: "",
           description: "",
@@ -320,7 +321,7 @@ export default function VendorBillForm({
 
       setFormData(prev => ({
         ...prev,
-        due_date: dueDate.toISOString().split('T')[0]
+        due_date: localISODate(dueDate)
       }));
     }
   }, [formData.bill_date, formData.payment_terms]);

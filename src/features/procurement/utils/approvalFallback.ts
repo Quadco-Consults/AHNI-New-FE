@@ -1,4 +1,5 @@
 // Fallback approval system for when the new API endpoints are not available
+import { localISODate } from "@/utils/localDate";
 import { toast } from "sonner";
 
 export interface FallbackApprovalOptions {
@@ -14,7 +15,7 @@ export const fallbackPurchaseRequestApproval = {
     const { purchaseRequestId, currentUser, modifyPurchaseRequest, onSuccess } = options;
 
     try {
-      const currentDate = new Date().toISOString().split('T')[0];
+      const currentDate = localISODate();
       const currentUserId = currentUser?.data?.id;
 
       if (!currentUserId) {
@@ -47,7 +48,7 @@ export const fallbackPurchaseRequestApproval = {
     const { purchaseRequestId, currentUser, modifyPurchaseRequest, onSuccess } = options;
 
     try {
-      const currentDate = new Date().toISOString().split('T')[0];
+      const currentDate = localISODate();
       const currentUserId = currentUser?.data?.id;
 
       if (!currentUserId) {
@@ -80,7 +81,7 @@ export const fallbackPurchaseRequestApproval = {
     const { purchaseRequestId, currentUser, modifyPurchaseRequest, onSuccess } = options;
 
     try {
-      const currentDate = new Date().toISOString().split('T')[0];
+      const currentDate = localISODate();
       const currentUserId = currentUser?.data?.id;
 
       if (!currentUserId) {

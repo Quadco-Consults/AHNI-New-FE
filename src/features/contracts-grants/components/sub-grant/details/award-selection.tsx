@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -95,7 +96,7 @@ export default function AwardSelection({ submissionId: propSubmissionId }: Award
                 const committeePayload = {
                     committee_members: [adminId],  // Array of user UUIDs
                     chairperson: adminId,           // Chairperson UUID
-                    assessment_deadline: deadline.toISOString().split('T')[0]  // YYYY-MM-DD format
+                    assessment_deadline: localISODate(deadline)  // YYYY-MM-DD format
                 };
                 console.log("Creating committee with payload:", JSON.stringify(committeePayload, null, 2));
                 const result = await createCommittee(committeePayload);

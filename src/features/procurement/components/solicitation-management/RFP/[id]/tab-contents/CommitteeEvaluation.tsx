@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
@@ -127,7 +128,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
           solicitation: solicitationId,
           committee_members: selectedMembers,
           cba_type: "COMMITTEE",
-          cba_date: new Date().toISOString().split('T')[0],
+          cba_date: localISODate(),
           remarks: `Committee evaluation for RFP: ${rfpData?.title}`
         });
         toast.success(`Committee created with ${selectedMembers.length} members`);

@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -137,7 +138,7 @@ const WorkforceNeedAnalysisView: React.FC<WorkforceNeedAnalysisViewProps> = ({ i
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `workforce-analysis-${positionName}-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `workforce-analysis-${positionName}-${localISODate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success("JSON file exported successfully");

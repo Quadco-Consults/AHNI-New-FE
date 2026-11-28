@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useParams, useRouter } from "next/navigation";
 import { adhocStaffBase } from "@/features/programs/utils/adhocStaffBase";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
@@ -60,7 +61,7 @@ export default function AdhocContractAcceptanceDetails() {
 
   const form = useForm<AcceptanceFormData>({
     defaultValues: {
-      date: new Date().toISOString().split("T")[0],
+      date: localISODate(),
       country: "",
       city: "",
       full_name_confirmation: "",

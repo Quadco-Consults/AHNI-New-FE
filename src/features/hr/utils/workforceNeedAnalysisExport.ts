@@ -1,3 +1,4 @@
+import { localISODate } from "@/utils/localDate";
 import * as XLSX from 'xlsx';
 import { format } from 'date-fns';
 import { AhniPdf } from '@/utils/ahniPdf';
@@ -99,7 +100,7 @@ export const exportToExcel = (
   XLSX.utils.book_append_sheet(wb, metaWs, 'Report Info');
 
   // Generate filename
-  const date = new Date().toISOString().split('T')[0];
+  const date = localISODate();
   const filename = `Workforce_Need_Analysis_${date}.xlsx`;
 
   // Save file

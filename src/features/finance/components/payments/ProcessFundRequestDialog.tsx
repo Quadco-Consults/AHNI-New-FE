@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { InfoTip } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -134,7 +135,7 @@ export default function ProcessFundRequestDialog({
       await createPaymentVoucher({
         fund_request_id: fundRequest.id,
         bank_account_id: data.bank_account_id,
-        payment_date: new Date().toISOString().split('T')[0], // Today's date
+        payment_date: localISODate(), // Today's date
         payment_method: "BANK_TRANSFER" as const,
         payment_description: `Fund transfer to ${locationName} for ${projectName} - ${fundRequest.month} ${fundRequest.year}`,
 

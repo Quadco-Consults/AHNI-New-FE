@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -84,7 +85,7 @@ export default function JournalEntryForm({
   const form = useForm<JournalEntryFormData>({
     resolver: zodResolver(journalEntrySchema),
     defaultValues: initialData || {
-      entry_date: new Date().toISOString().split('T')[0],
+      entry_date: localISODate(),
       description: "",
       reference_number: "",
       line_items: [
@@ -97,7 +98,7 @@ export default function JournalEntryForm({
   // Reset form when initialData changes (for editing)
   useEffect(() => {
     const defaultValues = {
-      entry_date: new Date().toISOString().split('T')[0],
+      entry_date: localISODate(),
       description: "",
       reference_number: "",
       line_items: [

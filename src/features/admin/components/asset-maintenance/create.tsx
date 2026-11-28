@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import BackNavigation from "@/components/BackNavigation";
 import FormButton from "@/components/FormButton";
@@ -49,7 +50,7 @@ export default function CreateAssetMaintenance() {
   const { user: currentUser } = usePermissions();
 
   // Get current date in YYYY-MM-DD format
-  const currentDate = new Date().toISOString().split('T')[0];
+  const currentDate = localISODate();
 
   // Debug logging moved to useEffect to prevent render loops
   console.log('🔍 ASSET MAINTENANCE USER DEBUG:');

@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/Card";
@@ -218,16 +219,16 @@ export default function ActivityReport(props: ActivityReportProps) {
 
       switch (selectedDateRange) {
         case '30d':
-          start_date = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          end_date = now.toISOString().split('T')[0];
+          start_date = localISODate(new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000));
+          end_date = localISODate(now);
           break;
         case '90d':
-          start_date = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          end_date = now.toISOString().split('T')[0];
+          start_date = localISODate(new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000));
+          end_date = localISODate(now);
           break;
         case 'year':
-          start_date = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
-          end_date = now.toISOString().split('T')[0];
+          start_date = localISODate(new Date(now.getFullYear(), 0, 1));
+          end_date = localISODate(now);
           break;
         case 'all':
         default:

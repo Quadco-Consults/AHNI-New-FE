@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -166,8 +167,8 @@ const EnhancedSiteVisitForm = ({
       endDate.setDate(startDate.getDate() + plannedVisit.estimated_duration_days - 1);
 
       // Don't auto-set dates, let user choose
-      // form.setValue('start_date', startDate.toISOString().split('T')[0]);
-      // form.setValue('end_date', endDate.toISOString().split('T')[0]);
+      // form.setValue('start_date', localISODate(startDate));
+      // form.setValue('end_date', localISODate(endDate));
     }
 
     if (plannedVisit.special_focus_areas) {

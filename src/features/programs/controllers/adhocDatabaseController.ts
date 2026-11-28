@@ -1,3 +1,4 @@
+import { localISODate } from "@/utils/localDate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
@@ -542,7 +543,7 @@ export const useExportDatabase = () => {
       const url = window.URL.createObjectURL(new Blob([data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `adhoc-staff-database-${new Date().toISOString().split("T")[0]}.xlsx`);
+      link.setAttribute("download", `adhoc-staff-database-${localISODate()}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();

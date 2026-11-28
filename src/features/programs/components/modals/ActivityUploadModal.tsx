@@ -1,5 +1,6 @@
 "use client";
 
+import { localISODate } from "@/utils/localDate";
 import { Button } from "@/components/ui/button";
 import { ChangeEvent, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -132,7 +133,7 @@ const ActivityUploadModal = ({
             // Simulate duplicate detection - check if same file was uploaded before
             const potentialDuplicates = existing.filter(activity => {
                 // Check if file was uploaded today with similar activities
-                const today = new Date().toISOString().split('T')[0];
+                const today = localISODate();
                 return file.name.includes('activity') || file.name.includes('template');
             });
 
@@ -158,7 +159,7 @@ const ActivityUploadModal = ({
 
                         return {
                             name: activityDescription?.toString() || `Activity ${index + 1}`,
-                            start_date: startDate ? (startDate instanceof Date ? startDate.toISOString().split('T')[0] : startDate.toString()) : null,
+                            start_date: startDate ? (startDate instanceof Date ? localISODate(startDate) : startDate.toString()) : null,
                             raw_data: row // Keep raw row data for debugging
                         };
                     })

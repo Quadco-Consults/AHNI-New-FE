@@ -4,6 +4,7 @@
  * Generates an Excel template for bulk import of project performance targets
  */
 
+import { localISODate } from "@/utils/localDate";
 import { XLSX } from '@/utils/excelUtils';
 
 export interface TargetTemplateData {
@@ -166,7 +167,7 @@ export const generateTargetsTemplate = async (trackingMode: 'simple' | 'quarterl
   XLSX.utils.book_append_sheet(workbook, instructionsSheet, 'Instructions');
 
   // Download file
-  const filename = `Project_Targets_Template_${isQuarterly ? 'Quarterly' : 'Simple'}_${new Date().toISOString().split('T')[0]}.xlsx`;
+  const filename = `Project_Targets_Template_${isQuarterly ? 'Quarterly' : 'Simple'}_${localISODate()}.xlsx`;
   await XLSX.writeFile(workbook, filename);
 };
 
