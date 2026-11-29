@@ -143,9 +143,19 @@ export default function ApprovedPaymentRequestsPage() {
           );
         }
 
+        const dupes = Array.isArray(row.original.possible_duplicates) ? row.original.possible_duplicates : [];
         return (
-          <div className="font-semibold text-green-600">
-            {formatCurrency(amount)}
+          <div className="flex flex-col gap-1">
+            <span className="font-semibold text-green-600">{formatCurrency(amount)}</span>
+            {dupes.length > 0 && (
+              <Badge
+                variant="outline"
+                className="w-fit text-xs border-red-300 text-red-700"
+                title={dupes.map((d: any) => `${d.payment_reason} (${d.status})`).join("\n")}
+              >
+                ⚠ Possible duplicate ({dupes.length})
+              </Badge>
+            )}
           </div>
         );
       },

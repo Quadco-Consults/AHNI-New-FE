@@ -50,11 +50,17 @@ import { formatCurrencyAmount } from "@/features/finance/controllers/paymentDisb
 import { useCreatePaymentVoucher } from "@/features/finance/controllers/paymentVoucherController";
 import { useGetBankAccounts } from "@/features/finance/controllers/accountingController";
 import { useGetChartOfAccounts } from "@/features/finance/controllers/accountingController";
+import { useGetFCONumbers } from "@/features/finance/controllers/classificationsController";
 import type { PendingPaymentRequest } from "@/features/finance/types/payment-disbursement.types";
 
 const formSchema = z.object({
   bank_account_id: z.string().min(1, "Bank account is required"),
   chart_account_id: z.string().min(1, "Chart of account is required"),
+  // the FCO is the project's charge code: every payment is charged to one
+  fco: z.string().optional(),
+  // a flagged possible duplicate can only go ahead with a written reason
+  confirm_not_duplicate: z.boolean().optional(),
+  duplicate_reason: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -95,14 +101,26 @@ export default function ProcessPaymentRequestDialog({
     (a: any) => String(a.account_type || '').toUpperCase().startsWith('EXPENSE')
   );
 
+  // FCOs (project charge codes); the request's own FCO / project's FCO is used when it has one
+  const { data: fcoData } = useGetFCONumbers({ page_size: 1000 } as any);
+  const fcos: any[] = (fcoData as any)?.data?.results ?? (fcoData as any)?.results ?? (fcoData as any)?.data ?? [];
+  const pr: any = paymentRequest;
+  const requestFco = pr?.fco?.code || pr?.fco?.name || pr?.fco_detail?.code || pr?.project?.fco_number?.code || "";
+  const hasCharge = Boolean(pr?.project?.id || pr?.project || requestFco);
+  const duplicates: any[] = Array.isArray(pr?.possible_duplicates) ? pr.possible_duplicates : [];
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       bank_account_id: "",
       chart_account_id: "",
+      fco: "",
+      confirm_not_duplicate: false,
+      duplicate_reason: "",
       notes: "",
     },
   });
+  const confirmNotDuplicate = form.watch("confirm_not_duplicate");
 
   // Reset form when dialog opens
   useEffect(() => {
@@ -110,6 +128,9 @@ export default function ProcessPaymentRequestDialog({
       form.reset({
         bank_account_id: "",
         chart_account_id: "",
+        fco: requestFco,
+        confirm_not_duplicate: false,
+        duplicate_reason: "",
         notes: "",
       });
     }
@@ -176,6 +197,15 @@ export default function ProcessPaymentRequestDialog({
         else if (names.length > 1) payeeName = `${names[0]} and ${names.length - 1} other payee${names.length > 2 ? "s" : ""}`;
       }
 
+      if (!hasCharge && !data.fco) {
+        form.setError("fco", { message: "Choose the FCO this payment is charged to" });
+        return;
+      }
+      if (data.confirm_not_duplicate && !String(data.duplicate_reason || "").trim()) {
+        form.setError("duplicate_reason", { message: "Say why this is not a duplicate" });
+        return;
+      }
+
       // Create Payment Voucher (starts as DRAFT and goes through approval)
       await createPaymentVoucher({
         payment_request_id: paymentRequest.id,
@@ -204,8 +234,11 @@ export default function ProcessPaymentRequestDialog({
         // Optional fields
         project_id: paymentRequest.project?.id,
         budget_line_id: paymentRequest.budget_line?.id,
+        fco: data.fco || undefined,
+        allow_duplicate: Boolean(data.confirm_not_duplicate),
+        duplicate_reason: data.duplicate_reason || undefined,
         notes: data.notes || '',
-      });
+      } as any);
 
       toast.success("Payment Voucher created successfully! You can now print it and make payment externally.");
     } catch (error: any) {
@@ -525,6 +558,75 @@ export default function ProcessPaymentRequestDialog({
                   </FormItem>
                 )}
               />
+
+              <FormField
+                control={form.control}
+                name="fco"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>FCO (charge code){hasCharge ? "" : " *"}</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || undefined}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={hasCharge ? "From the request's project" : "Select the FCO to charge"} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {fcos.map((f: any) => (
+                          <SelectItem key={f.id} value={f.code || f.name}>
+                            {f.code || f.name}{f.name && f.code && f.name !== f.code ? ` - ${f.name}` : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      The payment is booked to this FCO's project, so it shows in that award's ledger and donor report.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {duplicates.length > 0 && (
+                <div className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 space-y-2">
+                  <p className="font-semibold">Possible duplicate payment</p>
+                  <p>Other payment requests ask for the same amount for the same reason:</p>
+                  <ul className="list-disc pl-5">
+                    {duplicates.map((d: any) => (
+                      <li key={d.id}>
+                        {d.payment_reason} - ₦{Number(d.amount || 0).toLocaleString()} ({d.status})
+                      </li>
+                    ))}
+                  </ul>
+                  <FormField
+                    control={form.control}
+                    name="confirm_not_duplicate"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center gap-2 space-y-0">
+                        <FormControl>
+                          <input type="checkbox" checked={!!field.value} onChange={(e) => field.onChange(e.target.checked)} />
+                        </FormControl>
+                        <FormLabel className="font-normal">This is a separate, genuine payment</FormLabel>
+                      </FormItem>
+                    )}
+                  />
+                  {confirmNotDuplicate && (
+                    <FormField
+                      control={form.control}
+                      name="duplicate_reason"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Why it is not a duplicate *</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. second instalment approved by the MD on ..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                </div>
+              )}
 
               <FormField
                 control={form.control}
