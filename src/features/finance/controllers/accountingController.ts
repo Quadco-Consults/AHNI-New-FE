@@ -42,7 +42,12 @@ export const useGetChartOfAccounts = (filters?: {
     queryFn: async () => {
       try {
         const params = new URLSearchParams();
-        if (filters?.account_type) params.append('account_type', filters.account_type);
+        // the API stores types as asset / liability / equity / income / expense
+        if (filters?.account_type) {
+          const toApi: Record<string, string> = { ASSETS: 'asset', ASSET: 'asset', LIABILITIES: 'liability', LIABILITY: 'liability',
+            EQUITY: 'equity', REVENUE: 'income', INCOME: 'income', EXPENSES: 'expense', EXPENSE: 'expense' };
+          params.append('account_type', toApi[String(filters.account_type).toUpperCase()] || String(filters.account_type).toLowerCase());
+        }
         if (filters?.is_active !== undefined) params.append('is_active', filters.is_active.toString());
         if (filters?.search) params.append('search', filters.search);
         if (filters?.parent_account) params.append('parent_account', filters.parent_account);

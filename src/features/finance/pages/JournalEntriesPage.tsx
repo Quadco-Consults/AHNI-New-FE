@@ -33,6 +33,11 @@ import {
 import { JournalEntry, JournalEntryFormData } from "../types/accounting.types";
 import JournalEntryForm from "../components/accounting/JournalEntryForm";
 
+// Journal entries have no status field: posted ones are POSTED, the rest DRAFT. Amounts are naira.
+const entryStatus = (e: any) => e?.status || (e?.is_posted ? "POSTED" : "DRAFT");
+const naira = (v: any) =>
+  `₦${(Number(v) || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export default function JournalEntriesPage() {
   const [filters, setFilters] = useState<{
     status?: string;
@@ -176,11 +181,11 @@ export default function JournalEntriesPage() {
       ),
     },
     {
-      accessorKey: "reference_number",
+      accessorKey: "reference",
       header: "Reference",
       cell: ({ row }: any) => (
         <span className="text-sm">
-          {row.getValue("reference_number") || "—"}
+          {row.original.reference || row.original.reference_number || "—"}
         </span>
       ),
     },
@@ -189,7 +194,7 @@ export default function JournalEntriesPage() {
       header: "Amount",
       cell: ({ row }: any) => (
         <span className="font-mono text-sm">
-          ${row.getValue("total_debit")?.toLocaleString() || "0.00"}
+          {naira(row.getValue("total_debit"))}
         </span>
       ),
     },
@@ -197,7 +202,7 @@ export default function JournalEntriesPage() {
       accessorKey: "status",
       header: "Status",
       cell: ({ row }: any) => {
-        const status = row.getValue("status");
+        const status = entryStatus(row.original);
         return (
           <Badge className={getStatusColor(status)}>
             {status ? status.replace('_', ' ') : 'N/A'}
@@ -210,7 +215,7 @@ export default function JournalEntriesPage() {
       header: "Created By",
       cell: ({ row }: any) => (
         <span className="text-sm">
-          {row.getValue("created_by") || "System"}
+          {row.original.created_by_name || (row.original.is_system_generated ? "System" : "—")}
         </span>
       ),
     },
@@ -257,7 +262,7 @@ export default function JournalEntriesPage() {
 
   // Statistics
   const statusCounts = journalEntries.reduce((acc, entry) => {
-    acc[entry.status] = (acc[entry.status] || 0) + 1;
+    acc[entryStatus(entry)] = (acc[entryStatus(entry)] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
@@ -429,13 +434,13 @@ export default function JournalEntriesPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">Status</label>
-                  <Badge className={getStatusColor(selectedEntry.status)}>
-                    {selectedEntry.status ? selectedEntry.status.replace('_', ' ') : 'N/A'}
+                  <Badge className={getStatusColor(entryStatus(selectedEntry))}>
+                    {entryStatus(selectedEntry).replace('_', ' ')}
                   </Badge>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600">Created By</label>
-                  <p className="text-sm">{selectedEntry.created_by || 'System'}</p>
+                  <p className="text-sm">{(selectedEntry as any).created_by_name || ((selectedEntry as any).is_system_generated ? 'System' : '—')}</p>
                 </div>
               </div>
 
@@ -472,10 +477,10 @@ export default function JournalEntriesPage() {
                           </td>
                           <td className="px-4 py-2 text-sm">{line.description || '-'}</td>
                           <td className="px-4 py-2 text-sm text-right font-mono">
-                            {line.debit_amount > 0 ? `$${line.debit_amount.toLocaleString()}` : '-'}
+                            {line.debit_amount > 0 ? naira(line.debit_amount) : '-'}
                           </td>
                           <td className="px-4 py-2 text-sm text-right font-mono">
-                            {line.credit_amount > 0 ? `$${line.credit_amount.toLocaleString()}` : '-'}
+                            {line.credit_amount > 0 ? naira(line.credit_amount) : '-'}
                           </td>
                         </tr>
                       ))}
@@ -484,10 +489,10 @@ export default function JournalEntriesPage() {
                       <tr>
                         <td colSpan={2} className="px-4 py-2 text-sm">Total</td>
                         <td className="px-4 py-2 text-sm text-right font-mono">
-                          ${selectedEntry.total_debit?.toLocaleString() || '0.00'}
+                          {naira(selectedEntry.total_debit)}
                         </td>
                         <td className="px-4 py-2 text-sm text-right font-mono">
-                          ${selectedEntry.total_credit?.toLocaleString() || '0.00'}
+                          {naira(selectedEntry.total_credit)}
                         </td>
                       </tr>
                     </tfoot>

@@ -77,18 +77,17 @@ export default function PaymentVouchersPage() {
     0
   );
 
-  const issuedCount = vouchers.filter(
-    (v: any) => v.status === "PENDING" || v.status === "ISSUED"
-  ).length;
+  // outstanding = raised but not yet paid (draft, in approval, approved, issued)
+  const isOutstanding = (v: any) => !["PAID", "CANCELLED"].includes(String(v.status || "").toUpperCase());
+  const issuedCount = vouchers.filter(isOutstanding).length;
   const issuedValue = vouchers
-    .filter((v: any) => v.status === "PENDING" || v.status === "ISSUED")
+    .filter(isOutstanding)
     .reduce((sum: number, v: any) => sum + (parseFloat(v.net_amount) || 0), 0);
 
-  const paidCount = vouchers.filter(
-    (v: any) => v.status === "DISBURSED" || v.status === "PAID"
-  ).length;
+  const isPaid = (v: any) => String(v.status || "").toUpperCase() === "PAID";
+  const paidCount = vouchers.filter(isPaid).length;
   const paidValue = vouchers
-    .filter((v: any) => v.status === "DISBURSED" || v.status === "PAID")
+    .filter(isPaid)
     .reduce((sum: number, v: any) => sum + (parseFloat(v.net_amount) || 0), 0);
 
   const cancelledCount = vouchers.filter(
@@ -258,7 +257,7 @@ export default function PaymentVouchersPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Issued (Pending)
+              Outstanding (not yet paid)
             </CardTitle>
             <Clock className="h-4 w-4 text-yellow-600" />
           </CardHeader>

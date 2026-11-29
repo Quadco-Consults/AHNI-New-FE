@@ -35,14 +35,14 @@ export default function ChartOfAccountsPage() {
   const [formOpen, setFormOpen] = useState(false);
 
   // Data fetching
-  const { data: accountsData, isLoading, error } = useGetChartOfAccounts(filters);
+  // the whole chart (the summary counted only the first page of 100, so it showed 0 P&L accounts)
+  const { data: accountsData, isLoading, error } = useGetChartOfAccounts({ ...filters, page_size: 5000 } as any);
   const deleteAccount = useDeleteChartOfAccount();
 
   // After transformation in controller, data is a direct array
   const accounts = Array.isArray(accountsData?.data) ? accountsData.data : [];
 
   // Debug logging
-  console.log("ChartOfAccountsPage - Raw accountsData:", accountsData);
   console.log("ChartOfAccountsPage - Processed accounts:", accounts);
   console.log("ChartOfAccountsPage - isLoading:", isLoading);
   console.log("ChartOfAccountsPage - error:", error);
