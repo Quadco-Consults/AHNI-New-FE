@@ -221,8 +221,10 @@ export default function BankReconciliationPage() {
                 <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground">No reconciliations yet</TableCell></TableRow>
               ) : (
                 reconciliations.map((r: any) => {
-                  const adjBank = num(r.statement_ending_balance) + num(r.outstanding_deposits) - num(r.outstanding_checks) + num(r.bank_adjustments);
+                  // the list API returns the balances and the difference (adjusted bank - adjusted book),
+                  // not always the reconciling items, so derive the adjusted bank figure from those
                   const adjBook = num(r.book_balance) + num(r.book_adjustments);
+                  const adjBank = adjBook + num(r.difference);
                   const done = !!r.completed_datetime;
                   return (
                     <TableRow key={r.id}>
