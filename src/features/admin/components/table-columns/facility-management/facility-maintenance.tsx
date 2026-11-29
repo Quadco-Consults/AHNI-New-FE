@@ -27,6 +27,16 @@ export const facilityMaintenanceColumns: ColumnDef<IFacilityMaintenancePaginated
       header: "Description",
       id: "description",
       accessorKey: "description",
+      // description holds the category ("Complaints"); the problem itself is problem_description
+      cell: ({ row }: any) => {
+        const r: any = row.original;
+        return (
+          <div className="max-w-md">
+            <div className="truncate" title={r.problem_description || ""}>{r.problem_description || r.description || "-"}</div>
+            {r.problem_description && r.description && <div className="text-xs text-gray-500">{r.description}</div>}
+          </div>
+        );
+      },
     },
 
     {

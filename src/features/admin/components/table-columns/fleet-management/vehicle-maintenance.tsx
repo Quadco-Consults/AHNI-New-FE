@@ -44,7 +44,7 @@ export const vehicleMaintenanceColumns: ColumnDef<IVehicleMaintenancePaginatedDa
       id: "cost_estimate",
 
       accessorFn: ({ cost_estimate }) =>
-        formatNumberCurrency(cost_estimate, "USD"),
+        formatNumberCurrency(cost_estimate, "NGN"),
     },
 
     {

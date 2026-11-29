@@ -66,7 +66,8 @@ export const expenseAuthorizationColumns: ColumnDef<IExpenseAuthorizationPaginat
     {
       header: "Employee ID Number",
       id: "employee_id",
-      accessorKey: "created_by.employee_id",
+      // users carry staff_id (AHNI0200); employee_id is not in the payload
+      accessorFn: (row: any) => row?.created_by?.staff_id || row?.created_by?.employee_id || "N/A",
 
       size: 250,
     },
