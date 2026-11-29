@@ -59,7 +59,11 @@ export default function DisbursementModal() {
   const bankRows: any[] = (bankRes as any)?.data?.results ?? (Array.isArray((bankRes as any)?.data) ? (bankRes as any).data : []);
   const currency = form.watch("currency") || "USD";
   const bankOptions = bankRows
-    .filter((b: any) => !projectId || String(b.project?.id ?? b.project ?? "") === String(projectId))
+    // the project's own accounts (projectId may be the project's id or its code; grantId is its id)
+    .filter((b: any) => {
+      const owner = String(b.project?.id ?? b.project ?? "");
+      return !(grantId || projectId) || owner === String(grantId) || owner === String(projectId);
+    })
     .filter((b: any) => (b.currency || "NGN").toUpperCase() === String(currency).toUpperCase())
     .map((b: any) => ({ label: `${b.account_name} (${b.account_number}) · ${b.currency}`, value: String(b.id) }));
 

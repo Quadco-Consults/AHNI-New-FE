@@ -10,6 +10,10 @@ import { ColumnDef } from "@tanstack/react-table";
 import { IDisbursementPaginatedData } from "../../../types/grants";
 import { Badge } from "@/components/ui/badge";
 import { useGetAllDisbursements } from "../../../controllers/disbursementController";
+import { Button } from "@/components/ui/button";
+import { useAppDispatch } from "@/hooks/useStore";
+import { openDialog } from "@/store/ui";
+import { DialogType } from "@/constants/dialogs";
 
 // Calculate total disbursed amount from real data
 const calculateTotalDisbursed = (disbursements: IDisbursementPaginatedData[] = []) => {
@@ -150,8 +154,22 @@ const DisbursementHistory: React.FC<any> = ({
         console.error("❌ Disbursement API Error:", error);
     }
 
+    const dispatch = useAppDispatch();
+    // Donor money received is recorded here, on the project (Finance): currency, rate and the
+    // project bank account it went into; it posts to the project's books at its naira value.
+    const recordDisbursement = () =>
+        dispatch(openDialog({
+            type: DialogType.ADD_DISBURSEMENT_MODAL,
+            dialogProps: { header: "Record donor disbursement", width: "max-w-lg", grantId, projectId: grantId },
+        }));
+
     return (
         <section className="w-full flex flex-col px-5 space-y-[1.25rem]">
+            {grantId && (
+                <div className="flex justify-end">
+                    <Button type="button" onClick={recordDisbursement}>Record donor disbursement</Button>
+                </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {StatsCard.map((item, index) => {
                     return (
