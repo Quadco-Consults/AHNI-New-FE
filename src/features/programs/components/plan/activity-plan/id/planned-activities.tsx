@@ -1,7 +1,8 @@
 "use client";
 
 import Card from "@/components/Card";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import DataTableWithExpansion from "@/components/Table/DataTableWithExpansion";
 import BreadcrumbCard, { TBreadcrumbList } from "@/components/Breadcrumb";
 import CostSheetTrackersExpanded from "@/features/programs/components/plan/work-plan-tracker/CostSheetTrackersExpanded";
@@ -23,6 +24,19 @@ const breadcrumbs: TBreadcrumbList[] = [
   { name: "Planned Activities", icon: false },
 ];
 
+// AHNi's financial year runs October - September; a plan for "2025/2026" (or "2026", FY26) starts
+// 1 October 2025 (modules/programs/monthly_plan.py on the server)
+function fyMonths(fyLabel?: string): { value: string; label: string }[] {
+  const years = (fyLabel || "").match(/\d{4}/g)?.map(Number) || [];
+  if (!years.length) return [];
+  const startYear = years.length > 1 ? years[0] : years[0] - 1;
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(startYear, 9 + i, 1);
+    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    return { value, label: d.toLocaleString("en-GB", { month: "long", year: "numeric" }) };
+  });
+}
+
 export default function PlannedActivities() {
   const router = useRouter();
   const [page, setPage] = useState(1);
@@ -31,71 +45,84 @@ export default function PlannedActivities() {
   // Fetch work plan with activities
   const { data: workPlan, isLoading: workPlanLoading } = useGetSingleWorkPlan(id ?? skipToken);
 
-  // Fetch ONLY planned activity plans for this work plan using API filter
+  // the Monthly Activity Plan is per month: pick the month (defaults to this month when it is in the
+  // plan's financial year)
+  const months = useMemo(() => fyMonths(workPlan?.data?.financial_year?.year), [workPlan]);
+  const [month, setMonth] = useState<string>("");
+  useEffect(() => {
+    if (!months.length || month) return;
+    const now = new Date();
+    const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    setMonth(months.some((m) => m.value === thisMonth) ? thisMonth : months[0].value);
+  }, [months, month]);
+
+  // this month's planned rows (one per activity scheduled in it)
   const { data: activityPlans, isFetching } = useGetAllActivityPlans({
     page,
-    size: 100,
+    size: 200,
     search: "",
     work_plan: id as string,
-    is_unplanned: false, // Filter for planned activities at API level
-  });
+    is_unplanned: false,
+    month,
+    enabled: !!month,
+  } as any);
 
-  // Filter and merge ONLY PLANNED activities (those with work_plan_activity)
-  const plannedData = useMemo(() => {
-    if (!activityPlans?.data?.results || !workPlan?.data?.activities) {
-      return [];
-    }
+  // tasks from earlier months still Not Done (the template's carried-over section)
+  const [carried, setCarried] = useState<any[]>([]);
+  useEffect(() => {
+    if (!month || !id) return;
+    AxiosWithToken.get("/programs/plans/activity/carried-over/", { params: { work_plan: id, month } })
+      .then((r: any) => setCarried(r?.data?.data?.results || r?.data?.results || []))
+      .catch(() => setCarried([]));
+  }, [month, id, activityPlans]);
 
-    const plans = activityPlans.data.results;
-    const workPlanActivities = workPlan.data.activities || [];
+  const activityById = useMemo(() => {
+    const m = new Map<string, any>();
+    (workPlan?.data?.activities || []).forEach((a: any) => m.set(a.id, a));
+    return m;
+  }, [workPlan]);
 
-    // Only get planned activities (those with work_plan_activity)
-    const plannedPlans = plans.filter(plan => plan.work_plan_activity);
+  const toRow = (plan: any, carriedOver = false) => {
+    const activity = activityById.get(plan.work_plan_activity) || {};
+    return {
+      id: plan.id,
+      work_plan_activity_id: plan.work_plan_activity,
+      objectives_sub_objectives: activity.objectives_sub_objectives || plan.objectives_sub_objectives,
+      work_plan_activity_identifier: activity.activity_number || plan.work_plan_activity_identifier,
+      activity_code: activity.activity_number || plan.activity_code,
+      budget_line: activity.budget_line?.name || activity.budget_line || plan.budget_line,
+      activity_description: activity.activity || plan.activity_description || plan.activity_name,
+      month: plan.month || "",
+      responsible_person: activity.lead_person || plan.responsible_person,
+      expected_results: plan.expected_results || activity.expected_result,
+      start_date: plan.start_date || null,
+      end_date: plan.end_date || null,
+      resources_required: plan.resources_required || null,
+      memo_approved: plan.memo_approved || false,
+      linked_memo: plan.linked_memo || null,
+      ea_required: plan.ea_required || false,
+      status: plan.status || "NOT_DONE",
+      achieved_results: plan.achieved_results || null,
+      follow_up_actions: plan.follow_up_actions || null,
+      comments: plan.comments || null,
+      driver_vehicle: plan.driver_vehicle || null,
+      work_plan: id as string,
+      work_plan_activity: plan.work_plan_activity,
+      has_plan: true,
+      activity_type: carriedOver ? "CARRIED_OVER" : "PLANNED",
+    };
+  };
 
-    // Create a map of planned activity plans by work_plan_activity ID
-    const plansByActivityId = new Map(
-      plannedPlans.map(plan => [plan.work_plan_activity, plan])
-    );
-
-    // Merge each work plan activity with its corresponding activity plan
-    const plannedActivities = workPlanActivities.map(activity => {
-      const plan = plansByActivityId.get(activity.id);
-
-      return {
-        // Work plan activity fields (read-only)
-        id: plan?.id || activity.id,
-        work_plan_activity_id: activity.id,
-        objectives_sub_objectives: activity.objectives_sub_objectives,
-        work_plan_activity_identifier: activity.activity_number,
-        activity_code: activity.activity_number,
-        budget_line: activity.budget_line?.name || activity.budget_line,
-        activity_description: activity.activity || activity.activity_justification,
-        month: calculateMonthFromDates(plan?.start_date, plan?.end_date),
-        responsible_person: activity.lead_person,
-        expected_results: activity.expected_result, // From work plan activity
-
-        // Activity plan fields (editable)
-        start_date: plan?.start_date || null,
-        end_date: plan?.end_date || null,
-        resources_required: plan?.resources_required || null,
-        memo_approved: plan?.memo_approved || false,
-        ea_required: plan?.ea_required || false,
-        status: plan?.status || "NOT_DONE",
-        achieved_results: plan?.achieved_results || null,
-        follow_up_actions: plan?.follow_up_actions || null,
-        comments: plan?.comments || null,
-        driver_vehicle: plan?.driver_vehicle || null,
-
-        // Metadata
-        work_plan: id as string,
-        work_plan_activity: activity.id,
-        has_plan: !!plan,
-        activity_type: "PLANNED",
-      };
-    });
-
-    return plannedActivities;
-  }, [workPlan, activityPlans, id]);
+  const plannedData = useMemo(
+    () => ((activityPlans as any)?.data?.results || []).filter((p: any) => p.work_plan_activity).map((p: any) => toRow(p)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activityPlans, activityById]
+  );
+  const carriedData = useMemo(
+    () => carried.map((p: any) => toRow(p, true)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [carried, activityById]
+  );
 
   if (workPlanLoading) return <LoadingSpinner />;
 
@@ -129,6 +156,20 @@ export default function PlannedActivities() {
       )}
 
 
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="text-sm font-medium">Month</label>
+          <select className="rounded-md border px-3 py-2 text-sm" value={month} onChange={(e) => { setPage(1); setMonth(e.target.value); }}>
+            {months.map((m) => (
+              <option key={m.value} value={m.value}>{m.label}</option>
+            ))}
+          </select>
+          <span className="text-xs text-gray-500">
+            Activities scheduled for this month in the work plan&apos;s Gantt chart. Update each one&apos;s status and results for the month.
+          </span>
+        </div>
+      </Card>
+
       <Card>
         <DataTableWithExpansion
           data={plannedData}
@@ -148,6 +189,20 @@ export default function PlannedActivities() {
             // Show expand button for activities with work_plan_activity ID
             return !!row.work_plan_activity;
           }}
+        />
+      </Card>
+
+      <Card className="space-y-2 p-4">
+        <h3 className="font-semibold">Carried over: not done in earlier months ({carriedData.length})</h3>
+        <p className="text-xs text-gray-500">
+          Tasks from earlier months of this plan still marked Not Done. Mark them done (or no longer applicable) in their own month.
+        </p>
+        <DataTableWithExpansion
+          data={carriedData as any}
+          columns={getActivityPlanDetailsColumns(id as string) as any}
+          isLoading={false}
+          renderExpandedRow={() => null}
+          canExpand={() => false}
         />
       </Card>
     </div>

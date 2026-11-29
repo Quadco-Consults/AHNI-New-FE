@@ -108,8 +108,13 @@ export const getActivityPlanDetailsColumns = (
   {
     header: "Memo Approved",
     accessorKey: "memo_approved",
-    accessorFn: (data: any) => data?.memo_approved ? "YES" : "NO",
-    size: 150,
+    // follows the activity memo raised for this month (its status), not only a tick
+    accessorFn: (data: any) => {
+      const memo = data?.linked_memo;
+      if (memo) return `${memo.status === "APPROVED" ? "YES" : "NO"} (${memo.ref_number || "memo"}: ${String(memo.status).toLowerCase()})`;
+      return data?.memo_approved ? "YES" : "NO";
+    },
+    size: 180,
   },
 
   {

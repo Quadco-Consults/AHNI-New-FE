@@ -14,6 +14,21 @@ import { useState } from "react";
 import EditIcon from "@/components/icons/EditIcon";
 import { formatNumberCurrency } from "@/utils/utls";
 
+// the tracker row as the API returns it (more fields than the TWorkPlanTrackerData type lists)
+const d = (row: any): any => row.original;
+const present = (v: any) => v !== null && v !== undefined && v !== "";
+const num = (v: any) => {
+  if (!present(v)) return "-";
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toLocaleString("en-NG", { maximumFractionDigits: 2 }) : "-";
+};
+const pct = (v: any) => (present(v) && Number.isFinite(Number(v)) ? `${num(v)}%` : "-");
+const signed = (v: any, cur: "NGN" | "USD") => {
+  if (!present(v)) return "-";
+  const n = Number(v);
+  return <span className={n < 0 ? "text-red-600 font-medium" : n > 0 ? "text-green-600 font-medium" : ""}>{formatNumberCurrency(n, cur)}</span>;
+};
+
 export const getWorkPlanTrackerDetailsColumns = (
   workPlanId: string,
   exchangeRate?: number | null
@@ -36,424 +51,187 @@ export const getWorkPlanTrackerDetailsColumns = (
     },
   },
 
+  // Columns and rules of the AHNi Workplan Tracker template (5 MAY 2025). The figures are worked out
+  // on the server (WorkPlanTracker.derived_values) - this table used to recalculate them with other
+  // inputs (Gantt vs expected-result numbers, free-text achievements -> "NaN%", "Inefficient" on 0).
   {
     header: "Activity Code/ Number",
     accessorKey: "activity_number",
-    size: 200,
-    cell: ({ row }) => row.original.activity_number || "N/A",
+    size: 150,
+    cell: ({ row }) => d(row).activity_number || d(row).activity_reference_number || "N/A",
   },
-
   {
     header: "Budget Line",
     accessorKey: "budget_line",
-    size: 200,
-    cell: ({ row }) => row.original.budget_line || "N/A",
+    size: 150,
+    cell: ({ row }) => d(row).budget_line_name || d(row).budget_line || "N/A",
   },
-
   {
     header: "Objectives/IR/Sub-Objectives",
     accessorKey: "objectives_sub_objectives",
-    size: 200,
-    cell: ({ row }) => row.original.objectives_sub_objectives || "N/A",
+    size: 250,
+    cell: ({ row }) => d(row).objectives_sub_objectives || "N/A",
   },
-
   {
-    header: "Activities Plans for the Month",
+    header: "Activities Planned",
     accessorKey: "activity",
     size: 300,
-    cell: ({ row }) => row.original.activity || "N/A",
+    cell: ({ row }) => d(row).activity || d(row).activity_name || "N/A",
   },
-
   {
     header: "Location",
     accessorKey: "location",
     size: 150,
-    cell: ({ row }) => row.original.location || "N/A",
+    cell: ({ row }) => d(row).location || "N/A",
   },
-
   {
     header: "Lead Dept",
     accessorKey: "lead_dept",
     size: 150,
-    cell: ({ row }) => row.original.lead_dept || "N/A",
+    cell: ({ row }) => d(row).lead_dept || "N/A",
   },
-
   {
     header: "Lead Partner",
-    accessorKey: "lead_person",
+    accessorKey: "lead_partner",
     size: 150,
-    cell: ({ row }) => row.original.lead_person || "N/A",
+    cell: ({ row }) => d(row).lead_partner || "AHNi",
   },
-
   {
-    header: "Frq. of Activity",
+    header: "Frequency",
     accessorKey: "gant_chart",
-    size: 150,
+    size: 130,
     cell: ({ row }) => {
-      const gant_chart = row.original.gant_chart;
-      if (!gant_chart) return "N/A";
-
-      const totalFrequency = Object.values(gant_chart).reduce(
-        (sum: number, value) => sum + (Number(value) || 0),
-        0
-      );
-
-      // Determine frequency type based on total value
-      let frequencyType = "";
-      if (totalFrequency === 12) {
-        frequencyType = "Monthly";
-      } else if (totalFrequency === 4) {
-        frequencyType = "Quarterly";
-      } else if (totalFrequency === 2) {
-        frequencyType = "Bi-annually";
-      } else if (totalFrequency === 48) {
-        frequencyType = "Weekly";
-      } else if (totalFrequency === 1) {
-        frequencyType = "Annually";
-      } else {
-        frequencyType = `${totalFrequency}x`;
-      }
-
-      return <div className=''>{frequencyType}</div>;
+      const g: Record<string, any> = d(row).gant_chart || d(row).activity_frequency;
+      if (!g) return "N/A";
+      const values = Object.values(g).map((v) => Number(v) || 0);
+      const months = values.filter((v) => v > 0).length;
+      const total = values.reduce((t, v) => t + v, 0);
+      if (months === 12 && total === 12) return "Monthly";
+      if (months === 4 && total === 4) return "Quarterly";
+      if (months === 2 && total === 2) return "Bi-annually";
+      if (total === 1) return "One off";
+      return `${total}x in ${months} month${months === 1 ? "" : "s"}`;
     },
   },
-
   {
     header: "Planned Output",
-    accessorKey: "planned_output",
-    size: 300,
-    cell: ({ row }) => {
-      const gant_chart = row.original.gant_chart;
-      if (!gant_chart) return "N/A";
-
-      const totalFrequency = Object.values(gant_chart).reduce(
-        (sum, value) => sum + (Number(value) || 0),
-        0
-      );
-
-      return <div className=''>{totalFrequency}</div>;
-    },
+    accessorKey: "planned_output_number",
+    size: 120,
+    cell: ({ row }) => num(d(row).planned_output_total ?? d(row).planned_output_number),
   },
-
   {
     header: "Description of Output",
     accessorKey: "description_of_output",
     size: 300,
-    cell: ({ row }) => {
-      const data = row.original;
-      // Try multiple possible field paths for description
-      return data.description_of_output ||
-             data.work_plan_activity_data?.description_of_output ||
-             data.work_plan_activity?.description_of_output ||
-             data.activity?.description_of_output ||
-             data.output_description ||
-             "N/A";
-    },
+    cell: ({ row }) => d(row).description_of_output || d(row).planned_output || d(row).output_description || "N/A",
   },
-
   {
-    header: "Achieved Results",
-    accessorKey: "achieved_output",
-    size: 300,
-    cell: ({ row }) => {
-      const data = row.original;
-      // Try multiple possible field paths for achieved results
-      return data.achieved_output ||
-             data.achieved_results ||
-             data.achieved_output_number ||
-             "N/A";
-    },
+    header: "Achieved Output",
+    accessorKey: "achieved_output_number",
+    size: 120,
+    cell: ({ row }) => (
+      <div title={d(row).achieved_output || ""}>{num(d(row).achieved_output_number)}</div>
+    ),
   },
-
   {
     header: "% Achievement",
     accessorKey: "achievement_percentage",
-    size: 150,
-    cell: ({ row }) => {
-      const data = row.original;
-
-      // Calculate percentage - ALWAYS use frontend calculation to ensure correct logic
-      let percentage = 0;
-
-      // Always calculate manually using gant_chart for consistency
-      {
-        // Calculate manually from achieved vs planned
-        // Try achieved_output_number first (numeric), then achieved_output (text)
-        const achievedNum = parseFloat(data.achieved_output_number || data.achieved_output || data.achieved_results || "0");
-
-        // ALWAYS use gant_chart total as planned output (this matches what the table shows)
-        let plannedNum = 0;
-        if (data.gant_chart) {
-          plannedNum = Object.values(data.gant_chart).reduce(
-            (sum, value) => sum + (Number(value) || 0),
-            0
-          );
-        }
-
-        // Only fallback to planned_output_number if gant_chart is not available
-        if (plannedNum === 0) {
-          plannedNum = parseFloat(data.planned_output_number || data.planned_output || "1");
-        }
-
-        if (plannedNum > 0) {
-          percentage = Math.round((achievedNum / plannedNum) * 100);
-        }
-      }
-
-      return `${percentage}%`;
-    },
+    size: 120,
+    cell: ({ row }) => pct(d(row).achievement_percentage ?? d(row).auto_calculated_achievement_percentage),
   },
-
-  {
-    header: "Cost Input",
-    accessorKey: "cost_input",
-    size: 200,
-    cell: ({ row }) => row.original.cost_input || "N/A",
-  },
-
-  {
-    header: "Cost Grouping",
-    accessorKey: "cost_grouping",
-    size: 200,
-    cell: ({ row }) => row.original.cost_grouping || "N/A",
-  },
-
   {
     header: "Status",
     accessorKey: "status",
-    size: 150,
+    size: 140,
     cell: ({ row }) => {
-      const data = row.original;
-
-      // Auto-calculate status based on achieved vs planned output
-      const achievedNum = parseFloat(data.achieved_output_number || data.achieved_output || data.achieved_results || "0");
-
-      // Get planned output from gant_chart
-      let plannedNum = 0;
-      if (data.gant_chart) {
-        plannedNum = Object.values(data.gant_chart).reduce(
-          (sum, value) => sum + (Number(value) || 0),
-          0
-        );
-      }
-
-      // Fallback to planned_output_number if gant_chart is not available
-      if (plannedNum === 0) {
-        plannedNum = parseFloat(data.planned_output_number || data.planned_output || "0");
-      }
-
-      // Determine status based on comparison
-      let status = "NOT_DONE";
-      let statusColor = "bg-red-500";
-
-      if (achievedNum >= plannedNum && plannedNum > 0) {
-        status = "DONE";
-        statusColor = "bg-green-500";
-      } else if (achievedNum > 0) {
-        status = "IN_PROGRESS";
-        statusColor = "bg-yellow-500";
-      }
-
-      return (
-        <Badge className={statusColor}>
-          {status.replace("_", " ")}
-        </Badge>
-      );
+      const label: string = d(row).status_label || "Not done";
+      const color = label === "Completed" ? "bg-green-500" : label === "Uncompleted" ? "bg-yellow-500" : "bg-red-500";
+      return <Badge className={color}>{label}</Badge>;
     },
   },
-
   {
     header: "Total NGN",
     accessorKey: "total_amount_ngn",
     size: 150,
-    cell: ({ row }) => {
-      const amount = row.original.total_amount_ngn || 0;
-      return formatNumberCurrency(amount, "NGN");
-    },
+    cell: ({ row }) => formatNumberCurrency(d(row).total_amount_ngn || 0, "NGN"),
   },
-
   {
     header: "Total USD",
     accessorKey: "total_amount_usd",
     size: 150,
-    cell: ({ row }) => {
-      const amount = row.original.total_amount_usd || 0;
-      return formatNumberCurrency(amount, "USD");
-    },
+    cell: ({ row }) => (
+      <div title={d(row).planning_usd_rate ? `at the planning rate ₦${num(d(row).planning_usd_rate)} = $1` : ""}>
+        {present(d(row).total_amount_usd) ? formatNumberCurrency(d(row).total_amount_usd, "USD") : "-"}
+      </div>
+    ),
   },
-
   {
     header: "Amount Expended (NGN)",
     accessorKey: "amount_expended_ngn",
-    accessorFn: (data) => formatNumberCurrency(data.amount_expended_ngn, "NGN"),
     size: 150,
+    cell: ({ row }) => formatNumberCurrency(d(row).amount_expended_ngn || 0, "NGN"),
   },
-
+  {
+    header: "Implementation USD rate",
+    accessorKey: "implementation_usd_rate",
+    size: 150,
+    cell: ({ row }) => (present(d(row).implementation_usd_rate) ? `₦${num(d(row).implementation_usd_rate)} = $1` : "-"),
+  },
   {
     header: "Amount Expended (USD)",
     accessorKey: "amount_expended_usd",
-    accessorFn: (data) => formatNumberCurrency(data.amount_expended_usd, "USD"),
     size: 150,
+    cell: ({ row }) => (present(d(row).amount_expended_usd) ? formatNumberCurrency(d(row).amount_expended_usd, "USD") : "-"),
   },
-
   {
-    header: "Exchange Rate Used",
-    accessorKey: "expenditure_usd_rate",
-    size: 180,
+    header: "Expenditure Rate (NGN)",
+    accessorKey: "expenditure_ngn_rate",
+    size: 140,
     cell: ({ row }) => {
-      const data = row.original;
-      const rateUsed = data.expenditure_usd_rate;
-
-      // If exchange rate was stored (from actual payment), show it
-      if (rateUsed && parseFloat(rateUsed) > 0) {
-        return <span className="font-medium text-blue-600">₦{parseFloat(rateUsed).toFixed(4)} = $1</span>;
-      }
-
-      // Otherwise show current system rate as fallback
-      if (typeof exchangeRate === 'number' && exchangeRate > 0) {
-        return <span className="text-gray-500">₦{Number(exchangeRate).toFixed(4)} = $1 (current)</span>;
-      }
-
-      return <span className="text-gray-400">Not available</span>;
+      const r = Number(d(row).expenditure_ngn_rate ?? 0);
+      const color = r > 100 ? "text-red-600" : r > 80 ? "text-yellow-600" : "text-green-600";
+      return <span className={`font-medium ${color}`}>{pct(r)}</span>;
     },
   },
-
-  {
-    header: "Budget Utilization (NGN)",
-    accessorKey: "budget_utilization_ngn",
-    size: 180,
-    cell: ({ row }) => {
-      const data = row.original;
-      const expended = parseFloat(data.amount_expended_ngn || "0");
-      const budget = parseFloat(data.total_amount_ngn || "0");
-
-      if (budget === 0) return "0%";
-
-      const utilizationRate = (expended / budget) * 100;
-      const color = utilizationRate > 100 ? "text-red-600" : utilizationRate > 80 ? "text-yellow-600" : "text-green-600";
-
-      return <span className={`font-medium ${color}`}>{utilizationRate.toFixed(2)}%</span>;
-    },
-  },
-
-  {
-    header: "Budget Utilization (USD)",
-    accessorKey: "budget_utilization_usd",
-    size: 180,
-    cell: ({ row }) => {
-      const data = row.original;
-      const expended = parseFloat(data.amount_expended_usd || "0");
-      const budget = parseFloat(data.total_amount_usd || "0");
-
-      if (budget === 0) return "0%";
-
-      const utilizationRate = (expended / budget) * 100;
-      const color = utilizationRate > 100 ? "text-red-600" : utilizationRate > 80 ? "text-yellow-600" : "text-green-600";
-
-      return <span className={`font-medium ${color}`}>{utilizationRate.toFixed(2)}%</span>;
-    },
-  },
-
   {
     header: "Variance (NGN)",
-    accessorKey: "auto_calculated_variance_ngn",
+    accessorKey: "variance_ngn",
     size: 150,
-    cell: ({ row }) => {
-      const data = row.original;
-      const budget = parseFloat(data.total_amount_ngn || "0");
-      const expended = parseFloat(data.amount_expended_ngn || "0");
-
-      // Variance = Budget - Expended Amount
-      const variance = budget - expended;
-
-      return (
-        <span className={variance < 0 ? "text-red-600 font-medium" : variance > 0 ? "text-green-600 font-medium" : ""}>
-          {formatNumberCurrency(variance, "NGN")}
-        </span>
-      );
-    },
+    cell: ({ row }) => signed(d(row).variance_ngn, "NGN"),
   },
-
   {
     header: "Variance (USD)",
-    accessorKey: "auto_calculated_variance_usd",
+    accessorKey: "variance_usd",
     size: 150,
-    cell: ({ row }) => {
-      const data = row.original;
-      const budget = parseFloat(data.total_amount_usd || "0");
-      const expended = parseFloat(data.amount_expended_usd || "0");
-
-      // Variance = Budget - Expended Amount
-      const variance = budget - expended;
-
-      return (
-        <span className={variance < 0 ? "text-red-600 font-medium" : variance > 0 ? "text-green-600 font-medium" : ""}>
-          {formatNumberCurrency(variance, "USD")}
-        </span>
-      );
-    },
+    cell: ({ row }) => signed(d(row).variance_usd, "USD"),
   },
-
   {
-    header: "% of Variance (NGN)",
-    accessorKey: "auto_calculated_percentage_variance_ngn",
-    size: 150,
-    cell: ({ row }) => {
-      const data = row.original;
-      const budget = parseFloat(data.total_amount_ngn || "0");
-      const expended = parseFloat(data.amount_expended_ngn || "0");
-
-      if (budget === 0) return "0%";
-
-      // % Variance = ((Budget - Expended) / Budget) × 100
-      const variance = budget - expended;
-      const percentage = (variance / budget) * 100;
-
-      return (
-        <span className={percentage < 0 ? "text-red-600 font-medium" : percentage > 0 ? "text-green-600 font-medium" : ""}>
-          {percentage.toFixed(2)}%
-        </span>
-      );
-    },
+    header: "% Variance (NGN)",
+    accessorKey: "percentage_variance_ngn",
+    size: 130,
+    cell: ({ row }) => pct(d(row).percentage_variance_ngn),
   },
-
   {
-    header: "% of Variance (USD)",
-    accessorKey: "auto_calculated_percentage_variance_usd",
-    size: 150,
-    cell: ({ row }) => {
-      const data = row.original;
-      const budget = parseFloat(data.total_amount_usd || "0");
-      const expended = parseFloat(data.amount_expended_usd || "0");
-
-      if (budget === 0) return "0%";
-
-      // % Variance = ((Budget - Expended) / Budget) × 100
-      const variance = budget - expended;
-      const percentage = (variance / budget) * 100;
-
-      return (
-        <span className={percentage < 0 ? "text-red-600 font-medium" : percentage > 0 ? "text-green-600 font-medium" : ""}>
-          {percentage.toFixed(2)}%
-        </span>
-      );
-    },
+    header: "% Variance (USD)",
+    accessorKey: "percentage_variance_usd",
+    size: 130,
+    cell: ({ row }) => pct(d(row).percentage_variance_usd),
   },
-
   {
     header: "Efficiency Output vs Expenditure (Ratio)",
-    accessorKey: "efficiency_ratio",
+    accessorKey: "efficiency_output_expenditure_ratio",
     size: 150,
-    cell: ({ row }) => row.original.efficiency_ratio || row.original.efficiency_output_expenditure_ratio || "N/A",
+    cell: ({ row }) => num(d(row).efficiency_output_expenditure_ratio),
   },
-
   {
     header: "Efficiency Output vs Expenditure (Level)",
     accessorKey: "efficiency_level_text",
     size: 150,
-    cell: ({ row }) => row.original.efficiency_level_text || row.original.efficiency_output_expenditure_level || "N/A",
+    cell: ({ row }) => {
+      const t: string = d(row).efficiency_level_text || "-";
+      return <span className={t === "Efficient" ? "text-green-700" : t === "Inefficient" ? "text-red-600" : "text-gray-500"}>{t}</span>;
+    },
   },
-
   {
     header: "Comments (e.g Provide reasons for non completion, variance)",
     accessorKey: "comments",
