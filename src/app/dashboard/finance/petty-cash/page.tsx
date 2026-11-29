@@ -238,7 +238,7 @@ export default function PettyCashPage() {
 
   const formatCurrency = (amount: number, currency: "NGN" | "USD" = "NGN") => {
     const symbol = currency === "NGN" ? "₦" : "$";
-    return `${symbol}${amount.toLocaleString()}`;
+    return `${symbol}${Number(amount || 0).toLocaleString()}`;
   };
 
   const getStatusBadge = (status: string) => {
@@ -998,7 +998,7 @@ export default function PettyCashPage() {
                       <SelectItem key={authorizer.id} value={authorizer.id}>
                         {authorizer.name} - {authorizer.designation}
                         <span className="text-sm text-gray-500 ml-2">
-                          (Limit: {formatCurrency(authorizer.approvalLimit)})
+                          (Limit: {formatCurrency(Number(authorizer.approvalLimit ?? authorizer.approval_limit ?? 0))})
                         </span>
                       </SelectItem>
                     ))}
