@@ -54,13 +54,13 @@ const BASE_URL = "/contract-grants/award/assessments/";
 // ===== ASSESSMENT CRITERIA HOOKS =====
 
 // Get Assessment Criteria (using existing pre-award questions)
-// Note: Disabled because /contracts-grants/pre-award-questions/ endpoint doesn't exist
+// the question bank: contract-grants/pre-award-questions/
 export const useGetAssessmentCriteria = (enabled: boolean = true) => {
   return useQuery<{status: boolean; data: PreAwardQuestionData[]}>({
     queryKey: ["assessmentCriteria"],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get("/contracts-grants/pre-award-questions/");
+        const response = await AxiosWithToken.get("contract-grants/pre-award-questions/");
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;

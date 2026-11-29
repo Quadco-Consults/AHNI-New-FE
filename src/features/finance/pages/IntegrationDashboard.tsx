@@ -115,7 +115,7 @@ export default function IntegrationDashboard() {
         />
         <StatCard
           title="Total Amount"
-          value={`$${(stats?.total_amount || 0).toLocaleString()}`}
+          value={`₦${(stats?.total_amount || 0).toLocaleString()}`}
           description="Integrated transactions"
           icon={DollarSign}
           color="purple"
@@ -248,7 +248,7 @@ export default function IntegrationDashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-medium">${transaction.amount.toLocaleString()}</div>
+                        <div className="font-medium">₦{transaction.amount.toLocaleString()}</div>
                         <Badge
                           variant={transaction.status === "SUCCESS" ? "default" : "destructive"}
                           className="text-xs"
@@ -280,7 +280,7 @@ export default function IntegrationDashboard() {
             />
             <StatCard
               title="Avg Transaction"
-              value={`$${(analysis?.average_transaction_amount || 0).toLocaleString()}`}
+              value={`₦${(analysis?.average_transaction_amount || 0).toLocaleString()}`}
               description="Average amount"
               icon={DollarSign}
               color="blue"
@@ -331,7 +331,7 @@ export default function IntegrationDashboard() {
                       <div className="text-right">
                         <div className="font-medium">{module.transaction_count} transactions</div>
                         <div className="text-sm text-gray-600">
-                          ${module.total_amount.toLocaleString()}
+                          ₦{module.total_amount.toLocaleString()}
                         </div>
                       </div>
                     </div>

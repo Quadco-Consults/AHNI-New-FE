@@ -20,7 +20,7 @@ export const useGetAllPreAwardQuestionsManager = ({
   return useQuery<TPaginatedResponse<PreAwardQuestionData>>({
     queryKey: ["preAwardQuestions", page, size, search],
     queryFn: async () => {
-      const response = await AxiosWithToken.get("/contracts-grants/pre-award-questions/", {
+      const response = await AxiosWithToken.get("contract-grants/pre-award-questions/", {
         params: { page, size, search }
       });
       return response.data;
@@ -37,7 +37,7 @@ export const CreatePreAwardQuestionManager = () => {
     Error,
     PreAwardQuestionFormValues
   >({
-    endpoint: "contracts-grants/pre-award-questions/",
+    endpoint: "contract-grants/pre-award-questions/",
     queryKey: ["preAwardQuestions"],
     isAuth: true,
     method: "POST",
@@ -61,7 +61,7 @@ export const UpdatePreAwardQuestionManager = () => {
     Error,
     PreAwardQuestionFormValues
   >({
-    endpoint: "contracts-grants/pre-award-questions/",
+    endpoint: "contract-grants/pre-award-questions/",
     queryKey: ["preAwardQuestions"],
     isAuth: true,
     method: "PUT",
@@ -69,7 +69,7 @@ export const UpdatePreAwardQuestionManager = () => {
 
   const updatePreAwardQuestion = async (id: string, details: PreAwardQuestionFormValues) => {
     try {
-      const response = await AxiosWithToken.put(`/contracts-grants/pre-award-questions/${id}/`, details);
+      const response = await AxiosWithToken.put(`contract-grants/pre-award-questions/${id}/`, details);
       return response.data;
     } catch (error) {
       console.error("Pre-award question update error:", error);
@@ -87,7 +87,7 @@ export const DeletePreAwardQuestionManager = () => {
     Error,
     Record<string, never>
   >({
-    endpoint: "contracts-grants/pre-award-questions/",
+    endpoint: "contract-grants/pre-award-questions/",
     queryKey: ["preAwardQuestions"],
     isAuth: true,
     method: "DELETE",
@@ -95,7 +95,7 @@ export const DeletePreAwardQuestionManager = () => {
 
   const deletePreAwardQuestion = async (id: string) => {
     try {
-      const response = await AxiosWithToken.delete(`/contracts-grants/pre-award-questions/${id}/`);
+      const response = await AxiosWithToken.delete(`contract-grants/pre-award-questions/${id}/`);
       return response.data;
     } catch (error) {
       console.error("Pre-award question delete error:", error);
