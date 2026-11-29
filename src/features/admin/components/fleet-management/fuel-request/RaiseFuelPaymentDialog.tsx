@@ -29,7 +29,8 @@ const errorOf = (e: any) => {
 export default function RaiseFuelPaymentDialog({ vendorId, vendorName }: { vendorId: string; vendorName?: string }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(localISODate().slice(0, 7));
+  // blank = every approved, unpaid voucher (an invoice can include late vouchers from earlier months)
+  const [month, setMonth] = useState("");
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
@@ -86,8 +87,11 @@ export default function RaiseFuelPaymentDialog({ vendorId, vendorName }: { vendo
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <label className="text-xs text-gray-500">Month of the vouchers</label>
-                <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-9 w-44" />
+                <label className="text-xs text-gray-500">Month of the vouchers (optional)</label>
+                <div className="flex gap-2">
+                  <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-9 w-44" />
+                  {month && <Button size="sm" variant="ghost" onClick={() => setMonth("")}>All months</Button>}
+                </div>
               </div>
               <p className="text-xs text-gray-500">Tick the vouchers listed on the vendor&apos;s invoice (approved, not yet paid).</p>
             </div>
@@ -101,7 +105,7 @@ export default function RaiseFuelPaymentDialog({ vendorId, vendorName }: { vendo
                 </thead>
                 <tbody>
                   {loading && <tr><td className="p-2 text-gray-500" colSpan={8}>Loading…</td></tr>}
-                  {!loading && rows.length === 0 && <tr><td className="p-2 text-gray-500" colSpan={8}>No approved, unpaid vouchers for this vendor in the month.</td></tr>}
+                  {!loading && rows.length === 0 && <tr><td className="p-2 text-gray-500" colSpan={8}>No approved, unpaid vouchers for this vendor{month ? " in the month" : ""}.</td></tr>}
                   {rows.map((r) => (
                     <tr key={r.id} className="border-t">
                       <td className="p-2"><input type="checkbox" checked={!!ticked[r.id]} onChange={(e) => setTicked({ ...ticked, [r.id]: e.target.checked })} /></td>
