@@ -8,6 +8,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ const errorOf = (e: any) => {
 };
 
 export default function RaiseFuelPaymentDialog({ vendorId, vendorName }: { vendorId: string; vendorName?: string }) {
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(localISODate().slice(0, 7));
   const [rows, setRows] = useState<any[]>([]);
@@ -63,6 +65,7 @@ export default function RaiseFuelPaymentDialog({ vendorId, vendorName }: { vendo
         invoice_amount: invoice.amount,
       });
       toast.success(r?.data?.message || "Payment raised");
+      queryClient.invalidateQueries({ queryKey: ["fuelVendors"] });
       setOpen(false);
       setInvoice({ number: "", date: localISODate(), amount: "" });
     } catch (e) {

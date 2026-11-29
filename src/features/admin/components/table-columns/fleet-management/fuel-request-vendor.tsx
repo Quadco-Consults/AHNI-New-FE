@@ -32,28 +32,35 @@ export const fuelRequestVendorColumns: ColumnDef<VendorsResultsData>[] = [
   {
     header: "Total Fuel Supplied",
     id: "total_fuel",
-    cell: ({ row }) => {
-      return <VendorFuelSummary vendorId={row.original.id} type='fuel' />;
-    },
+    cell: ({ row }) => `${Number((row.original as any).total_litres || 0).toLocaleString()} L`,
     size: 150,
   },
 
   {
     header: "Total Value",
     id: "total_value",
-    cell: ({ row }) => (
-      <VendorFuelSummary vendorId={row.original.id} type='value' />
-    ),
+    cell: ({ row }) => `₦${Number((row.original as any).total_value || 0).toLocaleString("en-NG", { minimumFractionDigits: 2 })}`,
     size: 120,
   },
 
   {
     header: "Transactions",
     id: "transactions",
-    cell: ({ row }) => (
-      <VendorFuelSummary vendorId={row.original.id} type='status' />
-    ),
+    cell: ({ row }) => (row.original as any).transactions ?? 0,
     size: 100,
+  },
+
+  {
+    // approved fill-ups the vendor has not yet been paid for (what its next invoice should list)
+    header: "Approved, unpaid",
+    id: "unpaid",
+    cell: ({ row }) => {
+      const r: any = row.original;
+      return r.unpaid_count
+        ? `${r.unpaid_count} · ₦${Number(r.unpaid_value || 0).toLocaleString("en-NG", { minimumFractionDigits: 2 })}`
+        : "-";
+    },
+    size: 140,
   },
 
   {

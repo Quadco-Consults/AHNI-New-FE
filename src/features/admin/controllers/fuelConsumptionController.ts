@@ -457,61 +457,10 @@ export const useGetFuelVendors = ({
     queryKey: ["fuelVendors"],
     queryFn: async () => {
       try {
-        // Fetch all fuel consumption records to get unique vendor IDs
-        const fuelResponse = await AxiosWithToken.get(BASE_URL, {
-          params: { page: 1, size: 1000 },
-        });
-
-        const fuelRecords = fuelResponse.data.data.results;
-
-        // Extract unique vendor IDs
-        const uniqueVendorIds = new Set();
-        fuelRecords.forEach((record: IFuelRequestPaginatedData) => {
-          if (record.vendor?.id) {
-            uniqueVendorIds.add(record.vendor.id);
-          }
-        });
-
-        // Fetch full vendor details from vendor API
-        const vendorResponse = await AxiosWithToken.get("/procurements/vendors/", {
-          params: { page: 1, size: 1000 },
-        });
-
-        const allVendors = vendorResponse.data.data.results;
-
-        // Filter vendors that have fuel consumption records
-        const fuelVendors = allVendors.filter((vendor: any) =>
-          uniqueVendorIds.has(vendor.id)
-        );
-
-        // Ensure each vendor has the proper ID structure for the action button
-        const vendorsWithRequestId = fuelVendors.map((vendor: any) => {
-          const fuelRecord = fuelRecords.find((record: IFuelRequestPaginatedData) =>
-            record.vendor?.id === vendor.id
-          );
-          return {
-            ...vendor,
-            // Keep the vendor's actual ID as the primary ID
-            id: vendor.id,
-            // Add request_id for reference if needed, but use vendor.id for navigation
-            request_id: vendor.id, // Use vendor ID instead of fuel request ID
-            sample_fuel_request_id: fuelRecord?.id, // Store the actual fuel request ID as reference
-          };
-        });
-
-        return {
-          status: true,
-          message: "Fuel vendors retrieved successfully",
-          data: {
-            results: vendorsWithRequestId,
-            pagination: {
-              count: vendorsWithRequestId.length,
-              page: 1,
-              page_size: vendorsWithRequestId.length,
-              total_pages: 1,
-            },
-          },
-        };
+        // one row per fuel vendor, summarised on the server (litres, value, fill-ups, approved & unpaid)
+        const response = await AxiosWithToken.get(`${BASE_URL}by-vendor/`);
+        const body = response.data?.data?.data ? response.data.data : response.data;
+        return body;
       } catch (error) {
         const axiosError = error as AxiosError;
         throw new Error(
