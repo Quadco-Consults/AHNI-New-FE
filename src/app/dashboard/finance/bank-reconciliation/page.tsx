@@ -136,7 +136,7 @@ export default function BankReconciliationPage() {
         <CardHeader><CardTitle className="text-base">Bank account</CardTitle></CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <div className="md:col-span-2">
-            <Select value={accountId || undefined} onValueChange={setAccountId}>
+            <Select value={accountId} onValueChange={setAccountId}>
               <SelectTrigger><SelectValue placeholder="Choose a bank account" /></SelectTrigger>
               <SelectContent>
                 {accounts.map((a: any) => (
@@ -177,7 +177,7 @@ export default function BankReconciliationPage() {
             <CardContent className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label>Statement *</Label>
-                <Select value={statementId || undefined} onValueChange={setStatementId}>
+                <Select key={`stmt-${reconciliations.length}`} value={statementId} onValueChange={setStatementId}>
                   <SelectTrigger><SelectValue placeholder={unreconciledStatements.length ? "Choose a statement" : "No unreconciled statements"} /></SelectTrigger>
                   <SelectContent>
                     {unreconciledStatements.map((s: any) => (
