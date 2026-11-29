@@ -113,8 +113,10 @@ export const useCompleteCurrencyConversion = () => {
   >({
     mutationFn: async ({ conversion_id }: CompleteCurrencyConversion) => {
       try {
+        // the API requires an explicit confirmation (it rejected the empty request with a 400)
         const response = await AxiosWithToken.post(
-          `${BASE_URL}currency-conversions/${conversion_id}/complete/`
+          `${BASE_URL}currency-conversions/${conversion_id}/complete/`,
+          { confirm: true }
         );
         return response.data;
       } catch (error) {
