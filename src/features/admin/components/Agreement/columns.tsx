@@ -6,6 +6,7 @@ import EyeIcon from "@/components/icons/EyeIcon";
 import Link from "next/link";
 import { IAgreementPaginatedData } from "@/features/contracts-grants/types/contract-management/agreement";
 import { CG_ROUTES } from "@/constants/RouterConstants";
+import RaiseSlaPaymentDialog from "./RaiseSlaPaymentDialog";
 
 // Helper function to extract entity name based on agreement type
 const getEntityName = (agreement: IAgreementPaginatedData): string => {
@@ -222,7 +223,7 @@ export const adminAgreementColumns: ColumnDef<IAgreementPaginatedData>[] = [
         header: "",
         id: "action",
         size: 80,
-        cell: ({ row }) => <ViewOnlyMenu agreementId={row.original.id} />,
+        cell: ({ row }) => <ViewOnlyMenu agreementId={row.original.id} agreement={row.original} />,
     },
 ];
 
@@ -230,7 +231,7 @@ export const adminAgreementColumns: ColumnDef<IAgreementPaginatedData>[] = [
  * View-only menu for admin users
  * Only shows View option - no Edit or Delete
  */
-const ViewOnlyMenu = ({ agreementId }: { agreementId: string }) => {
+const ViewOnlyMenu = ({ agreementId, agreement }: { agreementId: string; agreement?: any }) => {
     return (
         <div className="flex items-center gap-2">
             <Popover>
@@ -251,6 +252,8 @@ const ViewOnlyMenu = ({ agreementId }: { agreementId: string }) => {
                             View
                         </Button>
                     </Link>
+                    {/* pay the vendor for a month's service on its invoice (raised by a user) */}
+                    {agreement && <RaiseSlaPaymentDialog agreement={agreement} />}
                 </PopoverContent>
             </Popover>
         </div>

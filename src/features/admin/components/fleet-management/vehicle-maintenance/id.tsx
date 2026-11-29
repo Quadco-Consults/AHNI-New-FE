@@ -1,4 +1,5 @@
 "use client";
+import RepairPaymentPanel from "@/features/admin/components/fleet-management/vehicle-maintenance/RepairPaymentPanel";
 
 import BackNavigation from "@/components/BackNavigation";
 import { Card } from "@/components/ui/card";
@@ -170,6 +171,7 @@ export default function ViewVehicleMaintenance() {
         ) : (
           vehicleMaintenance && (
             <>
+              <RepairPaymentPanel ticket={vehicleMaintenance.data} onChange={() => refetch()} />
               {/* Status Badge */}
               <div className='flex justify-between items-center'>
                 <div

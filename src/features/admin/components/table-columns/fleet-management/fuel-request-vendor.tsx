@@ -1,3 +1,4 @@
+import RaiseFuelPaymentDialog from "@/features/admin/components/fleet-management/fuel-request/RaiseFuelPaymentDialog";
 import { ColumnDef } from "@tanstack/react-table";
 import EyeIcon from "@/components/icons/EyeIcon";
 import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
@@ -53,6 +54,12 @@ export const fuelRequestVendorColumns: ColumnDef<VendorsResultsData>[] = [
       <VendorFuelSummary vendorId={row.original.id} type='status' />
     ),
     size: 100,
+  },
+
+  {
+    header: "Invoice",
+    id: "raise_payment",
+    cell: ({ row }) => <RaiseFuelPaymentDialog vendorId={row.original.id} vendorName={(row.original as any).company_name} />,
   },
 
   {
