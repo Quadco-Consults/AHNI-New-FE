@@ -400,6 +400,9 @@ export const useUpdateEvaluationResponse = (evaluationId: string) => {
 export const useGetEvaluationTemplates = () => {
   return useQuery<TPaginatedResponse<IEvaluationTemplate>>({
     queryKey: ["evaluation-templates"],
+    // there is no evaluation-templates endpoint in the backend (every form load was a 404); the form
+    // hides "Quick Templates" when there are none. Enable this when the endpoint exists.
+    enabled: false,
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(EVALUATION_TEMPLATE_BASE_URL);
