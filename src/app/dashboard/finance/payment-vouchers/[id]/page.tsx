@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { useReactToPrint } from "react-to-print";
 import SharedCostPanel from "@/features/finance/components/payments/SharedCostPanel";
+import VoucherWorkflowPanel from "@/features/finance/components/payments/VoucherWorkflowPanel";
 
 import {
   useGetPaymentVoucher,
@@ -211,6 +212,8 @@ export default function PaymentVoucherDetailPage({
           </Badge>
         </div>
       </div>
+
+      <VoucherWorkflowPanel pv={pv} />
 
       <SharedCostPanel pv={pv} />
 

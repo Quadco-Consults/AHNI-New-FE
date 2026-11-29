@@ -1795,6 +1795,16 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
+            name: "Accounting Periods",
+            path: "/dashboard/finance/accounting-periods",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_accountingperiod"]
+              }
+            ]
+          },
+          {
             name: "Classifications",
             path: "/dashboard/finance/classifications",
             permissions: [
