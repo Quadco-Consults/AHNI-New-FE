@@ -102,6 +102,7 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
           ...expense,
           actualTotal: parseFloat(recon.actual_total || 0),
           budgetedTotal: parseFloat(recon.budgeted_total || 0),
+          advancePaid: parseFloat(recon.advance_paid || 0),
           difference: parseFloat(recon.difference || 0),
           reconciliationType: recon.reconciliation_type || "BALANCED",
           reconciliationAmount: parseFloat(recon.reconciliation_amount || 0),
@@ -130,9 +131,10 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
       const budgetedTotal = expense.expense_authorization?.budgeted_total ||
                            expense.site_visit?.travel_fees?.total_cost || 0;
 
+      // settled on the server against the advance actually paid; until it is calculated nothing is due
       const difference = actualTotal - budgetedTotal;
-      const reconciliationType = difference > 0 ? "REIMBURSEMENT" : difference < 0 ? "RETIREMENT" : "BALANCED";
-      const reconciliationAmount = Math.abs(difference);
+      const reconciliationType = "BALANCED";
+      const reconciliationAmount = 0;
 
       return {
         ...expense,
@@ -419,6 +421,7 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
                       <TableHead>Travel Purpose</TableHead>
                       <TableHead>Submission Date</TableHead>
                       <TableHead>Budgeted</TableHead>
+                      <TableHead>Advance paid</TableHead>
                       <TableHead>Actual</TableHead>
                       <TableHead>Type</TableHead>
                       <TableHead>Amount</TableHead>
@@ -442,6 +445,7 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
                           {format(new Date(expense.created_datetime), "MMM dd, yyyy")}
                         </TableCell>
                         <TableCell>₦{expense.budgetedTotal.toLocaleString()}</TableCell>
+                        <TableCell>₦{(expense.advancePaid || 0).toLocaleString()}</TableCell>
                         <TableCell>₦{expense.actualTotal.toLocaleString()}</TableCell>
                         <TableCell>{getReconciliationBadge(expense.reconciliationType)}</TableCell>
                         <TableCell>
