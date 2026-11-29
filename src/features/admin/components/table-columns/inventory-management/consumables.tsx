@@ -30,7 +30,13 @@ export const consumableColums: ColumnDef<TConsumablePaginatedData>[] = [
     id: "total_quantity",
     accessorKey: "total_quantity",
     cell: ({ row }) => {
-      const totalQuantity = row.original.total_quantity || row.original.quantity || 0;
+      // on hand = what the stores hold (sum of store stocks; the item's own quantity field drifts from it);
+      // available = on hand less what is reserved for pending requisitions (the per-store figures)
+      const r: any = row.original;
+      const totalQuantity = r.total_quantity_across_stores ?? r.total_quantity ?? r.quantity ?? 0;
+      const stocks: any[] = r.store_stocks || [];
+      const available = stocks.reduce((t, st) => t + Number(st.available_quantity ?? st.quantity ?? 0), 0);
+      const reserved = Number(totalQuantity) - available;
       const storesCount = row.original.stores_count || 0;
 
       // Show quantity even if not distributed to stores
@@ -45,8 +51,11 @@ export const consumableColums: ColumnDef<TConsumablePaginatedData>[] = [
 
       return (
         <div className="text-sm">
-          <div className="font-medium">{totalQuantity}</div>
-          <div className="text-xs text-gray-500">across {storesCount} store{storesCount !== 1 ? 's' : ''}</div>
+          <div className="font-medium">{totalQuantity} on hand</div>
+          <div className="text-xs text-gray-500">
+            {stocks.length && reserved > 0 ? `${available} available, ${reserved} reserved · ` : ""}
+            across {storesCount} store{storesCount !== 1 ? 's' : ''}
+          </div>
         </div>
       );
     },

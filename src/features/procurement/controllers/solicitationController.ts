@@ -35,6 +35,9 @@ export const useGetAllSolicitations = ({
         }
         if (job_category) {
           params.job_category = job_category;
+          // the backend splits RFQs by department: ADMIN = service items, PROCUREMENT = goods
+          // (job_category is not a filter it reads, so the Admin page listed every tender as "Services")
+          params.department = String(job_category).toUpperCase().startsWith("SERVICE") ? "ADMIN" : "PROCUREMENT";
         }
 
         const response = await AxiosWithToken.get(BASE_URL, {

@@ -211,7 +211,7 @@ export default function ItemRequisitionDetailPage() {
                 label='Date Requested'
                 description={format(
                   itemRequisition?.data.created_datetime,
-                  "yyyy-dd-MM"
+                  "dd MMM yyyy"
                 )}
               />
 
@@ -219,7 +219,7 @@ export default function ItemRequisitionDetailPage() {
                 label='Date Treated'
                 description={format(
                   itemRequisition?.data.treatment_datetime ?? new Date(),
-                  "yyyy-dd-MM"
+                  "dd MMM yyyy"
                 )}
               />
 

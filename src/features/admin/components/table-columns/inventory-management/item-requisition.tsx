@@ -28,6 +28,8 @@ export const itemRequisitionColumns: ColumnDef<TItemRequisitionPaginatedData>[] 
       header: "Employee ID Number",
       id: "employee_id",
       accessorFn: ({ created_by }) => {
+        // users carry a staff_id (e.g. AHNI0200); employee_id is not in the payload
+        if ((created_by as any)?.staff_id) return (created_by as any).staff_id;
         if (!created_by?.employee_id) return "N/A";
         // If it's a UUID (long string with hyphens), show shortened version
         const empId = created_by.employee_id;
@@ -131,7 +133,7 @@ export const itemRequisitionColumns: ColumnDef<TItemRequisitionPaginatedData>[] 
       header: "Date Requested",
       id: "created_datetime",
       accessorFn: ({ created_datetime }) =>
-        format(created_datetime, "yyyy-dd-MM"),
+        format(created_datetime, "dd MMM yyyy"),
     },
     {
       header: "",
