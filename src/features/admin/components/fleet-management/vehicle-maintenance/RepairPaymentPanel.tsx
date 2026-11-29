@@ -32,10 +32,10 @@ export default function RepairPaymentPanel({ ticket, onChange }: { ticket: any; 
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    AxiosWithToken.get("/procurements/vendors/", { params: { page: 1, size: 50, search: search || undefined } })
+    AxiosWithToken.get("/procurements/vendors/", { params: { page: 1, size: 500 } })
       .then((r: any) => setVendors(r?.data?.data?.results || r?.data?.results || []))
       .catch(() => setVendors([]));
-  }, [search]);
+  }, []);
 
   if (!ticket || ticket.status !== "APPROVED") return null;
   const repaired = !!ticket.completed_date;
@@ -68,7 +68,10 @@ export default function RepairPaymentPanel({ ticket, onChange }: { ticket: any; 
                 <Input placeholder="Search vendors" value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 w-40" />
                 <select className="h-9 rounded-md border px-2" value={repair.vendor} onChange={(e) => setRepair({ ...repair, vendor: e.target.value })}>
                   <option value="">Choose…</option>
-                  {vendors.map((v: any) => <option key={v.id} value={v.id}>{v.company_name || v.name}</option>)}
+                  {vendors
+                    // the vendors API ignores ?search=, so narrow the list here too
+                    .filter((v: any) => !search || String(v.company_name || v.name || "").toLowerCase().includes(search.toLowerCase()))
+                    .map((v: any) => <option key={v.id} value={v.id}>{v.company_name || v.name}</option>)}
                 </select>
               </div>
             </div>

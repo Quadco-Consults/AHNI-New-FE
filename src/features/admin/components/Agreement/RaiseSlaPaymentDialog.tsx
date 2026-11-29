@@ -51,7 +51,8 @@ export default function RaiseSlaPaymentDialog({ agreement }: { agreement: any })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  if (!agreement?.vendor) return null;
+  // only an active / approved SLA with a vendor is billed monthly
+  if (!agreement?.vendor || (agreement.type && agreement.type !== "SLA") || !["ACTIVE", "APPROVED"].includes(agreement.status)) return null;
 
   const submit = async () => {
     setBusy(true);
