@@ -108,9 +108,13 @@ export default function ProjectSFRPage() {
       ["By budget line"], head, ...rowsOf(report.by_budget_line),
       [],
       ["II. Summary of funds"],
-      ["Award", report.funds.award], ["Obligated to date", report.funds.obligated_to_date],
-      ["Received to date", report.funds.received_to_date], ["Spent to date", report.funds.spent_to_date],
-      ["Cash on hand", report.funds.cash_on_hand],
+      [`Award (${(report.funds as any).award_currency || "USD"})`, report.funds.award],
+      [`Obligated by donor (${(report.funds as any).award_currency || "USD"})`, report.funds.obligated_to_date],
+      [`Received from donor (${(report.funds as any).award_currency || "USD"})`, report.funds.received_to_date],
+      ["Received from donor (NGN, as booked)", (report.funds as any).received_to_date_ngn],
+      ["Spent (NGN)", report.funds.spent_to_date],
+      [`Spent (${(report.funds as any).award_currency || "USD"}, at the rate received)`, (report.funds as any).spent_to_date_award_currency],
+      ["Cash on hand (NGN)", report.funds.cash_on_hand],
     ];
     const csv = lines.map((l) => l.map(q).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -154,19 +158,28 @@ export default function ProjectSFRPage() {
 
       {report && (
         <div className="space-y-6">
-          <div className="grid gap-3 md:grid-cols-5">
-            {[
-              ["Award", report.funds.award],
-              ["Obligated to date", report.funds.obligated_to_date],
-              ["Received to date", report.funds.received_to_date],
-              ["Spent to date", report.funds.spent_to_date],
-              ["Cash on hand", report.funds.cash_on_hand],
-            ].map(([k, v]) => (
-              <div key={k as string} className="rounded-lg border p-3">
-                <p className="text-xs text-gray-500">{k}</p>
-                <p className="font-mono text-lg font-semibold">₦{money(v)}</p>
-              </div>
-            ))}
+          {/* Money in: award -> donor obligation -> disbursements received (award currency), then the
+              naira books: received at its booked naira value, spent, and cash on hand */}
+          <div className="grid gap-3 md:grid-cols-4">
+            {(() => {
+              const f: any = report.funds;
+              const cur = f.award_currency || "USD";
+              const sym = cur === "NGN" ? "₦" : cur === "USD" ? "$" : `${cur} `;
+              const cards: [string, any, string, string?][] = [
+                ["Award", f.award, sym],
+                ["Obligated by donor", f.obligated_to_date, sym, f.unobligated_award ? `not yet obligated: ${sym}${money(f.unobligated_award)}` : undefined],
+                ["Received from donor", f.received_to_date, sym, f.received_to_date_ngn ? `booked at ₦${money(f.received_to_date_ngn)}${f.average_rate_received ? ` (avg ₦${money(f.average_rate_received)}/${cur})` : ""}` : undefined],
+                ["Spent", f.spent_to_date, "₦", f.spent_to_date_award_currency ? `≈ ${sym}${money(f.spent_to_date_award_currency)} at the rate received` : undefined],
+                ["Cash on hand (books)", f.cash_on_hand, "₦"],
+              ];
+              return cards.map(([k, v, unit, note]) => (
+                <div key={k} className="rounded-lg border p-3">
+                  <p className="text-xs text-gray-500">{k}</p>
+                  <p className="font-mono text-lg font-semibold">{unit}{money(v)}</p>
+                  {note && <p className="text-xs text-gray-500">{note}</p>}
+                </div>
+              ));
+            })()}
           </div>
           {Number(report.funds.unbudgeted_spend) > 0 && (
             <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">

@@ -264,7 +264,7 @@ export const financeFormHelp = {
 
   // ----- Obligations -----
   obligationType: {
-    text: 'What created the commitment. An obligation is money committed but not yet paid; it becomes expenditure as payments are liquidated against it.',
+    text: 'What created the commitment. A commitment is money AHNi has committed to pay (a PO, contract or approved request) but not yet paid; it becomes expenditure as payments are liquidated against it. (A donor’s obligation - the part of the award the donor has obligated - is recorded on the project.)',
     rules: ['Purchase Order, Contract, Service Agreement, Grant Commitment or Other'],
   },
   obligationDate: {

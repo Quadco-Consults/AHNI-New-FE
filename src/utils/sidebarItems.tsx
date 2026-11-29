@@ -1496,7 +1496,7 @@ export const departmentalLinks: SidebarItem[] = [
         ],
         children: [
           {
-            name: "Obligations",
+            name: "Commitments",
             path: "/dashboard/finance/obligations",
             permissions: [
               {

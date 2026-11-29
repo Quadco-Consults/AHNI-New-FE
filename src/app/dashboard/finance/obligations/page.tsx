@@ -97,7 +97,7 @@ const obligationFormSchema = z.object({
   vendor_name: z.string().optional(),
   vendor_contact: z.string().optional(),
   vendor_email: z.string().email("Invalid email").optional().or(z.literal("")),
-  obligation_date: z.string().min(1, "Obligation date is required"),
+  obligation_date: z.string().min(1, "Commitment date is required"),
   expected_completion_date: z.string().optional(),
   purchase_order: z.string().optional(),
   reference_number: z.string().optional(),
@@ -194,7 +194,7 @@ export default function ObligationsPage() {
     setSelectedObligation(obligation);
     try {
       await submitForApproval();
-      toast.success("Obligation submitted for approval");
+      toast.success("Commitment submitted for approval");
     } catch (error: any) {
       toast.error(error?.message || "Failed to submit obligation");
     }
@@ -210,7 +210,7 @@ export default function ObligationsPage() {
   const handleProcessApproval = async () => {
     try {
       await processApproval({ action: approvalAction, comments: approvalComments });
-      toast.success(`Obligation ${approvalAction === "approve" ? "approved" : "rejected"} successfully`);
+      toast.success(`Commitment ${approvalAction === "approve" ? "approved" : "rejected"} successfully`);
       setApprovalDialogOpen(false);
       setApprovalComments("");
     } catch (error: any) {
@@ -242,7 +242,7 @@ export default function ObligationsPage() {
         liquidation_date: liquidationDate,
         notes: liquidationNotes,
       });
-      toast.success("Obligation liquidated successfully");
+      toast.success("Commitment liquidated successfully");
       setLiquidateDialogOpen(false);
     } catch (error: any) {
       toast.error(error?.message || "Failed to liquidate obligation");
@@ -263,7 +263,7 @@ export default function ObligationsPage() {
 
     try {
       await cancelOblig({ cancellation_reason: cancellationReason });
-      toast.success("Obligation cancelled successfully");
+      toast.success("Commitment cancelled successfully");
       setCancelDialogOpen(false);
       setCancellationReason("");
     } catch (error: any) {
@@ -314,7 +314,7 @@ export default function ObligationsPage() {
       };
 
       await createObligation(obligationData);
-      toast.success("Obligation created successfully");
+      toast.success("Commitment created successfully");
       setCreateDialogOpen(false);
       form.reset();
       setUploadedFiles([]);
@@ -354,7 +354,7 @@ export default function ObligationsPage() {
   const columns: ColumnDef<Obligation>[] = [
     {
       accessorKey: "obligation_number",
-      header: "Obligation #",
+      header: "Commitment #",
       cell: ({ row }) => (
         <span className="font-mono text-sm">{row.original.obligation_number}</span>
       ),
@@ -504,7 +504,7 @@ export default function ObligationsPage() {
       <div className="flex justify-between items-center">
         <div>
           <div className="flex items-center space-x-3">
-            <h1 className="text-3xl font-bold tracking-tight">Obligations</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Commitments</h1>
             <Badge variant="outline" className="text-xs bg-yellow-50 text-yellow-700 border-yellow-200">
               ERP Tracking Only
             </Badge>
@@ -520,7 +520,7 @@ export default function ObligationsPage() {
           </Button>
           <Button onClick={handleOpenCreateDialog}>
             <Plus size={20} className="mr-2" />
-            New Obligation
+            New Commitment
           </Button>
         </div>
       </div>
@@ -529,7 +529,7 @@ export default function ObligationsPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Obligations</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Commitments</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -653,7 +653,7 @@ export default function ObligationsPage() {
 
           <div className="ml-auto flex items-center space-x-2 text-sm text-gray-600">
             <Filter className="w-4 h-4" />
-            <span>{displayedObligations.length} obligations</span>
+            <span>{displayedObligations.length} commitments</span>
           </div>
         </div>
       </Card>
@@ -662,7 +662,7 @@ export default function ObligationsPage() {
       <Tabs value={activeTab} onValueChange={(value: any) => setActiveTab(value)}>
         <TabsList>
           <TabsTrigger value="all">
-            All Obligations ({summary?.total_obligations || 0})
+            All Commitments ({summary?.total_obligations || 0})
           </TabsTrigger>
           <TabsTrigger value="pending">
             Pending My Approval ({pendingApprovals.length})
@@ -685,11 +685,11 @@ export default function ObligationsPage() {
         </TabsContent>
       </Tabs>
 
-      {/* View Obligation Dialog */}
+      {/* View Commitment Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Obligation Details</DialogTitle>
+            <DialogTitle>Commitment Details</DialogTitle>
             <DialogDescription>
               {selectedObligation?.obligation_number}
             </DialogDescription>
@@ -700,7 +700,7 @@ export default function ObligationsPage() {
               {/* Header Information */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm font-medium text-gray-600">Obligation Number</Label>
+                  <Label className="text-sm font-medium text-gray-600">Commitment Number</Label>
                   <p className="text-sm mt-1">{selectedObligation.obligation_number}</p>
                 </div>
                 <div>
@@ -829,7 +829,7 @@ export default function ObligationsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {approvalAction === "approve" ? "Approve" : "Reject"} Obligation
+              {approvalAction === "approve" ? "Approve" : "Reject"} Commitment
             </DialogTitle>
             <DialogDescription>
               {selectedObligation?.obligation_number} - {selectedObligation?.title}
@@ -879,11 +879,11 @@ export default function ObligationsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Liquidate Obligation Dialog */}
+      {/* Liquidate Commitment Dialog */}
       <Dialog open={liquidateDialogOpen} onOpenChange={setLiquidateDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Liquidate Obligation</DialogTitle>
+            <DialogTitle>Liquidate Commitment</DialogTitle>
             <DialogDescription>
               Record payment against {selectedObligation?.obligation_number}
             </DialogDescription>
@@ -932,7 +932,7 @@ export default function ObligationsPage() {
               <div className="bg-blue-50 p-4 rounded">
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span>Total Obligation:</span>
+                    <span>Total Commitment:</span>
                     <span className="font-semibold">
                       {formatCurrencyAmount(selectedObligation.amount, selectedObligation.currency)}
                     </span>
@@ -976,11 +976,11 @@ export default function ObligationsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Cancel Obligation Dialog */}
+      {/* Cancel Commitment Dialog */}
       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cancel Obligation</DialogTitle>
+            <DialogTitle>Cancel Commitment</DialogTitle>
             <DialogDescription>
               This action will cancel {selectedObligation?.obligation_number}
             </DialogDescription>
@@ -1011,7 +1011,7 @@ export default function ObligationsPage() {
             {selectedObligation && (
               <div className="bg-gray-50 p-3 rounded text-sm">
                 <div className="flex justify-between mb-1">
-                  <span>Obligation Amount:</span>
+                  <span>Commitment Amount:</span>
                   <span className="font-semibold">
                     {formatCurrencyAmount(selectedObligation.amount, selectedObligation.currency)}
                   </span>
@@ -1035,17 +1035,17 @@ export default function ObligationsPage() {
               disabled={isCancelling}
               variant="destructive"
             >
-              {isCancelling ? "Cancelling..." : "Cancel Obligation"}
+              {isCancelling ? "Cancelling..." : "Cancel Commitment"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Create Obligation Dialog - Full Form */}
+      {/* Create Commitment Dialog - Full Form */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Create New Obligation</DialogTitle>
+            <DialogTitle>Create New Commitment</DialogTitle>
             <DialogDescription>
               Record a new budget commitment or purchase order
             </DialogDescription>
@@ -1097,8 +1097,8 @@ export default function ObligationsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <div className="flex items-center gap-1">
-                          <FormLabel info={false}>Obligation Type *</FormLabel>
-                          <InfoTip label="Obligation Type" content={financeFormHelp.obligationType} />
+                          <FormLabel info={false}>Commitment Type *</FormLabel>
+                          <InfoTip label="Commitment Type" content={financeFormHelp.obligationType} />
                         </div>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
@@ -1125,8 +1125,8 @@ export default function ObligationsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <div className="flex items-center gap-1">
-                          <FormLabel info={false}>Obligation Date *</FormLabel>
-                          <InfoTip label="Obligation Date" content={financeFormHelp.obligationDate} />
+                          <FormLabel info={false}>Commitment Date *</FormLabel>
+                          <InfoTip label="Commitment Date" content={financeFormHelp.obligationDate} />
                         </div>
                         <FormControl>
                           <Input type="date" {...field} />
@@ -1441,7 +1441,7 @@ export default function ObligationsPage() {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isCreating}>
-                  {isCreating ? "Creating..." : "Create Obligation"}
+                  {isCreating ? "Creating..." : "Create Commitment"}
                 </Button>
               </DialogFooter>
             </form>

@@ -46,7 +46,7 @@ export default function FinancePage() {
       color: "bg-amber-600",
     },
     {
-      title: "Obligations",
+      title: "Commitments",
       description: "Grant obligations and disbursements received",
       href: "/dashboard/finance/obligations",
       icon: DollarSign,
