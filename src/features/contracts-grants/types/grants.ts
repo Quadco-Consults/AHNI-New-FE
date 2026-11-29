@@ -132,6 +132,10 @@ export const DisbursementSchema = z.object({
   project: z.string().min(1, "Project ID is required"),
   grant: z.string().optional(),
   obligation: z.string().optional(), // Link to obligation if applicable
+  // donor money arrives in its currency (usually USD); the ledger books its naira value
+  currency: z.string().optional(),
+  exchange_rate: z.union([z.string(), z.number()]).optional(),
+  bank_account: z.string().optional(),
 });
 
 export type TDisbursementFormData = z.infer<typeof DisbursementSchema>;

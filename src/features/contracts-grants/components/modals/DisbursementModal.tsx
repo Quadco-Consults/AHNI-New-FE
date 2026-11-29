@@ -22,6 +22,7 @@ import {
   useUpdateSubGrantDisbursement
 } from "../../controllers/disbursementController";
 import { queryClient } from "@/constants/mainController";
+import { useGetBankAccounts } from "@/features/finance/controllers/bankReconciliationController";
 
 
 import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
@@ -47,8 +48,20 @@ export default function DisbursementModal() {
       project: isSubGrant ? subGrantId : (projectId ?? disbursement?.project ?? ""),
       grant: grantId ?? disbursement?.grant ?? "",
       obligation: disbursement?.obligation ?? "",
+      currency: (disbursement as any)?.currency ?? "USD",
+      exchange_rate: (disbursement as any)?.exchange_rate ?? "",
+      bank_account: (disbursement as any)?.bank_account ?? "",
     },
   });
+
+  // the project's bank accounts (the donor pays into the project's own account)
+  const { data: bankRes } = useGetBankAccounts({ is_active: true } as any);
+  const bankRows: any[] = (bankRes as any)?.data?.results ?? (Array.isArray((bankRes as any)?.data) ? (bankRes as any).data : []);
+  const currency = form.watch("currency") || "USD";
+  const bankOptions = bankRows
+    .filter((b: any) => !projectId || String(b.project?.id ?? b.project ?? "") === String(projectId))
+    .filter((b: any) => (b.currency || "NGN").toUpperCase() === String(currency).toUpperCase())
+    .map((b: any) => ({ label: `${b.account_name} (${b.account_number}) · ${b.currency}`, value: String(b.id) }));
 
   const dispatch = useAppDispatch();
 
@@ -73,7 +86,11 @@ export default function DisbursementModal() {
     { label: "Electronic Payment", value: "electronic_payment" },
   ];
 
-  const onSubmit: SubmitHandler<TDisbursementFormData> = async (data) => {
+  const onSubmit: SubmitHandler<TDisbursementFormData> = async (raw) => {
+    // blank optional fields are left out (the API derives the rate and the receiving account)
+    const data = Object.fromEntries(
+      Object.entries(raw).filter(([, v]) => v !== "" && v !== undefined && v !== null)
+    ) as TDisbursementFormData;
     // Validation: Check that we have either grantId or subGrantId
     if (!grantId && !subGrantId) {
       toast.error(isSubGrant ? "Sub-Grant ID is required" : "Grant ID is required");
@@ -139,6 +156,29 @@ export default function DisbursementModal() {
           info={contractsGrantsFormHelp.disbursementDate}
           type="date"
           required
+        />
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <FormSelect
+            label="Currency"
+            name="currency"
+            placeholder="Currency the donor paid in"
+            options={["USD", "NGN", "GBP", "EUR"].map((c) => ({ label: c, value: c }))}
+          />
+          <FormInput
+            label="Exchange rate (NGN per unit)"
+            name="exchange_rate"
+            type="number"
+            step="0.0001"
+            placeholder="Blank = the rate on the date, from the rates table"
+          />
+        </div>
+
+        <FormSelect
+          label="Received into (project bank account)"
+          name="bank_account"
+          placeholder={bankOptions.length ? "Select the receiving account" : "Defaults to the project's account in this currency"}
+          options={bankOptions}
         />
 
         <FormSelect
