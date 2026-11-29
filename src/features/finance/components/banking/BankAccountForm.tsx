@@ -131,7 +131,9 @@ export default function BankAccountForm({
       toast.error("Bank name is required");
       return;
     }
-    if (!formData.gl_account) {
+    // GL account is optional for a new account: without one (or with one another bank account already
+    // uses) it gets a ledger account of its own, so its cash book can be reconciled to its statement
+    if (account && !formData.gl_account) {
       toast.error("GL Account is required");
       return;
     }
@@ -149,7 +151,7 @@ export default function BankAccountForm({
         voucher_prefix: voucherPrefix.trim().toUpperCase(),
       };
       if (account) payload.chart_account = formData.gl_account;
-      else payload.chart_account_id = formData.gl_account;
+      else if (formData.gl_account) payload.chart_account_id = formData.gl_account;
       if (account) {
         await updateBankAccount.updateBankAccount(payload);
         toast.success("Bank account updated successfully");
@@ -275,7 +277,7 @@ export default function BankAccountForm({
               </Select>
             </div>
             <div>
-              <FieldLabel htmlFor="gl_account" infoLabel="GL Account" info={financeFormHelp.bankGlAccount}>GL Account *</FieldLabel>
+              <FieldLabel htmlFor="gl_account" infoLabel="GL Account" info={financeFormHelp.bankGlAccount}>GL Account{account ? " *" : " (optional - blank gives it its own)"}</FieldLabel>
               <Select
                 value={formData.gl_account}
                 onValueChange={(value) => setFormData({...formData, gl_account: value})}

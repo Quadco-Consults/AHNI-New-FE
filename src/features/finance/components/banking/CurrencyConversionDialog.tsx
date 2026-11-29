@@ -148,7 +148,7 @@ export default function CurrencyConversionDialog({
 
     // Check sufficient balance
     if (selectedSourceAccount) {
-      const balance = parseFloat(selectedSourceAccount.current_balance || "0");
+      const balance = parseFloat((selectedSourceAccount as any).book_balance ?? selectedSourceAccount.current_balance ?? "0");
       const amount = parseFloat(usdAmount);
       if (amount > balance) {
         toast.error(`Insufficient balance. Available: $${balance.toLocaleString()}`);
@@ -157,9 +157,13 @@ export default function CurrencyConversionDialog({
     }
 
     try {
-      const conversionData = {
-        source_usd_account_id: sourceAccountId,
-        destination_ngn_account_id: destinationAccountId,
+      // the API takes the accounts as source_usd_account / destination_ngn_account (the *_id names were
+      // ignored, so no conversion could be created); the project is the USD account's, for its FCO
+      const src: any = selectedSourceAccount;
+      const conversionData: any = {
+        source_usd_account: sourceAccountId,
+        destination_ngn_account: destinationAccountId,
+        project: src?.project?.id ?? (typeof src?.project === "string" ? src.project : undefined),
         usd_amount: usdAmount,
         exchange_rate: exchangeRate,
         bank_charges: bankCharges || "0",
@@ -223,7 +227,7 @@ export default function CurrencyConversionDialog({
                       <div className="flex items-center justify-between w-full">
                         <span>{account.account_name}</span>
                         <span className="ml-2 text-xs text-muted-foreground">
-                          ${parseFloat(account.current_balance || "0").toLocaleString()}
+                          ${parseFloat((account as any).book_balance ?? account.current_balance ?? "0").toLocaleString()}
                         </span>
                       </div>
                     </SelectItem>
@@ -233,7 +237,7 @@ export default function CurrencyConversionDialog({
               {selectedSourceAccount && (
                 <div className="text-sm text-muted-foreground">
                   Balance: <span className="font-mono font-semibold text-green-600">
-                    ${parseFloat(selectedSourceAccount.current_balance || "0").toLocaleString()}
+                    ${parseFloat((selectedSourceAccount as any).book_balance ?? selectedSourceAccount.current_balance ?? "0").toLocaleString()}
                   </span>
                 </div>
               )}
@@ -253,7 +257,7 @@ export default function CurrencyConversionDialog({
                       <div className="flex items-center justify-between w-full">
                         <span>{account.account_name}</span>
                         <span className="ml-2 text-xs text-muted-foreground">
-                          ₦{parseFloat(account.current_balance || "0").toLocaleString()}
+                          ₦{parseFloat((account as any).book_balance ?? account.current_balance ?? "0").toLocaleString()}
                         </span>
                       </div>
                     </SelectItem>
@@ -263,7 +267,7 @@ export default function CurrencyConversionDialog({
               {selectedDestAccount && (
                 <div className="text-sm text-muted-foreground">
                   Balance: <span className="font-mono font-semibold text-green-600">
-                    ₦{parseFloat(selectedDestAccount.current_balance || "0").toLocaleString()}
+                    ₦{parseFloat((selectedDestAccount as any).book_balance ?? selectedDestAccount.current_balance ?? "0").toLocaleString()}
                   </span>
                 </div>
               )}
