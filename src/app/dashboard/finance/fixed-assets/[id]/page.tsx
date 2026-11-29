@@ -1,7 +1,8 @@
 "use client";
 
 import { localISODate } from "@/utils/localDate";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,7 +62,18 @@ export default function FixedAssetDetailPage() {
     disposal_date: localISODate(),
     disposal_amount: "",
     notes: "",
+    bank_account_id: "",
   });
+  // the naira account sale proceeds are paid into (they used to go to the general bank account 1010)
+  const [banks, setBanks] = useState<any[]>([]);
+  useEffect(() => {
+    AxiosWithToken.get("finance/bank-accounts/?page_size=500")
+      .then((r: any) => {
+        const rows = r?.data?.data?.results || r?.data?.results || r?.data?.data || r?.data || [];
+        setBanks((Array.isArray(rows) ? rows : []).filter((b: any) => (b.currency || "NGN") === "NGN"));
+      })
+      .catch(() => setBanks([]));
+  }, []);
 
   // Fetch data
   const { data: asset, isLoading: assetLoading } = useGetFixedAsset(assetId);
@@ -131,7 +143,8 @@ export default function FixedAssetDetailPage() {
           disposal_date: disposeData.disposal_date,
           disposal_amount: disposeData.disposal_amount || undefined,
           notes: disposeData.notes || undefined,
-        },
+          bank_account_id: disposeData.bank_account_id || undefined,
+        } as any,
       });
       setIsDisposeDialogOpen(false);
       router.push("/dashboard/finance/fixed-assets");
@@ -544,6 +557,22 @@ export default function FixedAssetDetailPage() {
                 Amount received if asset was sold
               </p>
             </div>
+            {Number(disposeData.disposal_amount) > 0 && (
+              <div>
+                <Label htmlFor="disposal_bank">Proceeds paid into</Label>
+                <select
+                  id="disposal_bank"
+                  className="w-full rounded-md border px-3 py-2 text-sm"
+                  value={disposeData.bank_account_id}
+                  onChange={(e) => setDisposeData({ ...disposeData, bank_account_id: e.target.value })}
+                >
+                  <option value="">General bank account (1010)</option>
+                  {banks.map((b: any) => (
+                    <option key={b.id} value={b.id}>{b.account_name} ({b.account_number})</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <Label htmlFor="disposal_notes">Notes</Label>
               <Textarea

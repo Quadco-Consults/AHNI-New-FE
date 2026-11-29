@@ -268,7 +268,13 @@ export const useRunDepreciation = () => {
       queryClient.invalidateQueries({ queryKey: ["depreciation-runs"] });
       queryClient.invalidateQueries({ queryKey: ["fixed-assets"] });
       queryClient.invalidateQueries({ queryKey: ["fixed-asset-stats"] });
-      toast.success(data.message || "Depreciation run completed successfully");
+      // the run answers 200 with per-asset errors (month not depreciated in order, posting refused...)
+      const errors: string[] = (data as any)?.summary?.errors || [];
+      if (errors.length) {
+        toast.error(`Depreciation not posted for ${errors.length} asset(s): ${errors.join("; ")}`, { duration: 12000 });
+      } else {
+        toast.success(data.message || "Depreciation run completed successfully");
+      }
     },
     onError: (error: any) => {
       const message = error?.response?.data?.error || "Failed to run depreciation";

@@ -3,6 +3,8 @@
 import { FieldLabel } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCashFloatCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -63,12 +65,9 @@ import {
   useGetPettyCashRequests,
   useCreatePettyCashRequest,
   useGetPettyCashAuthorizers,
-  useSubmitPettyCashForApproval,
-  useApprovePettyCashRequest,
   useDownloadCertificate,
   useExportPettyCash,
   useGetMyPendingApprovals,
-  useMarkPettyCashAsPaid
 } from "@/features/finance/controllers/pettyCashController";
 import { CreatePettyCashRequest, AHNI_PROJECTS, AHNI_DEPARTMENTS, AHNI_LOCATIONS } from "@/features/finance/types/petty-cash.types";
 
@@ -156,6 +155,27 @@ export default function PettyCashPage() {
   const [showCertificateView, setShowCertificateView] = useState(false);
   const [showApprovalDialog, setShowApprovalDialog] = useState(false);
   const [currentTab, setCurrentTab] = useState("all");
+  // real projects (the request's charge code); the list used to be hard-coded names the API rejected
+  const [projects, setProjects] = useState<{ id: string; label: string }[]>([]);
+  useEffect(() => {
+    AxiosWithToken.get("projects/", { params: { page: 1, size: 500 } })
+      .then((r: any) => {
+        const rows = r?.data?.data?.results || r?.data?.results || r?.data?.data || [];
+        setProjects((Array.isArray(rows) ? rows : []).map((p: any) => ({
+          id: String(p.id), label: p.project_id ? `${p.project_id}: ${p.title}` : p.title,
+        })));
+      })
+      .catch(() => setProjects([]));
+  }, []);
+  const apiError = (e: any, fallback: string) => {
+    const d = e?.response?.data;
+    const errs = d?.errors;
+    if (errs && typeof errs === "object") {
+      const first: any = Object.entries(errs)[0];
+      if (first) return `${first[0]}: ${[].concat(first[1]).join(" ")}`;
+    }
+    return d?.message || d?.detail || e?.message || fallback;
+  };
 
   // API hooks
   const { data: pettyCashData, isLoading: isLoadingRequests, isError: isRequestsError, refetch } = useGetPettyCashRequests({
@@ -166,11 +186,8 @@ export default function PettyCashPage() {
   const { data: authorizersData, isLoading: isLoadingAuthorizers } = useGetPettyCashAuthorizers();
   const { data: pendingApprovalsData } = useGetMyPendingApprovals();
   const { createRequest, isLoading: isCreating } = useCreatePettyCashRequest();
-  const { submitForApproval } = useSubmitPettyCashForApproval("");
-  const { processApproval } = useApprovePettyCashRequest("");
   const { downloadCertificate } = useDownloadCertificate();
   const { exportToExcel } = useExportPettyCash();
-  const { markAsPaid } = useMarkPettyCashAsPaid("");
 
   // Form handling
   const form = useForm<PettyCashFormData>({
@@ -181,9 +198,10 @@ export default function PettyCashPage() {
     },
   });
 
-  const authorizers = authorizersData?.data?.results
-    ? authorizersData.data.results
-    : [];
+  // the endpoint returns the authorizers as a plain list (data: [...]); reading data.results left the
+  // dropdown empty, so no request could be created
+  const authorizersRaw: any = authorizersData?.data;
+  const authorizers: any[] = Array.isArray(authorizersRaw) ? authorizersRaw : authorizersRaw?.results || [];
 
   // Convert API PettyCashRequest (backend returns snake_case, see finance/serializers/petty_cash.py)
   // to the LegacyPettyCashRequest shape this page renders
@@ -295,25 +313,36 @@ export default function PettyCashPage() {
   // Form submission handler
   const onSubmitForm = async (data: PettyCashFormData) => {
     try {
-      console.log("Submitting petty cash request:", data);
-      await createRequest(data);
+      // the API reads snake_case; the camelCase form fields were never recognised, so every create failed
+      await AxiosWithToken.post("finance/petty-cash/", {
+        payee_name: data.payeeName,
+        purpose: data.purpose,
+        amount_figures: data.amountFigures,
+        currency: data.currency,
+        project: data.project,
+        department: data.department,
+        location: data.location,
+        authorizer_id: data.authorizerId,
+        account_code: data.accountCode || undefined,
+        notes: data.notes || undefined,
+      });
       toast.success("Petty cash request created successfully!");
       setShowCreateDialog(false);
       form.reset();
       refetch(); // Refresh the data
     } catch (error: any) {
-      toast.error(error.message || "Failed to create petty cash request");
+      toast.error(apiError(error, "Failed to create petty cash request"));
     }
   };
 
   // Submit for approval
   const handleSubmitForApproval = async (request: LegacyPettyCashRequest) => {
     try {
-      await submitForApproval();
+      await AxiosWithToken.post(`finance/petty-cash/${request.id}/submit/`);
       toast.success("Request submitted for approval");
       refetch();
     } catch (error: any) {
-      toast.error(error.message || "Failed to submit for approval");
+      toast.error(apiError(error, "Failed to submit for approval"));
     }
   };
 
@@ -322,13 +351,24 @@ export default function PettyCashPage() {
     if (!selectedRequest) return;
 
     try {
-      await processApproval({ action, comments });
+      await AxiosWithToken.post(`finance/petty-cash/${selectedRequest.id}/approve/`, { action, comments });
       toast.success(`Request ${action}d successfully`);
       setShowApprovalDialog(false);
       setSelectedRequest(null);
       refetch();
     } catch (error: any) {
-      toast.error(error.message || `Failed to ${action} request`);
+      toast.error(apiError(error, `Failed to ${action} request`));
+    }
+  };
+
+  // Pay from the petty cash float: posts Dr expense (its FCO) / Cr float and the grant revenue
+  const handleMarkPaid = async (request: LegacyPettyCashRequest) => {
+    try {
+      const r = await AxiosWithToken.post(`finance/petty-cash/${request.id}/mark-paid/`, {});
+      toast.success(r.data?.message || "Paid");
+      refetch();
+    } catch (error: any) {
+      toast.error(apiError(error, "Failed to mark as paid"));
     }
   };
 
@@ -396,6 +436,8 @@ export default function PettyCashPage() {
           </Button>
         </div>
       </div>
+
+      <PettyCashFloatCard onChange={refetch} />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -493,9 +535,9 @@ export default function PettyCashPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Projects</SelectItem>
-            {ahniProjects.map((project) => (
-              <SelectItem key={project} value={project || "unknown"}>
-                {project}
+            {projects.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -580,7 +622,7 @@ export default function PettyCashPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{request.project}</Badge>
+                    <Badge variant="outline">{(request as any).project_name || request.project}</Badge>
                   </TableCell>
                   <TableCell className="font-mono">
                     {formatCurrency(request.amountFigures, request.currency)}
@@ -630,6 +672,13 @@ export default function PettyCashPage() {
                           title="Download Certificate"
                         >
                           <Download className="w-4 h-4" />
+                        </Button>
+                      )}
+
+                      {request.status === "approved" && (
+                        <Button size="sm" variant="outline" onClick={() => handleMarkPaid(request)}
+                          title="Pay from the petty cash float">
+                          Mark paid
                         </Button>
                       )}
                     </div>
@@ -1035,9 +1084,9 @@ export default function PettyCashPage() {
                     <SelectValue placeholder="Select project" />
                   </SelectTrigger>
                   <SelectContent>
-                    {AHNI_PROJECTS.map((project) => (
-                      <SelectItem key={project} value={project}>
-                        {project}
+                    {projects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
