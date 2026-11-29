@@ -404,7 +404,7 @@ const SupervisionEvaluationPage = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Total Site Visits</p>
+                  <p className="text-sm font-medium text-gray-600">Site visits to evaluate</p>
                   <p className="text-2xl font-bold">{stats.totalSiteVisits}</p>
                 </div>
                 <ClipboardList className="h-8 w-8 text-blue-500" />
@@ -416,7 +416,7 @@ const SupervisionEvaluationPage = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Pending</p>
+                  <p className="text-sm font-medium text-gray-600">Visits not yet evaluated</p>
                   <p className="text-2xl font-bold text-orange-600">{stats.pendingEvaluations}</p>
                 </div>
                 <Target className="h-8 w-8 text-orange-500" />
@@ -428,7 +428,7 @@ const SupervisionEvaluationPage = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">In Progress</p>
+                  <p className="text-sm font-medium text-gray-600">Evaluations in progress</p>
                   <p className="text-2xl font-bold text-blue-600">{stats.inProgressEvaluations}</p>
                 </div>
                 <TrendingUp className="h-8 w-8 text-blue-500" />
@@ -440,7 +440,7 @@ const SupervisionEvaluationPage = () => {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Completed</p>
+                  <p className="text-sm font-medium text-gray-600">Evaluations completed</p>
                   <p className="text-2xl font-bold text-green-600">{stats.completedEvaluations}</p>
                 </div>
                 <BarChart className="h-8 w-8 text-green-500" />
