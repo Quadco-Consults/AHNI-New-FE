@@ -166,8 +166,8 @@ const CreateGoal = () => {
       console.log('🔍 Goal Form Debug - Using users data:', userList.length, 'users');
     }
     // Fallback to reviewers data if users is empty
-    else if (reviewers?.data && Array.isArray(reviewers.data) && reviewers.data.length > 0) {
-      userList = reviewers.data;
+    else if ((reviewers as any)?.data?.results?.length || (Array.isArray((reviewers as any)?.data) && (reviewers as any).data.length > 0)) {
+      userList = Array.isArray((reviewers as any)?.data) ? (reviewers as any).data : (reviewers as any).data.results;
       console.log('🔍 Goal Form Debug - Using reviewers data:', userList.length, 'reviewers');
     }
     // Handle other response structures

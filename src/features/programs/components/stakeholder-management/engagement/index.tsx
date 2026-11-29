@@ -74,14 +74,15 @@ export default function EngagementPlan() {
                 </div>
 
                 <DataTable
-                    data={stakeholderEngagement?.results || []}
+                    // the engagement-plans list is wrapped: { data: { pagination, results } }
+                    data={(stakeholderEngagement as any)?.data?.results || (stakeholderEngagement as any)?.results || []}
                     columns={columns}
                     isLoading={isFetching}
                     pagination={{
                         total:
-                            stakeholderEngagement?.pagination?.count ?? 0,
+                            (stakeholderEngagement as any)?.data?.pagination?.count ?? stakeholderEngagement?.pagination?.count ?? 0,
                         pageSize:
-                            stakeholderEngagement?.pagination?.page_size ?? 0,
+                            (stakeholderEngagement as any)?.data?.pagination?.page_size ?? stakeholderEngagement?.pagination?.page_size ?? 0,
                         onChange: (page: number) => setPage(page),
                     }}
                 />

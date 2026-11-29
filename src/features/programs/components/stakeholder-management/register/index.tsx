@@ -37,7 +37,8 @@ export default function StakeholderRegisterPage() {
     // Robust debug logging for API response and table data
     console.log('Full API Response:', data);
     // Use the actual API response shape for table data
-    const tableData: any[] = Array.isArray(data?.results) ? data.results : [];
+    const raw: any = data;
+    const tableData: any[] = raw?.results || raw?.data?.results || [];
     console.log('Table Data:', tableData);
 
     return (
@@ -62,15 +63,15 @@ export default function StakeholderRegisterPage() {
                     {isFetching ? (
                         <div className="py-10 text-center">Loading...</div>
                     ) : tableData.length === 0 ? (
-                        <div className="py-10 text-center text-red-500">No stakeholder register data found. Please check API response and mapping.</div>
+                        <div className="py-10 text-center text-red-500">No stakeholders registered yet.</div>
                     ) : (
                         <DataTable
                             data={tableData}
                             columns={stakeholderRegisterColumnss}
                             isLoading={isFetching}
                             pagination={{
-                                total: data?.data?.pagination?.count ?? 0,
-                                pageSize: data?.data?.pagination?.page_size ?? 0,
+                                total: (data as any)?.count ?? data?.data?.pagination?.count ?? 0,
+                                pageSize: data?.data?.pagination?.page_size ?? (data as any)?.results?.length ?? 0,
                                 onChange: (page: number) => setPage(page),
                             }}
                         />
