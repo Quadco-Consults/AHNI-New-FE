@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLabel } from "@/utils/formatLabel";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ const QuestionAnswerCard = ({
     };
     return (
       <Badge className={colors[type] || "bg-gray-100 text-gray-700"}>
-        {type.replace(/_/g, " ")}
+        {formatLabel(type)}
       </Badge>
     );
   };
@@ -65,7 +66,7 @@ const QuestionAnswerCard = ({
     };
     return (
       <Badge className={colors[category] || "bg-gray-100 text-gray-700"}>
-        {category.replace(/_/g, " ")}
+        {formatLabel(category)}
       </Badge>
     );
   };

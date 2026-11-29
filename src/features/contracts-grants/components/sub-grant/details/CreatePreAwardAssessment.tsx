@@ -10,6 +10,7 @@ import { useGetAllSubGrantManualSub } from "@/features/contracts-grants/controll
 import { Loading } from "@/components/Loading";
 import { FileCheck, Award, User } from "lucide-react";
 import Link from "next/link";
+import { formatLabel } from "@/utils/formatLabel";
 
 export default function CreatePreAwardAssessment() {
     const { id } = useParams();
@@ -125,7 +126,7 @@ export default function CreatePreAwardAssessment() {
                                                     {submission.organisation_name}
                                                 </h3>
                                                 <p className="text-sm text-gray-600">
-                                                    {submission.organisation_type?.replace(/_/g, ' ') || 'N/A'}
+                                                    {formatLabel(submission.organisation_type) || 'N/A'}
                                                 </p>
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <Badge className="bg-green-100 text-green-700">

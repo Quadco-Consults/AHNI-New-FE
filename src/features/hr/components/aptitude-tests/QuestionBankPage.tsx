@@ -31,6 +31,7 @@ import { TestQuestion } from "@/features/hr/types";
 import CreateQuestionDialog from "./CreateQuestionDialog";
 import EditQuestionDialog from "./EditQuestionDialog";
 import BulkUploadQuestionsDialog from "./BulkUploadQuestionsDialog";
+import { formatLabel } from "@/utils/formatLabel";
 
 const QuestionBankPage = ({ embedded = false }: { embedded?: boolean }) => {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -90,7 +91,7 @@ const QuestionBankPage = ({ embedded = false }: { embedded?: boolean }) => {
     };
     return (
       <Badge className={`p-1 rounded-lg whitespace-nowrap ${colors[type] || "bg-gray-50 text-gray-500"}`}>
-        {(type || "").replace(/_/g, " ")}
+        {formatLabel(type, "")}
       </Badge>
     );
   };
@@ -105,7 +106,7 @@ const QuestionBankPage = ({ embedded = false }: { embedded?: boolean }) => {
     };
     return (
       <Badge className={`p-1 rounded-lg whitespace-nowrap ${colors[category] || "bg-gray-50 text-gray-500"}`}>
-        {(category || "").replace(/_/g, " ")}
+        {formatLabel(category, "")}
       </Badge>
     );
   };

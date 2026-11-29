@@ -40,6 +40,7 @@ import { Plus, X } from "lucide-react";
 import { Loading } from "@/components/Loading";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { hrFormHelp } from "@/content/fieldHelp/hr";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface AddQuestionDialogProps {
   open: boolean;
@@ -177,11 +178,11 @@ const AddQuestionDialog = ({
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline">
-                            {question.question_type.replace(/_/g, " ")}
+                            {formatLabel(question.question_type)}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge>{question.category.replace(/_/g, " ")}</Badge>
+                          <Badge>{formatLabel(question.category)}</Badge>
                         </TableCell>
                         <TableCell>{question.marks}</TableCell>
                         <TableCell className="text-right">

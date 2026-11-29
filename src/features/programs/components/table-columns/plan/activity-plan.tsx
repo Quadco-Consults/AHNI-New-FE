@@ -20,6 +20,7 @@ import { TActivity } from "@/features/programs/types/work-plan";
 import { format } from "date-fns";
 import { formatNumberCurrency } from "@/utils/utls";
 import { RouteEnum } from "@/constants/RouterConstants";
+import { formatLabel } from "@/utils/formatLabel";
 
 export const getActivityPlanDetailsColumns = (
   workPlanId: string
@@ -147,7 +148,7 @@ export const getActivityPlanDetailsColumns = (
             "bg-gray-500"
           }`}
         >
-          {status.replace(/_/g, " ")}
+          {formatLabel(status)}
         </Badge>
       );
     },

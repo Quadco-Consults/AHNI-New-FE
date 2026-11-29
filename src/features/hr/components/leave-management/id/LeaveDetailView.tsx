@@ -44,6 +44,7 @@ import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { normalizeLeaveRequestEmployee } from "../../../utils/normalizeLeaveData";
 import { getCurrentUser } from "@/utils/auth";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface LeaveDetailViewProps {
   id: string;
@@ -476,7 +477,7 @@ const LeaveDetailView: React.FC<LeaveDetailViewProps> = ({ id }) => {
               <div>
                 <p className="text-sm text-gray-600">Duration Type</p>
                 <p className="font-medium capitalize">
-                  {leaveRequest.duration?.replace(/_/g, " ") || "Full Day"}
+                  {formatLabel(leaveRequest.duration) || "Full Day"}
                 </p>
               </div>
               <div>

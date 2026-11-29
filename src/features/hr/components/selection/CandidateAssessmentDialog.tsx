@@ -7,6 +7,7 @@ import { Loading } from "@/components/Loading";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SelectionCandidate, useSelectionDetail } from "@/features/hr/controllers/selectionController";
 import { AssessmentSections, DocumentLinks, Field, Section, TYPE_LABEL, formatDate } from "./AssessmentSections";
+import { formatLabel } from "@/utils/formatLabel";
 
 /** "View" on the Selection page: everything needed to decide on one candidate. */
 const CandidateAssessmentDialog = ({
@@ -52,7 +53,7 @@ const CandidateAssessmentDialog = ({
                 <Field label='Email' value={c.email} />
                 <Field label='Phone' value={c.phone} />
                 <Field label='Applied' value={formatDate(c.applied_at)} />
-                <Field label='Status' value={c.status_label.replace(/_/g, " ").toLowerCase().replace(/^./, (x) => x.toUpperCase())} />
+                <Field label='Status' value={formatLabel(c.status_label)} />
                 <Field label='Assessment' value={c.assessment} />
               </div>
               <div className='mt-3'>

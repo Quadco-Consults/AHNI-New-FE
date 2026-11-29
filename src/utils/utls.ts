@@ -1,3 +1,4 @@
+import { formatLabel } from "@/utils/formatLabel";
 export function objectToFormData(data: any) {
   const fd = new FormData();
   for (const key in data) {
@@ -86,19 +87,11 @@ export const getPageTitleFromPath = (pathname: string): string => {
     }
 
     // Convert kebab-case or snake_case to Title Case
-    const formattedTitle: string = baseTitleSegment
-      .replace(/-|_/g, " ")
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
+    const formattedTitle: string = formatLabel(baseTitleSegment, "");
 
     return `${formattedTitle} Details`;
   } else {
     // If the last segment is not an ID, just format it as a title
-    return lastSegment
-      .replace(/-|_/g, " ")
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
+    return formatLabel(lastSegment, "");
   }
 };

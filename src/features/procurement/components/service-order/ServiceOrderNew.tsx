@@ -46,6 +46,7 @@ import { useGetSingleSolicitation } from "@/features/procurement/controllers/sol
 import { useGetAllLocationsManager } from "@/features/modules/controllers/config/locationController";
 import { FieldLabel, InfoTip } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
+import { formatLabel } from "@/utils/formatLabel";
 
 const ServiceOrderNew = () => {
   const router = useRouter();
@@ -776,7 +777,7 @@ const ServiceOrderNew = () => {
               <ul className="list-disc list-inside text-sm text-red-800 space-y-1">
                 {Object.entries(form.formState.errors).map(([key, error]) => {
                   const errorMessage = error?.message?.toString() || 'Invalid value';
-                  const fieldName = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                  const fieldName = formatLabel(key);
 
                   return (
                     <li key={key}>

@@ -39,6 +39,7 @@ import {
   Lightbulb
 } from 'lucide-react';
 import { Icon } from "@iconify/react";
+import { formatLabel } from "@/utils/formatLabel";
 
 const RatingCircle = ({ showInner }: { showInner?: boolean }) => {
   return (
@@ -992,7 +993,7 @@ const ItemDetailsContent = ({ itemData }: { itemData: any }) => {
                 return (
                   <div key={key} className="p-2 bg-white rounded border">
                     <label className="text-xs font-medium text-gray-600 capitalize block">
-                      {key.replace(/_/g, ' ')}
+                      {formatLabel(key)}
                     </label>
                     <p className="text-xs text-gray-800">
                       Array with {value.length} items
@@ -1003,7 +1004,7 @@ const ItemDetailsContent = ({ itemData }: { itemData: any }) => {
                 return (
                   <div key={key} className="p-2 bg-white rounded border">
                     <label className="text-xs font-medium text-gray-600 capitalize block">
-                      {key.replace(/_/g, ' ')}
+                      {formatLabel(key)}
                     </label>
                     <p className="text-xs text-gray-800">
                       Object with {Object.keys(value).length} fields
@@ -1016,7 +1017,7 @@ const ItemDetailsContent = ({ itemData }: { itemData: any }) => {
             return (
               <div key={key} className="p-2 bg-white rounded border">
                 <label className="text-xs font-medium text-gray-600 capitalize block">
-                  {key.replace(/_/g, ' ')}
+                  {formatLabel(key)}
                 </label>
                 <p className="text-xs text-gray-800 break-words">
                   {String(value) || 'N/A'}

@@ -25,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CreditCard, Calculator, User, Calendar, DollarSign, Receipt } from "lucide-react";
+import { formatLabel } from "@/utils/formatLabel";
 
 // Types
 interface AccountsReceivable {
@@ -255,7 +256,7 @@ export default function PaymentForm({
                   accountsReceivable.status === 'OPEN' ? 'bg-blue-100 text-blue-700' :
                   'bg-yellow-100 text-yellow-700'
                 }>
-                  {accountsReceivable.status} - {accountsReceivable.aging_bucket.replace(/_/g, ' ')}
+                  {accountsReceivable.status} - {formatLabel(accountsReceivable.aging_bucket)}
                 </Badge>
               </div>
             </CardContent>

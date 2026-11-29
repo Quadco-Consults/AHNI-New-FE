@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLabel } from "@/utils/formatLabel";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
@@ -288,7 +289,7 @@ export default function AccountsReceivablePage() {
         const status = row.getValue("collection_status") as CollectionStatus;
         return (
           <Badge className={`${getCollectionStatusColor(status)} border-0 text-xs`}>
-            {status.replace(/_/g, ' ')}
+            {formatLabel(status)}
           </Badge>
         );
       },

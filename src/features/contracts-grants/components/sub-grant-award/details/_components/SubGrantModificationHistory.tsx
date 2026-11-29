@@ -17,6 +17,7 @@ import { useAppDispatch } from "@/hooks/useStore";
 import { useGetAllSubGrantModifications, useDeleteSubGrantModification } from "@/features/contracts-grants/controllers/subGrantModificationController";
 import { ISubGrantSingleData } from "@/features/contracts-grants/types/contract-management/sub-grant/sub-grant";
 import { useParams } from "next/navigation";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface ModificationData {
   id: string;
@@ -48,7 +49,7 @@ const modificationColumns: ColumnDef<ModificationData>[] = [
     cell: ({ getValue }) => {
       const value = getValue() as string;
       // Format the type to be more readable
-      return value?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || "N/A";
+      return formatLabel(value) || "N/A";
     },
     size: 180,
   },

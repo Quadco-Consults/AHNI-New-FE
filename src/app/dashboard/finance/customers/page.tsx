@@ -48,6 +48,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
+import { formatLabel } from "@/utils/formatLabel";
 
 export default function CustomersPage() {
   const [filters, setFilters] = useState<{
@@ -161,7 +162,7 @@ export default function CustomersPage() {
       header: "Type",
       cell: ({ row }: any) => (
         <Badge variant={row.getValue("customer_type") === "individual" ? "secondary" : "default"} className="capitalize">
-          {String(row.getValue("customer_type") || "").replace(/_/g, " ")}
+          {formatLabel(row.getValue("customer_type") as string)}
         </Badge>
       ),
     },

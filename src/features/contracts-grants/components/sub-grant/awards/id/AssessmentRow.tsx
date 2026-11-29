@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { CheckCircle2, XCircle, FileText } from "lucide-react";
 import Link from "next/link";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface AssessmentRowProps {
     submission: any;
@@ -68,7 +69,7 @@ export function AssessmentRow({ submission, index, assessmentType }: AssessmentR
             <TableRow>
                 <TableCell className="font-medium">{index + 1}</TableCell>
                 <TableCell className="font-semibold">{submission.organisation_name}</TableCell>
-                <TableCell>{submission.organisation_type?.replace(/_/g, ' ') || "N/A"}</TableCell>
+                <TableCell>{formatLabel(submission.organisation_type) || "N/A"}</TableCell>
                 <TableCell className="text-center">Loading...</TableCell>
                 <TableCell className="text-center">-</TableCell>
                 <TableCell className="text-center">-</TableCell>
@@ -81,7 +82,7 @@ export function AssessmentRow({ submission, index, assessmentType }: AssessmentR
         <TableRow>
             <TableCell className="font-medium">{index + 1}</TableCell>
             <TableCell className="font-semibold">{submission.organisation_name}</TableCell>
-            <TableCell>{submission.organisation_type?.replace(/_/g, ' ') || "N/A"}</TableCell>
+            <TableCell>{formatLabel(submission.organisation_type) || "N/A"}</TableCell>
             <TableCell className="text-center">
                 {hasAssessment ? (
                     <Badge className="bg-green-100 text-green-700">

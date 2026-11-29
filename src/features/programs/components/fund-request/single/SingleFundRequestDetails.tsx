@@ -16,6 +16,7 @@ import { ArrowLeft, Eye, Printer } from "lucide-react";
 import Link from "next/link";
 import { RouteEnum } from "@/constants/RouterConstants";
 import { FundRequestPaginatedData } from "@/features/programs/types/fund-request";
+import { formatLabel } from "@/utils/formatLabel";
 
 export default function SingleFundRequestDetails() {
   const router = useRouter();
@@ -185,7 +186,7 @@ export default function SingleFundRequestDetails() {
             </Button>
           </Link>
           <Badge className={getStatusColor(fundRequest.status)}>
-            {fundRequest.status?.replace(/_/g, ' ')}
+            {formatLabel(fundRequest.status)}
           </Badge>
         </div>
       </div>
@@ -340,7 +341,7 @@ export default function SingleFundRequestDetails() {
                             </td>
                             <td className="border-2 border-gray-800 p-3 text-center">
                               <Badge className={getStatusColor(firstRequest?.status)}>
-                                {firstRequest?.status?.replace(/_/g, ' ') || 'N/A'}
+                                {formatLabel(firstRequest?.status) || 'N/A'}
                               </Badge>
                             </td>
                             <td className="border-2 border-gray-800 p-3 text-center">

@@ -19,6 +19,7 @@ import { useGetPerformanceAssesments } from "@/features/hr/controllers/hrPerform
 import useDebounce from "@/utils/useDebounce";
 import { cn } from "@/lib/utils";
 import { getEvaluationProgress, getRatingLabel } from "@/features/hr/utils/performanceCalculations";
+import { formatLabel } from "@/utils/formatLabel";
 
 const PAGE_SIZE = 20;
 
@@ -147,7 +148,7 @@ const PerformanceManagement: React.FC = () => {
               STATUS_STYLES[status] || "bg-gray-50 text-gray-500"
             )}
           >
-            {status.replace(/_/g, " ")}
+            {formatLabel(status)}
           </Badge>
         );
       },

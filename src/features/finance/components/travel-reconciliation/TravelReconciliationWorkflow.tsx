@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLabel } from "@/utils/formatLabel";
 import React, { useState } from "react";
 import { format } from "date-fns";
 import {
@@ -293,7 +294,7 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
 
     return (
       <Badge className={statusColors[status as keyof typeof statusColors] || "bg-gray-100 text-gray-800"}>
-        {status.replace(/_/g, ' ')}
+        {formatLabel(status)}
       </Badge>
     );
   };

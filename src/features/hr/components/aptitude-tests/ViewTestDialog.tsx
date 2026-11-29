@@ -31,6 +31,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface ViewTestDialogProps {
   open: boolean;
@@ -77,7 +78,7 @@ const ViewTestDialog = ({ open, onOpenChange, test }: ViewTestDialogProps) => {
 
     return (
       <Badge className={colors[category] || "bg-gray-100 text-gray-700"}>
-        {category.replace(/_/g, " ")}
+        {formatLabel(category)}
       </Badge>
     );
   };

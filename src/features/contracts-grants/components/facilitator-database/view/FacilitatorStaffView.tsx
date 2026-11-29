@@ -16,6 +16,7 @@ import DataTable from "@/components/Table/DataTable";
 import { deliverableColumns } from "../../table-columns/deliverables/deliverables";
 import { format } from "date-fns";
 import { DollarSign, Calendar, CheckCircle, Clock, XCircle, Plus, FileText, TrendingUp, Mail, Phone, User, Award, Briefcase, AlertCircle } from "lucide-react";
+import { formatLabel } from "@/utils/formatLabel";
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -152,7 +153,7 @@ export default function FacilitatorStaffView() {
                   className={`flex items-center gap-1 ${getStatusColor(facilitator.status)}`}
                 >
                   {getStatusIcon(facilitator.status)}
-                  {facilitator.status?.replace(/_/g, ' ') || 'Unknown'}
+                  {formatLabel(facilitator.status) || 'Unknown'}
                 </Badge>
               </div>
             </div>
@@ -201,7 +202,7 @@ export default function FacilitatorStaffView() {
                       variant="outline"
                       className={`${getStatusColor(facilitator.status)}`}
                     >
-                      {facilitator.status?.replace(/_/g, ' ') || 'Unknown'}
+                      {formatLabel(facilitator.status) || 'Unknown'}
                     </Badge>
                   }
                 />

@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useConsultantProfile } from "@/features/consultant-portal/controllers/consultantAuthController";
 import { LoadingSpinner } from "@/components/Loading";
+import { formatLabel } from "@/utils/formatLabel";
 
 export default function ConsultantProfilePage() {
   const router = useRouter();
@@ -123,7 +124,7 @@ export default function ConsultantProfilePage() {
                 <div className="font-semibold text-sm">Missing fields:</div>
                 <ul className="list-disc list-inside text-sm mt-2">
                   {profile.profile_completion.missing_fields.map((field) => (
-                    <li key={field}>{field.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</li>
+                    <li key={field}>{formatLabel(field)}</li>
                   ))}
                 </ul>
                 <Alert className="mt-4 border-orange-300 bg-orange-100">

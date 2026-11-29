@@ -1,4 +1,5 @@
 "use client";
+import { formatLabel } from "@/utils/formatLabel";
 import RepairPaymentPanel from "@/features/admin/components/fleet-management/vehicle-maintenance/RepairPaymentPanel";
 
 import BackNavigation from "@/components/BackNavigation";
@@ -179,7 +180,7 @@ export default function ViewVehicleMaintenance() {
                     currentStatus || ""
                   )}`}
                 >
-                  Status: {currentStatus}
+                  Status: {formatLabel(currentStatus)}
                 </div>
                 <div className='text-sm text-gray-500'>
                   Created:{" "}
@@ -199,7 +200,7 @@ export default function ViewVehicleMaintenance() {
 
                 <DescriptionCard
                   label='Maintenance Type'
-                  description={vehicleMaintenance?.data.maintenance_type}
+                  description={formatLabel(vehicleMaintenance?.data.maintenance_type)}
                 />
 
                 <DescriptionCard

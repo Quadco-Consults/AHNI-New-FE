@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Loading } from "@/components/Loading";
 import { usePublishedJobAdvertisements } from "@/hooks/useJobAdvertisements";
 import { AudienceBadge, DeadlineText, vacancyTitle } from "@/features/hr/components/vacancies/shared";
+import { formatLabel } from "@/utils/formatLabel";
 
 export default function InternalVacanciesPage() {
   const { data, isLoading, isError } = usePublishedJobAdvertisements();
@@ -97,7 +98,7 @@ export default function InternalVacanciesPage() {
                   <li className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-gray-400" aria-hidden />
                     {ad.number_of_positions} position{ad.number_of_positions === 1 ? "" : "s"}
-                    {ad.contract_type && <span className="text-gray-500"> · {ad.contract_type.replace(/_/g, " ").toLowerCase()}</span>}
+                    {ad.contract_type && <span className="text-gray-500"> · {formatLabel(ad.contract_type)}</span>}
                   </li>
                   <li className="flex items-center gap-2">
                     <CalendarClock className="h-4 w-4 text-gray-400" aria-hidden />

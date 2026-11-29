@@ -11,6 +11,7 @@ import Link from "next/link";
 import { CG_ROUTES } from "@/constants/RouterConstants";
 import { useDeleteConsultancyApplicant } from "@/features/contracts-grants/controllers/consultancyApplicantsController";
 import EyeIcon from "@/components/icons/EyeIcon";
+import { formatLabel } from "@/utils/formatLabel";
 
 export const consultantDatabaseColumns: ColumnDef<any>[] =
   [
@@ -100,7 +101,7 @@ export const consultantDatabaseColumns: ColumnDef<any>[] =
         };
         return (
           <span className={`px-2 py-1 rounded text-xs font-medium ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}>
-            {status?.replace(/_/g, ' ') || '-'}
+            {formatLabel(status) || '-'}
           </span>
         );
       },

@@ -30,6 +30,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface TestStatisticsDialogProps {
   open: boolean;
@@ -320,7 +321,7 @@ const TestStatisticsDialog = ({
                             </TableCell>
                             <TableCell>
                               <Badge variant="outline">
-                                {q.question_type.replace(/_/g, " ")}
+                                {formatLabel(q.question_type)}
                               </Badge>
                             </TableCell>
                             <TableCell>{q.total_attempts}</TableCell>

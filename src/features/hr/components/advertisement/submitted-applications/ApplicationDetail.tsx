@@ -14,6 +14,7 @@ import { useState } from "react";
 import { CheckCheckIcon, ListChecks } from "lucide-react";
 import useApiManager from "@/constants/mainController";
 import ApplicationAssessmentCard from "@/features/hr/components/selection/ApplicationAssessmentCard";
+import { formatLabel } from "@/utils/formatLabel";
 
 const ApplicationDetail = () => {
   const params = useParams();
@@ -162,10 +163,7 @@ const ApplicationDetail = () => {
                     : "bg-gray-50 text-gray-500"
                 )}
               >
-                {((application as any).status_label || application.status || "")
-                  .replace(/_/g, " ")
-                  .toLowerCase()
-                  .replace(/^./, (x: string) => x.toUpperCase())}
+                {(application as any).status_label || formatLabel(application.status, "")}
               </Badge>
             </div>
           </div>

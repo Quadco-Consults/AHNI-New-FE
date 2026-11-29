@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Template } from '@/services/chatService';
+import { formatLabel } from "@/utils/formatLabel";
 
 interface TemplateCardProps {
   template: Template;
@@ -44,7 +45,7 @@ export const TemplateCard = ({ template, onView, onDownload }: TemplateCardProps
             <div className="flex flex-wrap gap-1">
               {template.variables.slice(0, 3).map((variable, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
-                  {variable.replace(/_/g, ' ')}
+                  {formatLabel(variable)}
                 </Badge>
               ))}
               {template.variables.length > 3 && (

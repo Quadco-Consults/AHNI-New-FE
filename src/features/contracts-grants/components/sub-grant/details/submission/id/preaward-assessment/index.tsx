@@ -18,6 +18,7 @@ import { useGetSingleSubGrantSubmission } from "@/features/contracts-grants/cont
 import { technicalCapacityQuestions, financialPreAwardQuestions } from "./questions";
 import { Loading } from "@/components/Loading";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface Answer {
     answer: "yes" | "no" | "";
@@ -350,7 +351,7 @@ export default function PreAwardAssessment() {
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">Organization Type</label>
-                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.organisation_type?.replace(/_/g, ' ') || "N/A"}</p>
+                            <p className="text-base font-semibold text-gray-900 mt-1">{formatLabel(submissionData?.data?.organisation_type) || "N/A"}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">MD/CEO Name & Title</label>
@@ -431,7 +432,7 @@ export default function PreAwardAssessment() {
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">Subaward Type (Proposed)</label>
-                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.award_type?.replace(/_/g, ' ') || "N/A"}</p>
+                            <p className="text-base font-semibold text-gray-900 mt-1">{formatLabel(submissionData?.data?.sub_grant?.award_type) || "N/A"}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">Business Unit</label>

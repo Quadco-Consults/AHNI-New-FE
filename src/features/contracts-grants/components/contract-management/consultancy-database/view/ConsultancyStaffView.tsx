@@ -14,6 +14,7 @@ import { useGetSingleConsultancyApplicant } from "@/features/contracts-grants/co
 import { useGetConsultantPayments } from "@/features/admin/controllers/paymentRequestController";
 import { format } from "date-fns";
 import { DollarSign, Calendar, CheckCircle, Clock, XCircle, Plus, FileText, TrendingUp } from "lucide-react";
+import { formatLabel } from "@/utils/formatLabel";
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -168,7 +169,7 @@ export default function ConsultancyStaffView() {
 
     return (
       <Badge className={statusColors[status] || 'bg-gray-500 text-white'}>
-        {status?.replace(/_/g, ' ') || 'Unknown'}
+        {formatLabel(status) || 'Unknown'}
       </Badge>
     );
   };

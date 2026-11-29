@@ -37,6 +37,7 @@ import { RouteEnum } from "@/constants/RouterConstants";
 import { useGetAllCbas } from "@/features/procurement/controllers/cbaController";
 import { CbaResultsData } from "@/features/procurement/types/cba";
 import { CBALoadingState } from "./LoadingStates";
+import { formatLabel } from "@/utils/formatLabel";
 
 /**
  * Status badge with consistent styling
@@ -63,7 +64,7 @@ const StatusBadge = ({ status }: { status: string }) => {
       )}
     >
       <StatusIcon className="w-3.5 h-3.5" />
-      {status.replace(/_/g, " ")}
+      {formatLabel(status)}
     </Badge>
   );
 };

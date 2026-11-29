@@ -26,6 +26,7 @@ import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useMemo } from "react";
 
 import { contractsGrantsFormHelp } from '@/content/fieldHelp/contractsGrants';
+import { formatLabel } from "@/utils/formatLabel";
 const AddModification = () => {
   const { dialogProps } = useAppSelector(dialogSelector);
   const [selectedModificationType, setSelectedModificationType] = useState<string>("");
@@ -192,7 +193,7 @@ const AddModification = () => {
         await createSubGrantModification(subGrantPayload as any);
       } else {
         // For regular grants - build payload based on modification type
-        const modificationTitle = `${submitData.modification_type.replace(/_/g, ' ')} - ${submitData.modification_number}`;
+        const modificationTitle = `${formatLabel(submitData.modification_type)} - ${submitData.modification_number}`;
 
         const grantPayload: any = {
           title: modificationTitle,

@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { TemplateCard } from './TemplateCard';
 import { ProcessFlowCard } from './ProcessFlowCard';
 import { TaskGuideCard } from './TaskGuideCard';
+import { formatLabel } from "@/utils/formatLabel";
 
 interface EnhancedMessageBubbleProps {
   message: ChatMessage;
@@ -154,7 +155,7 @@ export const EnhancedMessageBubble = ({ message, className }: EnhancedMessageBub
                   {structuredData.prerequisites.map((prereq: string, index: number) => (
                     <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
                       <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full" />
-                      {prereq.replace(/_/g, ' ')}
+                      {formatLabel(prereq)}
                     </div>
                   ))}
                 </div>

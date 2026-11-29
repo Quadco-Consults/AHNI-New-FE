@@ -24,6 +24,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AHNI_NAME, PublicCard, PublicLoading, PublicMessage, PublicShell } from "@/components/public/PublicShell";
 import { ApplicationFormFields } from "./ApplicationForm";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface JobAdvertisement {
   id: string;
@@ -389,7 +390,7 @@ export default function JobAdvertisementPage() {
   const positionName = getPositionName(ad);
   // Codes like FULL_TIME / STAFF read as words
   const words = (v?: string | null) =>
-    v ? v.replace(/_/g, ' ').toLowerCase().replace(/^./, (c: string) => c.toUpperCase()) : '';
+    v ? formatLabel(v) : '';
   const contractLabel = words(ad.contract_type) || 'Fixed term';
   const deadlineLabel = applicationDeadline ? format(new Date(applicationDeadline), "EEEE, d MMMM yyyy") : null;
 

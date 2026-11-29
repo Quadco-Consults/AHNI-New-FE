@@ -34,6 +34,7 @@ import {
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { formatLabel } from "@/utils/formatLabel";
 
 // AHNI status badge colours (bg-*-50 text-*-500, with "p-1 rounded-lg").
 const STATUS_COLORS = {
@@ -254,7 +255,7 @@ export default function StaffingRequisitionsPage() {
             STATUS_COLORS[row.original.status as keyof typeof STATUS_COLORS] || "bg-gray-50 text-gray-500"
           )}
         >
-          {row.original.status.replace(/_/g, " ").toLowerCase()}
+          {formatLabel(row.original.status)}
         </Badge>
       ),
     },

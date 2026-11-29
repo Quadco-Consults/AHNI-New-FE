@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { useGetSeparationManagement, useDeleteSeparationManagement } from "@/features/hr/controllers/separationManagementController";
 import { SeparationManagement as SeparationManagementType } from "@/features/hr/types/separation-management";
 import useDebounce from "@/utils/useDebounce";
+import { formatLabel } from "@/utils/formatLabel";
 
 const PAGE_SIZE = 20;
 
@@ -127,7 +128,7 @@ const SeparationManagement = () => {
       size: 110,
       cell: ({ getValue }) => {
         // Older records store the status in lower case ("pending")
-        const raw = ((getValue() as string) || "Pending").replace(/_/g, " ");
+        const raw = formatLabel((getValue() as string) || "Pending");
         const value = raw.replace(/\b\w/g, (c) => c.toUpperCase());
         return (
           <Badge

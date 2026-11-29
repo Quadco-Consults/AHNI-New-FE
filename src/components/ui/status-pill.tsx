@@ -6,6 +6,7 @@
  *   gray   = new / draft                     red   = closed / rejected
  */
 import { cn } from "@/lib/utils";
+import { formatLabel } from "@/utils/formatLabel";
 
 export type PillTone = "green" | "amber" | "blue" | "purple" | "gray" | "red" | "orange";
 
@@ -61,8 +62,7 @@ export function statusLabel(code?: string | null) {
   if (!code) return "—";
   const k = KNOWN[String(code).toUpperCase()];
   if (k) return k[0];
-  const words = String(code).replace(/_/g, " ").toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return formatLabel(code);
 }
 
 export function StatusPill({

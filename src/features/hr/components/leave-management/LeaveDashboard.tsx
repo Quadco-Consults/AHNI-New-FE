@@ -36,6 +36,7 @@ import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { format } from "date-fns";
 import { normalizeLeaveRequestEmployee, normalizeLeaveBalance } from "../../utils/normalizeLeaveData";
 import { formatEmployeeError } from "../../utils/employeeHelpers";
+import { formatLabel } from "@/utils/formatLabel";
 
 
 const LeaveDashboard = () => {
@@ -330,7 +331,7 @@ const LeaveDashboard = () => {
     
     const config = statusConfig[status as keyof typeof statusConfig] ?? {
       variant: 'secondary' as const,
-      label: String(status ?? 'Unknown').replace(/_/g, ' '),
+      label: formatLabel(status ?? 'Unknown'),
       icon: AlertCircle,
       className: '',
     };

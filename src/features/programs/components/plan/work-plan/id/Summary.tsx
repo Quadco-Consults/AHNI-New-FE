@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { TWorkPlanSingleResponse } from "@/features/programs/types/work-plan";
 import { formatNumberCurrency } from "@/utils/utls";
+import { formatLabel } from "@/utils/formatLabel";
 
 type PropsType = {
   data: TWorkPlanSingleResponse;
@@ -119,7 +120,7 @@ export default function Summary({
                 )}
                 {partner.partner_type && (
                   <span className='inline-block text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded'>
-                    {partner.partner_type.replace(/_/g, ' ')}
+                    {formatLabel(partner.partner_type)}
                   </span>
                 )}
               </div>

@@ -9,6 +9,7 @@ import EyeIcon from "@/components/icons/EyeIcon";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 import Link from "next/link";
 import { useDeleteFacilitatorApplicant } from "@/features/contracts-grants/controllers/facilitatorApplicantsController";
+import { formatLabel } from "@/utils/formatLabel";
 
 export const facilitatorDatabaseColumns: ColumnDef<any>[] = [
   {
@@ -61,7 +62,7 @@ export const facilitatorDatabaseColumns: ColumnDef<any>[] = [
       };
       return (
         <span className={`px-2 py-1 rounded text-xs font-medium ${statusColors[status] || 'bg-gray-100 text-gray-800'}`}>
-          {status?.replace(/_/g, ' ') || '-'}
+          {formatLabel(status) || '-'}
         </span>
       );
     },

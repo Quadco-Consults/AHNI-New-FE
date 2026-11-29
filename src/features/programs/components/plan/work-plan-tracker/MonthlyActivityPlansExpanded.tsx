@@ -14,6 +14,7 @@ import { openDialog } from "@/store/ui";
 import { DialogType } from "@/constants/dialogs";
 import PencilIcon from "@/components/icons/PencilIcon";
 import EditIcon from "@/components/icons/EditIcon";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface MonthlyActivityPlansExpandedProps {
   activityId: string;  // work_plan_activity ID
@@ -52,7 +53,7 @@ export default function MonthlyActivityPlansExpanded({
     return (
       <Badge variant={config.variant} className="flex items-center gap-1">
         {config.icon}
-        {status.replace(/_/g, " ")}
+        {formatLabel(status)}
       </Badge>
     );
   };

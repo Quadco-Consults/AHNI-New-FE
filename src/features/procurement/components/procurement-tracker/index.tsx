@@ -32,6 +32,7 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import StatusBadge from "./StatusBadge";
+import { formatLabel } from "@/utils/formatLabel";
 
 function ProcurementTracker() {
   const pathname = usePathname();
@@ -347,7 +348,7 @@ function ProcurementTracker() {
                   htmlFor={key}
                   className='text-sm cursor-pointer capitalize'
                 >
-                  {key.replace(/_/g, ' ')}
+                  {formatLabel(key)}
                 </label>
               </div>
             ))}

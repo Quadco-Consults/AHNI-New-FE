@@ -11,6 +11,7 @@ import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { useUpdateActivityPlanStatus } from "@/features/programs/controllers/activityPlanController";
 import { closeDialog } from "@/store/ui";
+import { formatLabel } from "@/utils/formatLabel";
 
 const statusOptions = [
     "DONE",
@@ -19,7 +20,7 @@ const statusOptions = [
     "NO_LONGER_APPLICABLE",
     "NOT_DONE",
 ].map((option) => ({
-    label: option.replace(/_/g, " "),
+    label: formatLabel(option),
     value: option,
 }));
 

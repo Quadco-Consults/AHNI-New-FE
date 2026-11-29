@@ -2,6 +2,7 @@ import LocationSvg from "assets/svgs/LocationSvg";
 import { Badge } from "@/components/ui/badge";
 import { IProjectSingleData } from "definitions/project";
 import { formatNumberCurrency } from "@/utils/utls";
+import { formatLabel } from "@/utils/formatLabel";
 
 export default function ProjectSummary(props: IProjectSingleData) {
   const {
@@ -185,7 +186,7 @@ export default function ProjectSummary(props: IProjectSingleData) {
                 </div>
                 {partner.partner_type && (
                   <span className='inline-block text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded'>
-                    {partner.partner_type.replace(/_/g, ' ')}
+                    {formatLabel(partner.partner_type)}
                   </span>
                 )}
               </div>

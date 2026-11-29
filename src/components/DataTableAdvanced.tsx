@@ -30,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface DataTableAdvancedProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -117,7 +118,7 @@ export function DataTableAdvanced<TData, TValue>({
                         column.toggleVisibility(!!value)
                       }
                     >
-                      {column.id.replace(/_/g, " ")}
+                      {formatLabel(column.id)}
                     </DropdownMenuCheckboxItem>
                   );
                 })}

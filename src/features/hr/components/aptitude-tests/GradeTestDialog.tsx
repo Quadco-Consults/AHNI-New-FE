@@ -23,6 +23,7 @@ import {
 import { Loading } from "@/components/Loading";
 import { CheckCircle2, XCircle, AlertCircle, GraduationCap, FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface GradeTestDialogProps {
   open: boolean;
@@ -261,10 +262,10 @@ const GradeTestDialog = ({
                                 Question {index + 1}
                               </Badge>
                               <Badge className="bg-blue-100 text-blue-700">
-                                {question.question_type.replace(/_/g, " ")}
+                                {formatLabel(question.question_type)}
                               </Badge>
                               <Badge variant="outline">
-                                {question.category.replace(/_/g, " ")}
+                                {formatLabel(question.category)}
                               </Badge>
                             </div>
                             <p className="text-base font-medium">{question.question_text}</p>
@@ -394,7 +395,7 @@ const GradeTestDialog = ({
                               Question {index + 1}
                             </Badge>
                             <Badge className="bg-green-100 text-green-700">
-                              {question.question_type.replace(/_/g, " ")}
+                              {formatLabel(question.question_type)}
                             </Badge>
                             <Badge
                               className={
