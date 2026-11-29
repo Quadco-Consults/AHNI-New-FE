@@ -94,61 +94,7 @@ const ahniProjects = [
   "MALARIA", "RANA", "UNHCR", "UNFPA", "EPIC"
 ];
 
-// Sample bank accounts for AHNI (this would come from your API)
-const sampleBankAccounts: BankAccount[] = [
-  {
-    id: "bank_001",
-    account_name: "FHI 360/AHNi-GF HQ",
-    account_number: "0235139608",
-    bank_name: "Guaranty Trust Bank Plc",
-    account_type: "CHECKING",
-    currency: "NGN",
-    current_balance: 5200000.00,
-    gl_account: "gl_001",
-    is_active: true,
-    created_at: "2024-01-15T00:00:00Z",
-    updated_at: "2024-10-25T00:00:00Z"
-  },
-  {
-    id: "bank_002",
-    account_name: "FHI 360/AHNi-ACEBAY",
-    account_number: "0234567891",
-    bank_name: "Guaranty Trust Bank Plc",
-    account_type: "CHECKING",
-    currency: "NGN",
-    current_balance: 3150000.00,
-    gl_account: "gl_002",
-    is_active: true,
-    created_at: "2024-02-01T00:00:00Z",
-    updated_at: "2024-10-25T00:00:00Z"
-  },
-  {
-    id: "bank_003",
-    account_name: "FHI 360/AHNi-PLANE",
-    account_number: "0235678902",
-    bank_name: "First Bank of Nigeria Limited",
-    account_type: "CHECKING",
-    currency: "NGN",
-    current_balance: 2800000.00,
-    gl_account: "gl_003",
-    is_active: true,
-    created_at: "2024-03-10T00:00:00Z",
-    updated_at: "2024-10-25T00:00:00Z"
-  },
-  {
-    id: "bank_004",
-    account_name: "FHI 360/AHNi-USD Operations",
-    account_number: "0236789013",
-    bank_name: "Access Bank Plc",
-    account_type: "CHECKING",
-    currency: "USD",
-    current_balance: 125000.00,
-    gl_account: "gl_004",
-    is_active: true,
-    created_at: "2024-04-05T00:00:00Z",
-    updated_at: "2024-10-25T00:00:00Z"
-  }
-];
+
 
 export default function BankAccountsPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -279,20 +225,30 @@ export default function BankAccountsPage() {
     setShowTransactionHistory(true);
   };
 
+  // the cash-book (ledger) balance of each bank account; the stored current_balance was a typed figure
+  const ledgerBalance = (a: any) => parseFloat(a?.book_balance ?? a?.current_balance ?? "0") || 0;
+
   const exportToExcel = () => {
-    toast.success("Bank accounts exported to Excel");
+    const header = ["Account name", "Account number", "Bank", "Currency", "Book balance (ledger)", "Active"];
+    const rows = bankAccounts.map((a: any) => [a.account_name, a.account_number, a.bank_name, a.currency,
+      ledgerBalance(a).toFixed(2), a.is_active ? "Yes" : "No"]);
+    const csv = [header, ...rows].map((r) => r.map((v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `bank-accounts-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const printAccounts = () => {
-    toast.success("Bank accounts list sent to printer");
+    window.print();
   };
 
   // Statistics
-  const totalBalance = bankAccounts.reduce((sum, account) => {
-    const balance = parseFloat(account.current_balance || "0");
-    if (account.currency === "NGN") return sum + balance;
-    return sum + (balance * 1600); // Convert USD to NGN at approx rate
-  }, 0);
+  // totals per currency: naira and dollar cash are not added together at a made-up rate
+  const totalBalance = bankAccounts.filter((a: any) => a.currency === "NGN").reduce((sum: number, a: any) => sum + ledgerBalance(a), 0);
+  const totalUsd = bankAccounts.filter((a: any) => a.currency === "USD").reduce((sum: number, a: any) => sum + ledgerBalance(a), 0);
 
   const activeAccounts = bankAccounts.filter((a: any) => a.is_active).length;
   const ngnAccounts = bankAccounts.filter((a: any) => a.currency === "NGN").length;
@@ -350,14 +306,16 @@ export default function BankAccountsPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Balance (NGN)</CardTitle>
+            <CardTitle className="text-sm font-medium">Cash at bank (NGN)</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-xl font-bold text-purple-600 break-words">
               {formatCurrency(totalBalance, "NGN")}
             </div>
-            <p className="text-xs text-muted-foreground">Combined balances</p>
+            <p className="text-xs text-muted-foreground">
+              Cash book (ledger) balances{totalUsd ? ` · USD accounts: ${formatCurrency(totalUsd, "USD")}` : ""}
+            </p>
           </CardContent>
         </Card>
 
@@ -508,7 +466,7 @@ export default function BankAccountsPage() {
                   <TableHead>Bank</TableHead>
                   <TableHead>Account Type</TableHead>
                   <TableHead>Currency</TableHead>
-                  <TableHead>Current Balance</TableHead>
+                  <TableHead>Book balance (ledger)</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Actions</TableHead>
                 </TableRow>
@@ -539,7 +497,7 @@ export default function BankAccountsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="font-mono">
-                    {formatCurrency(account.current_balance, account.currency)}
+                    {formatCurrency(ledgerBalance(account), account.currency)}
                   </TableCell>
                   <TableCell>
                     {account.is_active ? (
@@ -720,9 +678,9 @@ export default function BankAccountsPage() {
                   </Badge>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium text-gray-600">Current Balance</Label>
+                  <Label className="text-sm font-medium text-gray-600">Book balance (ledger)</Label>
                   <div className="text-2xl font-bold text-green-600">
-                    {formatCurrency(selectedAccount.current_balance, selectedAccount.currency)}
+                    {formatCurrency(ledgerBalance(selectedAccount), selectedAccount.currency)}
                   </div>
                 </div>
               </div>
