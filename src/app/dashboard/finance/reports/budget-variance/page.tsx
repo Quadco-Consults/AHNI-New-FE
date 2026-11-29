@@ -60,7 +60,7 @@ export default function BudgetVariancePage() {
     }
 
     try {
-      const headers = ["Account Code", "Account Name", "Budgeted Amount", "Actual Amount", "Variance", "Variance %", "Status"];
+      const headers = ["FCO", "Cost category", "Budgeted Amount", "Actual Amount", "Variance", "Variance %", "Status"];
       const csvContent = [
         headers.join(","),
         ...data.accounts.map((acc) =>
@@ -301,7 +301,7 @@ export default function BudgetVariancePage() {
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-green-900">{favorableAccounts.length}</p>
-            <p className="text-sm text-green-700 mt-1">Accounts under budget</p>
+            <p className="text-sm text-green-700 mt-1">Budget lines within budget</p>
           </CardContent>
         </Card>
 
@@ -314,7 +314,7 @@ export default function BudgetVariancePage() {
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-red-900">{unfavorableAccounts.length}</p>
-            <p className="text-sm text-red-700 mt-1">Accounts over budget</p>
+            <p className="text-sm text-red-700 mt-1">Over budget or unbudgeted</p>
           </CardContent>
         </Card>
       </div>
@@ -337,7 +337,7 @@ export default function BudgetVariancePage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Account</TableHead>
+                    <TableHead>FCO / Cost category</TableHead>
                     <TableHead className="text-right">Budget</TableHead>
                     <TableHead className="text-right">Actual</TableHead>
                     <TableHead className="text-right">Variance</TableHead>
@@ -425,7 +425,7 @@ export default function BudgetVariancePage() {
             <strong>Unfavorable Variance:</strong> When actual spending exceeds the budget (negative variance), which may require management attention and corrective action.
           </p>
           <p>
-            <strong>NGO Context:</strong> For revenue accounts, favorable variance means more income than budgeted. For expense accounts, favorable variance means less spending than budgeted.
+            <strong>Basis:</strong> each award&apos;s approved budget (its project budget lines, by cost category) against what has been spent to date (paid vouchers), per FCO - the same figures as the donor financial report (SFR). Spending outside any budget line shows as Unallocated, with no budget.
           </p>
         </CardContent>
       </Card>
