@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import DataTable from "@/components/Table/DataTable";
 import { formatNumberCurrency } from "@/utils/utls";
 import { ColumnDef } from "@tanstack/react-table";
+import ModificationStatusCell from "@/features/contracts-grants/components/sub-grant/shared/ModificationStatusCell";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
@@ -102,6 +103,12 @@ const modificationColumns: ColumnDef<ModificationData>[] = [
       return new Date(value).toLocaleDateString("en-US");
     },
     size: 120,
+  },
+  {
+    header: "Status",
+    id: "status",
+    cell: ({ row }) => <ModificationStatusCell modification={row.original} />,
+    size: 150,
   },
   {
     header: "",

@@ -17,7 +17,8 @@ export const ModificationSchema = z.object({
   end_date: z.string().optional(),   // For performance period changes
   approval_date: z.string().optional(), // Auto-generated, not user input
   notes: z.string().min(1, "Please enter notes"),
-  approved_by: z.string().min(1, "Please select approver"),
+  // sub-grant modifications are approved by the sub-grant's grant administrator (Approve on the list)
+  approved_by: z.string().optional(),
 }).superRefine((data, ctx) => {
   // Validate based on modification type
   const isObligationChange = data.modification_type === 'INCREASE_OBLIGATION' || data.modification_type === 'DE_OBLIGATION';

@@ -168,25 +168,27 @@ const AddModification = () => {
     try {
       if (isSubGrant) {
         // For subgrants - build payload based on modification type
-        const basePayload = {
-          modification_number: submitData.modification_number,
-          modification_type: submitData.modification_type,
-          reason: submitData.reason,
-          approval_date: formattedApprovalDate,
-          notes: submitData.notes,
-          approved_by: submitData.approved_by,
+        // the sub-grant API's types: funding increase / decrease change its budget, a time
+        // extension its end date (on approval by the grant administrator). The form's own type names
+        // and its start/end dates were rejected, and effective_date was never sent, so saving failed.
+        const subGrantType: Record<string, string> = {
+          INCREASE_OBLIGATION: "FUNDING_INCREASE",
+          DE_OBLIGATION: "FUNDING_DECREASE",
+          INCREASE_PERFORMANCE_PERIOD: "TIME_EXTENSION",
+          REDUCE_PERFORMANCE_PERIOD: "TIME_EXTENSION",
+          SCOPE_CHANGE: "SCOPE_CHANGE",
         };
-
         const subGrantPayload = {
-          ...basePayload,
+          modification_number: submitData.modification_number,
+          modification_type: subGrantType[submitData.modification_type] || "OTHER",
+          reason: submitData.reason,
+          notes: submitData.notes,
+          effective_date: today,
           ...(isObligationChange && {
             amount_usd: submitData.amount_usd,
             amount_ngn: submitData.amount_ngn,
           }),
-          ...(isPerformancePeriodChange && {
-            start_date: formattedStartDate,
-            end_date: formattedEndDate,
-          }),
+          ...(isPerformancePeriodChange && { new_end_date: formattedEndDate }),
         };
 
         console.log('SubGrant Modification Payload:', subGrantPayload);
@@ -351,14 +353,12 @@ const AddModification = () => {
             placeholder='Enter additional notes'
           />
 
-          <FormSelect
-            name='approved_by'
-            info={contractsGrantsFormHelp.modificationApprovedBy}
-            label='Approved By'
-            required
-            placeholder='Select approver'
-            options={userOptions}
-          />
+          {isSubGrant && (
+            <p className='text-xs text-gray-500'>
+              The modification is saved as pending. The sub-grant&apos;s grant administrator approves it, and the
+              change is then made on the sub-grant (budget or end date).
+            </p>
+          )}
 
           <div className='flex justify-start gap-4'>
             <FormButton loading={isGrantLoading || isSubGrantLoading} disabled={isGrantLoading || isSubGrantLoading}>
