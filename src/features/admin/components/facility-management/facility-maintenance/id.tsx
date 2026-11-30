@@ -20,6 +20,7 @@ import { format } from "date-fns";
 import { formatNumberCurrency } from "@/utils/utls";
 import { Download, FileText } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
 export default function ViewFacilityMaintenance() {
   const { id } = useParams();
@@ -62,6 +63,28 @@ export default function ViewFacilityMaintenance() {
   } = useApproveFacilityMaintenance(id as string);
 
   const currentStatus = facilityMaintenance?.data?.status;
+
+  // decline at the current step (reviewer, then authorizer, then approver); the comment is the reason
+  const [isRejecting, setIsRejecting] = useState(false);
+  const handleReject = async () => {
+    if (!comments.trim()) {
+      toast.error("Give the reason for rejecting in the comments");
+      return;
+    }
+    setIsRejecting(true);
+    try {
+      await AxiosWithToken.post(`/admins/facilities/maintenance/tickets/${id}/reject/`, { comments: comments.trim() });
+      toast.success("Ticket rejected");
+      setComments("");
+      closeApprovalForm();
+      refetch();
+    } catch (error: any) {
+      const d = error?.response?.data;
+      toast.error(d?.message || d?.errors?.[0]?.detail || d?.detail || "Failed to reject the ticket");
+    } finally {
+      setIsRejecting(false);
+    }
+  };
 
   const handleApproval = async () => {
     if (!comments.trim()) {
@@ -825,6 +848,14 @@ export default function ViewFacilityMaintenance() {
                           disabled={isReviewing || isAuthorizing || isApproving}
                         >
                           Cancel
+                        </Button>
+                        <Button
+                          variant='outline'
+                          className='border-red-500 text-red-600'
+                          onClick={handleReject}
+                          disabled={!comments.trim() || isRejecting || isReviewing || isAuthorizing || isApproving}
+                        >
+                          {isRejecting ? "Rejecting…" : "Reject"}
                         </Button>
                         <FormButton
                           onClick={handleApproval}
