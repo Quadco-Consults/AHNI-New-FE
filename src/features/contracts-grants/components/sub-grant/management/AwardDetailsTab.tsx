@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { formatDate } from "@/utils/date";
+import { formatLabel } from "@/utils/formatLabel";
 
 interface AwardDetailsTabProps {
     subGrantId: string;
@@ -60,7 +61,7 @@ const AwardDetailsTab = ({ subGrantId, subgrant }: AwardDetailsTabProps) => {
                         </div>
                         <div>
                             <p className="text-sm text-gray-500">Status</p>
-                            <Badge>{subgrant?.status}</Badge>
+                            <Badge>{formatLabel(subgrant?.status, "N/A")}</Badge>
                         </div>
                         <div>
                             <p className="text-sm text-gray-500">Award Date</p>
@@ -72,7 +73,7 @@ const AwardDetailsTab = ({ subGrantId, subgrant }: AwardDetailsTabProps) => {
                         </div>
                         <div>
                             <p className="text-sm text-gray-500">Award Type</p>
-                            <p className="font-semibold">{subgrant?.award_type || "N/A"}</p>
+                            <p className="font-semibold">{formatLabel(subgrant?.award_type, "N/A")}</p>
                         </div>
                     </div>
                 </CardContent>
@@ -118,7 +119,7 @@ const AwardDetailsTab = ({ subGrantId, subgrant }: AwardDetailsTabProps) => {
                             <div>
                                 <p className="text-sm text-gray-500">Organization Type</p>
                                 <p className="font-semibold">
-                                    {awardDecision.awarded_submission.organisation_type || "N/A"}
+                                    {formatLabel(awardDecision.awarded_submission.organisation_type, "N/A")}
                                 </p>
                             </div>
                             <div>
