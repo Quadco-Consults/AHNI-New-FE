@@ -16,6 +16,9 @@ import FormTextArea from "@/components/FormTextArea";
 import FormButton from "@/components/FormButton";
 import { useGetSingleItem } from "@/features/modules/controllers";
 import { toast } from "sonner";
+import { useState } from "react";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { Button } from "@/components/ui/button";
 
 export default function ManagementApproval() {
   const form = useForm<{ comment: string }>();
@@ -63,6 +66,28 @@ export default function ManagementApproval() {
       await refetch();
     } catch (error: any) {
       toast.error(error?.message || 'Failed to process approval action');
+    }
+  };
+
+  // decline at the current step (the reviewer, then authorizer, then approver); the comment is the reason
+  const [isRejecting, setIsRejecting] = useState(false);
+  const handleReject = async () => {
+    const comment = form.getValues('comment');
+    if (!comment?.trim()) {
+      toast.error('Give the reason for rejecting in the comment');
+      return;
+    }
+    setIsRejecting(true);
+    try {
+      await AxiosWithToken.post(`/admins/inventory/assets/requests/${id}/reject/`, { comments: comment });
+      toast.success('Asset request rejected');
+      form.reset();
+      await refetch();
+    } catch (error: any) {
+      const d = error?.response?.data;
+      toast.error(d?.message || d?.errors?.[0]?.detail || d?.detail || 'Failed to reject the request');
+    } finally {
+      setIsRejecting(false);
     }
   };
 
@@ -216,14 +241,26 @@ export default function ManagementApproval() {
                     >
                       {getActionLabel(nextAction)}
                     </FormButton>
+                    <Button type='button' size='lg' variant='outline' className='ml-3 border-red-500 text-red-600'
+                      disabled={isRejecting || isLoading} onClick={handleReject}>
+                      {isRejecting ? 'Rejecting…' : 'Reject'}
+                    </Button>
                   </form>
                 </FormProvider>
               ) : (
+                assetRequest?.data?.status === 'REJECTED' ? (
+                  <div className='p-4 bg-red-50 rounded-lg text-center'>
+                    <p className='text-red-700 font-medium'>
+                      This asset request was rejected{(assetRequest?.data as any)?.comments ? `: ${(assetRequest?.data as any).comments}` : '.'}
+                    </p>
+                  </div>
+                ) : (
                 <div className='p-4 bg-green-50 rounded-lg text-center'>
                   <p className='text-green-700 font-medium'>
                     This asset request has been fully processed.
                   </p>
                 </div>
+                )
               )}
             </div>
           </CardContent>
