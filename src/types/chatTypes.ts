@@ -1,4 +1,4 @@
-// Enhanced type definitions for comprehensive AHNI ERP chat guidance system
+// Enhanced type definitions for comprehensive AHNi ERP chat guidance system
 
 export interface TaskTemplate {
   key: string;

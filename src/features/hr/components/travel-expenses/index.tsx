@@ -356,7 +356,7 @@ export default function TravelExpenses() {
                   <ul className="list-disc list-inside text-gray-600 space-y-1">
                     <li>Your actual expenses are compared against budgeted allowances</li>
                     <li>If you spent more: Difference may be reimbursed (subject to approval)</li>
-                    <li>If you spent less: You must return the unspent funds to AHNI</li>
+                    <li>If you spent less: You must return the unspent funds to AHNi</li>
                     <li>Equal amounts: No further action required</li>
                   </ul>
                 </div>

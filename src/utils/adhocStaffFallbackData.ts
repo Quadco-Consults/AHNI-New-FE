@@ -19,7 +19,7 @@ export interface FallbackDepartment {
 }
 
 /**
- * Common AHNI positions for adhoc staff - based on typical organizational structure
+ * Common AHNi positions for adhoc staff - based on typical organizational structure
  */
 export const FALLBACK_POSITIONS: FallbackPosition[] = [
   { id: "temp-pos-1", name: "Program Officer" },
@@ -45,7 +45,7 @@ export const FALLBACK_POSITIONS: FallbackPosition[] = [
 ];
 
 /**
- * Common AHNI departments for adhoc staff - based on typical organizational structure
+ * Common AHNi departments for adhoc staff - based on typical organizational structure
  */
 export const FALLBACK_DEPARTMENTS: FallbackDepartment[] = [
   { id: "temp-dept-1", name: "Programs" },

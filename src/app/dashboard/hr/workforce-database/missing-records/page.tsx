@@ -155,7 +155,7 @@ export default function MissingEmployeeRecordsPage() {
         <Card className="border-yellow-200 bg-yellow-50">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-yellow-800">
-              AHNI Staff (Need Records)
+              AHNi Staff (Need Records)
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -197,7 +197,7 @@ export default function MissingEmployeeRecordsPage() {
         <TabsList>
           <TabsTrigger value="ahni_staff" className="flex items-center gap-2">
             <AlertTriangleIcon className="h-4 w-4" />
-            AHNI Staff ({summary.ahni_staff || 0})
+            AHNi Staff ({summary.ahni_staff || 0})
           </TabsTrigger>
           <TabsTrigger value="consultants" className="flex items-center gap-2">
             <BriefcaseIcon className="h-4 w-4" />
@@ -217,7 +217,7 @@ export default function MissingEmployeeRecordsPage() {
           <Alert className="border-yellow-200 bg-yellow-50">
             <AlertTriangleIcon className="h-4 w-4 text-yellow-600" />
             <AlertDescription className="text-yellow-800">
-              <strong>Action Required:</strong> These AHNI staff members need employee records
+              <strong>Action Required:</strong> These AHNi staff members need employee records
               created for payroll, benefits, and travel request participation.
             </AlertDescription>
           </Alert>
@@ -227,10 +227,10 @@ export default function MissingEmployeeRecordsPage() {
               <CardContent className="p-12 text-center">
                 <CheckCircleIcon className="h-12 w-12 text-green-600 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  All AHNI Staff Have Records!
+                  All AHNi Staff Have Records!
                 </h3>
                 <p className="text-gray-600">
-                  Every AHNI staff member has a complete employee record in the system.
+                  Every AHNi staff member has a complete employee record in the system.
                 </p>
               </CardContent>
             </Card>

@@ -370,7 +370,7 @@ export const useGetMyVisitsAsTeamMember = () => {
   });
 };
 
-// Get Eligible Team Members (AHNI + Consultants + Facilitators + Adhoc Staff)
+// Get Eligible Team Members (AHNi + Consultants + Facilitators + Adhoc Staff)
 export const useGetEligibleTeamMembers = (search?: string) => {
   return useQuery({
     queryKey: ["eligible-team-members", search],

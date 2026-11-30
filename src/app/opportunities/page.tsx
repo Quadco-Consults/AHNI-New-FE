@@ -51,7 +51,7 @@ export default function OpportunitiesPage() {
     enabled: true
   });
 
-  // Transform unified public opportunities data to match AHNI structure
+  // Transform unified public opportunities data to match AHNi structure
   const allOpportunities = useMemo(() => {
     const results = publicOpportunitiesData?.data?.results || [];
 
@@ -98,7 +98,7 @@ export default function OpportunitiesPage() {
         id: item.id,
         title: item.name || item.title, // Backend returns 'name', fallback to 'title'
         type: displayType,
-        project: item.project || "AHNI Programs",
+        project: item.project || "AHNi Programs",
         location: location,
         postedDate: item.created_at || item.opening_date,
         deadline: item.closing_date,
@@ -1027,12 +1027,12 @@ export default function OpportunitiesPage() {
               <div className="flex items-center space-x-2 mb-4">
                 <Image
                   src="/imgs/logo.png"
-                  alt="AHNI Logo"
+                  alt="AHNi Logo"
                   width={32}
                   height={32}
                   className="h-8 w-auto"
                 />
-                <span className="font-semibold">AHNI</span>
+                <span className="font-semibold">AHNi</span>
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Empowering healthcare organizations across Nigeria through innovative solutions,
@@ -1044,7 +1044,7 @@ export default function OpportunitiesPage() {
               <h3 className="font-semibold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-muted-foreground text-sm">
                 <li><button onClick={() => router.push('/opportunities')} className="hover:text-primary transition-colors">Current Opportunities</button></li>
-                <li><button onClick={() => router.push('/about')} className="hover:text-primary transition-colors">About AHNI</button></li>
+                <li><button onClick={() => router.push('/about')} className="hover:text-primary transition-colors">About AHNi</button></li>
                 <li><button onClick={() => router.push('/focus-areas')} className="hover:text-primary transition-colors">Focus Areas</button></li>
                 <li><button onClick={() => router.push('/contact')} className="hover:text-primary transition-colors">Contact</button></li>
               </ul>

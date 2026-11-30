@@ -125,7 +125,7 @@ export const createEmployeeTemplate: TaskTemplate = {
           description: 'Primary work location',
           example: 'Abuja HQ, Lagos Field Office, Remote',
           required: true,
-          validationRules: ['Must be valid AHNI location']
+          validationRules: ['Must be valid AHNi location']
         }
       ],
       successIndicator: 'All employment fields completed and manager assignment confirmed'

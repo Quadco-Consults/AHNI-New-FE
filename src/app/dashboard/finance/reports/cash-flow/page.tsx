@@ -223,7 +223,7 @@ export default function CashFlowPage() {
 
       {/* Print Header - only show on print */}
       <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNI (Action Health Incorporated)</h1>
+        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
         <h2 className="text-xl font-semibold mt-2">{data?.statement_name}</h2>
         <p className="text-gray-600 mt-1">{data?.period}</p>
       </div>

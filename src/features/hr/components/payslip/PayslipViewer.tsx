@@ -295,7 +295,7 @@ export default function PayslipViewer({
                 <div className="mb-1">
                   <img
                     src="/imgs/logo.png"
-                    alt="AHNI Logo"
+                    alt="AHNi Logo"
                     className="h-12 w-12 object-contain"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';

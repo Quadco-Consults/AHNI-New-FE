@@ -16,7 +16,7 @@ import type { FieldHelp } from '@/components/ui/info-tip';
 /** Route map for /dashboard/projects (used by the Create/Edit Project summary form). */
 export const projectsHelp: Record<string, FieldHelp> = {
   project_id: {
-    text: 'The reference code AHNI uses for this project. It is used to identify the project across modules, so enter it exactly as in the award documents.',
+    text: 'The reference code AHNi uses for this project. It is used to identify the project across modules, so enter it exactly as in the award documents.',
     rules: ['Required'],
   },
   location: {
@@ -46,7 +46,7 @@ export const projectsHelp: Record<string, FieldHelp> = {
     example: '62% of budget spent at month 18',
   },
   ahni_role: {
-    text: 'Prime Recipient — AHNI receives the award directly from the donor. Subrecipient — AHNI receives funds through another organisation that holds the main grant.',
+    text: 'Prime Recipient — AHNi receives the award directly from the donor. Subrecipient — AHNi receives funds through another organisation that holds the main grant.',
   },
   prime_recipient_organization: {
     text: 'The organisation that holds the main award and passes funds to AHNI.',
@@ -96,7 +96,7 @@ export const projectsFormHelp = {
     text: 'The standard indicator this target measures. Choose Custom Indicator if yours is not listed and type its name.',
     example: 'TX_CURR — people currently receiving ART',
   },
-  // TODO(policy): confirm AHNI's fiscal-year months (the list labels FYxx as covering two calendar years).
+  // TODO(policy): confirm AHNi's fiscal-year months (the list labels FYxx as covering two calendar years).
   fiscalYear: {
     text: 'The fiscal year the target applies to. FY26 is shown as (2025/2026) because it spans two calendar years.',
   },

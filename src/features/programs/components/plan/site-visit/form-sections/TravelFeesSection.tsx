@@ -382,7 +382,7 @@ const TravelFeesSection: React.FC = () => {
         <Alert className="border-blue-200 bg-blue-50">
           <InfoIcon className="h-4 w-4 text-blue-600" />
           <AlertDescription className="text-blue-800">
-            <strong>Travel Allowance Policy:</strong> AHNI uses detailed rate structures per person based on destination state.
+            <strong>Travel Allowance Policy:</strong> AHNi uses detailed rate structures per person based on destination state.
             This includes accommodation, meals, transport allowance, and per diem for miscellaneous expenses.
           </AlertDescription>
         </Alert>

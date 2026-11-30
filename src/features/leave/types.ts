@@ -103,8 +103,8 @@ export interface LeaveRequest {
   toDate: string;
   days: LeaveDay[];
   reason: string;
-  backupPersonId?: string; // AHNI: who covers duties
-  handoverNotes?: string; // AHNI
+  backupPersonId?: string; // AHNi: who covers duties
+  handoverNotes?: string; // AHNi
   approverId: string;
   appliedById: string; // differs from employeeId when assigned by an admin
   createdAt: string;

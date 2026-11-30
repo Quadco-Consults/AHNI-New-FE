@@ -210,7 +210,7 @@ export default function CreateSubGrant() {
 
                         <div className="grid grid-cols-2 gap-8">
                             <FormSelect
-                                label="AHNI Grant Administrator"
+                                label="AHNi Grant Administrator"
                                 name="sub_grant_administrator"
                                 placeholder="Select Administrator"
                                 required
@@ -230,7 +230,7 @@ export default function CreateSubGrant() {
                             />
 
                             <FormSelect
-                                label="AHNI Program/Technical Staff Contact"
+                                label="AHNi Program/Technical Staff Contact"
                                 name="technical_staff"
                                 placeholder="Select Technical Staff"
                                 required

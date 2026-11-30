@@ -217,7 +217,7 @@ const AnalysisResultsView = () => {
       // Header
       doc.setFontSize(18);
       doc.setFont("helvetica", "bold");
-      doc.text("Achieving Health Nigeria Initiative (AHNI)", pageWidth / 2, yPosition, { align: "center" });
+      doc.text("Achieving Health Nigeria Initiative (AHNi)", pageWidth / 2, yPosition, { align: "center" });
 
       yPosition += 8;
       doc.setFontSize(8);
@@ -320,11 +320,11 @@ const AnalysisResultsView = () => {
       <div className="bg-white border border-gray-200 rounded-lg p-6 text-center">
         <div className="flex items-center justify-center mb-4">
           <div className="mr-4">
-            <img src="/imgs/logo.png" alt="AHNI Logo" className="w-20 h-16 object-contain" />
+            <img src="/imgs/logo.png" alt="AHNi Logo" className="w-20 h-16 object-contain" />
           </div>
           <div className="text-left">
             <h1 className="text-2xl font-bold text-blue-800">
-              ACHIEVING HEALTH INITIATIVE NIGERIA (AHNI)
+              ACHIEVING HEALTH INITIATIVE NIGERIA (AHNi)
             </h1>
             <p className="text-gray-600 text-sm">Building Sustainable Health Systems Across Nigeria</p>
           </div>

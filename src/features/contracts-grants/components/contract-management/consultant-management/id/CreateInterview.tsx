@@ -147,7 +147,7 @@ export default function CreateInterview() {
   const allStaff = [
     // Users from user table (filter to exclude vendors)
     ...filterAhniStaffOnly(usersResults),
-    // Employees from employee database (all are AHNI staff)
+    // Employees from employee database (all are AHNi staff)
     ...((employeeData?.data?.results || []) as any[]).map((emp: any) => ({
       id: emp.id,
       first_name: emp.legal_firstname || emp.first_name,
@@ -180,7 +180,7 @@ export default function CreateInterview() {
 
   const ahniStaffUsers = uniqueStaff;
 
-  console.log('👥 Combined AHNI staff:', {
+  console.log('👥 Combined AHNi staff:', {
     fromUsers: filterAhniStaffOnly(usersResults).length,
     fromEmployees: employeeData?.data?.results?.length || 0,
     combined: allStaff.length,
@@ -520,7 +520,7 @@ export default function CreateInterview() {
                                             </div>
                                             <div className='flex items-start'>
                                               <h6 className='w-20 text-gray-600 font-medium'>Organization:</h6>
-                                              <h6>{user?.organization || user?.company || 'AHNI'}</h6>
+                                              <h6>{user?.organization || user?.company || 'AHNi'}</h6>
                                             </div>
                                             {user?.user_type && (
                                               <div className='flex items-start'>

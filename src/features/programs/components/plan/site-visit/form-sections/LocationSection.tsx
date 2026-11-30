@@ -145,7 +145,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
 
     // Clear fields when switching venue type
     if (value === "ahni_facility") {
-      // Switching to AHNI facility - clear manual state/lga/address, set facility to placeholder
+      // Switching to AHNi facility - clear manual state/lga/address, set facility to placeholder
       setValue("facility", "");
       setValue("specific_address", "");
     } else {
@@ -166,7 +166,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
           Location Information
         </CardTitle>
         <p className="text-sm text-gray-600">
-          Select where you're traveling to - either an AHNI facility or an external venue.
+          Select where you're traveling to - either an AHNi facility or an external venue.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -183,8 +183,8 @@ const LocationSection: React.FC<LocationSectionProps> = ({
               <Label htmlFor="ahni_facility" className="flex items-center gap-2 cursor-pointer flex-1">
                 <Building2 className="h-4 w-4 text-blue-600" />
                 <div>
-                  <div className="font-medium">AHNI Facility</div>
-                  <div className="text-xs text-gray-500">Health facility managed by AHNI</div>
+                  <div className="font-medium">AHNi Facility</div>
+                  <div className="text-xs text-gray-500">Health facility managed by AHNi</div>
                 </div>
               </Label>
             </div>
@@ -205,19 +205,19 @@ const LocationSection: React.FC<LocationSectionProps> = ({
           </RadioGroup>
           {requiresFacility && (
             <p className="text-xs text-blue-600 bg-blue-50 p-2 rounded border border-blue-200">
-              ℹ️ Supportive supervision visits must be conducted at AHNI facilities
+              ℹ️ Supportive supervision visits must be conducted at AHNi facilities
             </p>
           )}
         </div>
 
-        {/* Facility Selection (Only when AHNI Facility is selected) */}
+        {/* Facility Selection (Only when AHNi Facility is selected) */}
         {venueType === "ahni_facility" && (
           <FormField
             control={control}
             name="facility"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="required">Select AHNI Facility</FormLabel>
+                <FormLabel className="required">Select AHNi Facility</FormLabel>
                 {isFacilitiesLoading ? (
                   <div className="flex items-center justify-center p-4 border rounded-md">
                     <LoadingSpinner />
@@ -226,7 +226,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
                 ) : (
                   <FormSelect
                     name="facility"
-                    placeholder="Search and select the AHNI facility you're visiting"
+                    placeholder="Search and select the AHNi facility you're visiting"
                     options={facilityOptions.filter(opt => opt.value !== "no-facility")}
                     searchPlaceholder="Search facilities by name, state, or LGA..."
                     emptyMessage="No facilities found matching your search."
@@ -239,7 +239,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
           />
         )}
 
-        {/* Facility Details Display (AHNI Facility Only) */}
+        {/* Facility Details Display (AHNi Facility Only) */}
         {venueType === "ahni_facility" && facilityData && (
           <Card className="bg-blue-50 border-blue-200">
             <CardContent className="p-4">
@@ -428,7 +428,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
           <ul className="text-sm text-gray-700 space-y-1 list-disc ml-4">
             {venueType === "ahni_facility" ? (
               <>
-                <li><strong>AHNI Facility:</strong> Select the specific health facility you're visiting. All location details will be automatically set from the facility record.</li>
+                <li><strong>AHNi Facility:</strong> Select the specific health facility you're visiting. All location details will be automatically set from the facility record.</li>
                 <li><strong>Auto-populated:</strong> State, LGA, and contact information are automatically filled from the selected facility.</li>
                 <li><strong>Travel Rates:</strong> Determined by the facility's state location.</li>
               </>

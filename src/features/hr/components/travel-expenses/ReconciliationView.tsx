@@ -455,7 +455,7 @@ const ReconciliationDetails: React.FC<{
             <AlertDescription>
               {reconciliationData.reconciliationType === "REIMBURSEMENT"
                 ? `You are entitled to a reimbursement of ₦${reconciliationData.reconciliationAmount.toLocaleString()}. Please contact the finance team to process this payment.`
-                : `You need to return ₦${reconciliationData.reconciliationAmount.toLocaleString()} to AHNI as you spent less than the budgeted allowance.`
+                : `You need to return ₦${reconciliationData.reconciliationAmount.toLocaleString()} to AHNi as you spent less than the budgeted allowance.`
               }
             </AlertDescription>
           </Alert>

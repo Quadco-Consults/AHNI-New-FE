@@ -116,7 +116,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
   const { data: locations } = useGetLocationList({});
 
-  // Get ALL AHNI departments and locations (unrestricted)
+  // Get ALL AHNi departments and locations (unrestricted)
   const {
     data: allDepartments,
     isLoading: allDepartmentsLoading,
@@ -133,13 +133,13 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   React.useEffect(() => {
     console.log("📊 DEPARTMENTS COMPARISON:");
     console.log("📊 User-specific departments:", departments);
-    console.log("📊 All AHNI departments:", allDepartments);
+    console.log("📊 All AHNi departments:", allDepartments);
     console.log("📊 User dept count:", departments?.data?.results?.length || 0);
     console.log("📊 All dept count:", allDepartments?.length || 0);
 
     console.log("📊 LOCATIONS COMPARISON:");
     console.log("📊 User-specific locations:", locations);
-    console.log("📊 All AHNI locations:", allLocations);
+    console.log("📊 All AHNi locations:", allLocations);
     console.log("📊 User locations count:", locations?.data?.results?.length || 0);
     console.log("📊 All locations count:", allLocations?.length || 0);
   }, [departments, allDepartments, locations, allLocations]);
@@ -1072,7 +1072,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                 </div>
 
                 <p className='text-xs text-blue-700 mt-3'>
-                  These fields help track procurement plan execution and compliance with AHNI standards.
+                  These fields help track procurement plan execution and compliance with AHNi standards.
                 </p>
               </div>
 

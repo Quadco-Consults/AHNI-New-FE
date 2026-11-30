@@ -399,7 +399,7 @@ export default function PreAwardAssessment() {
                             <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.title || submissionData?.data?.sub_grant?.title || "N/A"}</p>
                         </div>
                         <div>
-                            <label className="text-sm font-medium text-gray-700">AHNI Project Number</label>
+                            <label className="text-sm font-medium text-gray-700">AHNi Project Number</label>
                             <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.project_id || "N/A"}</p>
                         </div>
                         <div>
@@ -407,15 +407,15 @@ export default function PreAwardAssessment() {
                             <p className="text-base font-semibold text-gray-900 mt-1">Nigeria</p>
                         </div>
                         <div>
-                            <label className="text-sm font-medium text-gray-700">AHNI Originating Funder / Funding Source</label>
+                            <label className="text-sm font-medium text-gray-700">AHNi Originating Funder / Funding Source</label>
                             <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.funding_sources?.[0]?.name || submissionData?.data?.sub_grant?.project?.funding_source || "N/A"}</p>
                         </div>
                         <div>
-                            <label className="text-sm font-medium text-gray-700">AHNI Grant Administrator</label>
+                            <label className="text-sm font-medium text-gray-700">AHNi Grant Administrator</label>
                             <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.sub_grant_administrator?.full_name || "N/A"}</p>
                         </div>
                         <div>
-                            <label className="text-sm font-medium text-gray-700">AHNI Program/Technical Staff Contact</label>
+                            <label className="text-sm font-medium text-gray-700">AHNi Program/Technical Staff Contact</label>
                             <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.technical_staff?.full_name || "N/A"}</p>
                         </div>
                         <div>

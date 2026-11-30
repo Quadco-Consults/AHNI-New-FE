@@ -1,6 +1,6 @@
 /**
  * Status Badge Component
- * Timesheet status indicator in the AHNI ERP badge style.
+ * Timesheet status indicator in the AHNi ERP badge style.
  */
 
 import { cn } from '@/lib/utils';

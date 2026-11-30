@@ -267,7 +267,7 @@ const ApplicationDetail = () => {
                     )}
                     {eligibility.worked_for_ahni_before && (
                       <div className="flex justify-between">
-                        <span className="text-sm text-gray-600">Worked for AHNI Before:</span>
+                        <span className="text-sm text-gray-600">Worked for AHNi Before:</span>
                         <span className="text-sm font-medium">{eligibility.worked_for_ahni_before}</span>
                       </div>
                     )}

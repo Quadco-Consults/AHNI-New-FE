@@ -440,13 +440,13 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                 {/* Activity Memo Tab - Internal Memo Format */}
                 {activeTab === 0 && (
                   <div>
-                    {/* AHNI Header with Logo */}
+                    {/* AHNi Header with Logo */}
                     <div className="flex items-start justify-between mb-6">
                       <div className="flex items-center gap-4">
                         <div className="w-16 h-16 border border-black flex items-center justify-center">
                           <img
                             src={(logoPng as any).src || logoPng}
-                            alt="AHNI Logo"
+                            alt="AHNi Logo"
                             className="w-12 h-12 object-contain"
                           />
                         </div>
@@ -550,10 +550,10 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                   </div>
                 )}
 
-                {/* Expense Table Tab - AHNI Activity Expense Sheet Format */}
+                {/* Expense Table Tab - AHNi Activity Expense Sheet Format */}
                 {activeTab === 1 && (
                   <div>
-                    {/* AHNI Header with proper layout */}
+                    {/* AHNi Header with proper layout */}
                     <div className="border border-black p-4 mb-4">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-4">

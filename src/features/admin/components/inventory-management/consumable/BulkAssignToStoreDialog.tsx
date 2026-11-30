@@ -231,7 +231,7 @@ export default function BulkAssignToStoreDialog({
                 disabled={isProcessing}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Choose a store (e.g., AHNI HQ)" />
+                  <SelectValue placeholder="Choose a store (e.g., AHNi HQ)" />
                 </SelectTrigger>
                 <SelectContent>
                   {storeOptions.map((option) => (

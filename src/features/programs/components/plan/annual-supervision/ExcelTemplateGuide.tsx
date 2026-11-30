@@ -183,7 +183,7 @@ export default function ExcelTemplateGuide({ standalone = false }: ExcelTemplate
                       <Alert>
                         <MapPin className="h-4 w-4" />
                         <AlertDescription className="text-xs">
-                          Must match existing locations in AHNI system for automatic matching
+                          Must match existing locations in AHNi system for automatic matching
                         </AlertDescription>
                       </Alert>
                     </div>
@@ -337,7 +337,7 @@ export default function ExcelTemplateGuide({ standalone = false }: ExcelTemplate
             <Alert>
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
-                <strong>Location Not Found:</strong> Ensure location names exactly match those in the AHNI system. Check for extra spaces, different spellings, or case sensitivity.
+                <strong>Location Not Found:</strong> Ensure location names exactly match those in the AHNi system. Check for extra spaces, different spellings, or case sensitivity.
               </AlertDescription>
             </Alert>
 
@@ -387,7 +387,7 @@ export default function ExcelTemplateGuide({ standalone = false }: ExcelTemplate
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />
-                  <span>Review all location names against the AHNI location database</span>
+                  <span>Review all location names against the AHNi location database</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />

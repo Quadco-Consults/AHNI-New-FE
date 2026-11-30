@@ -261,13 +261,13 @@ const Order = () => {
           <div className='flex flex-col items-center justify-center mb-6'>
             <Image
               src={logoPng}
-              alt='AHNI Logo'
+              alt='AHNi Logo'
               width={150}
               height={150}
               className='mb-5'
             />
             <div className='text-center space-y-2'>
-              <h1 className='text-4xl font-bold mb-3 text-gray-900'>Achieving Health Nigeria Initiative (AHNI)</h1>
+              <h1 className='text-4xl font-bold mb-3 text-gray-900'>Achieving Health Nigeria Initiative (AHNi)</h1>
               <p className='text-base text-gray-700 leading-relaxed max-w-3xl font-medium'>
                 No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria
               </p>
@@ -360,7 +360,7 @@ const Order = () => {
 
                 <div>
                   <p className='text-xs text-gray-600 uppercase font-semibold'>Delivery Location</p>
-                  <p className='text-sm font-bold text-gray-900'>{data?.data?.location_detail?.name || 'AHNI Office - Abuja'}</p>
+                  <p className='text-sm font-bold text-gray-900'>{data?.data?.location_detail?.name || 'AHNi Office - Abuja'}</p>
                 </div>
 
                 <div>
@@ -475,7 +475,7 @@ const Order = () => {
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>2.</span>
-                <span>The Vendor shall in no other manner whatsoever use the name, emblem, logo or official seal/stamp of AHNI in connection with its business or service.</span>
+                <span>The Vendor shall in no other manner whatsoever use the name, emblem, logo or official seal/stamp of AHNi in connection with its business or service.</span>
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>3.</span>
@@ -483,7 +483,7 @@ const Order = () => {
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>4.</span>
-                <span>Payment shall be made within 10 working days after acceptance by AHNI and submission of payment INVOICE by the Vendor.</span>
+                <span>Payment shall be made within 10 working days after acceptance by AHNi and submission of payment INVOICE by the Vendor.</span>
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>5.</span>
@@ -491,7 +491,7 @@ const Order = () => {
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>6.</span>
-                <span>All Items listed in the Service Order are subject to Final Inspection and Acceptance by AHNI before payment is made to the Vendor.</span>
+                <span>All Items listed in the Service Order are subject to Final Inspection and Acceptance by AHNi before payment is made to the Vendor.</span>
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>7.</span>
@@ -503,7 +503,7 @@ const Order = () => {
               </li>
               <li className='flex gap-2'>
                 <span className='font-bold min-w-[20px] text-primary'>9.</span>
-                <span>It is AHNI's policy to comply with the laws and regulations of Nigeria, United States Government, European Union and the United Nations concerning the ineligibility of vendors, contractors, and service providers for reasons of FRAUD, CORRUPTION, TERRORISM, CHILD ABUSE and HUMAN TRAFFICKING. AHNI is prohibited from doing business with or providing support to any persons or entities that have been found to be engaged in or provide support for any such activities.</span>
+                <span>It is AHNi's policy to comply with the laws and regulations of Nigeria, United States Government, European Union and the United Nations concerning the ineligibility of vendors, contractors, and service providers for reasons of FRAUD, CORRUPTION, TERRORISM, CHILD ABUSE and HUMAN TRAFFICKING. AHNi is prohibited from doing business with or providing support to any persons or entities that have been found to be engaged in or provide support for any such activities.</span>
               </li>
             </ul>
 

@@ -54,7 +54,7 @@ const Preview = () => {
     <div className='bg-white p-8'>
       <div className='flex justify-center items-center flex-col'>
         <img src={logoPng} alt='logo' width={200} />
-        <h1>Achieving Health Nigeria Initiative (AHNI)</h1>
+        <h1>Achieving Health Nigeria Initiative (AHNi)</h1>
         <p>INTERNAL MEMO</p>
       </div>
 

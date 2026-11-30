@@ -156,7 +156,7 @@ export const useMe = () =>
     },
   });
 
-/** Staff who can approve timesheets (active AHNI staff and admins). */
+/** Staff who can approve timesheets (active AHNi staff and admins). */
 export const useApproverOptions = () =>
   useQuery<{ id: string; name: string; position?: string }[]>({
     queryKey: ['tm-approvers'],

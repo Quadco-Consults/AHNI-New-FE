@@ -258,7 +258,7 @@ export default function IncomeStatementPage() {
 
       {/* Print Header - only show on print */}
       <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNI (Action Health Incorporated)</h1>
+        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
         <h2 className="text-xl font-semibold mt-2">{data?.statement_name}</h2>
         <p className="text-gray-600 mt-1">{data?.period}</p>
       </div>
@@ -374,7 +374,7 @@ export default function IncomeStatementPage() {
         <Card className="bg-blue-50 border-blue-200">
           <CardContent className="pt-4">
             <p className="text-sm text-blue-900">
-              <strong>NGO Accounting Note:</strong> As an NGO, AHNI operates on a zero net surplus model where grant revenue equals expenses.
+              <strong>NGO Accounting Note:</strong> As an NGO, AHNi operates on a zero net surplus model where grant revenue equals expenses.
               The near-zero surplus indicates proper grant-based accounting where income recognition matches expenditure.
             </p>
           </CardContent>

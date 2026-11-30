@@ -87,7 +87,7 @@ export function LeaveConfigurePage() {
             <h1 className="text-2xl font-bold text-gray-900">Leave Configuration</h1>
           </div>
           <p className="text-sm text-gray-600">
-            Leave types and public holidays used to calculate leave. The AHNI leave year and work week are fixed.
+            Leave types and public holidays used to calculate leave. The AHNi leave year and work week are fixed.
           </p>
         </div>
       </div>
@@ -113,7 +113,7 @@ export function LeaveConfigurePage() {
         <TabsContent value="period">
           <LeavePeriodTab readOnly />
           <p className="mt-3 text-sm text-gray-600">
-            The AHNI leave year runs from <strong>1 October to 30 September</strong>. Leave can&apos;t cross 1 October:
+            The AHNi leave year runs from <strong>1 October to 30 September</strong>. Leave can&apos;t cross 1 October:
             leave over that date is two requests.
           </p>
         </TabsContent>

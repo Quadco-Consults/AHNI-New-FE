@@ -128,7 +128,7 @@ export default function SimpleTravelExpenseReportPage() {
     console.log('🔍 USERS DATA STRUCTURE:', users);
     // API actually returns data.results structure
     const userResults = (users as any)?.data?.results || users?.results;
-    // Filter for AHNI staff only (exclude vendors, consultants, external users)
+    // Filter for AHNi staff only (exclude vendors, consultants, external users)
     const ahniStaff = filterAhniStaffOnly(userResults || []);
     return ahniStaff.map((user: any) => ({
       label: `${user.first_name} ${user.last_name}`,

@@ -1,7 +1,7 @@
 /**
- * Projects and activities for Time Management, from the AHNI backend.
+ * Projects and activities for Time Management, from the AHNi backend.
  *
- * - Projects are AHNI's projects (Projects module). On a timesheet a staff
+ * - Projects are AHNi's projects (Projects module). On a timesheet a staff
  *   member sees the projects they are assigned to in the Workforce Database.
  * - Activities belong to a project and are created from timesheets: a custom
  *   activity typed on an entry is added to the project's list, so it is offered
@@ -67,7 +67,7 @@ const useRefresh = () => {
   };
 };
 
-/** All AHNI projects (Time Management → Projects), with staff / activity / hours counts. */
+/** All AHNi projects (Time Management → Projects), with staff / activity / hours counts. */
 export const useTimeProjects = (includeClosed = false) =>
   useQuery<TimeProject[]>({
     queryKey: ['tm-projects', includeClosed],
@@ -91,7 +91,7 @@ export interface AhniLocation {
   state?: string;
 }
 
-/** AHNI locations (Admin → Config → Locations), for assigning activities to a location. */
+/** AHNi locations (Admin → Config → Locations), for assigning activities to a location. */
 export const useLocations = () =>
   useQuery<AhniLocation[]>({
     queryKey: ['tm-locations'],

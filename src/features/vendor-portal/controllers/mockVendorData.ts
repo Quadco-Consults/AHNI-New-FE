@@ -30,7 +30,7 @@ export const mockPurchaseOrders: PurchaseOrder[] = [
     issue_date: "2024-01-15T00:00:00Z",
     delivery_date: "2024-02-15T00:00:00Z",
     delivery_location: {
-      name: "AHNI Lagos Office",
+      name: "AHNi Lagos Office",
       address: "123 Lagos Street, Lagos, Nigeria",
       contact_person: "Jane Smith",
       phone: "+234-987-654-3210"
@@ -98,7 +98,7 @@ export const mockPurchaseOrders: PurchaseOrder[] = [
     issue_date: "2024-01-10T00:00:00Z",
     delivery_date: "2024-01-25T00:00:00Z",
     delivery_location: {
-      name: "AHNI Abuja Office",
+      name: "AHNi Abuja Office",
       address: "456 Abuja Road, Abuja, Nigeria",
       contact_person: "Sarah Wilson"
     },
@@ -150,7 +150,7 @@ export const mockGRNs: GoodsReceivedNote[] = [
       signature: "signature.png"
     },
     delivery_location: {
-      name: "AHNI Lagos Office",
+      name: "AHNi Lagos Office",
       address: "123 Lagos Street, Lagos, Nigeria"
     },
     received_items: [

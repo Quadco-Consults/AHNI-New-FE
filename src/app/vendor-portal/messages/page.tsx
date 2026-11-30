@@ -315,7 +315,7 @@ export default function VendorMessagesPage() {
             )}
           </h1>
           <p className="text-gray-600 mt-1">
-            Communicate with AHNI procurement team and manage your correspondence
+            Communicate with AHNi procurement team and manage your correspondence
           </p>
         </div>
         <Button onClick={() => setShowCompose(true)}>
@@ -329,7 +329,7 @@ export default function VendorMessagesPage() {
         <Card>
           <CardHeader>
             <CardTitle>New Message</CardTitle>
-            <CardDescription>Send a message to AHNI procurement team</CardDescription>
+            <CardDescription>Send a message to AHNi procurement team</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>

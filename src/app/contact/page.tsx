@@ -480,7 +480,7 @@ export default function ContactPage() {
               <div className="flex items-center space-x-2 mb-4">
                 <Image
                   src="/imgs/logo.png"
-                  alt="AHNI Logo"
+                  alt="AHNi Logo"
                   width={32}
                   height={32}
                   className="h-8 w-auto"

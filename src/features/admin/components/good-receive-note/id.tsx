@@ -286,13 +286,13 @@ export default function GoodReceiveNoteDetails() {
         <div className='mb-3'>
           <img
             src="/imgs/logo.png"
-            alt='AHNI Logo'
+            alt='AHNi Logo'
             className='w-32 h-auto object-contain mx-auto'
           />
         </div>
         <div className='text-center'>
           <h1 className='text-xl font-semibold text-gray-800 mb-1'>
-            Achieving Health Nigeria Initiative (AHNI)
+            Achieving Health Nigeria Initiative (AHNi)
           </h1>
           <p className='text-gray-500 text-xs'>
             Healthcare Excellence Through Innovation

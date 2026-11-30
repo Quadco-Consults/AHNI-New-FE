@@ -1,9 +1,9 @@
 /**
  * Timesheet Entries Table
- * AHNI / OrangeHRM-style editable entry rows:
+ * AHNi / OrangeHRM-style editable entry rows:
  *   Project | Activity | Date | Hours | Description | Actions
  *
- * Project: the AHNI projects the staff member is assigned to (Workforce Database).
+ * Project: the AHNi projects the staff member is assigned to (Workforce Database).
  * Activity: pick one of the project's activities for your location (set up on
  * Time Management → Projects; searchable, grouped), or choose "Custom activity…"
  * and type what you did. A custom activity stays on this entry only.
@@ -70,7 +70,7 @@ export function TimesheetEntriesTable({
   errors = {},
 }: TimesheetEntriesTableProps) {
   const { data: myProjects = [], isLoading: projectsLoading } = useMyTimesheetProjects();
-  // Shape AHNI projects like the timesheet's Project type (activities are loaded per row).
+  // Shape AHNi projects like the timesheet's Project type (activities are loaded per row).
   const projects: Project[] = myProjects.map(p => ({
     id: String(p.id),
     name: p.title,

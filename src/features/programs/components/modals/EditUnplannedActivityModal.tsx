@@ -423,10 +423,10 @@ export default function EditUnplannedActivityModal() {
 
                     {/* Lead Person */}
                     <div className="space-y-2">
-                        <Label htmlFor="responsible_person">Lead Person (AHNI Staff)</Label>
+                        <Label htmlFor="responsible_person">Lead Person (AHNi Staff)</Label>
                         <Select value={formData.responsible_person} onValueChange={(value) => handleInputChange("responsible_person", value)}>
                             <SelectTrigger>
-                                <SelectValue placeholder="Select AHNI staff member" />
+                                <SelectValue placeholder="Select AHNi staff member" />
                             </SelectTrigger>
                             <SelectContent>
                                 {users?.data?.results?.map((user: any) => (

@@ -319,7 +319,7 @@ export default function CreateExpenseAuthorization() {
     search: "",
   });
 
-  // Filter for AHNI staff only (exclude vendors, consultants, external users)
+  // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaff = useMemo(
     () => filterAhniStaffOnly(user?.data.results || []),
     [user?.data.results]

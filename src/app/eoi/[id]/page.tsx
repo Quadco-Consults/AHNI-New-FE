@@ -144,7 +144,7 @@ export default function PublicEOIPage() {
                     {eoiData.department ||
                      (typeof eoiData.project === 'string' ? eoiData.project : eoiData.project?.title) ||
                      (Array.isArray(eoiData.location) ? eoiData.location.join(', ') : eoiData.location) ||
-                     'AHNI'}
+                     'AHNi'}
                   </span>
                 </div>
               )}
@@ -274,7 +274,7 @@ export default function PublicEOIPage() {
                     </div>
                     <h3 className="text-xl font-semibold text-foreground mb-4">New Vendor Registration + Bid</h3>
                     <p className="text-muted-foreground mb-6">
-                      First time working with AHNI? Register as a new vendor and submit your bid for this procurement opportunity simultaneously.
+                      First time working with AHNi? Register as a new vendor and submit your bid for this procurement opportunity simultaneously.
                     </p>
 
                     <div className="space-y-3 mb-6">
@@ -317,7 +317,7 @@ export default function PublicEOIPage() {
                     </div>
                     <h3 className="text-xl font-semibold text-foreground mb-4">Existing Vendor Login + Bid</h3>
                     <p className="text-muted-foreground mb-6">
-                      Already registered with AHNI? Login to your vendor portal and submit your bid for this procurement opportunity.
+                      Already registered with AHNi? Login to your vendor portal and submit your bid for this procurement opportunity.
                     </p>
 
                     <div className="space-y-3 mb-6">

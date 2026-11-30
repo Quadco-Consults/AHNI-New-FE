@@ -100,7 +100,7 @@ interface SalesOrderFormData {
   same_as_billing: boolean;
 }
 
-// AHNI Customers
+// AHNi Customers
 const ahniCustomers = [
   {
     id: "cust-001",
@@ -156,7 +156,7 @@ const ahniCustomers = [
   }
 ];
 
-// AHNI Products/Services
+// AHNi Products/Services
 const ahniProducts = [
   {
     id: "prod-001",
@@ -460,7 +460,7 @@ export default function SalesOrderForm({
             <span>{order ? 'Edit Sales Order' : 'Create New Sales Order'}</span>
           </DialogTitle>
           <DialogDescription>
-            {order ? 'Update the sales order information below' : 'Fill in the details to create a new sales order for AHNI'}
+            {order ? 'Update the sales order information below' : 'Fill in the details to create a new sales order for AHNi'}
           </DialogDescription>
         </DialogHeader>
 

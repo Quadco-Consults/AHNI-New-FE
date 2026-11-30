@@ -56,7 +56,7 @@ const PayrollReport: React.FC<PayrollReportProps> = ({ data, onSave, onCancel })
       {/* Header */}
       <div className="bg-blue-700 text-white p-6 rounded-t-lg">
         <h1 className="text-3xl font-bold text-center">PAYROLL REPORT</h1>
-        <p className="text-center text-lg mt-2">AHNI ERP System</p>
+        <p className="text-center text-lg mt-2">AHNi ERP System</p>
         <p className="text-center mt-1">Pay Period: {formatMonth(data.month)}</p>
       </div>
 
@@ -229,7 +229,7 @@ const PayrollReport: React.FC<PayrollReportProps> = ({ data, onSave, onCancel })
       <div className="bg-gray-50 border rounded-lg p-6 text-center">
         <p className="text-sm text-gray-600">This is a system-generated payroll report and does not require a signature.</p>
         <p className="text-sm text-gray-600 mt-2">Generated on {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}</p>
-        <p className="text-sm font-semibold text-gray-700 mt-2">AHNI ERP System - Payroll Management</p>
+        <p className="text-sm font-semibold text-gray-700 mt-2">AHNi ERP System - Payroll Management</p>
       </div>
 
       {/* Action Buttons */}

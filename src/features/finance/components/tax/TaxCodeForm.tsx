@@ -315,7 +315,7 @@ export default function TaxCodeForm({
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <FileText className="w-4 h-4" />
-                  <span>Quick Templates (AHNI Tax Codes)</span>
+                  <span>Quick Templates (AHNi Tax Codes)</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>

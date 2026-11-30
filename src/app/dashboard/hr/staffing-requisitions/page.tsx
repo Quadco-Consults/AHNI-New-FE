@@ -36,7 +36,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { formatLabel } from "@/utils/formatLabel";
 
-// AHNI status badge colours (bg-*-50 text-*-500, with "p-1 rounded-lg").
+// AHNi status badge colours (bg-*-50 text-*-500, with "p-1 rounded-lg").
 const STATUS_COLORS = {
   DRAFT: "bg-gray-50 text-gray-500",
   PENDING_REVIEW: "bg-yellow-50 text-yellow-600",

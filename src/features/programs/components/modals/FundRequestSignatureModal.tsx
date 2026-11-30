@@ -44,7 +44,7 @@ const FundRequestSignatureModal: React.FC = () => {
         <div className="mb-6">
           <h2 className="text-xl font-semibold">Fund Request Authorization & Approval</h2>
           <p className="text-sm text-gray-600 mt-1">
-            Project Head Office Authorization and AHNI Head Office Approval signatures and dates
+            Project Head Office Authorization and AHNi Head Office Approval signatures and dates
           </p>
         </div>
         

@@ -89,7 +89,7 @@ export default function CreateFacilityManagementTicket() {
     search: "",
   });
 
-  // Filter for AHNI staff only (exclude vendors, consultants, external users)
+  // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaff = useMemo(
     () => filterAhniStaffOnly(user?.data?.results || []),
     [user?.data?.results]
@@ -105,10 +105,10 @@ export default function CreateFacilityManagementTicket() {
   );
 
   // Filtered options for approval workflow - only users with appropriate permissions
-  // Fallback to all AHNI staff if no specific approvers are configured
+  // Fallback to all AHNi staff if no specific approvers are configured
   const reviewerOptions = useMemo(() => {
     const options = getReviewerOptions(ahniStaff);
-    // If no reviewers found with permissions, use all AHNI staff as fallback
+    // If no reviewers found with permissions, use all AHNi staff as fallback
     if (options.length === 0) {
       return userOptions;
     }
@@ -117,7 +117,7 @@ export default function CreateFacilityManagementTicket() {
 
   const authorizerOptions = useMemo(() => {
     const options = getAuthorizerOptions(ahniStaff);
-    // If no authorizers found with permissions, use all AHNI staff as fallback
+    // If no authorizers found with permissions, use all AHNi staff as fallback
     if (options.length === 0) {
       return userOptions;
     }
@@ -126,7 +126,7 @@ export default function CreateFacilityManagementTicket() {
 
   const approverOptions = useMemo(() => {
     const options = getApproverOptions(ahniStaff);
-    // If no approvers found with permissions, use all AHNI staff as fallback
+    // If no approvers found with permissions, use all AHNi staff as fallback
     if (options.length === 0) {
       return userOptions;
     }
@@ -140,7 +140,7 @@ export default function CreateFacilityManagementTicket() {
     search: "", // Get all facilities to debug
   });
 
-  // Get all AHNI office locations to match user location string to UUID
+  // Get all AHNi office locations to match user location string to UUID
   const { data: locations, isLoading: locationsLoading } = useGetAHNIOfficeLocations({
     page: 1,
     size: 2000000,
@@ -163,7 +163,7 @@ export default function CreateFacilityManagementTicket() {
           name: matchingLocation.name,
         };
       } else {
-        // Fallback: use first available AHNI office or create a meaningful default
+        // Fallback: use first available AHNi office or create a meaningful default
         const firstAvailableLocation = locations.data.results[0];
         if (firstAvailableLocation) {
           return {
@@ -184,7 +184,7 @@ export default function CreateFacilityManagementTicket() {
       // No location found, create fallback based on department
       return {
         id: 'default-office-location',
-        name: `${currentUser?.employee?.department?.name || currentUser?.department?.name || 'AHNI'} Office`,
+        name: `${currentUser?.employee?.department?.name || currentUser?.department?.name || 'AHNi'} Office`,
       };
     }
   }, [userLocation, locations, currentUser]);
@@ -212,13 +212,13 @@ export default function CreateFacilityManagementTicket() {
       return [];
     }
 
-    // Filter for AHNI facilities client-side
+    // Filter for AHNi facilities client-side
     const ahniFacilities = facility.data.results.filter((facilityItem: any) =>
       facilityItem.name && facilityItem.name.toLowerCase().includes('ahni')
     );
 
     return ahniFacilities.map((facilityItem: any) => ({
-      label: facilityItem.name, // e.g., "AHNI Adamawa State Office - Office Building"
+      label: facilityItem.name, // e.g., "AHNi Adamawa State Office - Office Building"
       value: facilityItem.id,
     }));
   }, [facility]);
@@ -313,14 +313,14 @@ export default function CreateFacilityManagementTicket() {
               className='flex flex-col gap-y-6'
               action=''
             >
-              {/* AHNI Office Facility Maintenance */}
+              {/* AHNi Office Facility Maintenance */}
               <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h3 className="text-lg font-bold text-blue-800 mb-2">AHNI Office Facility Maintenance Request</h3>
+                <h3 className="text-lg font-bold text-blue-800 mb-2">AHNi Office Facility Maintenance Request</h3>
                 <p className="text-gray-700">
-                  Select the AHNI office facility that needs maintenance from the dropdown below.
+                  Select the AHNi office facility that needs maintenance from the dropdown below.
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
-                  All AHNI office locations are available for facility maintenance requests.
+                  All AHNi office locations are available for facility maintenance requests.
                 </p>
                 {effectiveLocation && (
                   <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded">
@@ -342,7 +342,7 @@ export default function CreateFacilityManagementTicket() {
                 />
 
                 <FormSelect
-                  label='AHNI Office Facility'
+                  label='AHNi Office Facility'
                   name='facility'
                   placeholder={
                     facilityLoading
@@ -350,8 +350,8 @@ export default function CreateFacilityManagementTicket() {
                       : facilityError
                       ? 'Error loading facilities'
                       : facilityOptions?.length > 0
-                      ? 'Select AHNI Office Facility'
-                      : 'No AHNI facilities found'
+                      ? 'Select AHNi Office Facility'
+                      : 'No AHNi facilities found'
                   }
                   required
                   options={facilityOptions}

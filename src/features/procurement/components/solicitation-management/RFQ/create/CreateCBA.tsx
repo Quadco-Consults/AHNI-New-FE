@@ -103,7 +103,7 @@ const CreateCBA = () => {
   // const query = useQuery();
   // const rfqId = query.get("id");
 
-  // Get all AHNI staff users (internal staff)
+  // Get all AHNi staff users (internal staff)
   const { data: users, isLoading: usersLoading } = useGetAllUsers({
     page: 1,
     size: 2000000,
@@ -277,7 +277,7 @@ const CreateCBA = () => {
     }
   }, [isEditMode, rfqId]);
 
-  // Filter for internal AHNI staff only (exclude vendors and consultants)
+  // Filter for internal AHNi staff only (exclude vendors and consultants)
   const allUsers = users?.data?.results || [];
   const internalUsers = allUsers.filter((user: any) =>
     user?.user_type === 'AHNI_STAFF' || user?.user_type === 'ADMIN'
@@ -623,7 +623,7 @@ const CreateCBA = () => {
                         Team Members
                       </DialogTitle>
                       <DialogDescription className="text-center">
-                        Please select all AHNI team members needed to make up the
+                        Please select all AHNi team members needed to make up the
                         committee. Only internal staff (AHNI_STAFF and ADMIN) are eligible.
                       </DialogDescription>
                     </DialogHeader>
@@ -632,7 +632,7 @@ const CreateCBA = () => {
                       <div className="flex items-center gap-2">
                         <Info size={16} />
                         <p className="text-xs text-blue-800">
-                          <strong>Note:</strong> Only internal AHNI staff members (AHNI_STAFF and ADMIN) are displayed.
+                          <strong>Note:</strong> Only internal AHNi staff members (AHNI_STAFF and ADMIN) are displayed.
                           Vendors and external consultants are automatically excluded from committee selection.
                         </p>
                       </div>
@@ -641,7 +641,7 @@ const CreateCBA = () => {
                     <div className="flex justify-center">
                       <div className="flex items-center w-1/2 px-4 py-2 border rounded-lg">
                         <Input
-                          placeholder="Search AHNI team members"
+                          placeholder="Search AHNi team members"
                           //   value={categorySearchParams}
                           //   onChange={(e) => setCategorySearchParams(e.target.value)}
                           type="search"
@@ -689,7 +689,7 @@ const CreateCBA = () => {
                               </Button>
                             </div>
                             <div className="text-sm text-gray-600">
-                              <span className="font-medium text-primary">{watch("committee_members")?.length || 0}</span> of {internalUsers?.length || 0} AHNI staff selected
+                              <span className="font-medium text-primary">{watch("committee_members")?.length || 0}</span> of {internalUsers?.length || 0} AHNi staff selected
                             </div>
                           </div>
 
@@ -850,7 +850,7 @@ const CreateCBA = () => {
               <SelectContent>
                 {usersLoading && <LoadingSpinner />}
                 {!usersLoading && procurementOfficers.length === 0 && (
-                  <div className="p-2 text-gray-500 text-sm">No AHNI staff found</div>
+                  <div className="p-2 text-gray-500 text-sm">No AHNi staff found</div>
                 )}
                 {procurementOfficers?.map((user) => (
                   <SelectItem key={user?.id} value={user?.id}>
@@ -899,7 +899,7 @@ const CreateCBA = () => {
                     {usersLoading ? (
                       <LoadingSpinner />
                     ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNI staff found</p>
+                      <p className="text-sm text-gray-500">No AHNi staff found</p>
                     ) : (
                       <FormField
                         control={form.control}
@@ -960,7 +960,7 @@ const CreateCBA = () => {
                     {usersLoading ? (
                       <LoadingSpinner />
                     ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNI staff found</p>
+                      <p className="text-sm text-gray-500">No AHNi staff found</p>
                     ) : (
                       <FormField
                         control={form.control}
@@ -1021,7 +1021,7 @@ const CreateCBA = () => {
                     {usersLoading ? (
                       <LoadingSpinner />
                     ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNI staff found</p>
+                      <p className="text-sm text-gray-500">No AHNi staff found</p>
                     ) : (
                       <FormField
                         control={form.control}

@@ -23,7 +23,7 @@ export const contractsGrantsHelp: Record<string, FieldHelp> = {
 
   // ----- Sub-grants (advert & award set-up) -----
   sub_grant_administrator: {
-    text: 'The AHNI staff member who manages this sub-grant from advert to close-out.',
+    text: 'The AHNi staff member who manages this sub-grant from advert to close-out.',
     rules: ['Required', 'Chosen from active system users'],
   },
   duration: {
@@ -39,11 +39,11 @@ export const contractsGrantsHelp: Record<string, FieldHelp> = {
     rules: ['Required', 'Should be on or after the advert start date'],
   },
   technical_staff: {
-    text: 'The AHNI programme or technical person the sub-grantee will work with on technical matters.',
+    text: 'The AHNi programme or technical person the sub-grantee will work with on technical matters.',
     rules: ['Required', 'Chosen from active system users'],
   },
   business_unit: {
-    text: 'The AHNI department (business unit) that owns this sub-award.',
+    text: 'The AHNi department (business unit) that owns this sub-award.',
     rules: ['Required'],
   },
 
@@ -107,7 +107,7 @@ export const contractsGrantsHelp: Record<string, FieldHelp> = {
     rules: ['Required'],
   },
   technical_monitor: {
-    text: 'The AHNI staff member who will oversee the work technically and confirm deliverables are satisfactory.',
+    text: 'The AHNi staff member who will oversee the work technically and confirm deliverables are satisfactory.',
     rules: ['Required'],
   },
   current_reviewer: {
@@ -282,7 +282,7 @@ export const contractsGrantsHelp: Record<string, FieldHelp> = {
     text: 'Name of the QMAP backstop for this staff member.',
   },
   stl: {
-    text: 'The State Team Lead (STL) this staff member reports to, chosen from AHNI staff.',
+    text: 'The State Team Lead (STL) this staff member reports to, chosen from AHNi staff.',
   },
   seo: {
     text: 'Name of the State Epidemiologist Officer (SEO) for this staff member’s state.',

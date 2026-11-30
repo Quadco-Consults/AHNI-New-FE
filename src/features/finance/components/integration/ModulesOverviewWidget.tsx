@@ -245,7 +245,7 @@ export default function ModulesOverviewWidget() {
           <div>
             <h3 className="text-lg font-semibold">Financial Modules Integration</h3>
             <p className="text-sm text-gray-600">
-              Status of AHNI's financial modules integration with the accounting system
+              Status of AHNi's financial modules integration with the accounting system
             </p>
           </div>
           <div className="text-right">

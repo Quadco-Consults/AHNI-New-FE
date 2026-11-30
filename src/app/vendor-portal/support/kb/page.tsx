@@ -137,7 +137,7 @@ export default function VendorKnowledgeBasePage() {
       created_date: "2024-11-15T10:00:00Z",
       updated_date: "2024-12-01T14:00:00Z",
       author: {
-        name: "AHNI Support Team",
+        name: "AHNi Support Team",
         role: "Support Specialist"
       },
       views: 1250,
@@ -226,7 +226,7 @@ export default function VendorKnowledgeBasePage() {
     {
       id: "5",
       title: "Payment Terms and Invoice Requirements",
-      content: "Understanding AHNI's payment processes...",
+      content: "Understanding AHNi's payment processes...",
       summary: "Detailed information about payment terms, invoice requirements, and the payment approval process.",
       category: "payments_billing",
       tags: ["payments", "invoicing", "contracts", "terms"],

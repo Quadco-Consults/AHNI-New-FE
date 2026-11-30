@@ -191,7 +191,7 @@ export default function VendorContactSupportPage() {
   const officeLocations = [
     {
       id: "abuja",
-      name: "AHNI Head Office",
+      name: "AHNi Head Office",
       address: "123 Central Business District, Abuja, Nigeria",
       phone: "+234 (0) 123 456 789",
       email: "info@ahnigeria.org",

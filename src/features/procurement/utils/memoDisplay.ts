@@ -57,7 +57,7 @@ export const expenseQuantity = (exp: any) => {
   return `${q} × ${d} ${unit}${d === 1 ? "" : "s"}${f > 1 ? ` × ${f} facilities` : ""}`;
 };
 
-// "Name (Position, AHNI)" using the person's own position from the API, the same way on every line
+// "Name (Position, AHNi)" using the person's own position from the API, the same way on every line
 // of a memo (To, CC, Through, From), so one person never shows two different titles.
 export const personLabel = (u: any, fallback = "N/A") => {
   if (!u) return fallback;
@@ -68,7 +68,7 @@ export const personLabel = (u: any, fallback = "N/A") => {
     fallback;
   const raw = typeof u.position === "object" ? u.position?.name : u.position || u.designation;
   const position = raw && raw !== "N/A" ? raw : "";
-  return position ? `${name} (${position}, AHNI)` : `${name} (AHNI)`;
+  return position ? `${name} (${position}, AHNi)` : `${name} (AHNi)`;
 };
 
 // "Eight Million, Five Hundred and Seven Thousand, Four Hundred and Fifty-Three Naira", as the memo

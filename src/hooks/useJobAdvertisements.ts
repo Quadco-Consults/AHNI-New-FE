@@ -53,7 +53,7 @@ export interface JobAdvertisement {
   job_type: "Internal" | "External" | "Both";
   /** Published and not past the application deadline (from backend) */
   is_active?: boolean;
-  /** Advertised outside AHNI (External or Both) */
+  /** Advertised outside AHNi (External or Both) */
   is_public?: boolean;
   days_until_deadline?: number | null;
   /** Title, or the position name when the title is blank (staff vacancies endpoint) */

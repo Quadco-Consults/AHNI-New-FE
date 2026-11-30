@@ -68,10 +68,10 @@ const FundRequestApprovalModal: React.FC<FundRequestApprovalModalProps> = ({
       case "manager_approve":
         return {
           title: "Approve Fund Request",
-          description: "AHNI head office final approval",
+          description: "AHNi head office final approval",
           buttonText: "Approve",
           buttonColor: "bg-green-600 hover:bg-green-700",
-          defaultComment: "AHNI head office reviewed and approved"
+          defaultComment: "AHNi head office reviewed and approved"
         };
       case "reject":
         return {

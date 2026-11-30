@@ -222,7 +222,7 @@ export interface PettyCashApiResponse<T> {
   };
 }
 
-// Common AHNI constants
+// Common AHNi constants
 export const AHNI_PROJECTS = ["GF-NAHI", "ACEBAY", "PLANE", "SIDHAS", "SHARP+", "UNHCR", "UNFPA", "EPiC"] as const;
 export const AHNI_DEPARTMENTS = ["Finance", "Admin", "HR", "Programs", "Procurement", "Facilities", "IT"] as const;
 export const AHNI_LOCATIONS = ["Abuja", "Lagos", "Kano", "Gombe", "Nasarawa", "Kaduna"] as const;

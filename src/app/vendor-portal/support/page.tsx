@@ -119,7 +119,7 @@ export default function VendorSupportPage() {
       type: "phone",
       title: "Phone Support",
       description: "Speak with our support team",
-      contact: "+234 800 AHNI (2464)",
+      contact: "+234 800 AHNi (2464)",
       icon: Phone,
       responseTime: "Mon-Fri, 8AM-5PM",
       bestFor: "Urgent issues, technical problems"

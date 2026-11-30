@@ -17,10 +17,10 @@ export interface IUser {
 }
 
 /**
- * Filter to get only AHNI staff members (exclude vendors, consultants, external users)
+ * Filter to get only AHNi staff members (exclude vendors, consultants, external users)
  *
  * @param users - Array of users to filter
- * @returns Array of AHNI staff only
+ * @returns Array of AHNi staff only
  *
  * @example
  * const { data: allUsers } = useGetAllUsers();
@@ -30,7 +30,7 @@ export function filterAhniStaffOnly(users: IUser[]): IUser[] {
   return users.filter((user) => {
     const userType = user?.user_type?.toUpperCase()?.trim() || '';
 
-    // Only include AHNI staff and admins (explicit inclusion)
+    // Only include AHNi staff and admins (explicit inclusion)
     const isAhniStaff =
       userType === 'AHNI_STAFF' ||
       userType === 'ADMIN' ||
@@ -42,7 +42,7 @@ export function filterAhniStaffOnly(users: IUser[]): IUser[] {
 }
 
 /**
- * Filter to get only vendors (exclude AHNI staff)
+ * Filter to get only vendors (exclude AHNi staff)
  *
  * @param users - Array of users to filter
  * @returns Array of vendors only
@@ -59,7 +59,7 @@ export function filterVendorsOnly(users: IUser[]): IUser[] {
 }
 
 /**
- * Filter to get only consultants (exclude AHNI staff and vendors)
+ * Filter to get only consultants (exclude AHNi staff and vendors)
  *
  * @param users - Array of users to filter
  * @returns Array of consultants only

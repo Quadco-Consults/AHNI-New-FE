@@ -441,7 +441,7 @@ const ratingSections = [
   },
   {
     title: "5. Comparable Projects",
-    description: "Worked with projects comparable to the AHNI (budget and complexity)",
+    description: "Worked with projects comparable to the AHNi (budget and complexity)",
     field: "comparable_projects",
   },
   {

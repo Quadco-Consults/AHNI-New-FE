@@ -138,7 +138,7 @@ export default function CreateContractRequest() {
     size: 2000000,
   });
 
-  // Filter for AHNI staff only (exclude vendors, consultants, external users)
+  // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaff = useMemo(
     () => filterAhniStaffOnly(user?.data.results || []),
     [user?.data.results]
@@ -162,10 +162,10 @@ export default function CreateContractRequest() {
   const reviewerOptions = useMemo(() => {
     const filtered = getReviewerOptions(ahniStaff);
 
-    // TEMPORARY FIX: If no users with permissions found, show all AHNI staff
+    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
     if (filtered.length === 0) {
       // Debug console.warn commented to prevent render loops
-      // console.warn('⚠️ No users with review permission found. Showing all AHNI staff as fallback.');
+      // console.warn('⚠️ No users with review permission found. Showing all AHNi staff as fallback.');
       return ahniStaff.map((userData) => ({
         label: userData.full_name ||
                [userData.first_name, userData.last_name]
@@ -182,10 +182,10 @@ export default function CreateContractRequest() {
   const authorizerOptions = useMemo(() => {
     const filtered = getAuthorizerOptions(ahniStaff);
 
-    // TEMPORARY FIX: If no users with permissions found, show all AHNI staff
+    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
     if (filtered.length === 0) {
       // Debug console.warn commented to prevent render loops
-      // console.warn('⚠️ No users with authorize permission found. Showing all AHNI staff as fallback.');
+      // console.warn('⚠️ No users with authorize permission found. Showing all AHNi staff as fallback.');
       return ahniStaff.map((userData) => ({
         label: userData.full_name ||
                [userData.first_name, userData.last_name]
@@ -202,10 +202,10 @@ export default function CreateContractRequest() {
   const approverOptions = useMemo(() => {
     const filtered = getApproverOptions(ahniStaff);
 
-    // TEMPORARY FIX: If no users with permissions found, show all AHNI staff
+    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
     if (filtered.length === 0) {
       // Debug console.warn commented to prevent render loops
-      // console.warn('⚠️ No users with approve permission found. Showing all AHNI staff as fallback.');
+      // console.warn('⚠️ No users with approve permission found. Showing all AHNi staff as fallback.');
       return ahniStaff.map((userData) => ({
         label: userData.full_name ||
                [userData.first_name, userData.last_name]

@@ -1,7 +1,7 @@
 /**
  * ⓘ help text for the Leave module.
  * Plain language; describe what to enter, the rule the system applies, and an example.
- * HR should review wording against AHNI leave policy before go-live.
+ * HR should review wording against AHNi leave policy before go-live.
  */
 
 import type { FieldHelp } from '@/components/ui/info-tip';

@@ -400,7 +400,7 @@ const Proposal = () => {
                 <FormTextArea
                   name="objectives"
                   label="Project Objectives"
-                  placeholder="What are AHNI's main goals and objectives for this project?"
+                  placeholder="What are AHNi's main goals and objectives for this project?"
                   rows={3}
                   required
                 />
@@ -444,7 +444,7 @@ const Proposal = () => {
               <FormTextArea
                 name="evaluation_criteria"
                 label="Evaluation Criteria"
-                placeholder="AHNI Evaluation Criteria: Technical Experience with similar organizations (40%), Company Profile & Financial Capacity demonstrated through audited statements (30%), Cost Effectiveness and Value for Money (30%)"
+                placeholder="AHNi Evaluation Criteria: Technical Experience with similar organizations (40%), Company Profile & Financial Capacity demonstrated through audited statements (30%), Cost Effectiveness and Value for Money (30%)"
                 rows={4}
                 required
               />
@@ -463,7 +463,7 @@ const Proposal = () => {
                 Required Documents from Vendors
               </h5>
               <p className="text-sm text-gray-600">
-                The following documents are pre-configured based on AHNI's standard requirements. You can modify these as needed.
+                The following documents are pre-configured based on AHNi's standard requirements. You can modify these as needed.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

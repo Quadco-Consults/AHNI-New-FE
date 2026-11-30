@@ -64,7 +64,7 @@ export const adminHelp: Record<string, FieldHelp> = {
     example: 'Conference-room AC leaking water and not cooling since Monday.',
   },
   facility: {
-    text: 'The AHNI office facility that needs maintenance. Its location is filled in automatically.',
+    text: 'The AHNi office facility that needs maintenance. Its location is filled in automatically.',
   },
 
   // ----- Asset register -----
@@ -199,11 +199,11 @@ export const adminHelp: Record<string, FieldHelp> = {
 
   // ----- Vehicle request -----
   request_type: {
-    text: 'AHNI Asset = use one of AHNI’s own vehicles. Vendor = hire a vehicle from a vendor.',
-    rules: ['AHNI Asset → you must pick the asset vehicle.', 'Vendor → you must pick the vendor.'],
+    text: 'AHNi Asset = use one of AHNi’s own vehicles. Vendor = hire a vehicle from a vendor.',
+    rules: ['AHNi Asset → you must pick the asset vehicle.', 'Vendor → you must pick the vendor.'],
   },
   asset_vehicle: {
-    text: 'The AHNI vehicle you want to use for this trip.',
+    text: 'The AHNi vehicle you want to use for this trip.',
   },
   activity: {
     text: 'The project activity this trip supports. Select the project first.',
@@ -214,7 +214,7 @@ export const adminHelp: Record<string, FieldHelp> = {
   },
   departure_point: {
     text: 'Where the trip starts.',
-    example: 'AHNI Abuja office, Wuse II',
+    example: 'AHNi Abuja office, Wuse II',
   },
   return_point: {
     text: 'Where the vehicle should drop you on return.',
@@ -514,7 +514,7 @@ export const adminFormHelp = {
     text: 'The project the asset was bought for / is charged to.',
   },
   assetLocation: {
-    text: 'The AHNI office where the asset is kept.',
+    text: 'The AHNi office where the asset is kept.',
   },
   assetCategory: {
     text: 'Step 3 of the category picker. Vehicle and IT/Lab equipment categories show extra fields.',
@@ -531,7 +531,7 @@ export const adminFormHelp = {
     text: 'The vehicle that was fuelled. The previous odometer reading and last fuel date are shown once you pick it.',
   },
   fuelLocation: {
-    text: 'The AHNI location this fuel record belongs to.',
+    text: 'The AHNi location this fuel record belongs to.',
   },
   fuelVendor: {
     text: 'The filling station / fuel vendor that supplied the fuel.',
@@ -594,14 +594,14 @@ export const adminFormHelp = {
   },
   storeName: {
     text: 'A clear name for the store.',
-    example: 'AHNI HQ Central Store',
+    example: 'AHNi HQ Central Store',
   },
   storeCode: {
     text: 'A short unique code for the store, used on stock records and transfers.',
     example: 'HQ-MAIN',
   },
   storeLocation: {
-    text: 'The AHNI office where the store is.',
+    text: 'The AHNi office where the store is.',
   },
   paymentRequestMode: {
     text: 'Single Payment = pay one person at a time. Bulk Payment = upload an Excel template with many payees.',

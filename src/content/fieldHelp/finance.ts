@@ -207,7 +207,7 @@ export const financeFormHelp = {
     text: 'The closing balance shown on the bank statement for the period.',
   },
   bookBalance: {
-    text: 'The closing balance in AHNI’s cash book/ledger for the same account and period. Differences from the statement balance are what the reconciliation explains.',
+    text: 'The closing balance in AHNi’s cash book/ledger for the same account and period. Differences from the statement balance are what the reconciliation explains.',
     example: 'Statement ₦4,200,000 vs book ₦4,050,000 → ₦150,000 to reconcile (e.g. uncleared cheques)',
   },
   reconciliationPeriod: {
@@ -252,7 +252,7 @@ export const financeFormHelp = {
 
   // ----- QuickBooks -----
   syncInterval: {
-    text: 'How often AHNI pushes and pulls changes with QuickBooks when automatic sync is on.',
+    text: 'How often AHNi pushes and pulls changes with QuickBooks when automatic sync is on.',
   },
   autoJournal: {
     text: 'When on, journal entries are created automatically for synced transactions instead of being posted manually.',
@@ -268,7 +268,7 @@ export const financeFormHelp = {
     rules: ['Purchase Order, Contract, Service Agreement, Grant Commitment or Other'],
   },
   obligationDate: {
-    text: 'The date AHNI became committed to pay, e.g. the PO or contract signature date.',
+    text: 'The date AHNi became committed to pay, e.g. the PO or contract signature date.',
   },
   obligationAmount: {
     text: 'The total amount committed. Payments recorded later reduce the remaining balance.',

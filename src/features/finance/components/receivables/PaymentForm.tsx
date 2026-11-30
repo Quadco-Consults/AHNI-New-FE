@@ -84,7 +84,7 @@ interface PaymentFormProps {
   onSuccess?: () => void;
 }
 
-// AHNI Banks for reference
+// AHNi Banks for reference
 const ahniBankAccounts = [
   { id: "bank_001", name: "FHI 360/AHNi-GF HQ", number: "0235139608", bank: "GTBank Plc" },
   { id: "bank_002", name: "FHI 360/AHNi-ACEBAY", number: "0234567891", bank: "GTBank Plc" },
@@ -366,14 +366,14 @@ export default function PaymentForm({
             </CardContent>
           </Card>
 
-          {/* AHNI Bank Information */}
+          {/* AHNi Bank Information */}
           <Card>
             <CardHeader>
-              <CardTitle>AHNI Bank Account Information</CardTitle>
+              <CardTitle>AHNi Bank Account Information</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-sm text-gray-600">
-                <p className="mb-2"><strong>For reference - AHNI Bank Accounts:</strong></p>
+                <p className="mb-2"><strong>For reference - AHNi Bank Accounts:</strong></p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {ahniBankAccounts.map((account) => (
                     <div key={account.id} className="p-2 bg-gray-50 rounded">

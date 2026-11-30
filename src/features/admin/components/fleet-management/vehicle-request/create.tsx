@@ -112,7 +112,7 @@ const NewVehicleRequest = () => {
   }, [activity, selectedProject]);
 
 
-  // Fetch all users and filter to AHNI staff on frontend
+  // Fetch all users and filter to AHNi staff on frontend
   const { data: user, isLoading: isUsersLoading, error: usersError } = useGetAllUsersQuery({
     page: 1,
     size: 2000000,
@@ -498,7 +498,7 @@ const NewVehicleRequest = () => {
                   placeholder='Select Request Type'
                   required
                   options={[
-                    { label: "AHNI Asset", value: "AHNI_ASSET" },
+                    { label: "AHNi Asset", value: "AHNI_ASSET" },
                     { label: "Vendor", value: "VENDOR" },
                   ]}
                 />

@@ -166,7 +166,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
     [annualPlansData]
   );
 
-  // Merge all eligible staff types (AHNI + Consultants + Facilitators + Adhoc Staff)
+  // Merge all eligible staff types (AHNi + Consultants + Facilitators + Adhoc Staff)
   // Travel request backend expects user UUIDs from the users table
   const allStaff = React.useMemo(() => {
     console.log('🔍 ELIGIBLE TEAM MEMBERS DEBUG:', {
@@ -393,7 +393,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
                 {mode === 'create' ? 'Create Travel Request Application' : 'Edit Travel Request Application'}
               </CardTitle>
               <p className="text-gray-600 mt-2">
-                Request approval for staff travel. Select from AHNI staff, consultants, facilitators, and adhoc staff. Complete all required sections to submit your application.
+                Request approval for staff travel. Select from AHNi staff, consultants, facilitators, and adhoc staff. Complete all required sections to submit your application.
               </p>
             </CardHeader>
 

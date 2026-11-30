@@ -1,4 +1,4 @@
-/** AHNI exit tracker and V2.0 exit clearance checklist (hr/separation-management/). */
+/** AHNi exit tracker and V2.0 exit clearance checklist (hr/separation-management/). */
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,7 +60,7 @@ export interface ExitChecklistData extends TrackerRow {
   can_certify_dept: boolean;
 }
 
-/** Tracker columns, in AHNI's order. */
+/** Tracker columns, in AHNi's order. */
 export const TRACKER_STAGES: { key: StageKey; header: string }[] = [
   { key: 'dept', header: 'DEPT. CLEARANCE' },
   { key: 'it', header: 'IT REVIEW' },

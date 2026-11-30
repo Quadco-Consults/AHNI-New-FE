@@ -681,7 +681,7 @@ export default function Dashboard() {
             <p className="text-gray-600">
               {isProgramOfficer
                 ? "Your program overview and team insights • Programs Department"
-                : "AHNI ERP Analytics • Data sourced from live endpoints"
+                : "AHNi ERP Analytics • Data sourced from live endpoints"
               }
             </p>
           </div>

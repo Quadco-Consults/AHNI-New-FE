@@ -39,7 +39,7 @@ export default function VendorPortalLayout({ children }: VendorPortalLayoutProps
 
   useEffect(() => {
     // Set page title
-    document.title = "AHNI Vendor Portal";
+    document.title = "AHNi Vendor Portal";
 
     // Skip auth check for login page
     if (pathname === "/vendor-portal/login") {

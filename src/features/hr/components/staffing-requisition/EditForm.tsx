@@ -851,7 +851,7 @@ export default function EditStaffingRequisitionForm({ requisitionId }: EditStaff
               {/* Managing Director */}
               <div className="space-y-2">
                 <Label htmlFor="managing_director">Managing Director *</Label>
-                <p className="text-xs text-gray-500">AHNI Managing Director</p>
+                <p className="text-xs text-gray-500">AHNi Managing Director</p>
                 <Select
                   value={watch("managing_director") || ""}
                   onValueChange={(value) => setValue("managing_director", value)}

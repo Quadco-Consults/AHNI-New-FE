@@ -42,7 +42,7 @@ export default function RFPCommitteeReviewPage() {
             Back
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">AHNI Committee Review</h1>
+            <h1 className="text-2xl font-bold">AHNi Committee Review</h1>
             <p className="text-sm text-gray-500">
               Pass/Fail Decision for RFP Proposal
             </p>

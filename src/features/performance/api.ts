@@ -1,5 +1,5 @@
 /**
- * Performance appraisals (introductory/probation, 360, promotion probation), as AHNI ran them in
+ * Performance appraisals (introductory/probation, 360, promotion probation), as AHNi ran them in
  * OrangeHRM. Server: hr/performance/{appraisals,templates,kpis}/.
  */
 'use client';
@@ -285,7 +285,7 @@ export interface StaffOption {
   position?: string;
 }
 
-/** Active AHNI staff, for the employee / evaluator pickers. */
+/** Active AHNi staff, for the employee / evaluator pickers. */
 export const useStaffOptions = () =>
   useQuery<StaffOption[]>({
     queryKey: ['perf-staff'],

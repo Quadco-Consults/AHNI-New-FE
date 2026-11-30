@@ -255,7 +255,7 @@ export default function DashboardTables({
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900">Real Data Dashboard</h3>
             <p className="text-sm text-gray-600 mb-2">
-              This dashboard displays live data from your AHNI ERP system endpoints
+              This dashboard displays live data from your AHNi ERP system endpoints
             </p>
             <div className="flex flex-wrap gap-2">
               {realProjectsAnalytics && (
@@ -286,7 +286,7 @@ export default function DashboardTables({
 
       {/* Footer */}
       <div className="text-center text-sm text-gray-500 pt-4 border-t">
-        AHNI Real Data Dashboard • Live ERP Analytics • Last refreshed: {new Date().toLocaleString()}
+        AHNi Real Data Dashboard • Live ERP Analytics • Last refreshed: {new Date().toLocaleString()}
       </div>
     </>
   );

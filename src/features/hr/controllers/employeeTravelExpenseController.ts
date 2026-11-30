@@ -403,7 +403,7 @@ export const formatReconciliationSummary = (reconciliation: ITravelReconciliatio
     amount,
     message: isReimbursement
       ? `Employee is owed ₦${amount.toLocaleString()} reimbursement`
-      : `Employee should return ₦${amount.toLocaleString()} to AHNI`,
+      : `Employee should return ₦${amount.toLocaleString()} to AHNi`,
     status: reconciliation.reconciliation_status,
   };
 };

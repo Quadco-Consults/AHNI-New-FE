@@ -333,7 +333,7 @@ const ActionListAction = ({ data }: any) => {
         </IconButton>
       </Link>
 
-      {/* AHNI Committee Decision */}
+      {/* AHNi Committee Decision */}
       <Link
         href={`/dashboard/procurement/rfp-committee-review/${data?.id}?rfp=${data?.solicitation?.id}`}
         title="Committee Multi-Member Voting (Pass/Fail Decision)"

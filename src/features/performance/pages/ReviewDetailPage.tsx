@@ -205,7 +205,7 @@ function MyEvaluation({ a, me, onBehalf, onClose }: { a: Appraisal; me: Evaluato
   );
 }
 
-/** Reviews matrix: each item against each visible evaluator's rating (as on the AHNI form). */
+/** Reviews matrix: each item against each visible evaluator's rating (as on the AHNi form). */
 function ReviewsMatrix({ a }: { a: Appraisal }) {
   const evs = a.evaluators.filter(e => e.visible);
   const [showComments, setShowComments] = useState(false);

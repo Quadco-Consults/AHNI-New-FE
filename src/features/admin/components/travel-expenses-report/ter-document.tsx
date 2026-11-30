@@ -108,7 +108,7 @@ export default function TERDocument() {
             </div>
           </div>
           <div className='text-center border-t pt-3'>
-            <h2 className='text-xl font-bold text-gray-900'>Achieving Health Nigeria Initiative (AHNI)</h2>
+            <h2 className='text-xl font-bold text-gray-900'>Achieving Health Nigeria Initiative (AHNi)</h2>
             <p className='text-xs text-gray-600 mt-1'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
             <p className='text-xs text-gray-600'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
           </div>

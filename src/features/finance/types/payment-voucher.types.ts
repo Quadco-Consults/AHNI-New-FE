@@ -71,7 +71,7 @@ export interface PaymentVoucher {
   budget_line?: string; // UUID
   chart_account: string; // UUID
 
-  // Template fields (matching AHNI PV format)
+  // Template fields (matching AHNi PV format)
   fco?: string; // Fund/Cost Object code
   activity_code?: string; // Budget line activity code
   currency: string; // Payment currency (default: NGN)

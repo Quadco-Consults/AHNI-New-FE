@@ -1,5 +1,5 @@
 /**
- * Import a project's activity list, pasted in the AHNI accounting format:
+ * Import a project's activity list, pasted in the AHNi accounting format:
  *
  *   GF NAHI-102308.003.001.003                         <- project (heading, skipped)
  *   GF NAHI-102308.003.001.003:01-GF NAHI  -  HQ       <- group (heading, skipped)
@@ -7,7 +7,7 @@
  *   SPEED-002420-01-00:SPEED ODC 5.1                   <- activity with no group
  *
  * A line is a heading when other lines continue it ("<line>:..."). Each group is
- * matched to an AHNI location (or "All locations") before importing.
+ * matched to an AHNi location (or "All locations") before importing.
  */
 
 export type LocationOption = { id: string; name: string };
@@ -48,7 +48,7 @@ export function parseActivityList(text: string): ParsedList {
   return { prefix, activities, groups: Array.from(counts, ([group, count]) => ({ group, count })) };
 }
 
-/** Best guess of the AHNI location a group heading refers to. */
+/** Best guess of the AHNi location a group heading refers to. */
 export function guessLocation(group: string, locations: LocationOption[]): string | null {
   const g = group.toLowerCase();
   const find = (pred: (n: string) => boolean) => locations.find(l => pred(l.name.toLowerCase()))?.id ?? null;

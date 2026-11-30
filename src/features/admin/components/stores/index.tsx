@@ -45,7 +45,7 @@ export default function StoresHomePage() {
   // Fix: API returns "pagination" but old code expected "paginator"
   const pagination = storesData?.data?.pagination || storesData?.data?.paginator;
 
-  // TEMPORARY: Deduplication disabled to debug missing AHNI HQ store
+  // TEMPORARY: Deduplication disabled to debug missing AHNi HQ store
   // TODO: Re-enable after finding the issue
   const stores = rawStores;
 

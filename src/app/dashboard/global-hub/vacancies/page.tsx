@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Internal Vacancies — every published AHNI vacancy, for staff.
+ * Internal Vacancies — every published AHNi vacancy, for staff.
  * Policy (Shared Services Manual 5.2.1): a vacant position is always advertised
  * internally, so staff see Internal-only AND public (External/Both) adverts here,
  * and can apply as internal candidates.

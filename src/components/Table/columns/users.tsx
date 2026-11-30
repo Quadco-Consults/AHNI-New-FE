@@ -318,7 +318,7 @@ export const userColumns: ColumnDef<IUser>[] = [
       const formatUserType = (type: string) => {
         switch (type) {
           case "AHNI_STAFF":
-            return "AHNI Staff";
+            return "AHNi Staff";
           case "ADHOC_STAFF":
             return "Adhoc Staff";
           case "CONSULTANT":

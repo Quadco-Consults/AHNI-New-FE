@@ -177,7 +177,7 @@ export default function VendorServiceOrdersPage() {
           <AlertCircle className="h-4 w-4 text-red-600" />
           <AlertDescription className="text-red-800">
             <strong>{overdueOrders.length} service order{overdueOrders.length !== 1 ? 's' : ''} overdue.</strong>
-            Please update service status and contact AHNI procurement if there are delays.
+            Please update service status and contact AHNi procurement if there are delays.
           </AlertDescription>
         </Alert>
       )}

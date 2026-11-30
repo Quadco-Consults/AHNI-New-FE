@@ -299,7 +299,7 @@ export default function CreateAdhocInterview() {
     hasUserAccount: usersResults.some((u: any) => u.email?.toLowerCase() === emp.email?.toLowerCase())
   })));
 
-  console.log('👥 Combined AHNI staff with reconciliation:', {
+  console.log('👥 Combined AHNi staff with reconciliation:', {
     fromUsers: ahniUsers.length,
     fromEmployees: employees.length,
     combined: allStaff.length,
@@ -771,7 +771,7 @@ export default function CreateAdhocInterview() {
                                             </div>
                                             <div className='flex items-start'>
                                               <h6 className='w-20 text-gray-600 font-medium'>Organization:</h6>
-                                              <h6>{user?.organization || user?.company || 'AHNI'}</h6>
+                                              <h6>{user?.organization || user?.company || 'AHNi'}</h6>
                                             </div>
                                             {user?.user_type && (
                                               <div className='flex items-start'>

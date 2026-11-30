@@ -88,7 +88,7 @@ const PettyCashFormSchema = z.object({
 
 type PettyCashFormData = z.infer<typeof PettyCashFormSchema>;
 
-// AHNI Petty Cash (Honour Certificate) Data Structure - Legacy interface for demo data
+// AHNi Petty Cash (Honour Certificate) Data Structure - Legacy interface for demo data
 interface LegacyPettyCashRequest {
   id: string;
   certificateNumber: string;
@@ -141,7 +141,7 @@ const commonPurposes = [
   "Taxi fare"
 ];
 
-// AHNI Projects and Departments
+// AHNi Projects and Departments
 const ahniProjects = ["GF-NAHI", "ACEBAY", "PLANE", "SIDHAS", "SHARP+", "UNHCR", "UNFPA", "EPiC"];
 const ahniDepartments = ["Finance", "Admin", "HR", "Programs", "Procurement", "Facilities", "IT"];
 const ahniLocations = ["Abuja", "Lagos", "Kano", "Gombe", "Nasarawa", "Kaduna"];
@@ -851,7 +851,7 @@ export default function PettyCashPage() {
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle className="text-center text-lg font-bold">
-                ACHIEVING HEALTH NIGERIA INITIATIVE [AHNI]<br />
+                ACHIEVING HEALTH NIGERIA INITIATIVE [AHNi]<br />
                 HONOUR CERTIFICATE
               </DialogTitle>
             </DialogHeader>

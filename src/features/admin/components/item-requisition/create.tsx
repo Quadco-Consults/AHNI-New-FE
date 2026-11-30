@@ -109,7 +109,7 @@ export default function CreateItemRequisition() {
     is_active: true,
   });
 
-  // Filter for AHNI staff only (exclude vendors, consultants, external users)
+  // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaff = useMemo(
     () => filterAhniStaffOnly(user?.data.results || []),
     [user?.data.results]
@@ -125,14 +125,14 @@ export default function CreateItemRequisition() {
   );
 
   // Filtered options for approval workflow - only users with appropriate permissions
-  // Fallback to all AHNI staff if no specific approvers are configured
+  // Fallback to all AHNi staff if no specific approvers are configured
   const reviewerOptions = useMemo(() => {
     const options = getReviewerOptions(ahniStaff);
     console.log("Reviewer options from permissions:", options);
 
-    // If no reviewers found with permissions, use all AHNI staff as fallback
+    // If no reviewers found with permissions, use all AHNi staff as fallback
     if (options.length === 0) {
-      console.log("No reviewers with permissions found, using all AHNI staff as fallback");
+      console.log("No reviewers with permissions found, using all AHNi staff as fallback");
       return userOptions;
     }
     return options;
@@ -142,9 +142,9 @@ export default function CreateItemRequisition() {
     const options = getAuthorizerOptions(ahniStaff);
     console.log("Authorizer options from permissions:", options);
 
-    // If no authorizers found with permissions, use all AHNI staff as fallback
+    // If no authorizers found with permissions, use all AHNi staff as fallback
     if (options.length === 0) {
-      console.log("No authorizers with permissions found, using all AHNI staff as fallback");
+      console.log("No authorizers with permissions found, using all AHNi staff as fallback");
       return userOptions;
     }
     return options;
@@ -154,9 +154,9 @@ export default function CreateItemRequisition() {
     const options = getApproverOptions(ahniStaff);
     console.log("Approver options from permissions:", options);
 
-    // If no approvers found with permissions, use all AHNI staff as fallback
+    // If no approvers found with permissions, use all AHNi staff as fallback
     if (options.length === 0) {
-      console.log("No approvers with permissions found, using all AHNI staff as fallback");
+      console.log("No approvers with permissions found, using all AHNi staff as fallback");
       return userOptions;
     }
     return options;

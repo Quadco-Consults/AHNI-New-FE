@@ -67,7 +67,7 @@ const TYPE_LABEL: Record<string, string> = {
   External: "Public",
 };
 
-// AHNI status badge colours (bg-*-50 text-*-500, as on the other HR tables).
+// AHNi status badge colours (bg-*-50 text-*-500, as on the other HR tables).
 const TYPE_STYLE: Record<string, string> = {
   Internal: "bg-purple-50 text-purple-500",
   Both: "bg-blue-50 text-blue-500",

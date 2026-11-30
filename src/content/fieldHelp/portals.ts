@@ -10,7 +10,7 @@
  * Never invent policy (limits, thresholds) — mark anything needing policy sign-off with
  * // TODO(policy).
  *
- * Audience: vendors, consultants and job applicants (not AHNI staff) — keep wording polite and simple.
+ * Audience: vendors, consultants and job applicants (not AHNi staff) — keep wording polite and simple.
  * Names deliberately NOT mapped (they mean different things on different portal forms):
  * `email`, `name`, `title`, `date`, `state`, `purpose`, `description`, `status`.
  */
@@ -302,7 +302,7 @@ export const portalsFormHelp = {
   vendorTaxId: {
     text: 'Your company Tax Identification Number (TIN), as issued by the tax authority (FIRS).',
   },
-  // TODO(policy): confirm whether AHNI honours vendor-selected payment terms or applies its own standard terms.
+  // TODO(policy): confirm whether AHNi honours vendor-selected payment terms or applies its own standard terms.
   vendorPaymentTerms: {
     text: 'The number of days after invoicing that you expect to be paid.',
     rules: ['15, 30, 45 or 60 days'],
@@ -329,14 +329,14 @@ export const portalsFormHelp = {
     text: 'The date the goods were delivered, or the date you plan to deliver them.',
   },
   trackingNumber: {
-    text: 'The waybill or tracking number from your courier, so AHNI can follow the shipment. Leave blank for self-delivery.',
+    text: 'The waybill or tracking number from your courier, so AHNi can follow the shipment. Leave blank for self-delivery.',
   },
   proofOfDelivery: {
     text: 'A signed delivery note, waybill or photo showing the goods were received.',
     rules: ['Optional', 'Image or PDF', 'Maximum 5MB'],
   },
   grnResponseType: {
-    text: 'Your response to the Goods Received Note (AHNI’s record of what was received).',
+    text: 'Your response to the Goods Received Note (AHNi’s record of what was received).',
     rules: [
       'Acknowledge — the GRN is correct',
       'Dispute — some items or quantities are wrong',

@@ -81,7 +81,7 @@ export const exportToExcel = (
   const metaData = [
     { 'Field': 'Report Title', 'Value': 'Workforce Need Analysis Report' },
     { 'Field': 'Generated Date', 'Value': new Date().toLocaleString() },
-    { 'Field': 'Organization', 'Value': 'AHNI' },
+    { 'Field': 'Organization', 'Value': 'AHNi' },
     { 'Field': 'Total Records', 'Value': data.length },
   ];
 

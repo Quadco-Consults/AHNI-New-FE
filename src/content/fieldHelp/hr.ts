@@ -37,7 +37,7 @@ export const hrHelp: Record<string, FieldHelp> = {
     text: 'The employee’s staff ID number. It is shown as the Employee ID on leave records and compensation lists.',
     example: 'AHNI-1a2b3c4d',
   },
-  // TODO(policy): confirm which number AHNI records as "SS #" (e.g. social security / NSITF number).
+  // TODO(policy): confirm which number AHNi records as "SS #" (e.g. social security / NSITF number).
   ss_number: {
     text: 'The employee’s social security number.',
     rules: ['Required'],
@@ -216,7 +216,7 @@ export const hrHelp: Record<string, FieldHelp> = {
   },
   job_type: {
     text: 'Who the advert is aimed at.',
-    rules: ['Internal — current AHNI staff', 'External — candidates from outside AHNI', 'Both — internal and external candidates'],
+    rules: ['Internal — current AHNi staff', 'External — candidates from outside AHNi', 'Both — internal and external candidates'],
   },
   salary_range: {
     text: 'Optional. Write the pay exactly as it should appear on the advert.',
@@ -243,7 +243,7 @@ export const hrHelp: Record<string, FieldHelp> = {
     rules: [
       'Voluntary Separation — the employee resigns',
       'End Of Project — the role ends with the project',
-      'Dismissal — AHNI ends the employment',
+      'Dismissal — AHNi ends the employment',
     ],
   },
   // TODO(policy): do not state a required notice period here until confirmed.
@@ -831,7 +831,7 @@ export const hrFormHelp = {
   },
   natureOfHire: {
     text: 'How the role will be filled.',
-    rules: ['External Advert — advertised to candidates outside AHNI', 'Internal Advert — advertised to current staff'],
+    rules: ['External Advert — advertised to candidates outside AHNi', 'Internal Advert — advertised to current staff'],
   },
   officeType: {
     text: 'Where the role sits. Choosing State Office adds an SPM/STL/Project Director approver.',

@@ -1,7 +1,7 @@
 /**
  * Time Management → Projects
  *
- * AHNI's projects (created in the Projects module) and the activities staff log
+ * AHNi's projects (created in the Projects module) and the activities staff log
  * time against. HR adds activities here, one by one or by importing the
  * project's list. Each activity belongs to a location (or all locations): staff
  * see the activities of their projects at their own location.

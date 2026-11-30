@@ -91,12 +91,12 @@ export default function ProjectSummaryPage() {
     search: "",
   });
 
-  // Combine and filter AHNI users and employees like travel request creator
+  // Combine and filter AHNi users and employees like travel request creator
   const userOptions = useMemo(() => {
     const allUsers = user?.data?.results || [];
     const allEmployees = employeeData?.data?.results || [];
 
-    // Filter only AHNI staff from users
+    // Filter only AHNi staff from users
     const ahniUsers = filterAhniStaffOnly(allUsers);
 
     // Map both users and employees to consistent format
@@ -637,18 +637,18 @@ export default function ProjectSummaryPage() {
 
                 <hr />
 
-                {/* NEW: Ahni's Role Section */}
+                {/* NEW: AHNi's Role Section */}
                 <div className='space-y-5'>
                   <div>
-                    <h3 className='text-lg font-semibold text-gray-900 mb-1'>Ahni&apos;s Role in this Project</h3>
-                    <p className='text-sm text-gray-600'>Specify whether Ahni is receiving funding directly or as a subrecipient</p>
+                    <h3 className='text-lg font-semibold text-gray-900 mb-1'>AHNi&apos;s Role in this Project</h3>
+                    <p className='text-sm text-gray-600'>Specify whether AHNi is receiving funding directly or as a subrecipient</p>
                   </div>
 
                   <div className='grid grid-cols-2 gap-5'>
                     <FormSelect
-                      label="Ahni's Role"
+                      label="AHNi's Role"
                       name='ahni_role'
-                      placeholder="Select Ahni's role"
+                      placeholder="Select AHNi's role"
                       options={[
                         { label: "Prime Recipient (Direct funding from donor)", value: "PRIME_RECIPIENT" },
                         { label: "Subrecipient (Under another organization)", value: "SUBRECIPIENT" },
@@ -667,8 +667,8 @@ export default function ProjectSummaryPage() {
                   {form.watch('ahni_role') === 'SUBRECIPIENT' && (
                     <div className='bg-blue-50 border border-blue-200 rounded-lg p-4'>
                       <p className='text-sm text-blue-800'>
-                        <strong>Note:</strong> When Ahni is a subrecipient, the prime recipient organization manages the main grant from the donor,
-                        and Ahni implements activities under their oversight.
+                        <strong>Note:</strong> When AHNi is a subrecipient, the prime recipient organization manages the main grant from the donor,
+                        and AHNi implements activities under their oversight.
                       </p>
                     </div>
                   )}

@@ -313,7 +313,7 @@ export const useCalculateConsensus = (memberEvaluations: ICommitteeMemberEvaluat
       recommendation_rate: vendor.recommendations.filter((r: boolean) => r).length / vendor.recommendations.length
     })).map((vendor: any) => ({
       ...vendor,
-      // AHNI uses 60% technical + 40% commercial
+      // AHNi uses 60% technical + 40% commercial
       consensus_score: (vendor.avg_technical_score * 0.6) + (vendor.avg_commercial_score * 0.4)
     }));
 

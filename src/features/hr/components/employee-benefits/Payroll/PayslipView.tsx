@@ -50,7 +50,7 @@ const PayslipView: React.FC<PayslipViewProps> = ({ payslip, onClose }) => {
           {/* Header */}
           <div className="header bg-blue-700 text-white p-6 text-center">
             <h1 className="text-2xl font-bold mb-2">PAYSLIP</h1>
-            <p className="text-sm">AHNI ERP System</p>
+            <p className="text-sm">AHNi ERP System</p>
             <p className="text-sm mt-1">For the month of {formatMonth(payslip.month)}</p>
           </div>
 
@@ -176,7 +176,7 @@ const PayslipView: React.FC<PayslipViewProps> = ({ payslip, onClose }) => {
           <div className="p-6 text-center text-sm text-gray-600 border-t">
             <p>This is a system-generated payslip and does not require a signature.</p>
             <p className="mt-2">Generated on {new Date().toLocaleDateString()} at {new Date().toLocaleTimeString()}</p>
-            <p className="mt-2 font-semibold">AHNI ERP System - Payroll Management</p>
+            <p className="mt-2 font-semibold">AHNi ERP System - Payroll Management</p>
           </div>
       </div>
     </div>

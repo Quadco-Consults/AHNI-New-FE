@@ -85,7 +85,7 @@ export default function CreateAssetMaintenance() {
 
   const { data: user } = useGetAllUsersQuery({ page: 1, size: 2000000 });
 
-  // Filter for AHNI staff only (exclude vendors, consultants, external users)
+  // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaff = useMemo(
     () => filterAhniStaffOnly(user?.data?.results || []),
     [user?.data?.results]

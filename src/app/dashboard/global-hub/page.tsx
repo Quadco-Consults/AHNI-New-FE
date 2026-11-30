@@ -101,7 +101,7 @@ export default function GlobalHubPage() {
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Global Hub</h1>
             <p className="text-gray-600 mt-1">
-              Your centralized portal for all AHNI systems and services
+              Your centralized portal for all AHNi systems and services
             </p>
           </div>
         </div>

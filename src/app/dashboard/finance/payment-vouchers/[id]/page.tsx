@@ -224,9 +224,9 @@ export default function PaymentVoucherDetailPage({
           {/* Logo and Organization Header */}
           <div className="text-center py-3 border-b border-gray-300">
             <div className="flex items-center justify-center mb-2">
-              <img src="/imgs/logo.png" alt="AHNI Logo" className="h-16 w-auto" />
+              <img src="/imgs/logo.png" alt="AHNi Logo" className="h-16 w-auto" />
             </div>
-            <div className="font-semibold text-sm">Achieving Health Nigeria Initiative (AHNI)</div>
+            <div className="font-semibold text-sm">Achieving Health Nigeria Initiative (AHNi)</div>
             <div className="text-xs text-gray-600">30 Anthony Enahoro Street, Utako, Abuja, Nigeria</div>
           </div>
 

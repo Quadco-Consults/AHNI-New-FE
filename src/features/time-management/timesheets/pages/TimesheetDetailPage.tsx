@@ -1,7 +1,7 @@
 /**
  * Timesheet Detail / Create Page
  *
- * Real timesheets (server: hr/time-sheet/time-sheet/). Follows AHNI's timesheet flow:
+ * Real timesheets (server: hr/time-sheet/time-sheet/). Follows AHNi's timesheet flow:
  *  - "Create Timesheet" opens an empty entry table for the CURRENT week.
  *    If the employee already has a timesheet for this week they are redirected to it.
  *  - Rows: Project | Activity Type (From Workplan / Custom) | Activity | Date | Hours | Description

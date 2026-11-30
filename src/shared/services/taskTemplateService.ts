@@ -1,4 +1,4 @@
-// Task Template Service for AHNI ERP Chat Guidance System
+// Task Template Service for AHNi ERP Chat Guidance System
 // Handles 100+ task templates with beginner-friendly guidance
 
 import { TaskTemplate, IntentPattern, UserContext } from '../types/chatTypes';
@@ -35,7 +35,7 @@ class TaskTemplateService {
 
     // TODO: Load remaining 94+ templates as they're created
     // Future templates will follow the same pattern and structure
-    console.log(`📋 Loaded ${this.templates.size} task templates for AHNI ERP guidance`);
+    console.log(`📋 Loaded ${this.templates.size} task templates for AHNi ERP guidance`);
   }
 
   private loadIntentPatterns() {

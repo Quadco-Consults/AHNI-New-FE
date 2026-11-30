@@ -77,7 +77,7 @@ export const ChatWindow = ({ isOpen, onClose }: ChatWindowProps) => {
       admin_responding: {
         icon: Shield,
         title: 'Admin is Responding',
-        description: 'An AHNI administrator is now helping you.',
+        description: 'An AHNi administrator is now helping you.',
         color: 'bg-blue-50 border-blue-200 text-blue-900',
         iconColor: 'text-blue-600'
       },
@@ -148,7 +148,7 @@ export const ChatWindow = ({ isOpen, onClose }: ChatWindowProps) => {
             </Avatar>
             <div>
               <h3 className="font-semibold text-sm">
-                {transferStatus === 'admin_responding' ? 'AHNI Admin' : 'AHNI Assistant'}
+                {transferStatus === 'admin_responding' ? 'AHNi Admin' : 'AHNi Assistant'}
               </h3>
               <p className="text-xs text-muted-foreground">
                 {isTyping ? 'Typing...' : transferStatus === 'transferred' ? 'Waiting for admin...' : 'Online'}
@@ -198,7 +198,7 @@ export const ChatWindow = ({ isOpen, onClose }: ChatWindowProps) => {
           {messages.length === 0 ? (
             <div className="text-center text-muted-foreground text-sm py-8">
               <Bot className="mx-auto mb-2" size={32} />
-              <p>Hi! I'm your AHNI assistant.</p>
+              <p>Hi! I'm your AHNi assistant.</p>
               <p>How can I help you today?</p>
             </div>
           ) : (

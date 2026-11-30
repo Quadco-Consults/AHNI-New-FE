@@ -65,7 +65,7 @@ import { useGetAllProjects } from "@/features/projects/controllers/projectContro
 import { useGetAllGrants } from "@/features/contracts-grants/controllers/grantController";
 import { useGetLocationsDropdown } from "@/features/modules/controllers/config/allConfigController";
 
-// AHNI Nigerian Banks List
+// AHNi Nigerian Banks List
 const nigerianBanks = [
   { name: "Access Bank Plc", code: "044" },
   { name: "Citibank Nigeria Limited", code: "023" },
@@ -88,7 +88,7 @@ const nigerianBanks = [
   { name: "Zenith Bank Plc", code: "057" }
 ];
 
-// AHNI Projects for account categorization
+// AHNi Projects for account categorization
 const ahniProjects = [
   "GF-NAHI", "ACEBAY", "PLANE", "GF_HIV", "SIDHAS", "SHARP",
   "MALARIA", "RANA", "UNHCR", "UNFPA", "EPIC"

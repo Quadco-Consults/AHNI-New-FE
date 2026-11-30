@@ -21,7 +21,7 @@ export default function ConsultantPortalLayout({ children }: ConsultantPortalLay
 
   useEffect(() => {
     // Set page title
-    document.title = "AHNI Consultant Portal";
+    document.title = "AHNi Consultant Portal";
 
     // CRITICAL: Ensure we're on a consultant portal route
     // This prevents consultants from accessing staff routes

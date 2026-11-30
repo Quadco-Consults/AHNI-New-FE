@@ -294,7 +294,7 @@ export default function PublicOpportunitiesPage() {
             </h1>
             <p className="text-lg text-muted-foreground font-light max-w-2xl mx-auto">
               Explore current opportunities including procurement (EOI, RFQ, RFP) and employment opportunities
-              (Jobs, Adhoc positions, Consultant roles, Facilitator positions) from the Achieving Health Initiatives Nigeria (AHNI).
+              (Jobs, Adhoc positions, Consultant roles, Facilitator positions) from the Achieving Health Initiatives Nigeria (AHNi).
             </p>
             {!isAuthenticated && (
               <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg max-w-2xl mx-auto">
@@ -465,7 +465,7 @@ export default function PublicOpportunitiesPage() {
                                   {opportunity.department ||
                                    (typeof opportunity.project === 'string' ? opportunity.project : opportunity.project?.title) ||
                                    (Array.isArray(opportunity.location) ? opportunity.location.join(', ') : opportunity.location) ||
-                                   'AHNI'}
+                                   'AHNi'}
                                 </span>
                               </div>
                             )}

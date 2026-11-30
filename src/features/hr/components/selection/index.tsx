@@ -37,7 +37,7 @@ import { TYPE_LABEL } from "./AssessmentSections";
 const PAGE_SIZE = 10;
 const ALL = "all";
 
-/** Score badge in the AHNI status style; when there is no score, says why. */
+/** Score badge in the AHNi status style; when there is no score, says why. */
 const Score = ({ value, used, missing }: { value: number | null; used: boolean; missing: string }) =>
   !used ? (
     <span className='text-xs text-gray-400'>Not used</span>

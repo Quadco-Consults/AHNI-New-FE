@@ -223,7 +223,7 @@ export default function CreateStorePage() {
                 <FormInput
                   label="Store Name"
                   name="name" info={adminFormHelp.storeName}
-                  placeholder="e.g., AHNI HQ Central Store"
+                  placeholder="e.g., AHNi HQ Central Store"
                   required
                 />
 

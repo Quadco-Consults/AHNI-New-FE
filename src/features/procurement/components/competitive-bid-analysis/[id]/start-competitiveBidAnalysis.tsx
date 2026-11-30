@@ -303,7 +303,7 @@ const CompetittveBidAnalysis = () => {
           </TableRow>
 
           <TableRow>
-            <TableHead>Previous Work Experience With AHNI?</TableHead>
+            <TableHead>Previous Work Experience With AHNi?</TableHead>
             <TableCell>YES</TableCell>
           </TableRow>
 

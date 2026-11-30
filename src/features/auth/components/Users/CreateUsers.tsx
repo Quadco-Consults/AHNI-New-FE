@@ -98,7 +98,7 @@ const CreateUsers = () => {
     { value: "FACILITATOR", label: "Facilitator" },
     { value: "CONSULTANT", label: "Consultant" },
 
-    { value: "AHNI_STAFF", label: "Ahni Staff" },
+    { value: "AHNI_STAFF", label: "AHNi Staff" },
     { value: "ADMIN", label: "Admin" },
   ];
 
@@ -137,7 +137,7 @@ const CreateUsers = () => {
    * - Creates user in users_user table
    * - Auto-generates password (12 random characters)
    * - Sends welcome email with login credentials
-   * - Auto-assigns staff ID for AHNI staff (AHNi0001, AHNi0002, etc.)
+   * - Auto-assigns staff ID for AHNi staff (AHNi0001, AHNi0002, etc.)
    * - Assigns roles from the form
    *
    * NO Secondary Records Created:

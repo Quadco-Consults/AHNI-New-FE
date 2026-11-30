@@ -1,5 +1,5 @@
 /**
- * Leave store — real data from the AHNI backend (hr/leave-package, hr/holidays,
+ * Leave store — real data from the AHNi backend (hr/leave-package, hr/holidays,
  * hr/leave-balance, hr/leave-request, hr/employees, users/profile).
  *
  * Pages keep the same API as the old demo store (useLeaveState, balanceFor,
@@ -42,7 +42,7 @@ import type {
   WorkWeek,
 } from '../types';
 
-/** AHNI rules (fixed on the server). */
+/** AHNi rules (fixed on the server). */
 export const AHNI_PERIOD: LeavePeriodConfig = { startMonth: 10, startDay: 1 };
 export const AHNI_WORK_WEEK: WorkWeek = ['non_working', 'full', 'full', 'full', 'full', 'full', 'non_working'];
 
@@ -610,9 +610,9 @@ export const leaveActions = {
     }
   },
 
-  // ----- configuration (leave year and work week are fixed for AHNI) -----
+  // ----- configuration (leave year and work week are fixed for AHNi) -----
   setPeriodConfig(_cfg: LeavePeriodConfig): string | undefined {
-    return 'The AHNI leave year is fixed: 1 October – 30 September.';
+    return 'The AHNi leave year is fixed: 1 October – 30 September.';
   },
   setWorkDay(_index: number, _type: WorkDayType) {
     /* fixed: Monday – Friday */

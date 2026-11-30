@@ -76,7 +76,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
         }
       });
 
-      // Filter for internal AHNI staff only
+      // Filter for internal AHNi staff only
       const internalUsers = response.data?.data?.results?.filter(
         (user: any) => user.user_type === 'AHNI_STAFF' || user.user_type === 'ADMIN'
       ) || [];
@@ -189,7 +189,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
                   Select Committee Members
                 </DialogTitle>
                 <DialogDescription className="text-center">
-                  Select AHNI staff members to form the evaluation committee for this RFP
+                  Select AHNi staff members to form the evaluation committee for this RFP
                 </DialogDescription>
               </DialogHeader>
 
@@ -198,7 +198,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
                 <div className="flex items-center gap-2">
                   <Info size={16} />
                   <p className="text-xs text-blue-800">
-                    <strong>Note:</strong> Only internal AHNI staff members (AHNI_STAFF and ADMIN) can be selected as committee members.
+                    <strong>Note:</strong> Only internal AHNi staff members (AHNI_STAFF and ADMIN) can be selected as committee members.
                   </p>
                 </div>
               </div>
@@ -365,7 +365,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
             <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold">1</div>
             <div>
               <p className="font-medium">Assign Committee</p>
-              <p className="text-sm text-gray-600">Select AHNI staff members to form the evaluation committee</p>
+              <p className="text-sm text-gray-600">Select AHNi staff members to form the evaluation committee</p>
             </div>
           </div>
           <div className="flex items-start gap-3">

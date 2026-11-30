@@ -263,7 +263,7 @@ export default function DonorReportPage() {
 
       {/* Print Header */}
       <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNI (Action Health Incorporated)</h1>
+        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
         <h2 className="text-xl font-semibold mt-2">{reportData?.report_type}</h2>
         <p className="text-gray-600 mt-1">{reportData?.report_date}</p>
       </div>
@@ -447,7 +447,7 @@ export default function DonorReportPage() {
           <p className="text-sm text-blue-900">
             <strong>Report Generated:</strong> {reportData?.report_date}
             <br />
-            <strong>System:</strong> AHNI ERP Financial Management System
+            <strong>System:</strong> AHNi ERP Financial Management System
             <br />
             This report provides a comprehensive financial summary for the specified project and period.
             For detailed financial statements, please refer to the Balance Sheet and Income Statement sections.

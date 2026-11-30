@@ -167,7 +167,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
           Approval Workflow
         </CardTitle>
         <p className="text-sm text-gray-600">
-          Select the AHNI staff members who will review, authorize, and approve this travel request application.
+          Select the AHNi staff members who will review, authorize, and approve this travel request application.
           You can leave this empty and an administrator will assign approvers later.
         </p>
       </CardHeader>

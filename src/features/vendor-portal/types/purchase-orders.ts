@@ -102,7 +102,7 @@ export interface PurchaseOrder {
     uploaded_date: string;
   }[];
 
-  // AHNI Contact
+  // AHNi Contact
   procurement_officer: {
     name: string;
     email: string;

@@ -110,7 +110,7 @@ const WorkforceDatabase = () => {
 
   console.log("📊 User Stats:");
   console.log("  All users:", userData?.results?.length || 0);
-  console.log("  Filtered AHNI staff and admin:", filteredUsers.length);
+  console.log("  Filtered AHNi staff and admin:", filteredUsers.length);
   console.log("  Excluded other user types:", (userData?.results?.length || 0) - filteredUsers.length);
 
   // Get employee IDs to avoid duplicates

@@ -1,5 +1,5 @@
 /**
- * Leave dashboard — keeps the existing AHNI layout (welcome banner, stat cards,
+ * Leave dashboard — keeps the existing AHNi layout (welcome banner, stat cards,
  * quick actions, balance cards, recent requests) on top of OrangeHRM rules.
  */
 
@@ -120,7 +120,7 @@ export function LeaveDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome banner (AHNI design) */}
+      {/* Welcome banner (AHNi design) */}
       <div className="rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 via-indigo-50 to-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-4">
           <div className="h-11 w-11 rounded-full bg-blue-100 flex items-center justify-center">

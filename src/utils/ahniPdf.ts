@@ -1,6 +1,6 @@
 /**
  * AHNI-branded PDF documents (same look as the PO, GRN and Vehicle Request forms):
- * a bordered header with the AHNI logo, "ACHIEVING HEALTH NIGERIA INITIATIVE",
+ * a bordered header with the AHNi logo, "ACHIEVING HEALTH NIGERIA INITIATIVE",
  * the form title and a Ref / date block, then bordered tables with light-blue
  * label cells, and a footer with the page number.
  *

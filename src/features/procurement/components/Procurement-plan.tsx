@@ -171,7 +171,7 @@ const ProcurementPlan = () => {
         <div>
           <h4 className='text-lg font-bold'>Procurement Plan</h4>
           <div className='flex items-center gap-2 font-medium'>
-            <h6 className='text-primary'>AHNI</h6>
+            <h6 className='text-primary'>AHNi</h6>
             <h6>|</h6>
             <h6 className='text-primary'>Uploaded Plans</h6>
             <h6>|</h6>
@@ -344,31 +344,31 @@ const ActionListAction = ({ data }: any) => {
 
 const data: Data[] = [
   {
-    plan: "AHNI 2023",
+    plan: "AHNi 2023",
     size: "-",
     upload_on: "",
     isSelected: false,
   },
   {
-    plan: "AHNI 2022",
+    plan: "AHNi 2022",
     size: "-",
     upload_on: "",
     isSelected: false,
   },
   {
-    plan: "AHNI 2021",
+    plan: "AHNi 2021",
     size: "-",
     upload_on: "",
     isSelected: false,
   },
   {
-    plan: "AHNI 2020",
+    plan: "AHNi 2020",
     size: "-",
     upload_on: "",
     isSelected: false,
   },
   {
-    plan: "AHNI 2023",
+    plan: "AHNi 2023",
     size: "-",
     upload_on: "",
     isSelected: false,

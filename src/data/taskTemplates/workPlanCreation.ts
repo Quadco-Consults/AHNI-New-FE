@@ -26,7 +26,7 @@ export const createWorkPlanTemplate: TaskTemplate = {
       stepNumber: 1,
       title: 'Navigate to Work Plans',
       description: 'First, we need to get to the right place in the system',
-      action: 'Log into AHNI ERP → Click "Programs" → Click "Plans" → Click "Work Plans"',
+      action: 'Log into AHNi ERP → Click "Programs" → Click "Plans" → Click "Work Plans"',
       successIndicator: 'You\'ll see a list of existing work plans with a "Create New" button'
     },
     {

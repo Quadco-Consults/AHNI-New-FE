@@ -37,7 +37,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, Calculator, User, Calendar, FileText } from "lucide-react";
 import { Invoice, InvoiceFormData, InvoiceLineItem, Address } from "../../types/invoice.types";
 
-// AHNI Customers (this would come from your customer API)
+// AHNi Customers (this would come from your customer API)
 const ahniCustomers = [
   {
     id: "cust-001",
@@ -106,7 +106,7 @@ const ahniCustomers = [
   }
 ];
 
-// AHNI Services/Products
+// AHNi Services/Products
 const ahniServices = [
   {
     id: "serv-001",
@@ -397,7 +397,7 @@ export default function InvoiceForm({
             <span>{invoice ? 'Edit Invoice' : 'Create New Invoice'}</span>
           </DialogTitle>
           <DialogDescription>
-            {invoice ? 'Update the invoice information below' : 'Fill in the details to create a new invoice for AHNI'}
+            {invoice ? 'Update the invoice information below' : 'Fill in the details to create a new invoice for AHNi'}
           </DialogDescription>
         </DialogHeader>
 

@@ -428,12 +428,12 @@ export default function FocusAreasPage() {
               <div className="flex items-center space-x-3 mb-6">
                 <Image
                   src="/imgs/logo.png"
-                  alt="AHNI Logo"
+                  alt="AHNi Logo"
                   width={40}
                   height={40}
                   className="h-10 w-auto"
                 />
-                <span className="font-bold text-xl">AHNI</span>
+                <span className="font-bold text-xl">AHNi</span>
               </div>
               <p className="text-muted-foreground leading-relaxed font-medium">
                 Empowering healthcare organizations across Nigeria through innovative solutions,
@@ -445,7 +445,7 @@ export default function FocusAreasPage() {
               <h3 className="font-bold text-lg mb-6">Quick Links</h3>
               <ul className="space-y-3 text-muted-foreground">
                 <li><button onClick={() => router.push('/opportunities')} className="hover:text-primary transition-colors font-medium">Current Opportunities</button></li>
-                <li><button onClick={() => router.push('/about')} className="hover:text-primary transition-colors font-medium">About AHNI</button></li>
+                <li><button onClick={() => router.push('/about')} className="hover:text-primary transition-colors font-medium">About AHNi</button></li>
                 <li><button onClick={() => router.push('/focus-areas')} className="hover:text-primary transition-colors font-medium">Focus Areas</button></li>
                 <li><button onClick={() => router.push('/contact')} className="hover:text-primary transition-colors font-medium">Contact</button></li>
               </ul>
@@ -479,7 +479,7 @@ export default function FocusAreasPage() {
           </div>
 
           <div className="border-t border-muted mt-12 pt-8 text-center text-muted-foreground">
-            <p className="font-medium">&copy; 2024 Achieving Health Initiatives Nigeria (AHNI). All rights reserved. CAC/NO/33391</p>
+            <p className="font-medium">&copy; 2024 Achieving Health Initiatives Nigeria (AHNi). All rights reserved. CAC/NO/33391</p>
           </div>
         </div>
       </footer>

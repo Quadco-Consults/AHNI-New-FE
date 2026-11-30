@@ -217,7 +217,7 @@ const PurchaseRequesttDetails = () => {
       <div className='bg-white border border-gray-200 rounded-lg p-4 mb-4 page-break-avoid print:p-1 print:mb-1 print:border-0'>
         <div className='flex justify-center items-center flex-col'>
           <img src={(logoPng as any).src ?? (logoPng as any)} alt='AHNi' className='h-12 w-auto mb-1 print:h-10' />
-          <h1 className='text-lg font-bold text-gray-800 mb-1 print:text-sm print:mb-0'>Achieving Health Nigeria Initiative (AHNI)</h1>
+          <h1 className='text-lg font-bold text-gray-800 mb-1 print:text-sm print:mb-0'>Achieving Health Nigeria Initiative (AHNi)</h1>
           <p className='text-gray-600 text-xs text-center print:text-[10px]'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
           <p className='text-gray-600 text-xs print:text-[10px]'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
         </div>

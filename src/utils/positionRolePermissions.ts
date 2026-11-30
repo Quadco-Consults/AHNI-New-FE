@@ -1,7 +1,7 @@
 import { IUser, IRole, IPermission } from '@/features/auth/types/auth';
 
 /**
- * Enhanced permission utilities for AHNI position-role system
+ * Enhanced permission utilities for AHNi position-role system
  * Designed to work with the new backend position-role mapping
  */
 

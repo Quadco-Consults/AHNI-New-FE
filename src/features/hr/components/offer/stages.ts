@@ -1,6 +1,6 @@
 /** Display of the post-interview stages. */
 
-// AHNI status badge colours (bg-*-50 text-*-500), used with className "p-1 rounded-lg".
+// AHNi status badge colours (bg-*-50 text-*-500), used with className "p-1 rounded-lg".
 export const STAGE_STYLES: Record<string, string> = {
   ACCEPTED: "bg-blue-50 text-blue-500",
   PRE_BOARDING: "bg-yellow-50 text-yellow-600",

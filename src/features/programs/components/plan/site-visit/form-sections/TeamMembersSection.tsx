@@ -246,7 +246,7 @@ const TeamMembersSection: React.FC<TeamMembersSectionProps> = ({
             ) : allStaff.length === 0 ? (
               <Alert className="border-amber-200 bg-amber-50">
                 <AlertDescription className="text-amber-800">
-                  <strong>No staff members found.</strong> Please ensure there are users with AHNI Staff, Consultant, Facilitator, or Adhoc Staff user types in the system.
+                  <strong>No staff members found.</strong> Please ensure there are users with AHNi Staff, Consultant, Facilitator, or Adhoc Staff user types in the system.
                 </AlertDescription>
               </Alert>
             ) : (
@@ -492,8 +492,8 @@ const TeamMembersSection: React.FC<TeamMembersSectionProps> = ({
         <div className="bg-gray-50 p-3 rounded-lg border">
           <h4 className="font-medium text-gray-900 mb-2">Team Selection Guidelines</h4>
           <ul className="text-sm text-gray-700 space-y-1 list-disc ml-4">
-            <li>Select from AHNI staff, consultants, facilitators, and adhoc staff</li>
-            <li>Staff type badges help identify member categories (AHNI, Consultant, etc.)</li>
+            <li>Select from AHNi staff, consultants, facilitators, and adhoc staff</li>
+            <li>Staff type badges help identify member categories (AHNi, Consultant, etc.)</li>
             <li>Assign appropriate roles based on visit objectives and responsibilities</li>
             <li>Team size affects accommodation arrangements and travel costs</li>
             <li>Individual cost overrides are optional - use standard rates if unsure</li>

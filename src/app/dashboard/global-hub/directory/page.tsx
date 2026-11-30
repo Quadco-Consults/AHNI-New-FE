@@ -100,7 +100,7 @@ export default function DirectoryPage() {
   const mockLocations: LocationEntry[] = [
     {
       id: "1",
-      name: "AHNI Headquarters",
+      name: "AHNi Headquarters",
       type: "office",
       address: {
         street: "Plot 1234, Central Business District",
@@ -143,7 +143,7 @@ export default function DirectoryPage() {
     },
     {
       id: "2",
-      name: "AHNI Lagos Office",
+      name: "AHNi Lagos Office",
       type: "office",
       address: {
         street: "15 Adeola Odeku Street, Victoria Island",
@@ -180,7 +180,7 @@ export default function DirectoryPage() {
     },
     {
       id: "3",
-      name: "AHNI Kano Field Office",
+      name: "AHNi Kano Field Office",
       type: "field",
       address: {
         street: "456 Ibrahim Taiwo Road",

@@ -1,5 +1,5 @@
 /**
- * Performance Evaluation PDF in AHNI's OrangeHRM layout: Appraisal Information, Reviewed
+ * Performance Evaluation PDF in AHNi's OrangeHRM layout: Appraisal Information, Reviewed
  * Employee Information, Summary of evaluators, the Reviews matrix (rated sections, each item
  * against each evaluator, Overall Rating), then one page per evaluator with every section
  * (Group / Competencies / Weight / Rating / Comment, Goals, Questions, Potential Assessment).

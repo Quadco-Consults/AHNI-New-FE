@@ -57,7 +57,7 @@ const Composition = () => {
   const allStaff = [
     // Users from user table (filter to exclude vendors)
     ...filterAhniStaffOnly((user?.data?.results || []) as any[]),
-    // Employees from employee database (all are AHNI staff)
+    // Employees from employee database (all are AHNi staff)
     ...((employeeData?.data?.results || []) as any[]).map((emp: any) => ({
       id: emp.id,
       first_name: emp.legal_firstname || emp.first_name,

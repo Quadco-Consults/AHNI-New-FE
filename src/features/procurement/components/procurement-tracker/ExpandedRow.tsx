@@ -381,7 +381,7 @@ const CostAnalysisCard = ({ item }: { item: any }) => {
         {/* Total Savings Summary */}
         {prValue > 0 && (
           <div className='bg-purple-50 p-3 rounded md:col-span-1'>
-            <div className='text-xs text-gray-600 mb-1'>Total AHNI Savings</div>
+            <div className='text-xs text-gray-600 mb-1'>Total AHNi Savings</div>
             <div className='text-lg font-semibold text-purple-700'>
               {formatCurrency(prValue - actualPayment)}
             </div>

@@ -129,7 +129,7 @@ const WorkforceNeedAnalysisView: React.FC<WorkforceNeedAnalysisViewProps> = ({ i
         wisn_ratio: analysis.wisn_ratio,
         workload_pressure: analysis.workload_problem,
         generated_at: new Date().toISOString(),
-        generated_by: "AHNI Workforce Analytics System"
+        generated_by: "AHNi Workforce Analytics System"
       };
 
       const blob = new Blob([JSON.stringify(reportData, null, 2)], {

@@ -166,7 +166,7 @@ export const programsHelp = {
     example: 'Wants data shared with SMoH before publication',
   },
   relationship_owner: {
-    text: 'The AHNI staff member responsible for managing the relationship with this stakeholder.',
+    text: 'The AHNi staff member responsible for managing the relationship with this stakeholder.',
   },
 
   // ----- Stakeholder engagement plan -----
@@ -223,7 +223,7 @@ export const programsHelp = {
     text: 'The QMAP backstop who supports this staff member.',
   },
   programs_officer: {
-    text: 'The AHNI Programs Officer who supervises this staff member.',
+    text: 'The AHNi Programs Officer who supervises this staff member.',
   },
   stl: {
     text: 'The State Team Lead (STL) this staff member reports to.',
@@ -499,7 +499,7 @@ export const programsFormHelp = {
     rules: ['MAIN or SUPPLEMENTARY'],
   },
   fundRequestLocation: {
-    text: 'The AHNI office/location the funds are requested for. Its code is used in the Unique Identifier Code.',
+    text: 'The AHNi office/location the funds are requested for. Its code is used in the Unique Identifier Code.',
   },
   frUnitCost: {
     text: 'Cost of one unit of the item or service.',
@@ -608,7 +608,7 @@ export const programsFormHelp = {
   siteVisitType: {
     text: 'The purpose category of the trip.',
     rules: [
-      'Supportive Supervision types must be at an AHNI facility',
+      'Supportive Supervision types must be at an AHNi facility',
       'They can be linked to an approved Annual Supervision Plan',
       'Choose Other to describe a different type',
     ],

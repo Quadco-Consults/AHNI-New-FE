@@ -190,7 +190,7 @@ export const FINANCIAL_PAT_SECTIONS: IPATSection[] = [
         comments: ""
       },
       {
-        question: "If AHNI anticipates providing an advance of USG funds to the organization; does local practice and regulations permit the organization to open an interest-bearing bank account?",
+        question: "If AHNi anticipates providing an advance of USG funds to the organization; does local practice and regulations permit the organization to open an interest-bearing bank account?",
         response: "",
         risk_rating: 0,
         comments: ""
@@ -321,7 +321,7 @@ export const FINANCIAL_PAT_SECTIONS: IPATSection[] = [
         comments: ""
       },
       {
-        question: "Will the supporting documentation related to the AHNI project be maintained separately, marked, or coded so that the cost therein are clearly distinguishable from non-AHNI projects?",
+        question: "Will the supporting documentation related to the AHNi project be maintained separately, marked, or coded so that the cost therein are clearly distinguishable from non-AHNI projects?",
         response: "",
         risk_rating: 0,
         comments: ""
@@ -358,7 +358,7 @@ export const FINANCIAL_PAT_SECTIONS: IPATSection[] = [
         comments: ""
       },
       {
-        question: "Does the time sheet detail the employee's hours worked each day by project (i.e., AHNI hours worked and non AHNI hours)?",
+        question: "Does the time sheet detail the employee's hours worked each day by project (i.e., AHNi hours worked and non AHNi hours)?",
         response: "",
         risk_rating: 0,
         comments: ""
@@ -669,7 +669,7 @@ export const FINANCIAL_PAT_SECTIONS: IPATSection[] = [
     max_rating: 6,
     questions: [
       {
-        question: "Will accounting transactions related to the AHNI funded project be recorded at the organization's satellite offices?",
+        question: "Will accounting transactions related to the AHNi funded project be recorded at the organization's satellite offices?",
         response: "",
         risk_rating: 0,
         comments: ""

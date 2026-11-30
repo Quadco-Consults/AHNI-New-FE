@@ -200,11 +200,11 @@ const EmployeePayrollBreakdown = () => {
         {/* Company Header */}
         <div className="border-b-4 border-red-600 pb-6 mb-6">
           <div className="flex flex-col items-center text-center mb-4">
-            {/* AHNI Logo */}
+            {/* AHNi Logo */}
             <div className="w-20 h-20 relative flex items-center justify-center mb-3">
               <Image
                 src="/imgs/logo.png"
-                alt="AHNI Logo"
+                alt="AHNi Logo"
                 width={80}
                 height={80}
                 className="object-contain"

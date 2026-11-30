@@ -9,7 +9,7 @@ const FundRequestModal = () => {
   return (
     <div className="space-y-5 p-10">
       <div className="space-y-3">
-        <h4 className="font-semibold text-yellow-600">AHNI Adamawa H/O</h4>
+        <h4 className="font-semibold text-yellow-600">AHNi Adamawa H/O</h4>
         <h3 className="font-semibold">Project Name</h3>
         <p className="text-sm text-gray-500">ACEBAY</p>
       </div>
@@ -21,7 +21,7 @@ const FundRequestModal = () => {
         </div>
         <div className="space-y-3">
           <h3 className="font-semibold">State</h3>
-          <p className="text-sm text-gray-500">AHNI Adamawa H/O</p>
+          <p className="text-sm text-gray-500">AHNi Adamawa H/O</p>
         </div>
         <div className="space-y-3">
           <h3 className="font-semibold">Month</h3>

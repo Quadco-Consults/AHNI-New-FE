@@ -98,7 +98,7 @@ interface VendorBillFormProps {
   onSuccess?: () => void;
 }
 
-// AHNI Vendors/Suppliers
+// AHNi Vendors/Suppliers
 const ahniVendors = [
   {
     id: "vendor-001",
@@ -158,7 +158,7 @@ const ahniVendors = [
   }
 ];
 
-// Common expense categories for AHNI
+// Common expense categories for AHNi
 const expenseCategories = [
   { code: "MEDICAL_SUPPLIES", name: "Medical Supplies & Equipment" },
   { code: "PHARMACEUTICALS", name: "Pharmaceuticals & Drugs" },

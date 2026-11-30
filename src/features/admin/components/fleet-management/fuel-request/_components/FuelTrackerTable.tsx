@@ -19,7 +19,7 @@ export default function FuelTrackerTable({
   data,
   vendorName = "Unknown Vendor",
   location = "Unknown Location",
-  projectTitle = "AHNI HQ for Fuel Consumption Tracker for Project Vehicles",
+  projectTitle = "AHNi HQ for Fuel Consumption Tracker for Project Vehicles",
   isLoading = false,
 }: FuelTrackerTableProps) {
   
@@ -181,20 +181,20 @@ export default function FuelTrackerTable({
 
   return (
     <Card className="w-full shadow-lg">
-      {/* Header Section with AHNI Branding */}
+      {/* Header Section with AHNi Branding */}
       <CardHeader className="pb-2">
         <div className="border-2 border-red-600 rounded-lg overflow-hidden">
-          {/* AHNI Header with Logo */}
+          {/* AHNi Header with Logo */}
           <div className="bg-gradient-to-r from-red-600 to-red-700 text-white p-6">
             <div className="flex items-center justify-center gap-4">
               <img
                 src="/imgs/logo.png"
-                alt="AHNI Logo"
+                alt="AHNi Logo"
                 className="h-20 w-auto bg-white rounded-lg p-2 shadow-lg"
               />
               <div className="text-center">
                 <h1 className="text-3xl font-bold tracking-wide">ACHIEVING HEALTH NIGERIA INITIATIVE</h1>
-                <p className="text-red-100 text-base mt-2 font-medium">(AHNI)</p>
+                <p className="text-red-100 text-base mt-2 font-medium">(AHNi)</p>
               </div>
             </div>
           </div>

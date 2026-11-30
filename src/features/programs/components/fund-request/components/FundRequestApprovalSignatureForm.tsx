@@ -63,7 +63,7 @@ const FundRequestApprovalSignatureForm: React.FC<FundRequestApprovalSignatureFor
       case "ADMIN_APPROVED":
         return `${officeName} Project Head Office`;
       case "MANAGER_APPROVED":
-        return "AHNI Head Office Abuja";
+        return "AHNi Head Office Abuja";
       default:
         return "";
     }
@@ -89,13 +89,13 @@ const FundRequestApprovalSignatureForm: React.FC<FundRequestApprovalSignatureFor
     const projectId = fundRequestData.project?.project_id || "PROJECT";
     const projectTitle = fundRequestData.project?.title || "";
     
-    // Format: AHNI [PROJECT_ID] PROJECT HEAD OFFICE AUTHORISATION
-    // Example: AHNI ACE PROJECT HEAD OFFICE AUTHORISATION
+    // Format: AHNi [PROJECT_ID] PROJECT HEAD OFFICE AUTHORISATION
+    // Example: AHNi ACE PROJECT HEAD OFFICE AUTHORISATION
     const officeName = projectId.includes("ACE") ? "ACE" : 
                       projectId.includes("FYTN") ? "FYTN" : 
                       projectId.toUpperCase();
     
-    return `AHNI ${officeName} PROJECT HEAD OFFICE AUTHORISATION`;
+    return `AHNi ${officeName} PROJECT HEAD OFFICE AUTHORISATION`;
   };
 
   const getStatusIcon = (stage: string) => {
@@ -195,12 +195,12 @@ const FundRequestApprovalSignatureForm: React.FC<FundRequestApprovalSignatureFor
         </Table>
       </Card>
 
-      {/* AHNI Head Office Approval Table */}
+      {/* AHNi Head Office Approval Table */}
       <Card className="p-0">
         <div className="border-b bg-gray-50 px-4 py-3">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm text-center flex-1">
-              AHNI HEAD OFFICE ABUJA APPROVAL
+              AHNi HEAD OFFICE ABUJA APPROVAL
             </h3>
             {getStatusIcon(getStageStatus(["MANAGER_APPROVED"]))}
           </div>
@@ -216,10 +216,10 @@ const FundRequestApprovalSignatureForm: React.FC<FundRequestApprovalSignatureFor
           <TableBody>
             <TableRow>
               <TableCell className="border-r p-2">
-                <div className="text-sm font-medium">AHNI HQ Reviewer</div>
+                <div className="text-sm font-medium">AHNi HQ Reviewer</div>
               </TableCell>
               <TableCell className="border-r p-2">
-                <div className="text-sm font-medium">AHNI HQ Authorizer</div>
+                <div className="text-sm font-medium">AHNi HQ Authorizer</div>
               </TableCell>
               <TableCell className="p-2">
                 <div className="text-sm font-medium">
@@ -265,7 +265,7 @@ const FundRequestApprovalSignatureForm: React.FC<FundRequestApprovalSignatureFor
             <p className="text-sm text-gray-600">
               {currentStatus === "PENDING" && "Awaiting project office review"}
               {currentStatus === "REVIEWED" && "Awaiting project head office authorization"}
-              {currentStatus === "ADMIN_APPROVED" && "Awaiting AHNI head office final approval"}
+              {currentStatus === "ADMIN_APPROVED" && "Awaiting AHNi head office final approval"}
               {currentStatus === "MANAGER_APPROVED" && "Fund request fully approved"}
               {currentStatus === "REJECTED" && "Fund request rejected"}
             </p>

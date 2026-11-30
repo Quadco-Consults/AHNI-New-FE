@@ -40,7 +40,7 @@ const initialState: StepsState = {
       path: HrRoutes.ONBOARDING_ADD_EMPLOYEE_ID_CARD,
     },
     {
-      label: "AHNI Salary account Details",
+      label: "AHNi Salary account Details",
       description: "Provide your salary account details",
       isCompleted: false,
       path: HrRoutes.ONBOARDING_ADD_EMPLOYEE_SALARY,

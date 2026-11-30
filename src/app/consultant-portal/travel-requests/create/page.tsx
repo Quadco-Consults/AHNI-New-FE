@@ -90,7 +90,7 @@ export default function CreateConsultantTravelRequestPage() {
       // Transform data to match backend expectations
       const payload = {
         ...values,
-        facility: "no-facility", // Consultants typically don't visit AHNI facilities
+        facility: "no-facility", // Consultants typically don't visit AHNi facilities
         location: values.state, // the backend maps a state name to its "<State> State (External)" location
         team_members: [], // Consultant is automatically added as requester
         travel_fees: {

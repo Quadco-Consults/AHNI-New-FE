@@ -1,5 +1,5 @@
 /**
- * Token debugging utility for AHNI ERP
+ * Token debugging utility for AHNi ERP
  * Use this to debug authentication and token refresh issues
  */
 

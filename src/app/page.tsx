@@ -44,7 +44,7 @@ export default function HomePage() {
     setIsAuthenticated(!!token);
   }, []);
 
-  // Hero carousel data - AHNI focused content
+  // Hero carousel data - AHNi focused content
   const carouselSlides = [
     {
       image: "/img/healthcare-safety.jpg",
@@ -124,7 +124,7 @@ export default function HomePage() {
               <div className="flex items-center space-x-3">
                 <Image
                   src="/imgs/logo.png"
-                  alt="AHNI Logo"
+                  alt="AHNi Logo"
                   width={45}
                   height={45}
                   className="h-11 w-auto"
@@ -581,7 +581,7 @@ export default function HomePage() {
             <div className="flex items-center space-x-4 mb-8 md:mb-0">
               <Image
                 src="/imgs/logo.png"
-                alt="AHNI Logo"
+                alt="AHNi Logo"
                 width={48}
                 height={48}
                 className="h-12 w-auto"

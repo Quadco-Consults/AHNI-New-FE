@@ -15,7 +15,7 @@ const BudgetReportsPage = () => {
   const [selectedProject, setSelectedProject] = useState("all");
   const [selectedPeriod, setSelectedPeriod] = useState("current-year");
 
-  // Budget data based on AHNI's actual structure
+  // Budget data based on AHNi's actual structure
   const budgetData = {
     totalBudget: 194000000.00,
     cumulativeExpenses: 36536127.57,

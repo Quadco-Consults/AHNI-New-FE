@@ -1,5 +1,5 @@
 /**
- * Apply / Assign Leave form (OrangeHRM rules, AHNI fields).
+ * Apply / Assign Leave form (OrangeHRM rules, AHNi fields).
  *  - Apply: the signed-in staff member applies; it goes to their supervisor (or a chosen approver).
  *  - Assign: HR records leave for a staff member; it is approved immediately.
  *    Insufficient balance needs confirmation instead of blocking.
@@ -404,7 +404,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
           </p>
         )}
 
-        {/* AHNI: backup + handover */}
+        {/* AHNi: backup + handover */}
         <div className="space-y-1.5">
           <FieldLabel htmlFor="backup" required={mode === 'apply'} info={leaveHelp.backupPerson} infoLabel="Backup Person">
             Backup Person (who will cover your duties)

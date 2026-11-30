@@ -777,20 +777,20 @@ const VendorBidAnalysis = () => {
     <div className="space-y-6 p-4">
       <GoBack />
 
-      {/* AHNI Header Section */}
+      {/* AHNi Header Section */}
       <div className="bg-white border border-gray-200 rounded-lg p-6 text-center">
         <div className="flex items-center justify-center mb-4">
-          {/* AHNI Logo */}
+          {/* AHNi Logo */}
           <div className="mr-4">
             <img
               src="/imgs/logo.png"
-              alt="AHNI Logo"
+              alt="AHNi Logo"
               className="w-20 h-16 object-contain"
             />
           </div>
           <div className="text-left">
             <h1 className="text-2xl font-bold text-blue-800">
-              ACHIEVING HEALTH INITIATIVE NIGERIA (AHNI)
+              ACHIEVING HEALTH INITIATIVE NIGERIA (AHNi)
             </h1>
             <p className="text-gray-600 text-sm">
               Building Sustainable Health Systems Across Nigeria

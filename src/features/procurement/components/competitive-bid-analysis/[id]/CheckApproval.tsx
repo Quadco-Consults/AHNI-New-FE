@@ -635,7 +635,7 @@ const TableComponent = () => {
         {/* Logo and Title Section */}
         <div className="flex justify-center items-center flex-col mb-8 bg-white rounded-lg shadow-sm p-8">
           <Image src={logoPng.src} alt="logo" width={200} height={100} />
-          <h2 className="text-2xl font-bold text-gray-900 mt-4">Achieving Health Nigeria Initiative (AHNI)</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-4">Achieving Health Nigeria Initiative (AHNi)</h2>
           <p className="text-lg text-gray-600 mt-2">COMPETITIVE BID ANALYSIS (CBA)</p>
         </div>
 

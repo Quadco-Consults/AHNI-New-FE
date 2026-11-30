@@ -219,7 +219,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
 
     // Generate dynamic sample data based on available categories
     const generateSampleData = (categoryName: string, index: number) => {
-      const sampleStoreNames = ["AHNI HQ", "AHNI Lagos", "AHNI Kaduna", "AHNI Abuja", "AHNI Research Lab"];
+      const sampleStoreNames = ["AHNi HQ", "AHNi Lagos", "AHNi Kaduna", "AHNi Abuja", "AHNi Research Lab"];
       const storeName = sampleStoreNames[index % sampleStoreNames.length];
 
       // Default sample based on category type
@@ -283,7 +283,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
       "Paracetamol 500mg Tablets",             // name (Required)
       "Pain relief and fever reduction tablets - 500mg strength, box of 100 tablets", // description (Required)
       "Box",                                    // uom (Required)
-      "AHNI HQ",                                // store_name (Store to assign to - will auto-create if needed)
+      "AHNi HQ",                                // store_name (Store to assign to - will auto-create if needed)
       "200",                                    // quantity (Stock quantity for this store)
       "STOCK_LEVEL",                           // stock_control_method (Strict tracking for medical)
       "20",                                     // re_order_level (Reorder when below 20 boxes)
@@ -306,7 +306,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
       "Paper A4 Ream - 80gsm",                 // name (Required)
       "White A4 printing paper - 80gsm weight, 500 sheets per ream", // description (Required)
       "Ream",                                   // uom (Required)
-      "AHNI Lagos",                             // store_name (Store assignment - will create if doesn't exist)
+      "AHNi Lagos",                             // store_name (Store assignment - will create if doesn't exist)
       "150",                                    // quantity (150 reams in this store)
       "STOCK_LEVEL",                           // stock_control_method (Track stock levels)
       "15",                                     // re_order_level (Reorder at 15 reams)
@@ -329,7 +329,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
       "SanDisk USB 3.0 Flash Drive 32GB",      // name (Required)
       "High-speed USB 3.0 flash drive - 32GB storage capacity",  // description (Required)
       "Piece",                                  // uom (Required)
-      "AHNI Kaduna",                            // store_name (Store assignment - will create if doesn't exist)
+      "AHNi Kaduna",                            // store_name (Store assignment - will create if doesn't exist)
       "30",                                     // quantity (30 units in this store)
       "JUST_IN_TIME",                          // stock_control_method (Order as needed)
       "5",                                      // re_order_level (Low minimum)
@@ -352,7 +352,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
       "Hand Sanitizer 500ml",                  // name (Required)
       "Alcohol-based hand sanitizer - 70% alcohol content, 500ml bottle", // description (Required)
       "Bottle",                                 // uom (Required)
-      "AHNI Abuja",                             // store_name (Store assignment - will create if doesn't exist)
+      "AHNi Abuja",                             // store_name (Store assignment - will create if doesn't exist)
       "100",                                    // quantity (100 bottles in this store)
       "AVAILABILITY",                          // stock_control_method (Just track if available)
       "10",                                     // re_order_level
@@ -375,7 +375,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
       "COVID-19 Rapid Antigen Test Kit",      // name (Required)
       "Rapid antigen test for COVID-19 detection - pack of 25 tests", // description (Required)
       "Pack",                                   // uom (Required)
-      "AHNI Research Lab",                      // store_name (Store assignment - will create if doesn't exist)
+      "AHNi Research Lab",                      // store_name (Store assignment - will create if doesn't exist)
       "50",                                     // quantity (50 packs in this store)
       "STOCK_LEVEL",                           // stock_control_method (Critical - track carefully)
       "10",                                     // re_order_level (Reorder early)

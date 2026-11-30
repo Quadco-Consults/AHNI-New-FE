@@ -7,7 +7,7 @@ import AuthProvider from "@/components/auth/AuthProvider";
 import { ChatButton } from "@/components/chat";
 
 export const metadata: Metadata = {
-  title: "AHNI ERP System",
+  title: "AHNi ERP System",
   description: "Enterprise Resource Planning System",
 };
 

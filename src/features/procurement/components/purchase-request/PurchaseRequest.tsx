@@ -613,16 +613,16 @@ function PurchaseRequest({
               {/* Tab Content Container */}
               <div id="tab-content" className="p-8 bg-white min-h-[600px]">
 
-                {/* Activity Memo Tab - AHNI Internal Memo Format */}
+                {/* Activity Memo Tab - AHNi Internal Memo Format */}
                 {activeTab === 0 && (
                   <div className="max-w-5xl mx-auto">
-                    {/* AHNI Header with Logo */}
+                    {/* AHNi Header with Logo */}
                     <div className="flex items-start justify-between mb-6">
                       <div className="flex items-center gap-4">
                         <div className="w-16 h-16 border border-black flex items-center justify-center">
                           <img
                             src={(logoPng as any).src || logoPng}
-                            alt="AHNI Logo"
+                            alt="AHNi Logo"
                             className="w-12 h-12 object-contain"
                           />
                         </div>
@@ -837,10 +837,10 @@ function PurchaseRequest({
                   </div>
                 )}
 
-                {/* Expense Table Tab - AHNI Activity Expense Sheet Format */}
+                {/* Expense Table Tab - AHNi Activity Expense Sheet Format */}
                 {activeTab === 1 && (
                   <div className="max-w-5xl mx-auto">
-                    {/* AHNI Header with proper layout */}
+                    {/* AHNi Header with proper layout */}
                     <div className="border border-black p-4 mb-4">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-4">
@@ -926,20 +926,20 @@ function PurchaseRequest({
                   </div>
                 )}
 
-                {/* Purchase Request Tab - AHNI Purchase Request Form Format */}
+                {/* Purchase Request Tab - AHNi Purchase Request Form Format */}
                 {activeTab === 2 && (
                   <div className="max-w-5xl mx-auto">
-                    {/* AHNI Header with Logo and Contact Details */}
+                    {/* AHNi Header with Logo and Contact Details */}
                     <div className="text-center mb-6">
                       <div className="flex items-center justify-center gap-4 mb-2">
                         <img
                           src={(logoPng as any).src || logoPng}
-                          alt="AHNI Logo"
+                          alt="AHNi Logo"
                           width={60}
                           className="object-contain"
                         />
                         <div>
-                          <h1 className="text-xl font-bold">Achieving Health Nigeria Initiative (AHNI)</h1>
+                          <h1 className="text-xl font-bold">Achieving Health Nigeria Initiative (AHNi)</h1>
                           <p className="text-xs">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
                           <p className="text-xs">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
                         </div>
@@ -1002,7 +1002,7 @@ function PurchaseRequest({
                       </div>
                     </div>
 
-                    {/* Items Table - AHNI Official Format */}
+                    {/* Items Table - AHNi Official Format */}
                     <table className="w-full border-collapse border border-black text-sm mb-4">
                       <thead>
                         <tr className="bg-gray-200">

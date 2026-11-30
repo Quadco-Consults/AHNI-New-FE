@@ -82,7 +82,7 @@ export default function CreateFuelConsumption() {
     () => {
       const allUsers = standardizeApiResponse(user) || [];
 
-      // Use the same filter as vehicle request to ensure only valid AHNI staff
+      // Use the same filter as vehicle request to ensure only valid AHNi staff
       const ahniStaff = filterAhniStaffOnly(allUsers);
 
       // Filter to only users with employee_id (the flat field from API)

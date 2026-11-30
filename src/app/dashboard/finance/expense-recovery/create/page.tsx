@@ -459,7 +459,7 @@ export default function CreateRecoveryInvoicePage() {
 
                 <div className="space-y-2">
                   <Label className="text-sm text-muted-foreground">
-                    AHNI's Share (Remaining)
+                    AHNi's Share (Remaining)
                   </Label>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-bold text-green-600">
@@ -483,7 +483,7 @@ export default function CreateRecoveryInvoicePage() {
               {getTotalAllocatedPercentage() === 100 && (
                 <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                   <p className="text-sm text-green-700 dark:text-green-400 font-medium">
-                    ✓ Full cost recovery - AHNI's share is 0%
+                    ✓ Full cost recovery - AHNi's share is 0%
                   </p>
                 </div>
               )}

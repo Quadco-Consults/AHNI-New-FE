@@ -361,7 +361,7 @@ const criteriaList = [
     key: "comparable_projects",
     label: "4. Comparable Projects",
     shortDesc: "Similar complexity",
-    description: "Worked with projects comparable to the AHNI (budget and complexity)",
+    description: "Worked with projects comparable to the AHNi (budget and complexity)",
     ratingField: "comparable_projects",
   },
   {

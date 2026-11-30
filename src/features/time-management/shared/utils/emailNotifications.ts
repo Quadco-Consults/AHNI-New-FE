@@ -34,7 +34,7 @@ Please review and approve at your earliest convenience.
 View Timesheet: [Link to timesheet]
 
 Best regards,
-AHNI Time Management System
+AHNi Time Management System
     `.trim(),
     type: 'submission',
   };
@@ -64,7 +64,7 @@ Approved On: ${timesheet.approvedAt ? new Date(timesheet.approvedAt).toLocaleDat
 No further action is required.
 
 Best regards,
-AHNI Time Management System
+AHNi Time Management System
     `.trim(),
     type: 'approval',
   };
@@ -101,7 +101,7 @@ Please make the necessary corrections and resubmit your timesheet.
 View Timesheet: [Link to timesheet]
 
 Best regards,
-AHNI Time Management System
+AHNi Time Management System
     `.trim(),
     type: 'rejection',
   };
@@ -135,7 +135,7 @@ Please ensure you submit your timesheet before the deadline to avoid any delays 
 Submit Timesheet: [Link to timesheet]
 
 Best regards,
-AHNI Time Management System
+AHNi Time Management System
     `.trim(),
     type: 'reminder',
   };
@@ -189,13 +189,13 @@ export function formatEmailAsHTML(notification: EmailNotification): string {
 </head>
 <body>
   <div class="header">
-    <h1>AHNI Time Management</h1>
+    <h1>AHNi Time Management</h1>
   </div>
   <div class="content">
     ${bodyHTML}
   </div>
   <div class="footer">
-    <p>This is an automated message from AHNI Time Management System. Please do not reply to this email.</p>
+    <p>This is an automated message from AHNi Time Management System. Please do not reply to this email.</p>
   </div>
 </body>
 </html>

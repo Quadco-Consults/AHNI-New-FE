@@ -43,7 +43,7 @@ interface InterviewWithAnalysis {
   recommendation?: string;
 }
 
-// Helper function to get cell background color based on score (AHNI Design)
+// Helper function to get cell background color based on score (AHNi Design)
 const getScoreColor = (score: number | null | undefined): string => {
   if (score === null || score === undefined) return "#F3F4F6"; // Gray for no score
 

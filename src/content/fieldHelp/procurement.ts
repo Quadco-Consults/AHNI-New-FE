@@ -19,7 +19,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
     text: 'The date the goods or services must be delivered or available. Leave enough time for sourcing, approvals and delivery.',
   },
   deliver_to: {
-    text: 'The AHNI office or location the goods should be delivered to.',
+    text: 'The AHNi office or location the goods should be delivered to.',
   },
   special_instruction: {
     text: 'Anything the procurement team or vendor must know: specifications, brand restrictions, delivery instructions.',
@@ -33,7 +33,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
   procurement_start_date: {
     text: 'When procurement for this request is planned to start, as recorded in the procurement plan.',
   },
-  // TODO(policy): confirm when each mode applies under AHNI / donor procurement policy.
+  // TODO(policy): confirm when each mode applies under AHNi / donor procurement policy.
   mode_of_procurement: {
     text: 'How the goods or services will be sourced.',
     rules: [
@@ -131,7 +131,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
     example: 'AHNI/RFP/2024/001',
   },
   background: {
-    text: 'Context vendors need: why AHNI is buying, the project it supports and what is expected.',
+    text: 'Context vendors need: why AHNi is buying, the project it supports and what is expected.',
   },
   request_type: {
     text: 'The type of solicitation document vendors receive.',
@@ -209,7 +209,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
     text: 'Whether the vendor is registered with the Corporate Affairs Commission (CAC).',
   },
   previous_experience: {
-    text: 'Whether the vendor has supplied AHNI before.',
+    text: 'Whether the vendor has supplied AHNi before.',
   },
 
   // ----- Competitive bid analysis -----
@@ -237,7 +237,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
   },
   location_of_service: {
     text: 'Where the vendor delivered the goods or service.',
-    example: 'AHNI Abuja office; Kano state office',
+    example: 'AHNi Abuja office; Kano state office',
   },
   reviewed_period_start: {
     text: 'Start of the period this performance review covers.',
@@ -277,7 +277,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
     rules: ['Required'],
   },
   email: {
-    text: 'The vendor’s email address. AHNI sends notices and correspondence about this registration or bid to it.',
+    text: 'The vendor’s email address. AHNi sends notices and correspondence about this registration or bid to it.',
     rules: ['Required', 'Must be a valid email address'],
     example: 'info@company.com.ng',
   },
@@ -333,7 +333,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
 
   // ----- Vendor EOI response -----
   contact_person: {
-    text: 'Name of the person AHNI should contact about this submission.',
+    text: 'Name of the person AHNi should contact about this submission.',
     rules: ['Required'],
   },
   phone: {
@@ -438,7 +438,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
     text: 'The work to be done: what is included, where and for whom.',
   },
   objectives: {
-    text: 'What AHNI wants to achieve with this engagement.',
+    text: 'What AHNi wants to achieve with this engagement.',
   },
   deliverables: {
     text: 'The specific outputs the vendor must hand over.',
@@ -488,7 +488,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
     rules: ['Required'],
   },
   contact_person_name: {
-    text: 'The AHNI staff member vendors should contact with questions about this RFQ.',
+    text: 'The AHNi staff member vendors should contact with questions about this RFQ.',
     rules: ['Required'],
   },
   contact_person_email: {
@@ -513,7 +513,7 @@ export const procurementHelp: Record<string, FieldHelp> = {
 
   // ----- CBA setup & approval -----
   committee_members: {
-    text: 'The AHNI staff who make up the evaluation committee for a Committee CBA.',
+    text: 'The AHNi staff who make up the evaluation committee for a Committee CBA.',
     rules: ['Internal staff only; vendors and external consultants cannot be selected'],
   },
   reviewers: {

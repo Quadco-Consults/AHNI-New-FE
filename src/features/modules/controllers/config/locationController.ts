@@ -154,7 +154,7 @@ export const useGetLocationList = useGetAllLocationsManager;
 // ============================================
 
 /**
- * Hook for AHNI office locations only (excludes states)
+ * Hook for AHNi office locations only (excludes states)
  * Use this for: Asset creation, general forms, inventory management
  */
 export const useGetAHNIOfficeLocations = ({
@@ -170,7 +170,7 @@ export const useGetAHNIOfficeLocations = ({
         params: { page, size, search }
       });
 
-      // Filter out entries that are just state names (not actual AHNI offices)
+      // Filter out entries that are just state names (not actual AHNi offices)
       if (response.data?.data?.results) {
         const filteredResults = response.data.data.results.filter((location: any) => {
           // Exclude if the location name is just a Nigerian state name
@@ -188,7 +188,7 @@ export const useGetAHNIOfficeLocations = ({
 };
 
 /**
- * Hook for travel request locations (includes states + facilities + AHNI offices)
+ * Hook for travel request locations (includes states + facilities + AHNi offices)
  * Use this for: Travel request creation, travel planning
  */
 export const useGetSiteVisitLocations = ({
@@ -220,7 +220,7 @@ export const useGetSiteVisitLocations = ({
         });
       });
 
-      // Add AHNI office locations
+      // Add AHNi office locations
       if (locationsResponse.data?.data?.results) {
         locationsResponse.data.data.results.forEach((location: any) => {
           // Only include if it's not just a state name

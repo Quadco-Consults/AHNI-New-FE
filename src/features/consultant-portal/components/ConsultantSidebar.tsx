@@ -97,15 +97,15 @@ export default function ConsultantSidebar({ collapsed = false, onToggle }: Consu
       <div className="flex items-center justify-between p-4 border-b border-gray-200">
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <img src="/imgs/logo.png" alt="AHNI Logo" className="h-8" />
+            <img src="/imgs/logo.png" alt="AHNi Logo" className="h-8" />
             <div>
-              <h2 className="text-sm font-bold text-gray-800">AHNI</h2>
+              <h2 className="text-sm font-bold text-gray-800">AHNi</h2>
               <p className="text-xs text-gray-500">Consultant Portal</p>
             </div>
           </div>
         )}
         {collapsed && (
-          <img src="/imgs/logo.png" alt="AHNI Logo" className="h-8 mx-auto" />
+          <img src="/imgs/logo.png" alt="AHNi Logo" className="h-8 mx-auto" />
         )}
 
         {onToggle && (

@@ -153,7 +153,7 @@ export const financialPreAwardQuestions = {
     forms: [
         {
             category_name: "A. General Organization Information",
-            category_description: "To be completed by AHNI designated finance staff and only when impractical, the questions may be answered by the Organization's senior finance staff. Risk Rating: N/A=0 Low=0 Med=1 High=2",
+            category_description: "To be completed by AHNi designated finance staff and only when impractical, the questions may be answered by the Organization's senior finance staff. Risk Rating: N/A=0 Low=0 Med=1 High=2",
             questions: [
                 {
                     id: "gen-1",
@@ -289,7 +289,7 @@ export const financialPreAwardQuestions = {
                 },
                 {
                     id: "bank-2",
-                    question: "If AHNI anticipates providing an advance of USG funds to the organization; does local practice and regulations permit the organization to open an interest-bearing bank account? (Refer to 2 CFR 200.305(b)(8), and USAID ADS 303, and other applicable regulations.)",
+                    question: "If AHNi anticipates providing an advance of USG funds to the organization; does local practice and regulations permit the organization to open an interest-bearing bank account? (Refer to 2 CFR 200.305(b)(8), and USAID ADS 303, and other applicable regulations.)",
                     requires_explanation: true,
                     options: {
                         type: "boolean",
@@ -499,7 +499,7 @@ export const financialPreAwardQuestions = {
                 },
                 {
                     id: "doc-5",
-                    question: "Will the supporting documentation related to the AHNI project be maintained separately, marked, or coded so that the cost therein are clearly distinguishable from non-AHNI projects? If yes, indicate how:",
+                    question: "Will the supporting documentation related to the AHNi project be maintained separately, marked, or coded so that the cost therein are clearly distinguishable from non-AHNI projects? If yes, indicate how:",
                     requires_explanation: true,
                     options: {
                         type: "boolean",
@@ -555,7 +555,7 @@ export const financialPreAwardQuestions = {
                 },
                 {
                     id: "payroll-5",
-                    question: "Does the time sheet detail the employee's hours worked each day by project (i.e., AHNI hours worked and non AHNI hours)?",
+                    question: "Does the time sheet detail the employee's hours worked each day by project (i.e., AHNi hours worked and non AHNi hours)?",
                     requires_explanation: true,
                     options: {
                         type: "boolean",
@@ -1011,7 +1011,7 @@ export const financialPreAwardQuestions = {
             questions: [
                 {
                     id: "sat-1",
-                    question: "Will accounting transactions related to the AHNI funded project be recorded at the organization's satellite offices?",
+                    question: "Will accounting transactions related to the AHNi funded project be recorded at the organization's satellite offices?",
                     requires_explanation: true,
                     options: {
                         type: "boolean",

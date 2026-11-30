@@ -185,7 +185,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
     const combined = [
       // Users from user table (filter to exclude vendors)
       ...filterAhniStaffOnly(usersResults),
-      // Employees from employee database (all are AHNI staff)
+      // Employees from employee database (all are AHNi staff)
       ...employeeResults.map((emp: any) => ({
         id: emp.id,
         first_name: emp.legal_firstname || emp.first_name,
@@ -209,7 +209,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
       return acc;
     }, []);
 
-    console.log('👥 Combined AHNI staff:', {
+    console.log('👥 Combined AHNi staff:', {
       fromUsers: filterAhniStaffOnly(usersResults).length,
       fromEmployees: employeeResults.length,
       combined: combined.length,

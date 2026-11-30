@@ -59,7 +59,7 @@ export const dashboardColumns: ColumnDef<Data>[] = [
 
 export const dasboardData: Data[] = [
   {
-    ref: { name: "AHNI Health Project", desc: "Targeting rural areas" },
+    ref: { name: "AHNi Health Project", desc: "Targeting rural areas" },
     amount: 25000,
     date: "11th Oct 2023",
     status: "Pending",
@@ -74,7 +74,7 @@ export const dasboardData: Data[] = [
     status: "Comfirmed",
   },
   {
-    ref: { name: "AHNI Health Project", desc: "Targeting rural areas" },
+    ref: { name: "AHNi Health Project", desc: "Targeting rural areas" },
     amount: 25000,
     date: "11th Oct 2023",
     status: "Delayed",

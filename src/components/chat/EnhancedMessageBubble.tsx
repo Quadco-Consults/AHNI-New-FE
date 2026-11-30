@@ -291,7 +291,7 @@ export const EnhancedMessageBubble = ({ message, className }: EnhancedMessageBub
 
   // Determine if this is an admin message
   const isAdmin = message.sender === 'admin' || message.role === 'admin';
-  const adminName = message.adminName || message.metadata?.admin_name || 'AHNI Admin';
+  const adminName = message.adminName || message.metadata?.admin_name || 'AHNi Admin';
 
   return (
     <div

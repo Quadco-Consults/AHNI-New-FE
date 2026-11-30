@@ -110,7 +110,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
   // console.log('Leave form - mapped employees:', employees);
   // console.log('🔍 ALT FORM DEBUGGING - Employee count:', employees.length);
 
-  // Filter for AHNI staff only (exclude vendors, consultants, external users)
+  // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaffForApprovers = useMemo(
     () => filterAhniStaffOnly(allUsersData?.data?.results || []),
     [allUsersData?.data?.results]
@@ -129,9 +129,9 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
       loadingApprovers
     });
 
-    // TEMPORARY FIX: If no users with permissions found, show all AHNI staff
+    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
     if (options.length === 0) {
-      console.warn('⚠️ No users with approve permission found. Showing all AHNI staff as fallback.');
+      console.warn('⚠️ No users with approve permission found. Showing all AHNi staff as fallback.');
       return ahniStaffForApprovers.map((userData) => ({
         label: userData.full_name ||
                [userData.first_name, userData.last_name]

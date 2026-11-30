@@ -108,7 +108,7 @@ export const useManagerApproveFundRequest = () => {
         fundRequestId,
         approvalData: {
           status: "MANAGER_APPROVED",
-          comments: comments || "AHNI head office reviewed"
+          comments: comments || "AHNi head office reviewed"
         }
       })
   };

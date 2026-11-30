@@ -23,7 +23,7 @@ export const generalHelp: Record<string, FieldHelp> = {
   user_type: {
     text: 'The kind of person this account is for.',
     rules: [
-      'AHNI Staff, Adhoc Staff, Consultant, Facilitator, Vendor or Admin',
+      'AHNi Staff, Adhoc Staff, Consultant, Facilitator, Vendor or Admin',
       'Adhoc Staff, Consultant and Vendor accounts also get bank and payment details on the edit screen',
     ],
   },
@@ -172,7 +172,7 @@ export const generalFormHelp = {
   },
   objectiveLevel: {
     text: 'Who the objective belongs to.',
-    rules: ['Individual — one employee', 'Team — a team', 'Department — a whole department', 'Organization — all of AHNI'],
+    rules: ['Individual — one employee', 'Team — a team', 'Department — a whole department', 'Organization — all of AHNi'],
   },
   assessmentPeriod: {
     text: 'The period of work being assessed (the start and end of the review cycle).',

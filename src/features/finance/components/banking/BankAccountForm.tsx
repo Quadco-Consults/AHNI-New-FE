@@ -183,7 +183,7 @@ export default function BankAccountForm({
           <DialogDescription>
             {account
               ? 'Update the bank account information below'
-              : 'Add a new bank account to AHNI\'s financial system'
+              : 'Add a new bank account to AHNi\'s financial system'
             }
           </DialogDescription>
         </DialogHeader>
@@ -200,7 +200,7 @@ export default function BankAccountForm({
                 disabled={isLoading}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Use AHNI project naming convention
+                Use AHNi project naming convention
               </p>
             </div>
             <div>
@@ -344,7 +344,7 @@ export default function BankAccountForm({
 
           {/* AHNI-specific information */}
           <div className="border-t pt-4">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">AHNI Guidelines</h3>
+            <h3 className="text-sm font-medium text-gray-700 mb-2">AHNi Guidelines</h3>
             <div className="bg-blue-50 p-3 rounded-md text-sm text-blue-800">
               <ul className="space-y-1">
                 <li>• Account names should follow project naming conventions</li>

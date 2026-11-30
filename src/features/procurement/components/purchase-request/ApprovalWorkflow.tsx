@@ -400,11 +400,11 @@ const ApprovalWorkflow = ({
     // If no specific assignee, show default responsible person based on role
     switch (step.id) {
       case 'review':
-        return 'Kaahassa Zabadi (Reviewer, AHNI)';
+        return 'Kaahassa Zabadi (Reviewer, AHNi)';
       case 'authorization':
-        return 'Irene Osaigbovo (Director of Operations, AHNI)';
+        return 'Irene Osaigbovo (Director of Operations, AHNi)';
       case 'approval':
-        return 'Onyeka Ugwu (Approver, AHNI)';
+        return 'Onyeka Ugwu (Approver, AHNi)';
       case 'activity_memo':
         return 'Activity Memo Approver';
       default:

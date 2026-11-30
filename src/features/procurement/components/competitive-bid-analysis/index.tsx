@@ -212,7 +212,7 @@ const getUserRole = (user: any) => {
     return 'PROCUREMENT_STAFF';
   }
 
-  // Default fallback - All AHNI staff can potentially be committee members
+  // Default fallback - All AHNi staff can potentially be committee members
   return 'STAFF';
 };
 

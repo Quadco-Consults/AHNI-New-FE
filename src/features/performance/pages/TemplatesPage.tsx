@@ -154,7 +154,7 @@ function TemplateEditor({ open, onOpenChange, initial }: { open: boolean; onOpen
                 </div>
               ))}
             </div>
-            <p className="text-xs text-gray-500">On AHNI&apos;s probation form the final rating equals the supervisor&apos;s, so self is 0 there.</p>
+            <p className="text-xs text-gray-500">On AHNi&apos;s probation form the final rating equals the supervisor&apos;s, so self is 0 there.</p>
           </div>
 
           <div className="space-y-3">

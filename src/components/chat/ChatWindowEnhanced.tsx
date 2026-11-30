@@ -252,7 +252,7 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
       admin_responding: {
         icon: Shield,
         title: 'Admin is Responding',
-        description: 'An AHNI administrator is now helping you.',
+        description: 'An AHNi administrator is now helping you.',
         color: 'bg-blue-50 border-blue-200 text-blue-900',
         iconColor: 'text-blue-600'
       },
@@ -318,7 +318,7 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
             <div className="flex-1">
               <div className="flex items-center space-x-2">
                 <h3 className="font-semibold text-sm">
-                  {transferStatus === 'admin_responding' ? 'AHNI Admin' : 'AHNI Assistant'}
+                  {transferStatus === 'admin_responding' ? 'AHNi Admin' : 'AHNi Assistant'}
                 </h3>
                 {transferStatus && transferStatus !== 'bot' && (
                   <Badge variant="outline" className="text-xs h-5">
@@ -374,7 +374,7 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
                   <Bot className="text-white" size={32} />
                 </div>
               </div>
-              <p className="font-semibold text-lg mb-1">Hi! I'm your AHNI assistant.</p>
+              <p className="font-semibold text-lg mb-1">Hi! I'm your AHNi assistant.</p>
               <p className="text-xs">How can I help you today?</p>
             </div>
           ) : (

@@ -388,7 +388,7 @@ const ratingSections = [
   {
     title: "Work Ethics",
     description:
-      "Ability/tendency to maintain AHNI values (excellence, integrity, responsiveness, respect and dedication) and use judgment to execute duties and responsibilities.",
+      "Ability/tendency to maintain AHNi values (excellence, integrity, responsiveness, respect and dedication) and use judgment to execute duties and responsibilities.",
   },
   {
     title: "Analytical thinking",

@@ -53,14 +53,14 @@ export default function UserTablePage() {
               </TabsTrigger>
               <TabsTrigger
                 className='rounded-none data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-b data-[state=active]:border-primary'
-                value='AHNI'
+                value='AHNi'
                 onClick={() => {
                   setPage(1);
                   setSearchQuery("");
                   setTabParams("AHNI_STAFF");
                 }}
               >
-                AHNI users
+                AHNi users
               </TabsTrigger>
 
               <TabsTrigger
@@ -136,7 +136,7 @@ export default function UserTablePage() {
                 />
               </TableFilters>
             </TabsContent>
-            <TabsContent className='w-full py-10' value='AHNI'>
+            <TabsContent className='w-full py-10' value='AHNi'>
               <TableFilters
                 onSearchChange={(e) => setSearchQuery(e.target.value)}
               >

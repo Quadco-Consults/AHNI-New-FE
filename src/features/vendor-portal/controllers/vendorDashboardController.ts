@@ -236,7 +236,7 @@ export const useVendorAvailableRFQs = (params?: {
             id: 'rfq_2',
             rfq_id: 'RFQ-2024-002',
             title: 'Office Supplies and Stationery',
-            background: 'Annual procurement of office supplies for AHNI headquarters and regional offices',
+            background: 'Annual procurement of office supplies for AHNi headquarters and regional offices',
             status: 'OPEN',
             tender_type: 'GOODS',
             request_type: 'Public',

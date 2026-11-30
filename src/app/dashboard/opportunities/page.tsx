@@ -338,7 +338,7 @@ export default function OpportunitiesPage() {
         <div>
           <h1 className="text-3xl font-bold">All Opportunities</h1>
           <p className="text-gray-600 mt-1">
-            Explore all available job opportunities across AHNI
+            Explore all available job opportunities across AHNi
           </p>
         </div>
         <div className="flex gap-2">
