@@ -17,9 +17,12 @@ interface AwardDetailsTabProps {
  * The award_decision is a OneToOne relationship from SubGrant.
  */
 const AwardDetailsTab = ({ subGrantId, subgrant }: AwardDetailsTabProps) => {
-    const awardDecision = subgrant?.award_decision;
+    // one award per partner / coverage area (award_decision is the old single award)
+    const awards: any[] = subgrant?.awards?.length
+        ? subgrant.awards
+        : subgrant?.award_decision ? [subgrant.award_decision] : [];
 
-    if (!awardDecision) {
+    if (!awards.length) {
         return (
             <Card>
                 <CardContent className="pt-6">
@@ -33,6 +36,17 @@ const AwardDetailsTab = ({ subGrantId, subgrant }: AwardDetailsTabProps) => {
 
     return (
         <div className="space-y-6">
+            {awards.length > 1 && (
+                <p className="text-sm text-gray-500">{awards.length} awards on this sub-grant.</p>
+            )}
+            {awards.map((awardDecision: any) => (
+            <div key={awardDecision.id} className="space-y-6">
+            {(awardDecision?.awarded_submission?.organisation_name || awardDecision?.coverage_location) && (
+                <h3 className="font-semibold">
+                    {awardDecision?.awarded_submission?.organisation_name}
+                    {awardDecision?.coverage_location ? ` - ${awardDecision.coverage_location}` : ""}
+                </h3>
+            )}
             {/* Award Summary Card */}
             <Card>
                 <CardHeader>
@@ -174,6 +188,8 @@ const AwardDetailsTab = ({ subGrantId, subgrant }: AwardDetailsTabProps) => {
                     </div>
                 </CardContent>
             </Card>
+            </div>
+            ))}
         </div>
     );
 };
