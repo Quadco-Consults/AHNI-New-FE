@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,7 @@ import { LoadingSpinner } from "@/components/Loading";
 import { toast } from "sonner";
 import Link from "next/link";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
-import { useSession } from "next-auth/react";
+import { useCurrentUser } from "@/features/procurement/controllers/committeeEvaluationController";
 
 interface AssignedRFP {
   id: string;
@@ -27,7 +27,9 @@ interface AssignedRFP {
 }
 
 export default function MyCommitteeEvaluationsPage() {
-  const { data: session } = useSession();
+  // the app's own login (it used next-auth's useSession, which this app doesn't provide - the page crashed)
+  const currentUser = useCurrentUser();
+  const session = useMemo(() => (currentUser.id ? { user: { id: currentUser.id } } : null), [currentUser.id]);
   const [assignedRFPs, setAssignedRFPs] = useState<AssignedRFP[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 

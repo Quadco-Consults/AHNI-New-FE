@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
-import { useSession } from "next-auth/react";
+import { useCurrentUser } from "@/features/procurement/controllers/committeeEvaluationController";
 import {
   Select,
   SelectContent,
@@ -49,7 +49,9 @@ export default function CommitteeMemberEvaluationPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { data: session } = useSession();
+  // the app's own login (it used next-auth's useSession, which this app doesn't provide - the page crashed)
+  const currentUser = useCurrentUser();
+  const session = useMemo(() => (currentUser.id ? { user: { id: currentUser.id, first_name: currentUser.name, last_name: "" } } : null), [currentUser.id, currentUser.name]);
 
   const cbaId = params?.cbaId as string;
   const solicitationId = searchParams?.get("solicitation");
