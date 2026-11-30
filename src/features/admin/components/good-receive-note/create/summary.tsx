@@ -69,11 +69,9 @@ export default function CreateGoodReceiveNote() {
 
     // Get list of PO IDs that already have GRNs
     const usedPOIds = new Set(
-      allGRNs?.data?.results?.map((grn) =>
-        typeof grn.purchase_order === 'string'
-          ? grn.purchase_order
-          : grn.purchase_order
-      ) || []
+      // purchase_order in the list is the PO number; purchase_order_id is its id (the POs below are
+      // matched by id - comparing the number never matched, so received POs stayed selectable)
+      allGRNs?.data?.results?.map((grn: any) => grn.purchase_order_id ?? grn.purchase_order) || []
     );
 
     console.log('🔍 Total POs:', purchaseOrder.results.length);
