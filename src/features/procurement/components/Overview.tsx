@@ -1,4 +1,6 @@
 "use client";
+import { useQuery } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -38,33 +40,40 @@ const Overview = () => {
   const procurementPlans = procurementPlansData?.data?.results || [];
   const trackerItems = procurementTrackerData?.data?.results || [];
 
-  const totalPurchaseRequests = purchaseRequests.length;
-  const totalPurchaseOrders = purchaseOrders.length;
-  const totalVendors = vendors.length;
-  const totalProcurementPlans = procurementPlans.length;
+  // counted on the server (these lists return 20 rows a page, so counting them stopped at 20)
+  const { data: statsRes } = useQuery({
+    queryKey: ["procurement-overview-stats"],
+    queryFn: async () => (await AxiosWithToken.get("/procurements/overview-stats/")).data?.data,
+    staleTime: 60_000,
+  });
+  const stats: any = statsRes || null;
+  const totalPurchaseRequests = stats?.total_purchase_requests ?? purchaseRequests.length;
+  const totalPurchaseOrders = stats?.total_purchase_orders ?? purchaseOrders.length;
+  const totalVendors = stats?.total_vendors ?? vendors.length;
+  const totalProcurementPlans = stats?.total_procurement_plans ?? procurementPlans.length;
 
   // Calculate status counts for PR lifecycle
   // Pending = Pending + Reviewed + Authorised (awaiting final approval)
-  const pendingRequests = purchaseRequests.filter((r: any) =>
+  const pendingRequests = stats?.pending_purchase_requests ?? purchaseRequests.filter((r: any) =>
     r.status === 'Pending' || r.status === 'Reviewed' || r.status === 'Authorised'
   ).length;
 
   // Approved PRs ready for procurement
-  const approvedRequests = purchaseRequests.filter((r: any) =>
+  const approvedRequests = stats?.approved_purchase_requests ?? purchaseRequests.filter((r: any) =>
     r.status === 'Approved'
   ).length;
 
   // In Procurement = Has RFQ or PO but no GRN yet
-  const inProcurementRequests = purchaseRequests.filter((r: any) =>
+  const inProcurementRequests = stats?.in_procurement_requests ?? purchaseRequests.filter((r: any) =>
     (r.has_rfq === true || r.has_po === true) && r.has_grn !== true
   ).length;
 
   // Closed Out = Complete cycle with GRN
-  const closedOutRequests = purchaseRequests.filter((r: any) =>
+  const closedOutRequests = stats?.closed_out_requests ?? purchaseRequests.filter((r: any) =>
     r.has_grn === true
   ).length;
 
-  const activePurchaseOrders = purchaseOrders.filter((po: any) =>
+  const activePurchaseOrders = stats?.active_purchase_orders ?? purchaseOrders.filter((po: any) =>
     po.status?.toLowerCase() === 'active' || po.status?.toLowerCase() === 'approved'
   ).length;
 
