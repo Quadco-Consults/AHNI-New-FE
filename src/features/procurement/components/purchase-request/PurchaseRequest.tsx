@@ -99,7 +99,9 @@ function PurchaseRequest({
       // If user is admin, skip user filtering - show all data
       // If not admin, only show items requested by current user
       if (!isAdmin) {
-        const isUserRequested = item.requested_by?.id === currentUser?.data?.id;
+        // requested_by comes as the user's id (or, from some endpoints, an object)
+        const requester: any = item.requested_by;
+        const isUserRequested = (typeof requester === "object" ? requester?.id : requester) === currentUser?.data?.id;
         if (!isUserRequested) return false;
       }
 
