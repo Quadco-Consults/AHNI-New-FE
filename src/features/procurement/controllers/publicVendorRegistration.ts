@@ -64,6 +64,15 @@ export const publicVendorRegistration = {
       return unwrap(error);
     }
   },
+  /** Final step: record the attestation; the server emails the supplier and alerts procurement. */
+  async submit(id: string, attestation: any) {
+    try {
+      const { data } = await AxiosWithoutToken.post(`${BASE}${id}/submit/`, attestation, { headers: tokenHeader() });
+      return data;
+    } catch (error) {
+      return unwrap(error);
+    }
+  },
   finish() {
     sessionStorage.removeItem(TOKEN_KEY);
   },

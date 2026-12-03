@@ -97,7 +97,8 @@ const Reference = () => {
 
         const updatedVendorData = {
           ...currentVendor,
-          ...data
+          ...data,
+          key_client: data.key_clients, // the vendor record stores references as key_client
         };
 
         await updateVendorMutation(updatedVendorData);

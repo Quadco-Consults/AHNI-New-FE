@@ -19,7 +19,7 @@ import { VendorAttestationSchema } from "@/features/procurement/types/procuremen
 import { zodResolver } from "@hookform/resolvers/zod";
 import VendorsAPI from "@/features/procurement/controllers/vendorsController";
 import { toast } from "sonner";
-import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
+import { isPublicRegistration, publicVendorRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 
 const Attestation = () => {
   const [showSubmit, setShowSubmit] = useState(false);
@@ -93,7 +93,12 @@ const Attestation = () => {
           ...attestationData
         };
 
-        await updateVendorMutation(updatedVendorData);
+        if (isPublicRegistration()) {
+          // supplier's own registration: submit it (stores the attestation, sends the emails)
+          await publicVendorRegistration.submit(vendorId, attestationData);
+        } else {
+          await updateVendorMutation(updatedVendorData);
+        }
         console.log("Vendor updated successfully with attestation data");
       }
 
