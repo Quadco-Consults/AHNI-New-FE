@@ -577,13 +577,20 @@ export const useVendorRFQDetails = (rfqId: string) => {
 
         // Handle different response formats
         const data = response.data;
+        const rfq = data.status === 'success' && data.data ? data.data : data;
 
-        // If data has status field, extract from nested data
-        if (data.status === 'success' && data.data) {
-          return data.data;
-        }
-
-        return data;
+        // The server names some fields differently from what the RFQ page shows
+        const eligibility = rfq?.vendor_eligibility || {};
+        return {
+          ...rfq,
+          reference_number: rfq?.reference_number ?? rfq?.rfq_id,
+          description: rfq?.description ?? rfq?.background,
+          eligibility_status:
+            rfq?.eligibility_status ??
+            (eligibility.is_eligible === false ? 'NOT_ELIGIBLE' : eligibility.is_eligible ? 'ELIGIBLE' : undefined),
+          has_submitted_bid: rfq?.has_submitted_bid ?? eligibility.has_submitted_bid,
+          can_submit_bid: rfq?.can_submit_bid ?? eligibility.can_submit_bid,
+        };
       } catch (error: any) {
         console.error('❌ RFQ Details API error:', error);
         throw error;
