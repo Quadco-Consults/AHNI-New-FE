@@ -239,20 +239,20 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
   // Log any fetch errors
   useEffect(() => {
     if (fetchError) {
-      console.error("❌ Error fetching fresh PO data:", fetchError);
+      console.error("Error fetching fresh PO data:", fetchError);
     }
   }, [fetchError]);
 
   // Update local state with fresh data
   useEffect(() => {
     if (freshPOData?.data) {
-      console.log("🔄 Fresh PO data received:", freshPOData.data);
-      console.log("🔄 Fresh PO status_level:", freshPOData.data.status_level);
-      console.log("🔄 Setting latestPOData with fresh data");
+      console.log("Fresh PO data received:", freshPOData.data);
+      console.log("Fresh PO status_level:", freshPOData.data.status_level);
+      console.log("Setting latestPOData with fresh data");
       setLatestPOData(freshPOData.data);
       setIsLoadingLatestStatus(false);
     } else if (freshPOData && !freshPOData.data) {
-      console.log("⚠️ Fresh PO data fetched but no data property found, using original data");
+      console.log("Fresh PO data fetched but no data property found, using original data");
       setLatestPOData(data);
       setIsLoadingLatestStatus(false);
     }
@@ -260,7 +260,7 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
 
   // Debug: Log when latestPOData changes
   useEffect(() => {
-    console.log("🔍 latestPOData updated:", {
+    console.log("latestPOData updated:", {
       id: latestPOData?.id,
       status_level: latestPOData?.status_level,
       purchase_order_number: latestPOData?.purchase_order_number
@@ -270,7 +270,7 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
   // Initialize with existing data when opening dialog (instant load)
   useEffect(() => {
     if (showWorkflow) {
-      console.log("🔄 Workflow dialog opened - using existing data for instant load");
+      console.log("Workflow dialog opened - using existing data for instant load");
       // Use existing data immediately
       setLatestPOData(data);
       setIsLoadingLatestStatus(false);
@@ -281,7 +281,7 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
 
   const handleWorkflowSuccess = () => {
     // Don't close the dialog - just refresh PO data so user can see updated status
-    console.log("✅ Workflow action succeeded - refreshing PO data");
+    console.log("Workflow action succeeded - refreshing PO data");
     setIsLoadingLatestStatus(true);
     // Only refresh the single PO (faster than refreshing entire list)
     refetchPO();
@@ -294,7 +294,7 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
   };
 
   const handleManualRefresh = () => {
-    console.log("🔄 Manual refresh triggered");
+    console.log("Manual refresh triggered");
     setIsLoadingLatestStatus(true);
     // Only refresh the single PO (instant feedback)
     refetchPO();
@@ -361,7 +361,7 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
                 <div>PO Number: {data.purchase_order_number}</div>
                 {isLoadingLatestStatus && (
                   <div className="text-blue-600 text-sm font-semibold">
-                    🔄 Loading latest status from backend...
+                    Loading latest status from backend...
                   </div>
                 )}
                 {!isLoadingLatestStatus && latestPOData && (
@@ -400,7 +400,7 @@ const ActionListAction = ({ data, onRefresh, isRefreshing }: any) => {
                 canReject: currentStatusLevel !== 'APPROVED' && currentStatusLevel !== 'REJECTED'
               };
 
-              console.log("🔍 Rendering PurchaseOrderWorkflowStatus with:", {
+              console.log("Rendering PurchaseOrderWorkflowStatus with:", {
                 purchaseOrderId: latestPOData?.id,
                 currentStatus: currentStatusLevel,
                 ...permissions

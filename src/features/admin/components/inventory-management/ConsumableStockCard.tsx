@@ -21,7 +21,7 @@ export default function ConsumableStockCard({
   storeName?: string; // Optional: display store-specific stock card
 }) {
   // Debug the stockCard data structure
-  console.log("🔍 ConsumableStockCard DEBUG - Full Data:", {
+  console.log("ConsumableStockCard DEBUG - Full Data:", {
     stockCard,
     loading,
     error,
@@ -50,7 +50,7 @@ export default function ConsumableStockCard({
 
   // Show error state
   if (error) {
-    console.error("🔍 ConsumableStockCard ERROR:", error);
+    console.error("ConsumableStockCard ERROR:", error);
     return (
       <div className='mt-6'>
         <Card>
@@ -72,7 +72,7 @@ export default function ConsumableStockCard({
     stockCard?.results ||              // Then single nested
     [];
 
-  console.log("🔍 ConsumableStockCard - Extracted stockData:", {
+  console.log("ConsumableStockCard - Extracted stockData:", {
     stockData,
     length: stockData.length,
     firstItem: stockData[0],
@@ -88,7 +88,7 @@ export default function ConsumableStockCard({
 
   // If no movement history, show current stock levels instead
   if (!stockCard || !stockData.length) {
-    console.log("🔍 ConsumableStockCard - No movement data, showing current stock levels");
+    console.log("ConsumableStockCard - No movement data, showing current stock levels");
 
     // Fallback: Show current stock levels table
     if (itemStocks && itemStocks.length > 0) {
@@ -179,7 +179,7 @@ export default function ConsumableStockCard({
     );
   }
 
-  console.log("🔍 ConsumableStockCard - Rendering table with movement data:", stockData.length, "records");
+  console.log("ConsumableStockCard - Rendering table with movement data:", stockData.length, "records");
 
   // Stock Card Columns - Clean format with Store
   const stockCardColumns: ColumnDef<any>[] = [

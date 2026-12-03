@@ -136,7 +136,7 @@ export const useGetAllFundRequests = ({
 
         // Log only for non-permission errors for debugging backend fixes
         if (axiosError.response?.status !== 403) {
-          console.group("🔍 Fund Request API Debug");
+          console.group("Fund Request API Debug");
           console.log("Status:", axiosError.response?.status);
           console.log("URL:", axiosError.config?.url);
           console.log("Response:", axiosError.response?.data);

@@ -49,7 +49,7 @@ export default function AdhocAdvertisementCard(advertisement: IAdhocAdvertisemen
                      (!!advertisement.qualifications_required && advertisement.qualifications_required.trim() !== '');
     const hasDeadline = !!advertisement.application_deadline;
 
-    console.log(`📋 ${advertisement.advertisement_number}:`, {
+    console.log(`${advertisement.advertisement_number}:`, {
       readyToPublish: hasJobDesc && hasKeyResp && hasQuals && hasDeadline,
       checks: {
         '✓ Job Description': hasJobDesc,
@@ -58,11 +58,11 @@ export default function AdhocAdvertisementCard(advertisement: IAdhocAdvertisemen
         '✓ Application Deadline': hasDeadline,
       },
       values: {
-        job_description: advertisement.job_description ? `"${advertisement.job_description.substring(0, 40)}..."` : '❌ MISSING',
-        key_responsibilities: advertisement.key_responsibilities ? `"${advertisement.key_responsibilities.substring(0, 40)}..."` : '❌ MISSING',
+        job_description: advertisement.job_description ? `"${advertisement.job_description.substring(0, 40)}..."` : 'MISSING',
+        key_responsibilities: advertisement.key_responsibilities ? `"${advertisement.key_responsibilities.substring(0, 40)}..."` : 'MISSING',
         qualifications: advertisement.qualifications ? `"${advertisement.qualifications.substring(0, 40)}..."` : '(empty)',
-        qualifications_required: advertisement.qualifications_required ? `"${advertisement.qualifications_required.substring(0, 40)}..."` : '❌ MISSING',
-        application_deadline: advertisement.application_deadline || '❌ MISSING',
+        qualifications_required: advertisement.qualifications_required ? `"${advertisement.qualifications_required.substring(0, 40)}..."` : 'MISSING',
+        application_deadline: advertisement.application_deadline || 'MISSING',
       }
     });
   }

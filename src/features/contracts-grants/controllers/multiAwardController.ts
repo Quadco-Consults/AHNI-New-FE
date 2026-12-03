@@ -26,18 +26,18 @@ export const useGetSubGrantAwards = (subGrantId: string) => {
     queryFn: async () => {
       try {
         const url = `${SUBGRANT_BASE_URL}/${subGrantId}/awards/`;
-        console.log("🔍 ATTEMPTING AWARDS API CALL:", {
+        console.log("ATTEMPTING AWARDS API CALL:", {
           url,
           subGrantId,
           fullUrl: `${process.env.NEXT_PUBLIC_BASE_URL}${url}`
         });
 
         const response = await AxiosWithToken.get(url);
-        console.log("✅ AWARDS API SUCCESS:", response.data);
+        console.log("AWARDS API SUCCESS:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ AWARDS API ERROR:", {
+        console.error("AWARDS API ERROR:", {
           url: `${SUBGRANT_BASE_URL}/${subGrantId}/awards/`,
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
@@ -48,7 +48,7 @@ export const useGetSubGrantAwards = (subGrantId: string) => {
 
         // For 500 errors or when the endpoint is not available, try fallback approach
         if (axiosError.response?.status === 500 || axiosError.response?.status === 404) {
-          console.log("🔄 Primary endpoint failed, trying fallback approach...");
+          console.log("Primary endpoint failed, trying fallback approach...");
           try {
             // Try the older endpoint pattern as fallback
             const fallbackResponse = await AxiosWithToken.get("/contract-grants/sub-grants/multi-awards/", {
@@ -56,7 +56,7 @@ export const useGetSubGrantAwards = (subGrantId: string) => {
             });
 
             if (fallbackResponse.data?.status) {
-              console.log("✅ Fallback API succeeded");
+              console.log("Fallback API succeeded");
               // Transform the response to match the expected format
               return {
                 status: fallbackResponse.data.status,
@@ -65,7 +65,7 @@ export const useGetSubGrantAwards = (subGrantId: string) => {
               };
             }
           } catch (fallbackError) {
-            console.log("❌ Fallback also failed:", fallbackError);
+            console.log("Fallback also failed:", fallbackError);
           }
         }
 
@@ -89,18 +89,18 @@ export const useGetSubGrantOverview = (subGrantId: string) => {
     queryFn: async () => {
       try {
         const url = `${SUBGRANT_BASE_URL}/${subGrantId}/awards/subgrant_overview/`;
-        console.log("🔍 ATTEMPTING OVERVIEW API CALL:", {
+        console.log("ATTEMPTING OVERVIEW API CALL:", {
           url,
           subGrantId,
           fullUrl: `${process.env.NEXT_PUBLIC_BASE_URL}${url}`
         });
 
         const response = await AxiosWithToken.get(url);
-        console.log("✅ OVERVIEW API SUCCESS:", response.data);
+        console.log("OVERVIEW API SUCCESS:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ OVERVIEW API ERROR:", {
+        console.error("OVERVIEW API ERROR:", {
           url: `${SUBGRANT_BASE_URL}/${subGrantId}/awards/subgrant_overview/`,
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
@@ -193,18 +193,18 @@ export const useGetAllAwardedPartners = (filters?: {
         const queryString = params.toString();
         const url = `${MULTI_AWARD_BASE_URL}/all_awarded_partners/${queryString ? '?' + queryString : ''}`;
 
-        console.log("🔍 ALL AWARDED PARTNERS API CALL:", {
+        console.log("ALL AWARDED PARTNERS API CALL:", {
           url,
           fullUrl: `${process.env.NEXT_PUBLIC_BASE_URL}${url}`,
           filters
         });
 
         const response = await AxiosWithToken.get(url);
-        console.log("✅ ALL AWARDED PARTNERS API SUCCESS:", response.data);
+        console.log("ALL AWARDED PARTNERS API SUCCESS:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ ALL AWARDED PARTNERS API ERROR:", {
+        console.error("ALL AWARDED PARTNERS API ERROR:", {
           url: `${MULTI_AWARD_BASE_URL}/all_awarded_partners/`,
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,

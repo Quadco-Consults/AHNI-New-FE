@@ -126,7 +126,7 @@ const AnnualSupervisionPlanDetailPage = () => {
   // Initialize temp assignments when plan data changes
   React.useEffect(() => {
     if (plan) {
-      console.log("🔄 DEBUG: Plan data changed, current assignments:", {
+      console.log("DEBUG: Plan data changed, current assignments:", {
         reviewer_id: plan.reviewer_id,
         authorizer_id: plan.authorizer_id,
         approver_id: plan.approver_id,
@@ -231,7 +231,7 @@ const AnnualSupervisionPlanDetailPage = () => {
 
     try {
       const newStatus = getNextWorkflowStatus(plan.status, actionType);
-      console.log(`🔄 Attempting to update status to: ${newStatus} (review ${actionType})`);
+      console.log(`Attempting to update status to: ${newStatus} (review ${actionType})`);
 
       await AxiosWithToken.put(`programs/plans/annual-supervision-plans/${plan.id}/`, { status: newStatus });
       toast.success(`Plan review ${decision === 'APPROVE' ? 'approved' : 'rejected'} successfully`);
@@ -358,8 +358,8 @@ const AnnualSupervisionPlanDetailPage = () => {
 
   // Workflow assignments handlers
   const handleUpdateAssignments = async () => {
-    console.log("🚀 handleUpdateAssignments called!");
-    console.log("📋 Current temp assignments:", tempAssignments);
+    console.log("handleUpdateAssignments called!");
+    console.log("Current temp assignments:", tempAssignments);
     try {
       const updateData: any = {};
 
@@ -368,18 +368,18 @@ const AnnualSupervisionPlanDetailPage = () => {
       updateData.authorizer_id = tempAssignments.authorizer_id === "none" ? null : tempAssignments.authorizer_id;
       updateData.approver_id = tempAssignments.approver_id === "none" ? null : tempAssignments.approver_id;
 
-      console.log("🔄 DEBUG: Temp assignments:", tempAssignments);
-      console.log("🔄 DEBUG: Update data being sent:", updateData);
-      console.log("🔄 DEBUG: Plan before update:", {
+      console.log("DEBUG: Temp assignments:", tempAssignments);
+      console.log("DEBUG: Update data being sent:", updateData);
+      console.log("DEBUG: Plan before update:", {
         reviewer_id: plan?.reviewer_id,
         authorizer_id: plan?.authorizer_id,
         approver_id: plan?.approver_id
       });
 
       const result = await updatePlanMutation.mutateAsync(updateData);
-      console.log("🔄 DEBUG: API response:", result);
-      console.log("🔄 DEBUG: API response data:", result?.data);
-      console.log("🔄 DEBUG: Assignments in response:", {
+      console.log("DEBUG: API response:", result);
+      console.log("DEBUG: API response data:", result?.data);
+      console.log("DEBUG: Assignments in response:", {
         reviewer_id: result?.data?.reviewer_id,
         authorizer_id: result?.data?.authorizer_id,
         approver_id: result?.data?.approver_id,
@@ -392,22 +392,22 @@ const AnnualSupervisionPlanDetailPage = () => {
         result?.data?.authorizer_id !== undefined &&
         result?.data?.approver_id !== undefined;
 
-      console.log("✅ Assignment fields check:", { hasAssignmentFields });
-      console.log("🎯 SUCCESS! Update completed successfully");
+      console.log("Assignment fields check:", { hasAssignmentFields });
+      console.log("SUCCESS! Update completed successfully");
 
       toast.success("Workflow assignments updated successfully!");
       setEditDialogOpen(false);
 
       if (!hasAssignmentFields) {
-        console.log("⚠️ Backend not returning assignment fields, will refresh in 3 seconds...");
-        console.log("📝 You have 3 seconds to copy the logs above!");
+        console.log("Backend not returning assignment fields, will refresh in 3 seconds...");
+        console.log("You have 3 seconds to copy the logs above!");
         setTimeout(() => {
           window.location.reload();
         }, 3000);
         return;
       }
 
-      console.log("🎉 Update completed without refresh needed!");
+      console.log("Update completed without refresh needed!");
     } catch (error: any) {
       console.error("Assignment update error:", error);
       toast.error(error.message || "Failed to update assignments");
@@ -939,7 +939,7 @@ const AnnualSupervisionPlanDetailPage = () => {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      console.log("🔘 Save button clicked!");
+                      console.log("Save button clicked!");
                       handleUpdateAssignments();
                     }}
                     disabled={updatePlanMutation.isPending}

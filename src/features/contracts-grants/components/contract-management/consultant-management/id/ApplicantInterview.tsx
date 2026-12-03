@@ -81,7 +81,7 @@ export default function ApplicantInterviewPage() {
     const { data: allAdhocInterviews } = useGetAllAdhocInterviews(isAdhocInterview ? adhocId : undefined, isAdhocInterview);
     const { data: allConsultancyInterviews, isLoading: loadingAllConsultancyInterviews, error: errorAllConsultancyInterviews } = useGetAllConsultancyInterviews(isAdhocInterview ? undefined : adhocId, !isAdhocInterview);
 
-    console.log('🔍 Hook Parameters Debug:', {
+    console.log('Hook Parameters Debug:', {
         isAdhocInterview,
         adhocId,
         consultancyIdParam: isAdhocInterview ? undefined : adhocId,
@@ -90,7 +90,7 @@ export default function ApplicantInterviewPage() {
         errorAllConsultancyInterviews,
     });
 
-    console.log('🔍 Consultancy Data Debug:', {
+    console.log('Consultancy Data Debug:', {
         consultancyData: consultancyData,
         consultancyDataStructure: consultancyData?.data,
         possibleIds: {
@@ -105,15 +105,15 @@ export default function ApplicantInterviewPage() {
     // Test the API directly to see what's happening
     React.useEffect(() => {
         if (consultancyData?.data?.id) {
-            console.log('🧪 Testing API calls directly:');
+            console.log('Testing API calls directly:');
 
             // Test without consultancy parameter - CORRECT ENDPOINT
             AxiosWithToken.get('/contract-grants/consultancy/applicant-interviews/')
                 .then(response => {
-                    console.log('🧪 API call WITHOUT consultancy param (CORRECT ENDPOINT):', response.data);
+                    console.log('API call WITHOUT consultancy param (CORRECT ENDPOINT):', response.data);
                 })
                 .catch(error => {
-                    console.log('🧪 API call WITHOUT consultancy param ERROR (CORRECT ENDPOINT):', error);
+                    console.log('API call WITHOUT consultancy param ERROR (CORRECT ENDPOINT):', error);
                 });
 
             // Test with consultancy parameter - CORRECT ENDPOINT
@@ -121,10 +121,10 @@ export default function ApplicantInterviewPage() {
                 params: { consultancy: consultancyData.data.id }
             })
                 .then(response => {
-                    console.log('🧪 API call WITH consultancy param (CORRECT ENDPOINT):', response.data);
+                    console.log('API call WITH consultancy param (CORRECT ENDPOINT):', response.data);
                 })
                 .catch(error => {
-                    console.log('🧪 API call WITH consultancy param ERROR (CORRECT ENDPOINT):', error);
+                    console.log('API call WITH consultancy param ERROR (CORRECT ENDPOINT):', error);
                 });
         }
     }, [consultancyData?.data?.id]);
@@ -148,7 +148,7 @@ export default function ApplicantInterviewPage() {
         ? extractInterviews(adhocInterviews)
         : extractInterviews(consultancyInterviews);
 
-    console.log('🔐 Interview Access Control Debug:', {
+    console.log('Interview Access Control Debug:', {
         isAdhocInterview,
         currentUserId,
         isAdmin,
@@ -165,7 +165,7 @@ export default function ApplicantInterviewPage() {
     });
 
     // Debug the raw API responses
-    console.log('🔍 Raw API Response Analysis:', {
+    console.log('Raw API Response Analysis:', {
         allConsultancyInterviewsStructure: allConsultancyInterviews,
         allConsultancyDataPath: allConsultancyInterviews?.data,
         allConsultancyNestedPath: (allConsultancyInterviews?.data as any)?.data,
@@ -177,7 +177,7 @@ export default function ApplicantInterviewPage() {
         ? extractInterviews(allAdhocInterviews)
         : extractInterviews(allConsultancyInterviews);
 
-    console.log('🔍 Committee Check Setup:', {
+    console.log('Committee Check Setup:', {
         loadingUserProfile,
         currentUserId,
         allInterviewsArray: Array.isArray(allInterviews),
@@ -191,7 +191,7 @@ export default function ApplicantInterviewPage() {
         const interviewApplicants = interview.applicants || []; // Plural - for Consultancy
         const committeeMembers = interview.committee_members || [];
 
-        console.log('🔍 Checking committee membership:', {
+        console.log('Checking committee membership:', {
             interviewId: interview.id,
             committeeMembers: committeeMembers,
             currentUserId: currentUserId,
@@ -206,7 +206,7 @@ export default function ApplicantInterviewPage() {
             const appId = typeof app === 'string' ? app : app.id;
             return appId === applicantId;
         })) {
-            console.log('🎯 FOUND INTERVIEW FOR OUR APPLICANT:', {
+            console.log('FOUND INTERVIEW FOR OUR APPLICANT:', {
                 interviewId: interview.id,
                 committeeMembers: committeeMembers,
                 committeeMembersLength: committeeMembers.length,
@@ -239,14 +239,14 @@ export default function ApplicantInterviewPage() {
         // If this interview involves our applicant, check if user is a committee member
         if (hasApplicant) {
             const isUserInCommittee = committeeMembers.includes(currentUserId);
-            console.log('🔍 User in committee for this interview?', isUserInCommittee);
+            console.log('User in committee for this interview?', isUserInCommittee);
             return isUserInCommittee;
         }
 
         return false;
     });
 
-    console.log('🔓 Committee Member Authorization Check:', {
+    console.log('Committee Member Authorization Check:', {
         currentUserId,
         isCommitteeMember,
         allInterviews: allInterviews,
@@ -284,7 +284,7 @@ export default function ApplicantInterviewPage() {
         })) ||
         isCommitteeMember);
 
-    console.log('🔐 Authorization result:', {
+    console.log('Authorization result:', {
         isAuthorized,
         isAdmin,
         hasPendingInterviews: Array.isArray(pendingInterviews) && pendingInterviews.length > 0,
@@ -348,15 +348,15 @@ export default function ApplicantInterviewPage() {
 
             if (isAdhocInterview) {
                 // For AdHoc interviews, submit to the interview-scores endpoint
-                console.log('🔍 Finding interview for applicant:', applicantId);
-                console.log('🔍 Available pending interviews:', pendingInterviews);
-                console.log('🔍 Pending interviews count:', pendingInterviews.length);
+                console.log('Finding interview for applicant:', applicantId);
+                console.log('Available pending interviews:', pendingInterviews);
+                console.log('Pending interviews count:', pendingInterviews.length);
 
                 // First, try to find in pending interviews
                 let applicantInterview = pendingInterviews.find((interview: any) => {
                     const interviewApplicant = interview.applicant;
                     const appId = typeof interviewApplicant === 'string' ? interviewApplicant : interviewApplicant?.id;
-                    console.log('🔍 Checking pending interview:', {
+                    console.log('Checking pending interview:', {
                         interviewId: interview.id,
                         interviewApplicant,
                         extractedAppId: appId,
@@ -367,14 +367,14 @@ export default function ApplicantInterviewPage() {
 
                 // If not found in pending (user already submitted), fetch all interviews and filter
                 if (!applicantInterview) {
-                    console.log('⚠️ Interview not in pending list. Fetching all interviews...');
+                    console.log('Interview not in pending list. Fetching all interviews...');
                     try {
                         // Try fetching all interviews for the advertisement
                         const allInterviewsResponse = await AxiosWithToken.get(
                             `/programs/adhoc/interviews/`
                         );
-                        console.log('📋 Raw all interviews response:', allInterviewsResponse);
-                        console.log('📋 Response data:', allInterviewsResponse.data);
+                        console.log('Raw all interviews response:', allInterviewsResponse);
+                        console.log('Response data:', allInterviewsResponse.data);
 
                         // Extract interviews from various possible response structures
                         let allInterviews = allInterviewsResponse.data?.data || allInterviewsResponse.data?.results || [];
@@ -384,9 +384,9 @@ export default function ApplicantInterviewPage() {
                             allInterviews = allInterviews.data || allInterviews.results || [];
                         }
 
-                        console.log('📋 Extracted all interviews:', allInterviews);
-                        console.log('📋 Is array?', Array.isArray(allInterviews));
-                        console.log('📋 Length:', Array.isArray(allInterviews) ? allInterviews.length : 0);
+                        console.log('Extracted all interviews:', allInterviews);
+                        console.log('Is array?', Array.isArray(allInterviews));
+                        console.log('Length:', Array.isArray(allInterviews) ? allInterviews.length : 0);
 
                         // Filter for interviews matching this applicant
                         if (Array.isArray(allInterviews) && allInterviews.length > 0) {
@@ -394,7 +394,7 @@ export default function ApplicantInterviewPage() {
                                 const interviewApplicant = interview.applicant;
                                 const appId = typeof interviewApplicant === 'string' ? interviewApplicant : interviewApplicant?.id;
                                 const matches = appId === applicantId;
-                                console.log('🔍 Checking interview:', {
+                                console.log('Checking interview:', {
                                     interviewId: interview.id,
                                     applicantId: appId,
                                     matches
@@ -402,29 +402,29 @@ export default function ApplicantInterviewPage() {
                                 return matches;
                             });
 
-                            console.log('📋 Matching interviews:', matchingInterviews);
+                            console.log('Matching interviews:', matchingInterviews);
 
                             if (matchingInterviews.length > 0) {
                                 // Use the most recent one
                                 applicantInterview = matchingInterviews[matchingInterviews.length - 1];
-                                console.log('✅ Found interview from all interviews:', applicantInterview);
+                                console.log('Found interview from all interviews:', applicantInterview);
                             } else {
-                                console.log('⚠️ No matching interviews found for applicant:', applicantId);
+                                console.log('No matching interviews found for applicant:', applicantId);
                             }
                         } else {
-                            console.log('⚠️ No interviews found in response');
+                            console.log('No interviews found in response');
                         }
                     } catch (fetchError: any) {
-                        console.error('❌ Error fetching all interviews:', fetchError);
-                        console.error('❌ Error response:', fetchError?.response?.data);
+                        console.error('Error fetching all interviews:', fetchError);
+                        console.error('Error response:', fetchError?.response?.data);
                     }
                 }
 
-                console.log('🔍 Final interview to use:', applicantInterview);
+                console.log('Final interview to use:', applicantInterview);
 
                 if (!applicantInterview) {
-                    console.error('❌ Interview not found! Available pending interviews:', pendingInterviews);
-                    console.error('❌ Looking for applicant ID:', applicantId);
+                    console.error('Interview not found! Available pending interviews:', pendingInterviews);
+                    console.error('Looking for applicant ID:', applicantId);
                     throw new Error('No interview found for this applicant. Please ensure an interview has been created.');
                 }
 
@@ -449,7 +449,7 @@ export default function ApplicantInterviewPage() {
                     const committeeMembers = interviewDetailsResponse.data?.data?.committee_members || [];
                     const totalCommitteeMembers = committeeMembers.length;
 
-                    console.log('📊 Committee Info:', {
+                    console.log('Committee Info:', {
                         interviewId: applicantInterview.id,
                         totalCommitteeMembers,
                         committeeMembers
@@ -458,18 +458,18 @@ export default function ApplicantInterviewPage() {
                     // Fetch all scores and filter by interview ID
                     // Note: The endpoint /interviews/{id}/scores/ doesn't exist (404)
                     // So we fetch all scores and filter client-side
-                    console.log('🔄 Fetching all interview scores...');
+                    console.log('Fetching all interview scores...');
 
                     let scoresResponse;
                     try {
                         scoresResponse = await AxiosWithToken.get(
                             `/programs/adhoc/interview-scores/`
                         );
-                        console.log('📦 Raw scores response:', scoresResponse);
-                        console.log('📦 Scores response data:', scoresResponse.data);
+                        console.log('Raw scores response:', scoresResponse);
+                        console.log('Scores response data:', scoresResponse.data);
                     } catch (scoresError: any) {
-                        console.error('❌ Failed to fetch scores:', scoresError);
-                        console.error('❌ Scores fetch error response:', scoresError?.response?.data);
+                        console.error('Failed to fetch scores:', scoresError);
+                        console.error('Scores fetch error response:', scoresError?.response?.data);
                         throw scoresError; // Re-throw to be caught by outer catch
                     }
 
@@ -481,8 +481,8 @@ export default function ApplicantInterviewPage() {
                         allScores = allScores.data || allScores.results || [];
                     }
 
-                    console.log('📦 All scores fetched:', allScores);
-                    console.log('📦 Is array?', Array.isArray(allScores));
+                    console.log('All scores fetched:', allScores);
+                    console.log('Is array?', Array.isArray(allScores));
 
                     // Filter scores for this specific interview
                     const submittedScores = Array.isArray(allScores)
@@ -491,7 +491,7 @@ export default function ApplicantInterviewPage() {
                                 ? score.interview
                                 : score.interview?.id;
                             const matches = scoreInterviewId === applicantInterview.id;
-                            console.log('🔍 Checking score:', {
+                            console.log('Checking score:', {
                                 scoreId: score.id,
                                 scoreInterviewId,
                                 targetInterviewId: applicantInterview.id,
@@ -501,13 +501,13 @@ export default function ApplicantInterviewPage() {
                         })
                         : [];
 
-                    console.log('📦 Filtered submitted scores for this interview:', submittedScores);
-                    console.log('📦 Filtered scores count:', submittedScores.length);
+                    console.log('Filtered submitted scores for this interview:', submittedScores);
+                    console.log('Filtered scores count:', submittedScores.length);
 
                     const totalSubmittedScores = Array.isArray(submittedScores) ? submittedScores.length : 0;
-                    console.log('📦 Total submitted scores count:', totalSubmittedScores);
+                    console.log('Total submitted scores count:', totalSubmittedScores);
 
-                    console.log('📝 Scores Info:', {
+                    console.log('Scores Info:', {
                         totalSubmittedScores,
                         submittedScores,
                         allSubmitted: totalSubmittedScores >= totalCommitteeMembers
@@ -515,19 +515,19 @@ export default function ApplicantInterviewPage() {
 
                     // Only update applicant status if all committee members have submitted
                     if (totalSubmittedScores >= totalCommitteeMembers && totalCommitteeMembers > 0) {
-                        console.log('✅ All committee members have submitted! Updating applicant status to INTERVIEWED');
-                        console.log('🔧 Mutation details:', {
+                        console.log('All committee members have submitted! Updating applicant status to INTERVIEWED');
+                        console.log('Mutation details:', {
                             applicantId,
                             mutationExists: !!updateApplicantStatus,
                             mutateAsyncExists: !!updateApplicantStatus.mutateAsync
                         });
                         try {
                             const result = await updateApplicantStatus.mutateAsync({ status: "INTERVIEWED" });
-                            console.log('✅ Applicant status updated successfully:', result);
-                            console.log('✅ Cache invalidated - data will refresh');
+                            console.log('Applicant status updated successfully:', result);
+                            console.log('Cache invalidated - data will refresh');
                         } catch (updateError: any) {
-                            console.error('❌ Failed to update applicant status:', updateError);
-                            console.error('❌ Error details:', {
+                            console.error('Failed to update applicant status:', updateError);
+                            console.error('Error details:', {
                                 message: updateError?.message,
                                 response: updateError?.response?.data,
                                 status: updateError?.response?.status
@@ -539,9 +539,9 @@ export default function ApplicantInterviewPage() {
                         console.log(`⏳ Currently ${totalSubmittedScores}/${totalCommitteeMembers} committee members have submitted`);
                     }
                 } catch (statusError: any) {
-                    console.error('❌ Error checking interview completion status:', statusError);
-                    console.error('❌ Error response:', statusError?.response?.data);
-                    console.error('❌ Full error object:', {
+                    console.error('Error checking interview completion status:', statusError);
+                    console.error('Error response:', statusError?.response?.data);
+                    console.error('Full error object:', {
                         message: statusError?.message,
                         status: statusError?.response?.status,
                         statusText: statusError?.response?.statusText,
@@ -550,19 +550,19 @@ export default function ApplicantInterviewPage() {
                     // Don't throw here - the score submission was successful
                 }
 
-                console.log('✨ Finished status update check for AdHoc interview');
+                console.log('Finished status update check for AdHoc interview');
             } else {
                 // For Consultancy interviews, implement multi-scorer workflow
-                console.log('🔍 Finding consultancy interview for applicant:', applicantId);
-                console.log('🔍 Consultancy ID:', adhocId);
-                console.log('🔍 Available pending interviews:', pendingInterviews);
-                console.log('🔍 Pending interviews count:', pendingInterviews.length);
+                console.log('Finding consultancy interview for applicant:', applicantId);
+                console.log('Consultancy ID:', adhocId);
+                console.log('Available pending interviews:', pendingInterviews);
+                console.log('Pending interviews count:', pendingInterviews.length);
 
                 // Find the interview for this applicant
                 let applicantInterview = pendingInterviews.find((interview: any) => {
                     const interviewApplicant = interview.application || interview.applicant;
                     const appId = typeof interviewApplicant === 'string' ? interviewApplicant : interviewApplicant?.id;
-                    console.log('🔍 Checking pending interview:', {
+                    console.log('Checking pending interview:', {
                         interviewId: interview.id,
                         application: interview.application,
                         applicant: interview.applicant,
@@ -573,11 +573,11 @@ export default function ApplicantInterviewPage() {
                     return appId === applicantId;
                 });
 
-                console.log('🔍 Found in pending?', !!applicantInterview);
+                console.log('Found in pending?', !!applicantInterview);
 
                 // If not in pending, fetch all interviews for this consultancy
                 if (!applicantInterview) {
-                    console.log('⚠️ Not in pending, fetching all interviews for consultancy:', adhocId);
+                    console.log('Not in pending, fetching all interviews for consultancy:', adhocId);
 
                     try {
                         const allInterviewsResponse = await AxiosWithToken.get(
@@ -585,22 +585,22 @@ export default function ApplicantInterviewPage() {
                             { params: adhocId ? { consultancy: adhocId } : undefined }
                         );
 
-                        console.log('📋 All interviews response:', allInterviewsResponse.data);
+                        console.log('All interviews response:', allInterviewsResponse.data);
 
                         let allInterviews = allInterviewsResponse.data?.data?.results || allInterviewsResponse.data?.results || [];
                         if (!Array.isArray(allInterviews) && typeof allInterviews === 'object') {
                             allInterviews = allInterviews.data || allInterviews.results || [];
                         }
 
-                        console.log('📋 Extracted interviews array:', allInterviews);
-                        console.log('📋 Total interviews found:', Array.isArray(allInterviews) ? allInterviews.length : 0);
+                        console.log('Extracted interviews array:', allInterviews);
+                        console.log('Total interviews found:', Array.isArray(allInterviews) ? allInterviews.length : 0);
 
                         if (Array.isArray(allInterviews)) {
                             const matches = allInterviews.filter((interview: any) => {
                                 const appId = interview.application || interview.applicant;
                                 const finalAppId = typeof appId === 'string' ? appId : appId?.id;
                                 const matches = finalAppId === applicantId;
-                                console.log('🔍 Checking interview:', {
+                                console.log('Checking interview:', {
                                     interviewId: interview.id,
                                     application: interview.application,
                                     applicant: interview.applicant,
@@ -610,28 +610,28 @@ export default function ApplicantInterviewPage() {
                                 return matches;
                             });
 
-                            console.log('📋 Matching interviews:', matches);
-                            console.log('📋 Matches count:', matches.length);
+                            console.log('Matching interviews:', matches);
+                            console.log('Matches count:', matches.length);
 
                             if (matches.length > 0) {
                                 applicantInterview = matches[matches.length - 1];
-                                console.log('✅ Found matching interview:', applicantInterview);
+                                console.log('Found matching interview:', applicantInterview);
                             } else {
-                                console.log('❌ No matching interviews found for applicant:', applicantId);
-                                console.log('❌ Available applicant IDs in interviews:', allInterviews.map((i: any) => i.application || i.applicant));
+                                console.log('No matching interviews found for applicant:', applicantId);
+                                console.log('Available applicant IDs in interviews:', allInterviews.map((i: any) => i.application || i.applicant));
                             }
                         }
                     } catch (fetchError: any) {
-                        console.error('❌ Error fetching all interviews:', fetchError);
-                        console.error('❌ Error response:', fetchError.response?.data);
+                        console.error('Error fetching all interviews:', fetchError);
+                        console.error('Error response:', fetchError.response?.data);
                     }
                 }
 
                 if (!applicantInterview) {
-                    console.error('❌ FINAL: No interview found!');
-                    console.error('❌ Applicant ID:', applicantId);
-                    console.error('❌ Consultancy ID:', adhocId);
-                    console.error('❌ Pending interviews:', pendingInterviews);
+                    console.error('FINAL: No interview found!');
+                    console.error('Applicant ID:', applicantId);
+                    console.error('Consultancy ID:', adhocId);
+                    console.error('Pending interviews:', pendingInterviews);
 
                     throw new Error(
                         'No interview found for this applicant.\n\n' +
@@ -643,8 +643,8 @@ export default function ApplicantInterviewPage() {
                     );
                 }
 
-                console.log('✅ Found interview:', applicantInterview);
-                console.log('🔍 Interview details:', {
+                console.log('Found interview:', applicantInterview);
+                console.log('Interview details:', {
                     id: applicantInterview.id,
                     interview_type: applicantInterview.interview_type,
                     committee_members: applicantInterview.committee_members,
@@ -655,7 +655,7 @@ export default function ApplicantInterviewPage() {
                                            applicantInterview.committee_members &&
                                            applicantInterview.committee_members.length > 0;
 
-                console.log('🎯 Interview type check:', {
+                console.log('Interview type check:', {
                     isCommitteeInterview,
                     interview_type: applicantInterview.interview_type,
                     hasCommitteeMembers: !!applicantInterview.committee_members,
@@ -663,33 +663,33 @@ export default function ApplicantInterviewPage() {
                 });
 
                 if (isCommitteeInterview) {
-                    console.log('🎯 COMMITTEE interview detected - using multi-scorer workflow');
-                    console.log('📤 Submitting to multi-scorer endpoint:', `/contract-grants/consultancy/interview-scores/`);
+                    console.log('COMMITTEE interview detected - using multi-scorer workflow');
+                    console.log('Submitting to multi-scorer endpoint:', `/contract-grants/consultancy/interview-scores/`);
 
                     try {
                         // DIAGNOSTIC: Check applicant status BEFORE submitting score
-                        console.log('🔍 BEFORE SCORE SUBMISSION - Fetching current applicant status...');
+                        console.log('BEFORE SCORE SUBMISSION - Fetching current applicant status...');
                         let currentApplicantStatus = 'UNKNOWN';
                         try {
                             const beforeResponse = await AxiosWithToken.get(
                                 `/contract-grants/consultancy/applicants/${applicantId}/`
                             );
                             currentApplicantStatus = beforeResponse.data?.data?.status || beforeResponse.data?.status || 'UNKNOWN';
-                            console.log('🔍 BEFORE - Applicant status:', currentApplicantStatus);
-                            console.log('🔍 BEFORE - Full applicant data:', beforeResponse.data);
+                            console.log('BEFORE - Applicant status:', currentApplicantStatus);
+                            console.log('BEFORE - Full applicant data:', beforeResponse.data);
 
                             // SAFETY CHECK: If already INTERVIEWED, don't submit again
                             if (currentApplicantStatus === 'INTERVIEWED') {
-                                console.warn('⚠️ APPLICANT ALREADY INTERVIEWED - Preventing duplicate submission');
+                                console.warn('APPLICANT ALREADY INTERVIEWED - Preventing duplicate submission');
                                 toast.warning('This applicant has already been interviewed by all committee members.');
                                 return;
                             }
                         } catch (beforeError: any) {
-                            console.error('⚠️ Could not fetch applicant status before submission:', beforeError);
+                            console.error('Could not fetch applicant status before submission:', beforeError);
                         }
 
                         // CRITICAL CHECK: Prevent backend auto-update by validating completion status BEFORE submission
-                        console.log('🔍 PRE-SUBMISSION COMPLETION CHECK - Fetching current scores...');
+                        console.log('PRE-SUBMISSION COMPLETION CHECK - Fetching current scores...');
                         try {
                             const existingScoresResponse = await AxiosWithToken.get(
                                 `/contract-grants/consultancy/interview-scores/`,
@@ -701,7 +701,7 @@ export default function ApplicantInterviewPage() {
                                 }
                             );
 
-                            console.log('🔍 Existing scores response:', existingScoresResponse.data);
+                            console.log('Existing scores response:', existingScoresResponse.data);
 
                             // Extract scores array from response
                             let existingScores = existingScoresResponse.data?.data || existingScoresResponse.data?.results || [];
@@ -712,7 +712,7 @@ export default function ApplicantInterviewPage() {
                             const totalCommitteeMembers = applicantInterview.committee_members?.length || 0;
                             const currentScoreCount = Array.isArray(existingScores) ? existingScores.length : 0;
 
-                            console.log('🚨 PRE-SUBMISSION ANALYSIS:', {
+                            console.log('PRE-SUBMISSION ANALYSIS:', {
                                 totalCommitteeMembers,
                                 currentScoreCount,
                                 afterSubmissionCount: currentScoreCount + 1,
@@ -726,7 +726,7 @@ export default function ApplicantInterviewPage() {
                                 const scorerId = score.interviewer || score.scorer || score.user;
                                 const scoreInterviewId = typeof score.interview === 'string' ? score.interview : score.interview?.id;
                                 const matches = scorerId === currentUserId && scoreInterviewId === applicantInterview.id;
-                                console.log('🔍 Score check:', {
+                                console.log('Score check:', {
                                     scoreId: score.id,
                                     scorerId,
                                     currentUserId,
@@ -738,7 +738,7 @@ export default function ApplicantInterviewPage() {
                             });
 
                             if (userAlreadySubmitted) {
-                                console.warn('⚠️ USER ALREADY SUBMITTED SCORE - Preventing duplicate submission');
+                                console.warn('USER ALREADY SUBMITTED SCORE - Preventing duplicate submission');
                                 toast.warning('You have already submitted your score for this interview.');
                                 return;
                             }
@@ -755,7 +755,7 @@ export default function ApplicantInterviewPage() {
                             const isFinalSubmission = afterSubmissionCount === totalCommitteeMembers;
                             const isRiskySubmission = afterSubmissionCount >= 2 && afterSubmissionCount < totalCommitteeMembers && totalCommitteeMembers >= 3;
 
-                            console.log('🚨 SUBMISSION RISK ANALYSIS:', {
+                            console.log('SUBMISSION RISK ANALYSIS:', {
                                 isFinalSubmission,
                                 isRiskySubmission,
                                 afterSubmissionCount,
@@ -764,9 +764,9 @@ export default function ApplicantInterviewPage() {
                             });
 
                             if (isRiskySubmission) {
-                                console.error('🛑 BLOCKING SUBMISSION - Backend bug prevention');
-                                console.error('🛑 This submission would likely trigger premature status update');
-                                console.error(`🛑 Current: ${currentScoreCount}/${totalCommitteeMembers}, After submission: ${afterSubmissionCount}/${totalCommitteeMembers}`);
+                                console.error('BLOCKING SUBMISSION - Backend bug prevention');
+                                console.error('This submission would likely trigger premature status update');
+                                console.error(`Current: ${currentScoreCount}/${totalCommitteeMembers}, After submission: ${afterSubmissionCount}/${totalCommitteeMembers}`);
 
                                 toast.error(
                                     `Cannot submit score at this time due to a backend issue. ` +
@@ -778,12 +778,12 @@ export default function ApplicantInterviewPage() {
                                 return;
                             }
 
-                            console.log('✅ User has not submitted score yet - proceeding with submission');
-                            console.log(`✅ Safe submission: ${afterSubmissionCount}/${totalCommitteeMembers}`);
+                            console.log('User has not submitted score yet - proceeding with submission');
+                            console.log(`Safe submission: ${afterSubmissionCount}/${totalCommitteeMembers}`);
 
                         } catch (existingScoresError: any) {
-                            console.warn('⚠️ Could not check existing scores:', existingScoresError);
-                            console.warn('⚠️ Proceeding with submission (assuming first submission) - but this is risky');
+                            console.warn('Could not check existing scores:', existingScoresError);
+                            console.warn('Proceeding with submission (assuming first submission) - but this is risky');
                         }
 
                         // Prepare payload with interview_id and applicant_id in the body
@@ -793,51 +793,51 @@ export default function ApplicantInterviewPage() {
                             application: applicantId,  // Add applicant_id to body (required by backend)
                         };
 
-                        console.log('📤 Payload:', multiScorerPayload);
+                        console.log('Payload:', multiScorerPayload);
 
                         // Submit to multi-scorer endpoint (correct backend URL)
                         interviewResponse = await AxiosWithToken.post(
                             `/contract-grants/consultancy/interview-scores/`,
                             multiScorerPayload
                         );
-                        console.log('✅ Score submitted successfully via multi-scorer API');
-                        console.log('✅ Response:', interviewResponse.data);
+                        console.log('Score submitted successfully via multi-scorer API');
+                        console.log('Response:', interviewResponse.data);
 
                         // DIAGNOSTIC: Check applicant status IMMEDIATELY AFTER submitting score
-                        console.log('🔍 IMMEDIATELY AFTER SCORE SUBMISSION - Fetching applicant status...');
+                        console.log('IMMEDIATELY AFTER SCORE SUBMISSION - Fetching applicant status...');
                         try {
                             const afterResponse = await AxiosWithToken.get(
                                 `/contract-grants/consultancy/applicants/${applicantId}/`
                             );
                             const afterStatus = afterResponse.data?.data?.status || afterResponse.data?.status;
-                            console.log('🔍 AFTER - Applicant status:', afterStatus);
-                            console.log('🔍 AFTER - Full applicant data:', afterResponse.data);
+                            console.log('AFTER - Applicant status:', afterStatus);
+                            console.log('AFTER - Full applicant data:', afterResponse.data);
 
                             // Check if backend auto-updated the status
                             if (afterStatus === 'INTERVIEWED') {
-                                console.error('🚨🚨🚨 BACKEND AUTO-UPDATE DETECTED! 🚨🚨🚨');
-                                console.error('🚨 The backend changed the status to INTERVIEWED immediately after score submission!');
-                                console.error('🚨 This means the backend has its own logic for updating applicant status.');
-                                console.error('🚨 The frontend condition check is bypassed by backend behavior!');
-                                console.error('🚨 THIS IS A BACKEND BUG - the backend should NOT auto-update until ALL committee members complete.');
+                                console.error('BACKEND AUTO-UPDATE DETECTED!');
+                                console.error('The backend changed the status to INTERVIEWED immediately after score submission!');
+                                console.error('This means the backend has its own logic for updating applicant status.');
+                                console.error('The frontend condition check is bypassed by backend behavior!');
+                                console.error('THIS IS A BACKEND BUG - the backend should NOT auto-update until ALL committee members complete.');
                             }
                         } catch (afterError: any) {
-                            console.error('⚠️ Could not fetch applicant status after submission:', afterError);
+                            console.error('Could not fetch applicant status after submission:', afterError);
                         }
 
                         // Check completion status using correct backend URL
-                        console.log('📊 Fetching completion status from:', `/contract-grants/consultancy/interview-scores/summary/${applicantInterview.id}/`);
+                        console.log('Fetching completion status from:', `/contract-grants/consultancy/interview-scores/summary/${applicantInterview.id}/`);
                         const summaryResponse = await AxiosWithToken.get(
                             `/contract-grants/consultancy/interview-scores/summary/${applicantInterview.id}/`
                         );
-                        console.log('📊 RAW Summary response:', summaryResponse);
-                        console.log('📊 Summary response.data:', summaryResponse.data);
-                        console.log('📊 Summary response.data type:', typeof summaryResponse.data);
-                        console.log('📊 Summary response.data stringified:', JSON.stringify(summaryResponse.data, null, 2));
+                        console.log('RAW Summary response:', summaryResponse);
+                        console.log('Summary response.data:', summaryResponse.data);
+                        console.log('Summary response.data type:', typeof summaryResponse.data);
+                        console.log('Summary response.data stringified:', JSON.stringify(summaryResponse.data, null, 2));
 
                         const summaryData = summaryResponse.data?.data || summaryResponse.data;
-                        console.log('📊 Extracted summaryData:', summaryData);
-                        console.log('📊 summaryData stringified:', JSON.stringify(summaryData, null, 2));
+                        console.log('Extracted summaryData:', summaryData);
+                        console.log('summaryData stringified:', JSON.stringify(summaryData, null, 2));
 
                         // IMPORTANT: Use the interview's committee_members array as source of truth for total count
                         // The backend summary might have inconsistent counts
@@ -850,13 +850,13 @@ export default function ApplicantInterviewPage() {
 
                         // Warn if backend count differs from actual committee members
                         if (totalInterviewersFromSummary !== totalInterviewersFromInterview) {
-                            console.warn('⚠️ BACKEND COUNT MISMATCH DETECTED!');
-                            console.warn(`⚠️ Backend says ${totalInterviewersFromSummary} total interviewers`);
-                            console.warn(`⚠️ Interview has ${totalInterviewersFromInterview} committee members`);
-                            console.warn(`⚠️ Using interview's committee_members.length (${totalInterviewersFromInterview}) as source of truth`);
+                            console.warn('BACKEND COUNT MISMATCH DETECTED!');
+                            console.warn(`Backend says ${totalInterviewersFromSummary} total interviewers`);
+                            console.warn(`Interview has ${totalInterviewersFromInterview} committee members`);
+                            console.warn(`Using interview's committee_members.length (${totalInterviewersFromInterview}) as source of truth`);
                         }
 
-                        console.log('📊 Interview progress (DETAILED):', {
+                        console.log('Interview progress (DETAILED):', {
                             committeeMembers: applicantInterview.committee_members,
                             committeeMembersCount: totalInterviewersFromInterview,
                             backendTotalInterviewers: totalInterviewersFromSummary,
@@ -874,34 +874,34 @@ export default function ApplicantInterviewPage() {
                         const condition3 = completedEvaluations >= 3; // Ensure we have at least 3 (your minimum committee size)
                         const finalCondition = condition1 && condition2 && condition3;
 
-                        console.log('🔍 STATUS UPDATE CONDITION CHECK (WITH SAFEGUARDS):');
+                        console.log('STATUS UPDATE CONDITION CHECK (WITH SAFEGUARDS):');
                         console.log(`   completedEvaluations (${completedEvaluations}) === totalInterviewers (${totalInterviewers}) = ${condition1} (STRICT EQUALITY)`);
                         console.log(`   totalInterviewers (${totalInterviewers}) > 0 = ${condition2}`);
                         console.log(`   completedEvaluations (${completedEvaluations}) >= 3 = ${condition3} (MINIMUM COMMITTEE SIZE)`);
                         console.log(`   FINAL: ${condition1} && ${condition2} && ${condition3} = ${finalCondition}`);
-                        console.log(`   WILL UPDATE STATUS: ${finalCondition ? 'YES ✅' : 'NO ❌'}`);
+                        console.log(`   WILL UPDATE STATUS: ${finalCondition ? 'YES' : 'NO'}`);
 
                         // CRITICAL: Only update status after ALL interviewers complete
                         // Use STRICT EQUALITY and minimum committee size check to prevent premature updates
                         if (completedEvaluations === totalInterviewers && totalInterviewers > 0 && completedEvaluations >= 3) {
-                            console.log('🚨🚨🚨 ENTERING STATUS UPDATE BLOCK 🚨🚨🚨');
-                            console.log('🚨 About to call PATCH to update applicant status to INTERVIEWED');
-                            console.log('🚨 Applicant ID:', applicantId);
-                            console.log('🚨 Endpoint:', `/contract-grants/consultancy/applicants/${applicantId}/`);
-                            console.log('🚨 Payload:', { status: "INTERVIEWED" });
-                            console.log('✅ ALL committee members completed! Updating status to INTERVIEWED');
-                            console.log(`✅ Final: ${completedEvaluations}/${totalInterviewers} completed`);
-                            console.log('✅ Committee members:', applicantInterview.committee_members);
-                            console.log('✅ This was the LAST required interview for this applicant');
+                            console.log('ENTERING STATUS UPDATE BLOCK');
+                            console.log('About to call PATCH to update applicant status to INTERVIEWED');
+                            console.log('Applicant ID:', applicantId);
+                            console.log('Endpoint:', `/contract-grants/consultancy/applicants/${applicantId}/`);
+                            console.log('Payload:', { status: "INTERVIEWED" });
+                            console.log('ALL committee members completed! Updating status to INTERVIEWED');
+                            console.log(`Final: ${completedEvaluations}/${totalInterviewers} completed`);
+                            console.log('Committee members:', applicantInterview.committee_members);
+                            console.log('This was the LAST required interview for this applicant');
 
                             const patchResponse = await AxiosWithToken.patch(
                                 `/contract-grants/consultancy/applicants/${applicantId}/`,
                                 { status: "INTERVIEWED" }
                             );
-                            console.log('✅ PATCH call completed!');
-                            console.log('✅ PATCH response:', patchResponse);
-                            console.log('✅ PATCH response.data:', patchResponse.data);
-                            console.log('✅ Status successfully updated to INTERVIEWED');
+                            console.log('PATCH call completed!');
+                            console.log('PATCH response:', patchResponse);
+                            console.log('PATCH response.data:', patchResponse.data);
+                            console.log('Status successfully updated to INTERVIEWED');
 
                             // Store completion status for success message
                             (interviewResponse as any).isFullyComplete = true;
@@ -911,9 +911,9 @@ export default function ApplicantInterviewPage() {
                                 percentage: summaryData?.completion_percentage
                             };
                         } else {
-                            console.log('🚫🚫🚫 NOT ENTERING STATUS UPDATE BLOCK 🚫🚫🚫');
-                            console.log('🚫 Status will NOT be updated to INTERVIEWED');
-                            console.log('🚫 The applicant status will remain as is (likely SHORTLISTED)');
+                            console.log('NOT ENTERING STATUS UPDATE BLOCK');
+                            console.log('Status will NOT be updated to INTERVIEWED');
+                            console.log('The applicant status will remain as is (likely SHORTLISTED)');
                             console.log(`⏳ NOT all complete yet - status will remain SHORTLISTED`);
                             console.log(`⏳ Progress: ${completedEvaluations}/${totalInterviewers} committee members completed (${summaryData?.completion_percentage || 0}%)`);
                             console.log(`⏳ Still need ${totalInterviewers - completedEvaluations} more interviewer(s) to complete their evaluation`);
@@ -929,11 +929,11 @@ export default function ApplicantInterviewPage() {
                             };
                         }
                     } catch (multiScorerError: any) {
-                        console.error('❌ Multi-scorer API failed!');
-                        console.error('❌ Error message:', multiScorerError.message);
-                        console.error('❌ Response data:', multiScorerError.response?.data);
-                        console.error('❌ Status code:', multiScorerError.response?.status);
-                        console.error('❌ Request payload was:', {
+                        console.error('Multi-scorer API failed!');
+                        console.error('Error message:', multiScorerError.message);
+                        console.error('Response data:', multiScorerError.response?.data);
+                        console.error('Status code:', multiScorerError.response?.status);
+                        console.error('Request payload was:', {
                             interview: applicantInterview.id,
                             application: applicantId,
                             scores: interviewPayload
@@ -941,8 +941,8 @@ export default function ApplicantInterviewPage() {
 
                         // CRITICAL FIX: For committee interviews, DO NOT fall back to legacy mode
                         // Legacy mode doesn't support multi-committee scoring and would incorrectly update status
-                        console.error('⚠️ COMMITTEE INTERVIEW - Cannot use legacy fallback!');
-                        console.error('⚠️ This interview requires all committee members to complete.');
+                        console.error('COMMITTEE INTERVIEW - Cannot use legacy fallback!');
+                        console.error('This interview requires all committee members to complete.');
 
                         // Show error to user
                         toast.error('Failed to submit interview score. Please try again or contact support.');
@@ -951,7 +951,7 @@ export default function ApplicantInterviewPage() {
                         throw multiScorerError;
                     }
                 } else {
-                    console.log('📝 NON-COMMITTEE interview - using legacy workflow');
+                    console.log('NON-COMMITTEE interview - using legacy workflow');
                     // For non-committee, use old endpoint and update status immediately
                     interviewResponse = await AxiosWithToken.post(
                         `/contract-grants/consultancy/applicants/${applicantId}/interviews/`,

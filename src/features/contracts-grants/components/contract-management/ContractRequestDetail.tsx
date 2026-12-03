@@ -24,7 +24,7 @@ export default function ContractRequestDetail() {
   // Get user permissions
   const { canManageApprovals, user } = usePermissions();
 
-  console.log('🔒 CONTRACT REQUEST PERMISSIONS:', {
+  console.log('CONTRACT REQUEST PERMISSIONS:', {
     canManageApprovals,
     userRole: user?.role,
     context: 'contract_request_detail_permissions'
@@ -101,7 +101,7 @@ export default function ContractRequestDetail() {
         <div className="max-w-md mx-auto">
           <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
             <div className="flex items-center justify-center w-12 h-12 bg-red-100 rounded-full mx-auto mb-4">
-              <span className="text-red-600 text-xl">⚠️</span>
+              <span className="text-red-600 text-xl"></span>
             </div>
             <h2 className="text-xl font-semibold text-gray-900 mb-2">
               {errorMessage.includes('not found') || errorMessage.includes('404')

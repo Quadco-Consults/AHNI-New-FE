@@ -18,7 +18,7 @@ export default function Agreement() {
     const { data, isFetching, error } = useGetAllAgreements({ page, size: 10 });
 
     // Debug logging
-    console.log('📋 Agreements Data:', {
+    console.log('Agreements Data:', {
         data,
         isFetching,
         error,

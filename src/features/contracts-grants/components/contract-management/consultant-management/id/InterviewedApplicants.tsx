@@ -172,7 +172,7 @@ export default function InterviewedApplicants() {
   const interviewData = interviewQuery.data?.data || [];
 
   // Debug: Log the interview data structure
-  console.log("🔍 Interview Data Structure Debug:", {
+  console.log("Interview Data Structure Debug:", {
     raw_response: interviewQuery.data,
     data_field: interviewQuery.data?.data,
     data_type: typeof interviewQuery.data?.data,
@@ -191,7 +191,7 @@ export default function InterviewedApplicants() {
     (applicant) => applicant.status === "INTERVIEWED"
   );
 
-  console.log("🔍 InterviewedApplicants Debug:");
+  console.log("InterviewedApplicants Debug:");
   console.log("- Current Consultancy ID:", consultancyId);
   console.log("- Original Results Count:", data?.data?.results?.length || 0);
   console.log("- Mapped Results Count:", mappedApplicants.length);
@@ -201,7 +201,7 @@ export default function InterviewedApplicants() {
   console.log("- Is Fetching:", isFetching);
 
   if (interviewedApplicants.length > 0) {
-    console.log("✅ INTERVIEWED APPLICANT DATA:");
+    console.log("INTERVIEWED APPLICANT DATA:");
     interviewedApplicants.forEach((applicant, index) => {
       console.log(`  Interviewed ${index + 1}:`, {
         name: `${applicant.first_name} ${applicant.last_name}`,
@@ -323,7 +323,7 @@ export default function InterviewedApplicants() {
       cell: ({ row }) => {
         const applicant = row.original as any;
 
-        console.log("🔍 Interview Score Cell Debug:", {
+        console.log("Interview Score Cell Debug:", {
           applicant_id: applicant.id,
           name: `${applicant.first_name} ${applicant.last_name}`,
           status: applicant.status,

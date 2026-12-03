@@ -28,16 +28,16 @@ export default function CloseOutPlan() {
     const handleStatusChange = async (taskId: string, newStatus: string) => {
         try {
             setUpdatingTaskId(taskId);
-            console.log('📝 Updating task status:', { taskId, newStatus });
+            console.log('Updating task status:', { taskId, newStatus });
 
             const response = await updateTaskStatus(id as string, taskId, newStatus);
-            console.log('✅ Backend response:', response);
+            console.log('Backend response:', response);
 
             // Check if the status was actually updated
             if (response?.data?.status === newStatus) {
                 toast.success("Status updated successfully");
             } else {
-                console.warn('⚠️ Backend returned different status:', {
+                console.warn('Backend returned different status:', {
                     sent: newStatus,
                     received: response?.data?.status
                 });
@@ -47,7 +47,7 @@ export default function CloseOutPlan() {
             // Refetch the data to show updated status
             await refetch();
         } catch (error: any) {
-            console.error('❌ Status update error:', error);
+            console.error('Status update error:', error);
             toast.error(error?.message || "Failed to update status");
         } finally {
             setUpdatingTaskId(null);

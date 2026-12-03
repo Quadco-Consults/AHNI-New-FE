@@ -132,7 +132,7 @@ export function getCostSheetStatusStyling(status: TCostSheetValidationStatus) {
       return {
         label: 'Needs Review',
         className: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-        icon: '⚠',
+        icon: '',
         description: 'Cost sheet close but needs review'
       };
     case 'MISMATCH':

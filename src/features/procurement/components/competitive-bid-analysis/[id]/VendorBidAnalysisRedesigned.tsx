@@ -87,7 +87,7 @@ const VendorBidAnalysisRedesigned = () => {
   // Process vendor submission data
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
-      console.log("📊 Processing vendor submissions:", {
+      console.log("Processing vendor submissions:", {
         solicitationId,
         hasData: !!submissionData,
         resultsCount: (submissionData as any)?.data?.results?.length || 0

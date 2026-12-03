@@ -293,7 +293,7 @@ const MemberEvaluationDashboard = () => {
   }
 
   // Debug logging to understand the evaluation process
-  console.log("🔍 Member Evaluation Dashboard Debug:", {
+  console.log("Member Evaluation Dashboard Debug:", {
     cbaId: id,
     currentUser,
     memberEvaluation,

@@ -92,15 +92,15 @@ export default function CreateAgreementSimple() {
 
     // Create vendor options
     const vendors = useMemo(() => {
-        console.log('🔍 Vendors Data:', vendorsData);
-        console.log('🔍 Vendors Results:', vendorsData?.data?.results);
+        console.log('Vendors Data:', vendorsData);
+        console.log('Vendors Results:', vendorsData?.data?.results);
 
         const vendorList = vendorsData?.data?.results?.map((vendor: any) => ({
             label: vendor.company_name || vendor.name,
             value: vendor.id,
         })) || [];
 
-        console.log('🔍 Vendor Options:', vendorList);
+        console.log('Vendor Options:', vendorList);
         return vendorList;
     }, [vendorsData]);
 
@@ -144,7 +144,7 @@ export default function CreateAgreementSimple() {
                 if (agreementType === 'CONSULTANT') {
                     // Fetch from consultant dropdown endpoint
                     response = await AxiosWithToken.get('/contract-grants/agreements/consultants_dropdown/');
-                    console.log('🔍 Consultant Response:', response.data);
+                    console.log('Consultant Response:', response.data);
                     // Handle both direct array and wrapped response formats
                     const rawData = Array.isArray(response.data) ? response.data : (response.data?.data || response.data?.results || []);
                     const consultantList = rawData.map((item: any) => ({
@@ -155,7 +155,7 @@ export default function CreateAgreementSimple() {
                 } else if (agreementType === 'FACILITATOR') {
                     // Fetch from facilitator dropdown endpoint
                     response = await AxiosWithToken.get('/contract-grants/agreements/facilitators_dropdown/');
-                    console.log('🔍 Facilitator Response:', response.data);
+                    console.log('Facilitator Response:', response.data);
                     const rawData = Array.isArray(response.data) ? response.data : (response.data?.data || response.data?.results || []);
                     const facilitatorList = rawData.map((item: any) => ({
                         label: item.label || item.name,
@@ -165,7 +165,7 @@ export default function CreateAgreementSimple() {
                 } else if (agreementType === 'ADHOC_STAFF') {
                     // Fetch from adhoc dropdown endpoint
                     response = await AxiosWithToken.get('/contract-grants/agreements/adhoc_staff_dropdown/');
-                    console.log('🔍 Adhoc Staff Response:', response.data);
+                    console.log('Adhoc Staff Response:', response.data);
                     const rawData = Array.isArray(response.data) ? response.data : (response.data?.data || response.data?.results || []);
                     const adhocList = rawData.map((item: any) => ({
                         label: item.label || item.name,
@@ -254,7 +254,7 @@ export default function CreateAgreementSimple() {
         if (isEditMode && agreementData?.data) {
             const agreement = agreementData.data;
 
-            console.log("📥 Loading agreement for edit:", agreement);
+            console.log("Loading agreement for edit:", agreement);
             console.log("Agreement type:", agreement.type);
             console.log("Agreement vendor:", agreement.vendor);
 
@@ -263,7 +263,7 @@ export default function CreateAgreementSimple() {
                 // Set each field individually for better control
                 if (agreement.type) {
                     form.setValue("type", agreement.type);
-                    console.log("✅ Set type:", agreement.type);
+                    console.log("Set type:", agreement.type);
                 }
                 if (agreement.start_date) {
                     form.setValue("start_date", agreement.start_date);
@@ -285,13 +285,13 @@ export default function CreateAgreementSimple() {
                 }
                 if (agreement.vendor) {
                     form.setValue("vendor_id", agreement.vendor.toString());
-                    console.log("✅ Set vendor_id:", agreement.vendor.toString());
+                    console.log("Set vendor_id:", agreement.vendor.toString());
                 }
                 if (agreement.service) {
                     form.setValue("service", agreement.service.toString());
                 }
 
-                console.log("✅ All form fields populated");
+                console.log("All form fields populated");
                 console.log("Current form values:", form.getValues());
             }, 100);
         }
@@ -361,8 +361,8 @@ export default function CreateAgreementSimple() {
                 transformedData.vendor = data.vendor_id;
             }
 
-            console.log('📤 Submitting agreement data:', transformedData);
-            console.log('📤 Original form data:', data);
+            console.log('Submitting agreement data:', transformedData);
+            console.log('Original form data:', data);
 
             if (isEditMode) {
                 // Update existing agreement
@@ -372,11 +372,11 @@ export default function CreateAgreementSimple() {
             } else {
                 // Create new agreement
                 const response = await createAgreement(transformedData);
-                console.log('✅ Agreement created:', response);
+                console.log('Agreement created:', response);
 
                 // Upload documents if any
                 if (documents.length > 0 && response?.data?.id) {
-                    console.log(`📄 Uploading ${documents.length} documents...`);
+                    console.log(`Uploading ${documents.length} documents...`);
 
                     for (const doc of documents) {
                         try {
@@ -398,9 +398,9 @@ export default function CreateAgreementSimple() {
                                     },
                                 }
                             );
-                            console.log('✅ Document uploaded:', uploadResponse.data);
+                            console.log('Document uploaded:', uploadResponse.data);
                         } catch (uploadError) {
-                            console.error('❌ Error uploading document:', uploadError);
+                            console.error('Error uploading document:', uploadError);
                             // Continue with other documents even if one fails
                         }
                     }
@@ -440,7 +440,7 @@ export default function CreateAgreementSimple() {
                     <Card className="border-amber-400 bg-amber-50">
                         <CardContent className="p-4">
                             <p className="text-amber-800 font-medium">
-                                ⚠️ Editing {agreementData.data.status_display || agreementData.data.status} Agreement
+                                Editing {agreementData.data.status_display || agreementData.data.status} Agreement
                             </p>
                             <p className="text-amber-700 text-sm mt-1">
                                 Changes will be saved immediately. Please review carefully.
@@ -543,11 +543,11 @@ export default function CreateAgreementSimple() {
                                         />
                                         <div className="text-xs text-gray-600">
                                             {isLoadingEntities ? (
-                                                <span className="text-blue-600">🔄 Loading consultants...</span>
+                                                <span className="text-blue-600">Loading consultants...</span>
                                             ) : entityOptions.length > 0 ? (
-                                                <span className="text-green-600">✅ {entityOptions.length} consultants available</span>
+                                                <span className="text-green-600">{entityOptions.length} consultants available</span>
                                             ) : (
-                                                <span className="text-yellow-600">⚠️ No consultants available</span>
+                                                <span className="text-yellow-600">No consultants available</span>
                                             )}
                                         </div>
                                     </div>
@@ -564,11 +564,11 @@ export default function CreateAgreementSimple() {
                                         />
                                         <div className="text-xs text-gray-600">
                                             {isLoadingEntities ? (
-                                                <span className="text-blue-600">🔄 Loading facilitators...</span>
+                                                <span className="text-blue-600">Loading facilitators...</span>
                                             ) : entityOptions.length > 0 ? (
-                                                <span className="text-green-600">✅ {entityOptions.length} facilitators available</span>
+                                                <span className="text-green-600">{entityOptions.length} facilitators available</span>
                                             ) : (
-                                                <span className="text-yellow-600">⚠️ No facilitators available</span>
+                                                <span className="text-yellow-600">No facilitators available</span>
                                             )}
                                         </div>
                                     </div>
@@ -585,11 +585,11 @@ export default function CreateAgreementSimple() {
                                         />
                                         <div className="text-xs text-gray-600">
                                             {isLoadingEntities ? (
-                                                <span className="text-blue-600">🔄 Loading adhoc staff...</span>
+                                                <span className="text-blue-600">Loading adhoc staff...</span>
                                             ) : entityOptions.length > 0 ? (
-                                                <span className="text-green-600">✅ {entityOptions.length} adhoc staff available</span>
+                                                <span className="text-green-600">{entityOptions.length} adhoc staff available</span>
                                             ) : (
-                                                <span className="text-yellow-600">⚠️ No adhoc staff available</span>
+                                                <span className="text-yellow-600">No adhoc staff available</span>
                                             )}
                                         </div>
                                     </div>
@@ -606,11 +606,11 @@ export default function CreateAgreementSimple() {
                                         />
                                         <div className="text-xs text-gray-600">
                                             {isLoadingVendors ? (
-                                                <span className="text-blue-600">🔄 Loading vendors...</span>
+                                                <span className="text-blue-600">Loading vendors...</span>
                                             ) : vendors.length > 0 ? (
-                                                <span className="text-green-600">✅ {vendors.length} vendors available</span>
+                                                <span className="text-green-600">{vendors.length} vendors available</span>
                                             ) : (
-                                                <span className="text-yellow-600">⚠️ No vendors available</span>
+                                                <span className="text-yellow-600">No vendors available</span>
                                             )}
                                         </div>
                                     </div>

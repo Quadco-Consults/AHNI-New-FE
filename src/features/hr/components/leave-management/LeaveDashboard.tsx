@@ -432,7 +432,7 @@ const LeaveDashboard = () => {
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold text-gray-900">
-                    Welcome back, {user?.first_name || user?.legal_firstname || user?.username || 'there'}! 👋
+                    Welcome back, {user?.first_name || user?.legal_firstname || user?.username || 'there'}!
                   </h1>
                   <p className="text-gray-600 mt-1">
                     {new Date().getHours() < 12

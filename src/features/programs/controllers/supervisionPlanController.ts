@@ -188,8 +188,8 @@ export const useApproveSupervisionPlan = (id: string) => {
     }) => {
       try {
         const endpoint = `${BASE_URL}${id}/approve/`;
-        console.log('🔵 Approval endpoint:', endpoint);
-        console.log('🔵 Request payload:', { action, comments });
+        console.log('Approval endpoint:', endpoint);
+        console.log('Request payload:', { action, comments });
 
         const response = await AxiosWithToken.post(
           endpoint,
@@ -199,16 +199,16 @@ export const useApproveSupervisionPlan = (id: string) => {
           }
         );
 
-        console.log('✅ Approval response:', response.data);
+        console.log('Approval response:', response.data);
         return response.data;
       } catch (error: any) {
-        console.error('❌ Approval error:', {
+        console.error('Approval error:', {
           status: error.response?.status,
           statusText: error.response?.statusText,
           data: error.response?.data,
           url: error.config?.url,
         });
-        console.error('❌ Full error data:', JSON.stringify(error.response?.data, null, 2));
+        console.error('Full error data:', JSON.stringify(error.response?.data, null, 2));
 
         // Check if response is HTML (backend endpoint not deployed)
         const isHtmlResponse = typeof error.response?.data === 'string' &&

@@ -170,8 +170,8 @@ export const useCreateSupervisionEvaluation = () => {
           selected_criteria: data.selected_criteria
         };
 
-        console.log("🔄 Step 1: Creating evaluation record with payload:", evaluationPayload);
-        console.log("🔍 Payload inspection:", {
+        console.log("Step 1: Creating evaluation record with payload:", evaluationPayload);
+        console.log("Payload inspection:", {
           hasSelectedCategories: !!evaluationPayload.selected_categories,
           categoriesCount: evaluationPayload.selected_categories?.length || 0,
           categoriesArray: evaluationPayload.selected_categories,
@@ -182,8 +182,8 @@ export const useCreateSupervisionEvaluation = () => {
 
         const response = await AxiosWithToken.post(SUPERVISION_EVALUATION_CREATE_URL, evaluationPayload);
 
-        console.log("✅ Step 1 Complete: Evaluation record created:", response.data);
-        console.log("🔍 Response categories/criteria check:", {
+        console.log("Step 1 Complete: Evaluation record created:", response.data);
+        console.log("Response categories/criteria check:", {
           responseHasCategories: !!response.data?.data?.categories,
           responseCategoriesLength: response.data?.data?.categories?.length || 0,
           responseHasCriteria: !!response.data?.data?.criteria,
@@ -198,7 +198,7 @@ export const useCreateSupervisionEvaluation = () => {
         return response.data;
       } catch (error: any) {
         console.error("Supervision evaluation creation error:", error);
-        console.error("❌ Error details:", {
+        console.error("Error details:", {
           message: error.message,
           response: error.response?.data,
           status: error.response?.status,
@@ -355,7 +355,7 @@ export const useUpdateEvaluationResponse = (evaluationId: string) => {
           });
         }
 
-        console.log("🚀 API Request Details:", {
+        console.log("API Request Details:", {
           endpoint: `${EVALUATION_RESPONSE_BASE_URL}update-response/`,
           evaluationId,
           formDataEntries: Array.from(formData.entries())
@@ -373,7 +373,7 @@ export const useUpdateEvaluationResponse = (evaluationId: string) => {
         return response.data;
       } catch (error: any) {
         console.error("Evaluation response update error:", error);
-        console.error("🔍 Detailed error info:", {
+        console.error("Detailed error info:", {
           status: error.response?.status,
           statusText: error.response?.statusText,
           data: error.response?.data,
@@ -406,7 +406,7 @@ export const useGetEvaluationTemplates = () => {
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(EVALUATION_TEMPLATE_BASE_URL);
-        console.log("📊 Templates API Response:", response.data);
+        console.log("Templates API Response:", response.data);
 
         // Handle different possible response structures
         if (response.data?.data?.results) {

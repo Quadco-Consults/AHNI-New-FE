@@ -87,7 +87,7 @@ export default function PerformanceTracking({ projectId, projectTargets = [] }: 
         achievements: target.achievements || []
       }));
 
-    // console.log("🎯 Mapped sourceTargets (ALL modes):", sourceTargets);
+    // console.log("Mapped sourceTargets (ALL modes):", sourceTargets);
 
     const targetsWithAchievements: TargetWithAchievements[] = sourceTargets.map(target => {
       // Initialize empty achievements - only use actual data from backend
@@ -754,14 +754,14 @@ export default function PerformanceTracking({ projectId, projectTargets = [] }: 
               className="text-blue-600 border-blue-600"
               onClick={() => toast.info("Export functionality coming soon!")}
             >
-              📊 Export to Excel
+              Export to Excel
             </Button>
             <Button
               variant="outline"
               className="text-green-600 border-green-600"
               onClick={() => toast.info("Import functionality coming soon!")}
             >
-              📥 Import Achievements
+              Import Achievements
             </Button>
           </div>
         </Card>

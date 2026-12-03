@@ -80,14 +80,14 @@ const WorkforceDatabase = () => {
   const { deleteEmployeeOnboarding, isLoading } =
     useDeleteEmployeeOnboarding(employeeID);
 
-  console.log("🔍 Workforce Database Debug:");
+  console.log("Workforce Database Debug:");
   console.log("  Employee data:", employeeData);
   console.log("  Employee count:", employeeData?.data?.results?.length);
   console.log("  All employees:", employeeData?.data?.results);
   console.log("  User data:", userData);
 
   // Enhanced API debugging
-  console.log("🔍 Enhanced API Debug:");
+  console.log("Enhanced API Debug:");
   console.log("  Employee Loading:", getEmployeeLoading);
   console.log("  User Loading:", getUserLoading);
   console.log("  Has Token:", !!localStorage.getItem('token'));
@@ -96,10 +96,10 @@ const WorkforceDatabase = () => {
 
   // Check for API errors
   if (!employeeData && !getEmployeeLoading) {
-    console.error("❌ Employee API failed to load data");
+    console.error("Employee API failed to load data");
   }
   if (!userData && !getUserLoading) {
-    console.error("❌ User API failed to load data");
+    console.error("User API failed to load data");
   }
 
   // Filter users to only include AHNI_STAFF and ADMIN user types
@@ -108,7 +108,7 @@ const WorkforceDatabase = () => {
     return user.user_type === "AHNI_STAFF" || user.user_type === "ADMIN";
   }) || [];
 
-  console.log("📊 User Stats:");
+  console.log("User Stats:");
   console.log("  All users:", userData?.results?.length || 0);
   console.log("  Filtered AHNi staff and admin:", filteredUsers.length);
   console.log("  Excluded other user types:", (userData?.results?.length || 0) - filteredUsers.length);
@@ -201,7 +201,7 @@ const WorkforceDatabase = () => {
   const endIndex = startIndex + pageSize;
   const workforceData = filteredData.slice(startIndex, endIndex);
 
-  console.log("📊 Combined Workforce Database Stats:");
+  console.log("Combined Workforce Database Stats:");
   console.log("  Employee onboarding records:", employeeData?.data?.results?.length || 0);
   console.log("  Filtered users (no onboarding):", filteredUsers.length - onboardedEmployeeIds.size);
   console.log("  Total combined items:", totalItems);

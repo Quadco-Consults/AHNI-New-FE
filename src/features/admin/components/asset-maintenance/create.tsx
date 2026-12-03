@@ -49,7 +49,7 @@ export default function CreateAssetMaintenance() {
   const currentDate = localISODate();
 
   // Debug logging moved to useEffect to prevent render loops
-  console.log('🔍 ASSET MAINTENANCE USER DEBUG:');
+  console.log('ASSET MAINTENANCE USER DEBUG:');
   console.log('  - Current User Name:', currentUser?.first_name + ' ' + currentUser?.last_name);
   console.log('  - User Location (direct):', currentUser?.location);
   console.log('  - User Location (employee):', currentUser?.employee?.location);
@@ -153,7 +153,7 @@ export default function CreateAssetMaintenance() {
   });
 
   // Debug logging commented to prevent render loops
-  // console.log('🔧 RAW ASSET DATA:', {
+  // console.log('RAW ASSET DATA:', {
   //   allItems: asset?.data?.results || [],
   //   totalItems: asset?.data?.results?.length || 0,
   // });
@@ -164,7 +164,7 @@ export default function CreateAssetMaintenance() {
 
     return asset.data.results.filter((item: any) => {
       // Debug individual item - commented to prevent render loops
-      // console.log('🔍 Checking item:', {
+      // console.log('Checking item:', {
       //   name: item.name,
       //   category: item.category,
       //   location: item.location,
@@ -194,7 +194,7 @@ export default function CreateAssetMaintenance() {
         userLocation.includes(itemLocationName);
 
       // Location check debug - commented to prevent render loops
-      // console.log('🏢 Location check:', {
+      // console.log('Location check:', {
       //   itemName: item.name,
       //   itemLocation: itemLocationName,
       //   userLocation,
@@ -207,7 +207,7 @@ export default function CreateAssetMaintenance() {
   }, [asset, userLocation]);
 
   // Debug logging commented to prevent render loops
-  console.log('🚗 FILTERED ASSET DATA:', {
+  console.log('FILTERED ASSET DATA:', {
     userLocation,
     totalItemsFromAPI: asset?.data?.results?.length || 0,
     filteredAssetsCount: filteredAssets.length,

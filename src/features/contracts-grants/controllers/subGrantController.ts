@@ -73,7 +73,7 @@ export const useGetAllSubGrants = ({
         const isDevelopment = process.env.NODE_ENV === 'development';
 
         if (isDevelopment && response.data?.status && response.data?.data && (!response.data.data.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 DEV MODE ONLY: Backend returned empty results, using mock data for sub-grants (status filter: ${status || 'all'})`);
+          console.log(`DEV MODE ONLY: Backend returned empty results, using mock data for sub-grants (status filter: ${status || 'all'})`);
 
           if (status === "AWARDED") {
             return getMockAwardedSubGrants() as any;
@@ -88,7 +88,7 @@ export const useGetAllSubGrants = ({
         const isDevelopment = process.env.NODE_ENV === 'development';
 
         if (isDevelopment) {
-          console.log(`🎭 DEV MODE ONLY: API failed, using mock data for sub-grants (status filter: ${status || 'all'})`);
+          console.log(`DEV MODE ONLY: API failed, using mock data for sub-grants (status filter: ${status || 'all'})`);
 
           // If API fails, use mock data (development only)
           if (status === "AWARDED") {
@@ -133,13 +133,13 @@ export const useGetSingleSubGrant = (id: string, enabled: boolean = true) => {
         const errorMessage = (axiosError.response?.data as any)?.message;
         const isDevelopment = process.env.NODE_ENV === 'development';
 
-        console.log(`🚨 Single SubGrant API failed for ID: ${id}`);
-        console.log(`📊 Status Code: ${statusCode}`);
-        console.log(`📝 Error Message: ${errorMessage}`);
+        console.log(`Single SubGrant API failed for ID: ${id}`);
+        console.log(`Status Code: ${statusCode}`);
+        console.log(`Error Message: ${errorMessage}`);
 
         // Only use mock data in DEVELOPMENT
         if (isDevelopment) {
-          console.log(`🎭 DEV MODE ONLY: Falling back to mock data`);
+          console.log(`DEV MODE ONLY: Falling back to mock data`);
 
           // If API fails, find and return mock data
           const mockData = getMockSubGrants();
@@ -190,7 +190,7 @@ export const useGetSingleSubGrant = (id: string, enabled: boolean = true) => {
             // If no specific mock sub-grant found, return the first one as a fallback with helpful message
             const firstMockSubGrant = mockData.data.results[0];
             if (firstMockSubGrant) {
-              console.log(`🎭 DEV MODE: No mock sub-grant found for ID: ${id}, returning first available mock sub-grant: ${firstMockSubGrant.id}`);
+              console.log(`DEV MODE: No mock sub-grant found for ID: ${id}, returning first available mock sub-grant: ${firstMockSubGrant.id}`);
 
               const enhancedMockSubGrant = {
                 ...firstMockSubGrant,

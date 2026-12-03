@@ -129,7 +129,7 @@ class ChatService {
 
     // Log configuration only in development
     if (process.env.NODE_ENV === 'development') {
-      console.log('🔧 Chat Service Configuration:', {
+      console.log('Chat Service Configuration:', {
         baseURL: this.baseURL,
         isDevelopment: this.isDevelopment,
         useMockChat: process.env.NEXT_PUBLIC_USE_MOCK_CHAT,
@@ -156,10 +156,10 @@ class ChatService {
   private getAuthHeaders() {
     const token = getAccessToken();
     if (token) {
-      console.log('🔑 Using auth token for chat request (length:', token.length, ')');
+      console.log('Using auth token for chat request (length:', token.length, ')');
       return { Authorization: `Bearer ${token}` };
     } else {
-      console.warn('⚠️ No auth token found in localStorage');
+      console.warn('No auth token found in localStorage');
       return {};
     }
   }
@@ -194,7 +194,7 @@ class ChatService {
       const responseData = error.response?.data;
 
       // Log the full error for debugging
-      console.error('🚨 Chat API Error:', {
+      console.error('Chat API Error:', {
         status,
         data: responseData,
         url: error.config?.url,
@@ -230,7 +230,7 @@ class ChatService {
 
   private transformApiResponse(backendResponse: any): SendMessageResponse {
     // Handle different backend response formats
-    console.log('🔄 Transforming backend response:', backendResponse);
+    console.log('Transforming backend response:', backendResponse);
 
     // Extract the AI response content
     let response = '';
@@ -249,25 +249,25 @@ class ChatService {
     } else if (backendResponse.content) {
       response = backendResponse.content;
     } else {
-      console.warn('⚠️ No response content found in backend response');
+      console.warn('No response content found in backend response');
       response = 'Sorry, I encountered an issue generating a response.';
     }
 
     // Extract session/conversation ID (check both data object and root level)
     if (dataObj.session_id) {
       conversationId = dataObj.session_id;
-      console.log('📋 Extracted session_id from data:', conversationId);
+      console.log('Extracted session_id from data:', conversationId);
     } else if (backendResponse.session_id) {
       conversationId = backendResponse.session_id;
-      console.log('📋 Extracted session_id from response:', conversationId);
+      console.log('Extracted session_id from response:', conversationId);
     } else if (backendResponse.conversation_id) {
       conversationId = backendResponse.conversation_id;
-      console.log('📋 Extracted conversation_id from response:', conversationId);
+      console.log('Extracted conversation_id from response:', conversationId);
     } else if (backendResponse.id) {
       conversationId = backendResponse.id;
-      console.log('📋 Extracted id from response:', conversationId);
+      console.log('Extracted id from response:', conversationId);
     } else {
-      console.warn('⚠️ No session/conversation ID found in backend response');
+      console.warn('No session/conversation ID found in backend response');
     }
 
     if (backendResponse.timestamp) {
@@ -298,20 +298,20 @@ class ChatService {
 
     // Validate the session ID we're returning
     if (conversationId && this.isValidUUID(conversationId)) {
-      console.log('✅ Returning valid session ID:', conversationId);
+      console.log('Returning valid session ID:', conversationId);
     } else if (conversationId) {
-      console.warn('⚠️ Backend returned invalid session ID format:', conversationId);
+      console.warn('Backend returned invalid session ID format:', conversationId);
     } else {
-      console.warn('⚠️ No session ID returned from backend');
+      console.warn('No session ID returned from backend');
     }
 
-    console.log('✅ Transformed response:', transformedResponse);
+    console.log('Transformed response:', transformedResponse);
     return transformedResponse;
   }
 
   private transformMessage(backendMessage: any): ChatMessage {
     // Handle different backend message formats
-    console.log('🔄 Transforming message:', backendMessage);
+    console.log('Transforming message:', backendMessage);
 
     // Map backend roles to frontend senders
     let sender: 'user' | 'bot' | 'admin' = 'bot';
@@ -356,12 +356,12 @@ class ChatService {
       metadata: backendMessage.metadata
     };
 
-    console.log('✅ Transformed message:', transformedMessage);
+    console.log('Transformed message:', transformedMessage);
     return transformedMessage;
   }
 
   private transformConversationResponse(backendConversation: any): ChatConversation {
-    console.log('🔄 Transforming conversation:', backendConversation);
+    console.log('Transforming conversation:', backendConversation);
 
     // Transform messages if they exist
     const messages = (backendConversation.messages || []).map((msg: any) =>
@@ -379,12 +379,12 @@ class ChatService {
       transfer_reason: backendConversation.transfer_reason
     };
 
-    console.log('✅ Transformed conversation:', transformedConversation);
+    console.log('Transformed conversation:', transformedConversation);
     return transformedConversation;
   }
 
   private transformConversationsResponse(backendResponse: any): ChatConversation[] {
-    console.log('🔄 Transforming conversations response:', backendResponse);
+    console.log('Transforming conversations response:', backendResponse);
 
     // Handle different response formats
     let conversations = [];
@@ -397,7 +397,7 @@ class ChatService {
     } else if (backendResponse.conversations) {
       conversations = backendResponse.conversations;
     } else {
-      console.warn('⚠️ Unexpected conversations response format');
+      console.warn('Unexpected conversations response format');
       return [];
     }
 
@@ -405,7 +405,7 @@ class ChatService {
       this.transformConversationResponse(conv)
     );
 
-    console.log('✅ Transformed conversations:', transformedConversations);
+    console.log('Transformed conversations:', transformedConversations);
     return transformedConversations;
   }
 
@@ -419,19 +419,19 @@ class ChatService {
     // Only include session_id if we have a valid UUID
     if (this.isValidUUID(request.conversation_id)) {
       payload.session_id = request.conversation_id;
-      console.log('✅ Using existing session ID:', request.conversation_id);
+      console.log('Using existing session ID:', request.conversation_id);
     } else {
       console.log('🆕 Starting new chat session (no valid session_id provided)');
       if (request.conversation_id) {
-        console.log('⚠️ Invalid session ID format rejected:', request.conversation_id);
+        console.log('Invalid session ID format rejected:', request.conversation_id);
       }
     }
 
-    console.log('📤 Sending payload to backend:', payload);
+    console.log('Sending payload to backend:', payload);
 
     // Use mock service directly if enabled
     if (this.isDevelopment) {
-      console.log('🔧 Using mock chat service (NEXT_PUBLIC_USE_MOCK_CHAT=true)');
+      console.log('Using mock chat service (NEXT_PUBLIC_USE_MOCK_CHAT=true)');
       return mockChatService.sendMessage(request);
     }
 
@@ -439,14 +439,14 @@ class ChatService {
     try {
       const result = await this.makeRequest<any>('POST', 'chat/sessions/chat/', payload);
 
-      console.log('✅ Backend response:', result);
+      console.log('Backend response:', result);
 
       // Transform backend response to frontend format
       return this.transformApiResponse(result);
     } catch (error) {
       // Check if it's an authentication error
       if (axios.isAxiosError(error) && error.response?.status === 401) {
-        console.error('🔐 Authentication required for chat service');
+        console.error('Authentication required for chat service');
         throw new Error('Authentication required. Please log in to use chat.');
       }
       // Re-throw authentication or network errors - no fallback for send message
@@ -466,7 +466,7 @@ class ChatService {
     if (this.isDevelopment) {
       try {
         const response = await this.makeRequest<any>('POST', 'chat/sessions/chat/', payload);
-        console.log('✅ New conversation response:', response);
+        console.log('New conversation response:', response);
         return {
           conversation_id: response.session_id || response.conversation_id,
           created_at: new Date().toISOString()
@@ -480,7 +480,7 @@ class ChatService {
     // For Django backend, we can start with a simple message to create session
     try {
       const response = await this.makeRequest<any>('POST', 'chat/sessions/chat/', payload);
-      console.log('✅ New conversation response:', response);
+      console.log('New conversation response:', response);
       return {
         conversation_id: response.session_id || response.conversation_id,
         created_at: new Date().toISOString()
@@ -505,7 +505,7 @@ class ChatService {
       const result = await this.makeRequest<any>('GET', 'chat/sessions/');
       return this.transformConversationsResponse(result);
     } catch (error) {
-      console.log('📝 Chat sessions endpoint failed, returning empty list');
+      console.log('Chat sessions endpoint failed, returning empty list');
       // No fallback needed - backend only has /sessions/ endpoints
       return [];
     }

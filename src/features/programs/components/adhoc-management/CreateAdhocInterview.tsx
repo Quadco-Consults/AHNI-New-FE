@@ -72,7 +72,7 @@ export default function CreateAdhocInterview() {
   } = useApplicantCount(advertisementId);
 
   // Debug logging for applicant statistics
-  console.log('🔍 APPLICANT STATISTICS:', {
+  console.log('APPLICANT STATISTICS:', {
     advertisementId,
     totalApplicants: totalCount,
     shortlistedApplicants: shortlistedCount,
@@ -107,7 +107,7 @@ export default function CreateAdhocInterview() {
   // Extract users results from nested structure
   const usersResults = (users?.data?.results || users?.results || []) as any[];
 
-  console.log('🔍 Raw data sources:', {
+  console.log('Raw data sources:', {
     users: usersResults.length,
     employees: employeeData?.data?.results?.length || 0,
     usersLoading: isUsersLoading,
@@ -128,7 +128,7 @@ export default function CreateAdhocInterview() {
       userType === 'CONTRACTOR' ||
       userType === 'EXTERNAL';
 
-    console.log(`🔍 User Filter Debug: ${user.first_name} ${user.last_name} (${userType}) - ${isExternalVendor ? 'EXCLUDED' : 'INCLUDED'}`);
+    console.log(`User Filter Debug: ${user.first_name} ${user.last_name} (${userType}) - ${isExternalVendor ? 'EXCLUDED' : 'INCLUDED'}`);
 
     return !isExternalVendor; // Include everyone except obvious vendors
   });
@@ -196,7 +196,7 @@ export default function CreateAdhocInterview() {
     return types;
   }, {});
 
-  console.log('📊 All User Types Found:', allUserTypes);
+  console.log('All User Types Found:', allUserTypes);
 
   // DEBUG: Let's search for the specific program officer by name or email
   // Replace 'program officer' with the actual name or email if you know it
@@ -218,7 +218,7 @@ export default function CreateAdhocInterview() {
     );
   });
 
-  console.log('🔍 POTENTIAL PROGRAM OFFICERS IN USERS:', potentialProgramOfficers.map(user => ({
+  console.log('POTENTIAL PROGRAM OFFICERS IN USERS:', potentialProgramOfficers.map(user => ({
     name: `${user.first_name} ${user.last_name}`,
     email: user.email,
     user_type: user.user_type,
@@ -246,7 +246,7 @@ export default function CreateAdhocInterview() {
     );
   });
 
-  console.log('🔍 POTENTIAL PROGRAM OFFICERS IN EMPLOYEES:', potentialProgramOfficersEmployees.map(emp => ({
+  console.log('POTENTIAL PROGRAM OFFICERS IN EMPLOYEES:', potentialProgramOfficersEmployees.map(emp => ({
     name: `${emp.legal_firstname || emp.first_name} ${emp.legal_lastname || emp.last_name}`,
     email: emp.email,
     position: typeof emp.position === 'object' ? (emp.position?.name || emp.position?.title) : emp.position,
@@ -279,7 +279,7 @@ export default function CreateAdhocInterview() {
            designation.includes('program') || designation.includes('officer');
   });
 
-  console.log('🎯 Program Officers in Users Table:', programOfficersInUsers.map((user: any) => ({
+  console.log('Program Officers in Users Table:', programOfficersInUsers.map((user: any) => ({
     name: `${user.first_name} ${user.last_name}`,
     email: user.email,
     user_type: user.user_type,
@@ -287,7 +287,7 @@ export default function CreateAdhocInterview() {
     includedInFilter: ahniUsers.some((u: any) => u.id === user.id)
   })));
 
-  console.log('🎯 Program Officers in Employee Database:', programOfficersInEmployees.map((emp: any) => ({
+  console.log('Program Officers in Employee Database:', programOfficersInEmployees.map((emp: any) => ({
     name: `${emp.legal_firstname || emp.first_name} ${emp.legal_lastname || emp.last_name}`,
     email: emp.email,
     position: typeof emp.position === 'object'
@@ -299,7 +299,7 @@ export default function CreateAdhocInterview() {
     hasUserAccount: usersResults.some((u: any) => u.email?.toLowerCase() === emp.email?.toLowerCase())
   })));
 
-  console.log('👥 Combined AHNi staff with reconciliation:', {
+  console.log('Combined AHNi staff with reconciliation:', {
     fromUsers: ahniUsers.length,
     fromEmployees: employees.length,
     combined: allStaff.length,
@@ -375,7 +375,7 @@ export default function CreateAdhocInterview() {
   });
 
   // DEBUG: Show final filtered users available for selection
-  console.log('👥 FINAL FILTERED USERS FOR COMMITTEE SELECTION:', {
+  console.log('FINAL FILTERED USERS FOR COMMITTEE SELECTION:', {
     totalUsers: usersResults.length,
     ahniUsersAfterFilter: ahniUsers.length,
     committeeEligible: committeeEligibleUsers.length,
@@ -400,7 +400,7 @@ export default function CreateAdhocInterview() {
         return applicant.status === "SHORTLISTED" && (!adId || adId === advertisementId);
       }) || [];
 
-    console.log('📋 Creating AdHoc interviews for applicants:', {
+    console.log('Creating AdHoc interviews for applicants:', {
       applicantsCount: eligibleApplicants.length,
       interviewType: interview_data.interview_type,
       interviewDate: interview_data.interview_date,
@@ -429,7 +429,7 @@ export default function CreateAdhocInterview() {
       const invalidIds = interview_data.interviewers.filter((id: string) => !validCommitteeIds.includes(id));
 
       if (invalidIds.length > 0) {
-        console.error("❌ Invalid committee member IDs detected:", invalidIds);
+        console.error("Invalid committee member IDs detected:", invalidIds);
         toast.error("Some selected committee members don't have user accounts. Please select only staff with system access.");
         return;
       }
@@ -445,7 +445,7 @@ export default function CreateAdhocInterview() {
       );
 
       if (usersWithoutAccounts.length > 0) {
-        console.error("❌ Selected employees without user accounts:", usersWithoutAccounts);
+        console.error("Selected employees without user accounts:", usersWithoutAccounts);
         toast.error("Some selected employees don't have system user accounts. Please select only staff with login access.");
         return;
       }
@@ -473,7 +473,7 @@ export default function CreateAdhocInterview() {
 
         // Debug logging for committee member validation
         if (interview_data.interview_type === "COMMITTEE") {
-          console.log('🔍 Committee Interview Debug:', {
+          console.log('Committee Interview Debug:', {
             selectedIds: interview_data.interviewers,
             selectedUsers: interview_data.interviewers.map((id: string) => {
               const user = committeeEligibleUsers.find((u: any) => u.id === id);
@@ -489,19 +489,19 @@ export default function CreateAdhocInterview() {
           });
         }
 
-        console.log(`📋 Creating interview for applicant ${applicant.id}:`, interviewPayload);
+        console.log(`Creating interview for applicant ${applicant.id}:`, interviewPayload);
         return createAdhocInterview(interviewPayload as any);
       });
 
       // Wait for all interviews to be created
       const results = await Promise.all(promises);
-      console.log('✅ All interviews created successfully:', results);
+      console.log('All interviews created successfully:', results);
 
       toast.success(`Successfully created ${eligibleApplicants.length} interview(s)!`);
       router.back();
     } catch (error: any) {
-      console.error('❌ Interview creation error:', error);
-      console.error('❌ Error response:', error?.response?.data);
+      console.error('Interview creation error:', error);
+      console.error('Error response:', error?.response?.data);
 
       const errorMessage = error?.response?.data?.message
         || error?.response?.data?.error

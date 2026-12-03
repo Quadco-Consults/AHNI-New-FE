@@ -138,14 +138,14 @@ const ProjectUploadModal = () => {
 
       // Summary notification
       if (successCount > 0) {
-        toast.success(`✅ Successfully uploaded ${successCount} of ${files.length} document(s)`);
+        toast.success(`Successfully uploaded ${successCount} of ${files.length} document(s)`);
         dispatch(closeDialog());
         // Reload to show new documents
         window.location.reload();
       }
 
       if (errorCount > 0) {
-        toast.error(`❌ Failed to upload ${errorCount} document(s)`);
+        toast.error(`Failed to upload ${errorCount} document(s)`);
       }
     } catch (error: any) {
       toast.error(error?.message ?? "Something went wrong");

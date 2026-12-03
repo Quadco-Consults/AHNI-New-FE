@@ -78,7 +78,7 @@ export default function SubGrantSubmissionDetailWithTabs() {
                 }
 
                 // If user chose to proceed, show warning toast
-                console.warn(`⚠️ WARNING: Shortlisting while status is "${subGrant?.status}". Normally requires "SUBMISSION_CLOSED".`);
+                console.warn(`WARNING: Shortlisting while status is "${subGrant?.status}". Normally requires "SUBMISSION_CLOSED".`);
                 toast.warning(`Proceeding with shortlist despite status being "${subGrant?.status}". This may cause issues.`);
             }
 
@@ -218,7 +218,7 @@ export default function SubGrantSubmissionDetailWithTabs() {
                                 isShortlisted
                                     ? "This submission has already been shortlisted"
                                     : subGrant?.status !== "SUBMISSION_CLOSED"
-                                    ? `⚠️ Warning: Sub-grant status is "${subGrant?.status}", normally requires "SUBMISSION_CLOSED". Click to proceed with confirmation for testing.`
+                                    ? `Warning: Sub-grant status is "${subGrant?.status}", normally requires "SUBMISSION_CLOSED". Click to proceed with confirmation for testing.`
                                     : "Shortlist this submission"
                             }
                         >

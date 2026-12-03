@@ -29,15 +29,15 @@ export const useAllInterviewedCandidates = () => {
   const allInterviewedQuery = useQuery({
     queryKey: ["all-interviewed-candidates"],
     queryFn: async () => {
-      console.log("🔄 Processing interviewed candidates from all advertisements...");
+      console.log("Processing interviewed candidates from all advertisements...");
 
       const applications = (allApplicationsData as any)?.data?.results || [];
       const interviews = (allInterviewsData as any)?.data?.results || [];
 
-      console.log(`📋 Found ${applications.length} applications and ${interviews.length} interviews`);
+      console.log(`Found ${applications.length} applications and ${interviews.length} interviews`);
 
       if (applications.length === 0) {
-        console.log("📋 No applications found");
+        console.log("No applications found");
         return [];
       }
 
@@ -116,7 +116,7 @@ export const useAllInterviewedCandidates = () => {
         }
       });
 
-      console.log(`✅ Found ${allInterviewedCandidates.length} interviewed candidates`);
+      console.log(`Found ${allInterviewedCandidates.length} interviewed candidates`);
       return allInterviewedCandidates;
     },
     enabled: !advertsLoading && !applicationsLoading && !interviewsLoading &&

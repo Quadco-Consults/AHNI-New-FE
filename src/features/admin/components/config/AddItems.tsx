@@ -140,9 +140,9 @@ const AddItems = () => {
   const dispatch = useAppDispatch();
   const onSubmit: SubmitHandler<TItemFormValues> = async (formData) => {
     try {
-      console.log("🔵 Form data submitted:", formData);
-      console.log("🔵 Selected parent category:", selectedParentCategory);
-      console.log("🔵 Parent has children:", parentHasChildren);
+      console.log("Form data submitted:", formData);
+      console.log("Selected parent category:", selectedParentCategory);
+      console.log("Parent has children:", parentHasChildren);
 
       // If parent has no children, use parent as category
       // Otherwise, subcategory selection is required
@@ -150,11 +150,11 @@ const AddItems = () => {
         ? selectedParentCategory
         : formData.category;
 
-      console.log("🔵 Final category ID:", finalCategory);
+      console.log("Final category ID:", finalCategory);
 
       // Validate category is a valid UUID (not undefined, empty, or invalid)
       if (!finalCategory || finalCategory.trim() === "" || finalCategory === "undefined") {
-        console.error("❌ Invalid category:", finalCategory);
+        console.error("Invalid category:", finalCategory);
         toast.error("Please select a valid category");
         return;
       }
@@ -167,11 +167,11 @@ const AddItems = () => {
         category: finalCategory,
       };
 
-      console.log("✅ Sending API data:", JSON.stringify(apiData, null, 2));
+      console.log("Sending API data:", JSON.stringify(apiData, null, 2));
 
       if (dialogProps?.type === "update") {
         if (!dialogProps?.data?.id) {
-          console.error("❌ No item ID for update");
+          console.error("No item ID for update");
           toast.error("Cannot update: Item ID is missing");
           return;
         }
@@ -190,7 +190,7 @@ const AddItems = () => {
       dispatch(closeDialog());
       form.reset();
     } catch (error: any) {
-      console.error("❌ Item submission error:", error);
+      console.error("Item submission error:", error);
       console.error("Error details:", {
         message: error.message,
         response: error.response?.data,

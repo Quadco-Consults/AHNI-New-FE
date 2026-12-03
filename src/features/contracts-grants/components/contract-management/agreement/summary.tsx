@@ -48,7 +48,7 @@ export default function AgreementSummary() {
     useEffect(() => {
         // Check if we're in edit mode (id parameter present)
         if (agreementId && existingAgreement?.data) {
-            console.log('📝 Edit Mode - Loading existing agreement:', existingAgreement.data);
+            console.log('Edit Mode - Loading existing agreement:', existingAgreement.data);
             setIsEditMode(true);
 
             // Transform API data to form data structure
@@ -66,8 +66,8 @@ export default function AgreementSummary() {
                 vendor: agreement.vendor,
             };
 
-            console.log('📦 Transformed Agreement Data:', formData);
-            console.log('📊 Agreement Status:', agreement.status);
+            console.log('Transformed Agreement Data:', formData);
+            console.log('Agreement Status:', agreement.status);
             setAgreementData(formData);
             setOriginalAgreementData(formData); // Store original for comparison
             setAgreementStatus(agreement.status || 'DRAFT');
@@ -76,8 +76,8 @@ export default function AgreementSummary() {
             const data = sessionStorage.getItem('agreementFormData');
             if (data) {
                 const parsedData = JSON.parse(data);
-                console.log('📦 Session Storage Data:', parsedData);
-                console.log('🔍 Entity Fields Check:', {
+                console.log('Session Storage Data:', parsedData);
+                console.log('Entity Fields Check:', {
                     type: parsedData.type,
                     consultant: parsedData.consultant,
                     facilitator: parsedData.facilitator,
@@ -110,7 +110,7 @@ export default function AgreementSummary() {
         try {
             // Get current user ID at the time of submission
             const currentUserId = getCurrentUserId();
-            console.log('👤 Current User ID:', currentUserId);
+            console.log('Current User ID:', currentUserId);
 
             if (!currentUserId) {
                 toast.error('User session not found. Please log in again.');
@@ -140,7 +140,7 @@ export default function AgreementSummary() {
 
                 // Don't include new_end_date or reason for basic edits
                 // Those are only for the /extend/ endpoint via the modification flow
-                console.log('✏️ Basic edit - updating agreement fields');
+                console.log('Basic edit - updating agreement fields');
             }
 
             // Only include the entity field that matches the agreement type
@@ -155,8 +155,8 @@ export default function AgreementSummary() {
                 cleanedData.vendor = agreementData.vendor;
             }
 
-            console.log(`📤 ${isEditMode ? 'Updating' : 'Creating'} Agreement:`, cleanedData);
-            console.log('📋 Entity fields included:', {
+            console.log(`${isEditMode ? 'Updating' : 'Creating'} Agreement:`, cleanedData);
+            console.log('Entity fields included:', {
                 consultant: cleanedData.consultant || 'not included',
                 facilitator: cleanedData.facilitator || 'not included',
                 adhoc_staff: cleanedData.adhoc_staff || 'not included',

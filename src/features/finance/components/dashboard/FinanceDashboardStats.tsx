@@ -92,7 +92,7 @@ export function FinanceDashboardStats() {
   const [classificationLoading, setClassificationLoading] = useState(true);
 
   // Add error logging for debugging
-  console.log('🏦 Finance Dashboard Stats - Component mounted');
+  console.log('Finance Dashboard Stats - Component mounted');
 
   // Mock data for development (enable when backend endpoints are not available)
   // Real data: journal-entries/stats/ exists in the backend. finance/integration-stats/ does not yet
@@ -125,11 +125,11 @@ export function FinanceDashboardStats() {
   const { data: costInputsData, isLoading: inputsLoading, error: inputsError } = useGetCostInputs({ page_size: 1 });
 
   // Log errors for debugging
-  if (budgetError) console.error('🏦 Budget Lines API Error:', budgetError);
-  if (categoriesError) console.error('🏦 Cost Categories API Error:', categoriesError);
-  if (fcoError) console.error('🏦 FCO Numbers API Error:', fcoError);
-  if (groupingsError) console.error('🏦 Cost Groupings API Error:', groupingsError);
-  if (inputsError) console.error('🏦 Cost Inputs API Error:', inputsError);
+  if (budgetError) console.error('Budget Lines API Error:', budgetError);
+  if (categoriesError) console.error('Cost Categories API Error:', categoriesError);
+  if (fcoError) console.error('FCO Numbers API Error:', fcoError);
+  if (groupingsError) console.error('Cost Groupings API Error:', groupingsError);
+  if (inputsError) console.error('Cost Inputs API Error:', inputsError);
 
   // Fetch accounting data
   const { data: journalEntriesData, isLoading: journalLoading, error: journalError } = useGetJournalEntries({ page_size: 1 });
@@ -146,10 +146,10 @@ export function FinanceDashboardStats() {
   const finalJournalStatsLoading = useMockData ? false : journalStatsLoading;
 
   // Log additional errors
-  if (journalError) console.error('🏦 Journal Entries API Error:', journalError);
-  if (chartError) console.error('🏦 Chart of Accounts API Error:', chartError);
-  if (integrationError) console.error('🏦 Integration Stats API Error:', integrationError);
-  if (journalStatsError) console.error('🏦 Journal Stats API Error:', journalStatsError);
+  if (journalError) console.error('Journal Entries API Error:', journalError);
+  if (chartError) console.error('Chart of Accounts API Error:', chartError);
+  if (integrationError) console.error('Integration Stats API Error:', integrationError);
+  if (journalStatsError) console.error('Journal Stats API Error:', journalStatsError);
 
   // Calculate total classifications
   useEffect(() => {

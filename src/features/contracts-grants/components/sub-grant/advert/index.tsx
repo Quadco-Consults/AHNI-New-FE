@@ -26,14 +26,14 @@ export default function SubGrantAdvert() {
     });
 
     // Debug logging
-    console.log("📊 SubGrant API Response:", data);
-    console.log("🚨 SubGrant Error:", error);
+    console.log("SubGrant API Response:", data);
+    console.log("SubGrant Error:", error);
     console.log("⏳ SubGrant Loading:", isFetching);
-    console.log("📝 SubGrant Results:", data?.data?.results);
-    console.log("🔢 SubGrant Results Length:", data?.data?.results?.length || 0);
+    console.log("SubGrant Results:", data?.data?.results);
+    console.log("SubGrant Results Length:", data?.data?.results?.length || 0);
 
     if (data?.data?.results && data.data.results.length > 0) {
-        console.log("✅ Backend SubGrant IDs found:", data.data.results.map(sg => sg.id));
+        console.log("Backend SubGrant IDs found:", data.data.results.map(sg => sg.id));
     }
 
     return (

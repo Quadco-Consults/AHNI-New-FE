@@ -53,7 +53,7 @@ export default function ConsultancyStaffList() {
 
   // Debug: Log raw applicant data to see statuses (only in development)
   if (isAdhoc && data?.data?.results && process.env.NODE_ENV === 'development') {
-    console.log('📊 Raw Applicant Statuses:', data.data.results.map((a: any) => ({
+    console.log('Raw Applicant Statuses:', data.data.results.map((a: any) => ({
       id: a.id,
       name: `${a.sur_name} ${a.other_names}`,
       status: a.status,
@@ -63,14 +63,14 @@ export default function ConsultancyStaffList() {
 
   // Debug: Log raw API response to understand data structure
   if (data?.data?.results && data.data.results.length > 0) {
-    console.log("🔍 RAW API DATA - First applicant structure:", data.data.results[0]);
-    console.log("🔍 RAW API DATA - All field keys:", Object.keys(data.data.results[0]));
+    console.log("RAW API DATA - First applicant structure:", data.data.results[0]);
+    console.log("RAW API DATA - All field keys:", Object.keys(data.data.results[0]));
   }
 
   // Debug: Log interview data
   if (interviewQuery.data?.data && interviewQuery.data.data.length > 0) {
-    console.log("🔍 RAW INTERVIEW DATA - First interview structure:", interviewQuery.data.data[0]);
-    console.log("🔍 RAW INTERVIEW DATA - Total interviews:", interviewQuery.data.data.length);
+    console.log("RAW INTERVIEW DATA - First interview structure:", interviewQuery.data.data[0]);
+    console.log("RAW INTERVIEW DATA - Total interviews:", interviewQuery.data.data.length);
   }
 
   // Function to merge interview data with applicant data
@@ -87,7 +87,7 @@ export default function ConsultancyStaffList() {
         return applicant;
       }
 
-      console.log(`🔗 Linking ${applicantInterviews.length} interviews to applicant ${applicant.name}`);
+      console.log(`Linking ${applicantInterviews.length} interviews to applicant ${applicant.name}`);
 
       // Calculate aggregated interview data
       const completedInterviews = applicantInterviews.filter(interview =>
@@ -197,7 +197,7 @@ export default function ConsultancyStaffList() {
     ? mergeInterviewData(baseApplicants, interviewData)
     : baseApplicants;
 
-  console.log(`🔍 ${isAdhoc ? 'Adhoc' : 'Consultancy'} Staff List Debug:`);
+  console.log(`${isAdhoc ? 'Adhoc' : 'Consultancy'} Staff List Debug:`);
   console.log(`- Current ${isAdhoc ? 'Advertisement' : 'Consultant'} ID:`, id);
   console.log("- Original Results Count:", data?.data?.results?.length || 0);
   console.log("- Mapped Results Count:", mappedApplicants.length);
@@ -205,7 +205,7 @@ export default function ConsultancyStaffList() {
   console.log("- Is Fetching:", isFetching);
 
   if (mappedApplicants.length > 0) {
-    console.log("✅ APPLICANT DATA:");
+    console.log("APPLICANT DATA:");
     mappedApplicants.forEach((applicant, index) => {
       console.log(`  Applicant ${index + 1}:`, {
         name: `${applicant.first_name} ${applicant.last_name}`,

@@ -39,7 +39,7 @@ export default function ProjectTargetsPage() {
   // Load existing targets when project data is available
   useEffect(() => {
     if (project?.data?.targets && project.data.targets.length > 0) {
-      console.log("📊 Loading existing targets:", project.data.targets);
+      console.log("Loading existing targets:", project.data.targets);
 
       // Map API response fields to frontend schema
       const mappedTargets = project.data.targets.map((target: any) => ({
@@ -57,7 +57,7 @@ export default function ProjectTargetsPage() {
       }));
 
       setProjectTargets(mappedTargets);
-      console.log("✅ Targets loaded successfully:", mappedTargets.length);
+      console.log("Targets loaded successfully:", mappedTargets.length);
     }
   }, [project]);
 
@@ -85,7 +85,7 @@ export default function ProjectTargetsPage() {
         target => target.indicator_code && target.indicator_code !== ''
       );
 
-      console.log("💾 Saving targets:", validTargets);
+      console.log("Saving targets:", validTargets);
 
       // Update project with targets
       await updateProject({
@@ -98,7 +98,7 @@ export default function ProjectTargetsPage() {
       const uploadsPath = `/dashboard/projects/create/uploads?id=${projectId}`;
       router.push(uploadsPath);
     } catch (error: any) {
-      console.error("❌ Error saving targets:", error);
+      console.error("Error saving targets:", error);
       toast.error("Failed to save targets. Please try again.");
     } finally {
       setIsSubmitting(false);

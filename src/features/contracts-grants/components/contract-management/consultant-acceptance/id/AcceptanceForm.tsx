@@ -100,7 +100,7 @@ export default function AcceptanceForm() {
                 ? "/dashboard/hr/adhoc/acceptance"
                 : "/dashboard/c-and-g/consultant/consultance-acceptance";
 
-            console.log(`✅ Redirecting to ${rejectionRedirectPath} after rejection (User type: ${applicantType}, isAdhoc: ${isAdhocType})`);
+            console.log(`Redirecting to ${rejectionRedirectPath} after rejection (User type: ${applicantType}, isAdhoc: ${isAdhocType})`);
             router.push(rejectionRedirectPath);
 
         } catch (error) {
@@ -183,7 +183,7 @@ export default function AcceptanceForm() {
 
             // Automatically create user account for the applicant
             try {
-                console.log("🔐 Creating user account for accepted applicant...");
+                console.log("Creating user account for accepted applicant...");
 
                 // Determine user type from applicant data
                 const userType = applicant?.type || "ADHOC_STAFF";
@@ -198,17 +198,17 @@ export default function AcceptanceForm() {
                 );
 
                 if (userResult.success) {
-                    console.log("✅ User account created successfully:", userResult.userId);
+                    console.log("User account created successfully:", userResult.userId);
                     toast.success("Contract accepted successfully! Your user account has been created.");
                 } else if (userResult.userExists) {
-                    console.log("ℹ️  User account already exists");
+                    console.log("ℹ  User account already exists");
                     toast.success("Contract accepted successfully! Your existing user account is already active.");
                 } else {
-                    console.warn("⚠️  User account creation returned unsuccessful:", userResult);
+                    console.warn("User account creation returned unsuccessful:", userResult);
                     toast.success("Contract accepted successfully! Please contact admin to activate your user account.");
                 }
             } catch (userError: any) {
-                console.error("❌ Failed to create user account:", userError);
+                console.error("Failed to create user account:", userError);
                 // Don't fail the whole process if user creation fails
                 toast.warning("Contract accepted! However, user account creation failed. Admin will create your account manually.");
             }
@@ -224,7 +224,7 @@ export default function AcceptanceForm() {
                     ? "/dashboard/programs/adhoc-database"
                     : "/dashboard/c-and-g/consultancy-database";
 
-                console.log(`✅ Redirecting to ${redirectPath} (User type: ${redirectUserType}, isAdhoc: ${isAdhocType})`);
+                console.log(`Redirecting to ${redirectPath} (User type: ${redirectUserType}, isAdhoc: ${isAdhocType})`);
                 router.push(redirectPath);
             }, 2500);
 

@@ -83,7 +83,7 @@ const WorkPlanCostSheetUploadModal = ({
                 setPreviewData(parsedData.slice(0, 10));
                 setShowPreview(true);
 
-                console.log("📊 File preview:", {
+                console.log("File preview:", {
                     totalRows: rows.length - 1,
                     activities: uniqueActivities.size,
                     subActivities: parsedData.length,
@@ -202,7 +202,7 @@ const WorkPlanCostSheetUploadModal = ({
                         </ul>
                         <div className="mt-3 p-3 bg-white rounded-md border border-blue-200">
                             <p className="text-xs font-medium text-blue-900">
-                                💡 Tip: The template is organized by activity - just fill in the expense items under each activity section
+                                Tip: The template is organized by activity - just fill in the expense items under each activity section
                             </p>
                             <p className="text-xs text-blue-800 mt-1">
                                 Total Cost = Units × Days × Frequency × Rate (NGN)

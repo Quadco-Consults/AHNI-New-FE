@@ -131,20 +131,20 @@ export default function CreateAgreementRefactored() {
 
     // Handle API success - move to upload step instead of redirecting
     useEffect(() => {
-        console.log('🎯 Create Agreement Effect Triggered');
+        console.log('Create Agreement Effect Triggered');
         console.log('  - isSuccess:', isSuccess);
         console.log('  - createData:', createData);
         console.log('  - createData?.id:', createData?.id);
         console.log('  - currentStep:', currentStep);
 
         if (isSuccess && createData?.id) {
-            console.log('✅ Conditions met! Moving to Step 4 with ID:', createData.id);
+            console.log('Conditions met! Moving to Step 4 with ID:', createData.id);
             toast.success("Agreement created successfully! Now add documents.");
             setCreatedAgreementId(createData.id);
             setCurrentStep(4); // Move to document upload step
-            console.log('✅ setCurrentStep(4) called');
+            console.log('setCurrentStep(4) called');
         } else {
-            console.log('❌ Conditions not met for Step 4 transition');
+            console.log('Conditions not met for Step 4 transition');
             if (!isSuccess) console.log('  - isSuccess is false or undefined');
             if (!createData?.id) console.log('  - Agreement ID not found in response');
         }
@@ -199,7 +199,7 @@ export default function CreateAgreementRefactored() {
             value: category.value,
         }));
 
-        console.log('🏷️  Available Service Types (Job Categories):', options);
+        console.log('Available Service Types (Job Categories):', options);
 
         return options;
     }, [jobCategories]);
@@ -207,11 +207,11 @@ export default function CreateAgreementRefactored() {
     // Service Options (all categories and subcategories)
     const serviceOptions = useMemo(() => {
         if (!categories) {
-            console.log('⚠️ Categories hook returned no data');
+            console.log('Categories hook returned no data');
             return [];
         }
 
-        console.log('📦 Full categories response:', categories);
+        console.log('Full categories response:', categories);
 
         // Try different possible response structures
         let categoryData: any[] = [];
@@ -226,7 +226,7 @@ export default function CreateAgreementRefactored() {
             categoryData = categories;
         }
 
-        console.log('📦 Extracted Categories Data:', categoryData.slice(0, 3)); // Show first 3 categories
+        console.log('Extracted Categories Data:', categoryData.slice(0, 3)); // Show first 3 categories
 
         // Include ALL categories (both parent categories and subcategories)
         // Subcategories are the ones with a parent field
@@ -238,8 +238,8 @@ export default function CreateAgreementRefactored() {
             isSubcategory: !!category.parent, // Flag to identify subcategories
         }));
 
-        console.log('📊 Mapped Service Options (first 5):', mappedOptions.slice(0, 5));
-        console.log(`📊 Total: ${mappedOptions.length} (${mappedOptions.filter(o => o.isSubcategory).length} subcategories, ${mappedOptions.filter(o => !o.isSubcategory).length} parent categories)`);
+        console.log('Mapped Service Options (first 5):', mappedOptions.slice(0, 5));
+        console.log(`Total: ${mappedOptions.length} (${mappedOptions.filter(o => o.isSubcategory).length} subcategories, ${mappedOptions.filter(o => !o.isSubcategory).length} parent categories)`);
 
         return mappedOptions;
     }, [categories]);
@@ -247,12 +247,12 @@ export default function CreateAgreementRefactored() {
     // Filter service categories based on selected service type (job category)
     const filteredServiceOptions = useMemo(() => {
         if (!selectedServiceType) {
-            console.log('⚠️  No service type selected yet');
+            console.log('No service type selected yet');
             return []; // Show nothing if no service type selected
         }
 
         console.log('═══════════════════════════════════════════════════════════');
-        console.log('🔍 FILTERING SERVICE CATEGORIES');
+        console.log('FILTERING SERVICE CATEGORIES');
         console.log('═══════════════════════════════════════════════════════════');
         console.log('Selected Service Type ID:', selectedServiceType);
         console.log('Total Categories to filter:', serviceOptions.length);
@@ -261,17 +261,17 @@ export default function CreateAgreementRefactored() {
         // Show the selected service type label
         const selectedJobCategory = serviceTypeOptions.find((jc: any) => jc.value === selectedServiceType);
         if (selectedJobCategory) {
-            console.log('📌 Selected Service Type:', selectedJobCategory.label, `(ID: ${selectedServiceType})`);
+            console.log('Selected Service Type:', selectedJobCategory.label, `(ID: ${selectedServiceType})`);
         }
         console.log('');
 
         // Debug: Show first 5 categories with their job_category values
-        console.log('📋 Sample Categories (first 5):');
+        console.log('Sample Categories (first 5):');
         serviceOptions.slice(0, 5).forEach((opt: any, index: number) => {
             console.log(`  ${index + 1}. ${opt.label}`);
             console.log(`     - Category ID: ${opt.value}`);
             console.log(`     - Job Category ID: ${opt.job_category || 'NOT SET'}`);
-            console.log(`     - Matches: ${opt.job_category === selectedServiceType ? '✅ YES' : '❌ NO'}`);
+            console.log(`     - Matches: ${opt.job_category === selectedServiceType ? 'YES' : 'NO'}`);
         });
         console.log('');
 
@@ -282,7 +282,7 @@ export default function CreateAgreementRefactored() {
             return matches;
         });
 
-        console.log('📊 FILTERING RESULTS:');
+        console.log('FILTERING RESULTS:');
         console.log(`  Total Matches: ${filtered.length} categories`);
         if (filtered.length > 0) {
             console.log('  Matched Categories:');
@@ -290,9 +290,9 @@ export default function CreateAgreementRefactored() {
                 console.log(`    ${index + 1}. ${cat.label} (job_category: ${cat.job_category})`);
             });
         } else {
-            console.log('  ⚠️  No categories found with job_category =', selectedServiceType);
+            console.log('  No categories found with job_category =', selectedServiceType);
             console.log('');
-            console.log('  💡 Debugging Tips:');
+            console.log('  Debugging Tips:');
             console.log('     1. Check if categories have job_category field set in the database');
             console.log('     2. Verify job_category IDs match exactly (case-sensitive)');
             console.log('     3. Check if categories are properly linked to job categories');
@@ -341,42 +341,42 @@ export default function CreateAgreementRefactored() {
                     return;
             }
 
-            console.log(`📥 Fetching entities from: ${endpoint}`, params);
+            console.log(`Fetching entities from: ${endpoint}`, params);
             const response = await AxiosWithToken.get(endpoint, { params });
 
-            console.log('📦 Raw API Response:', response);
-            console.log('📦 Response Data:', response.data);
-            console.log('📦 Response Data Type:', typeof response.data);
-            console.log('📦 Is Array?:', Array.isArray(response.data));
+            console.log('Raw API Response:', response);
+            console.log('Response Data:', response.data);
+            console.log('Response Data Type:', typeof response.data);
+            console.log('Is Array?:', Array.isArray(response.data));
 
             // Agreement dropdown endpoints can return different structures
             let entities: any[] = [];
 
             // Try different response structures
             if (Array.isArray(response.data)) {
-                console.log('✅ Response is direct array');
+                console.log('Response is direct array');
                 entities = response.data;
             } else if (response.data?.data?.results) {
-                console.log('✅ Response has data.results structure');
+                console.log('Response has data.results structure');
                 entities = response.data.data.results;
             } else if (response.data?.results) {
-                console.log('✅ Response has results structure');
+                console.log('Response has results structure');
                 entities = response.data.results;
             } else if (response.data?.data && Array.isArray(response.data.data)) {
-                console.log('✅ Response has data array structure');
+                console.log('Response has data array structure');
                 entities = response.data.data;
             } else {
-                console.log('⚠️ Unknown response structure, trying to parse:', Object.keys(response.data || {}));
+                console.log('Unknown response structure, trying to parse:', Object.keys(response.data || {}));
             }
 
-            console.log(`✅ Loaded ${entities.length} entities for ${type}:`, entities);
+            console.log(`Loaded ${entities.length} entities for ${type}:`, entities);
 
             // If dropdown endpoint returned empty data, try fallback endpoint
             if (entities.length === 0 && fallbackEndpoint) {
-                console.log(`⚠️ Dropdown endpoint returned no data, trying fallback: ${fallbackEndpoint}`);
+                console.log(`Dropdown endpoint returned no data, trying fallback: ${fallbackEndpoint}`);
                 try {
                     const fallbackResponse = await AxiosWithToken.get(fallbackEndpoint, { params });
-                    console.log('📦 Fallback Response Data:', fallbackResponse.data);
+                    console.log('Fallback Response Data:', fallbackResponse.data);
 
                     // Parse fallback response
                     if (Array.isArray(fallbackResponse.data)) {
@@ -389,15 +389,15 @@ export default function CreateAgreementRefactored() {
                         entities = fallbackResponse.data.data;
                     }
 
-                    console.log(`✅ Fallback loaded ${entities.length} entities:`, entities.slice(0, 2));
+                    console.log(`Fallback loaded ${entities.length} entities:`, entities.slice(0, 2));
                 } catch (fallbackError) {
-                    console.error('❌ Fallback endpoint also failed:', fallbackError);
+                    console.error('Fallback endpoint also failed:', fallbackError);
                 }
             }
 
             // Debug: Show first entity structure
             if (entities.length > 0) {
-                console.log('🔍 First Entity Structure:', {
+                console.log('First Entity Structure:', {
                     fullEntity: entities[0],
                     hasValue: 'value' in entities[0],
                     hasLabel: 'label' in entities[0],
@@ -412,10 +412,10 @@ export default function CreateAgreementRefactored() {
 
                 // Log the actual ID value and its type
                 const idValue = entities[0].value || entities[0].id || entities[0].user_id || entities[0].user?.id;
-                console.log('🔑 ID Value:', idValue, 'Type:', typeof idValue);
+                console.log('ID Value:', idValue, 'Type:', typeof idValue);
             } else {
-                console.log('⚠️ No entities found in response');
-                console.log('📋 Full response data:', JSON.stringify(response.data, null, 2));
+                console.log('No entities found in response');
+                console.log('Full response data:', JSON.stringify(response.data, null, 2));
             }
 
             // Format entities for dropdown
@@ -457,7 +457,7 @@ export default function CreateAgreementRefactored() {
 
                 const label = displayLabel || 'Unknown';
 
-                console.log(`🔧 Entity ${index + 1} formatted:`, {
+                console.log(`Entity ${index + 1} formatted:`, {
                     originalId: entity.id,
                     userId: entity.user?.id,
                     extractedValue: actualId,
@@ -471,11 +471,11 @@ export default function CreateAgreementRefactored() {
                 };
             });
 
-            console.log('🎯 Formatted Entities:', formattedEntities.slice(0, 3)); // Show first 3
+            console.log('Formatted Entities:', formattedEntities.slice(0, 3)); // Show first 3
 
             setEntityOptions(formattedEntities);
         } catch (error: any) {
-            console.error('❌ Failed to fetch entities:', error);
+            console.error('Failed to fetch entities:', error);
             console.error('Error details:', {
                 status: error?.response?.status,
                 data: error?.response?.data,
@@ -586,21 +586,21 @@ export default function CreateAgreementRefactored() {
         // Add entity field based on type (API expects field without _id suffix)
         // ONLY include the relevant entity field - don't send empty/undefined fields
         if (data.type === 'CONSULTANT' && data.consultant_id) {
-            console.log('🔍 Raw consultant_id before conversion:', data.consultant_id, 'Type:', typeof data.consultant_id);
+            console.log('Raw consultant_id before conversion:', data.consultant_id, 'Type:', typeof data.consultant_id);
             transformedData.consultant = String(data.consultant_id);
-            console.log('🔍 Converted consultant:', transformedData.consultant, 'Type:', typeof transformedData.consultant);
+            console.log('Converted consultant:', transformedData.consultant, 'Type:', typeof transformedData.consultant);
         } else if (data.type === 'FACILITATOR' && data.facilitator_id) {
-            console.log('🔍 Raw facilitator_id before conversion:', data.facilitator_id, 'Type:', typeof data.facilitator_id);
+            console.log('Raw facilitator_id before conversion:', data.facilitator_id, 'Type:', typeof data.facilitator_id);
             transformedData.facilitator = String(data.facilitator_id);
-            console.log('🔍 Converted facilitator:', transformedData.facilitator, 'Type:', typeof transformedData.facilitator);
+            console.log('Converted facilitator:', transformedData.facilitator, 'Type:', typeof transformedData.facilitator);
         } else if (data.type === 'ADHOC_STAFF' && data.adhoc_staff_id) {
-            console.log('🔍 Raw adhoc_staff_id before conversion:', data.adhoc_staff_id, 'Type:', typeof data.adhoc_staff_id);
+            console.log('Raw adhoc_staff_id before conversion:', data.adhoc_staff_id, 'Type:', typeof data.adhoc_staff_id);
             transformedData.adhoc_staff = String(data.adhoc_staff_id);
-            console.log('🔍 Converted adhoc_staff:', transformedData.adhoc_staff, 'Type:', typeof transformedData.adhoc_staff);
+            console.log('Converted adhoc_staff:', transformedData.adhoc_staff, 'Type:', typeof transformedData.adhoc_staff);
         } else if (data.type === 'SLA' && data.vendor_id) {
-            console.log('🔍 Raw vendor_id before conversion:', data.vendor_id, 'Type:', typeof data.vendor_id);
+            console.log('Raw vendor_id before conversion:', data.vendor_id, 'Type:', typeof data.vendor_id);
             transformedData.vendor = String(data.vendor_id);
-            console.log('🔍 Converted vendor:', transformedData.vendor, 'Type:', typeof transformedData.vendor);
+            console.log('Converted vendor:', transformedData.vendor, 'Type:', typeof transformedData.vendor);
         }
 
         // NOTE: We deliberately DON'T send the other entity fields
@@ -616,30 +616,30 @@ export default function CreateAgreementRefactored() {
         }
 
         // ========================================
-        // 🎯 COMPREHENSIVE PAYLOAD DEBUG SECTION
+        // COMPREHENSIVE PAYLOAD DEBUG SECTION
         // ========================================
         console.log('═══════════════════════════════════════════════════════════');
-        console.log('📤 SUBMITTING AGREEMENT TO API');
+        console.log('SUBMITTING AGREEMENT TO API');
         console.log('═══════════════════════════════════════════════════════════');
         console.log('');
 
         // Determine agreement category
-        const agreementCategory = data.type === 'CONSULTANT' ? '👔 CONSULTANT AGREEMENT' :
-                                 data.type === 'FACILITATOR' ? '🎓 FACILITATOR AGREEMENT' :
-                                 data.type === 'ADHOC_STAFF' ? '👷 ADHOC STAFF AGREEMENT' :
-                                 '🏢 VENDOR/SERVICE AGREEMENT';
+        const agreementCategory = data.type === 'CONSULTANT' ? 'CONSULTANT AGREEMENT' :
+                                 data.type === 'FACILITATOR' ? 'FACILITATOR AGREEMENT' :
+                                 data.type === 'ADHOC_STAFF' ? 'ADHOC STAFF AGREEMENT' :
+                                 'VENDOR/SERVICE AGREEMENT';
 
-        console.log('📋 Agreement Category:', agreementCategory);
-        console.log('📋 Agreement Type:', data.type);
+        console.log('Agreement Category:', agreementCategory);
+        console.log('Agreement Type:', data.type);
         console.log('');
-        console.log('📦 COMPLETE JSON PAYLOAD (Copy this for backend):');
+        console.log('COMPLETE JSON PAYLOAD (Copy this for backend):');
         console.log('─────────────────────────────────────────────────────────');
         console.log(JSON.stringify(transformedData, null, 2));
         console.log('─────────────────────────────────────────────────────────');
         console.log('');
-        console.log('🔍 FIELD-BY-FIELD BREAKDOWN:');
+        console.log('FIELD-BY-FIELD BREAKDOWN:');
         console.log('');
-        console.log('  📌 Core Fields:');
+        console.log('  Core Fields:');
         console.log('    • type:', transformedData.type);
         console.log('    • service:', transformedData.service);
         console.log('    • start_date:', transformedData.start_date);
@@ -647,17 +647,17 @@ export default function CreateAgreementRefactored() {
         console.log('    • contract_cost:', transformedData.contract_cost, `(${typeof transformedData.contract_cost})`);
         console.log('    • location:', transformedData.location);
         console.log('');
-        console.log('  👤 User Fields:');
+        console.log('  User Fields:');
         console.log('    • created_by:', transformedData.created_by, `(${typeof transformedData.created_by})`);
         console.log('    • updated_by:', transformedData.updated_by, `(${typeof transformedData.updated_by})`);
         console.log('');
-        console.log('  👥 Entity Assignment (Only ONE should be set):');
-        console.log('    • consultant:', transformedData.consultant || '❌ not set', transformedData.consultant ? `(${typeof transformedData.consultant})` : '');
-        console.log('    • facilitator:', transformedData.facilitator || '❌ not set', transformedData.facilitator ? `(${typeof transformedData.facilitator})` : '');
-        console.log('    • adhoc_staff:', transformedData.adhoc_staff || '❌ not set', transformedData.adhoc_staff ? `(${typeof transformedData.adhoc_staff})` : '');
-        console.log('    • vendor:', transformedData.vendor || '❌ not set', transformedData.vendor ? `(${typeof transformedData.vendor})` : '');
+        console.log('  Entity Assignment (Only ONE should be set):');
+        console.log('    • consultant:', transformedData.consultant || 'not set', transformedData.consultant ? `(${typeof transformedData.consultant})` : '');
+        console.log('    • facilitator:', transformedData.facilitator || 'not set', transformedData.facilitator ? `(${typeof transformedData.facilitator})` : '');
+        console.log('    • adhoc_staff:', transformedData.adhoc_staff || 'not set', transformedData.adhoc_staff ? `(${typeof transformedData.adhoc_staff})` : '');
+        console.log('    • vendor:', transformedData.vendor || 'not set', transformedData.vendor ? `(${typeof transformedData.vendor})` : '');
         console.log('');
-        console.log('  ✅ Selected Entity:');
+        console.log('  Selected Entity:');
         if (transformedData.consultant) {
             console.log('    → CONSULTANT ID:', transformedData.consultant);
             console.log('    → Selected from dropdown:', entityOptions.find(e => e.value === data.consultant_id)?.label || 'N/A');
@@ -672,13 +672,13 @@ export default function CreateAgreementRefactored() {
             console.log('    → Selected from dropdown:', entityOptions.find(e => e.value === data.vendor_id)?.label || 'N/A');
         }
         console.log('');
-        console.log('  📝 Original Form Field Values (before transformation):');
+        console.log('  Original Form Field Values (before transformation):');
         console.log('    • consultant_id:', data.consultant_id || 'undefined');
         console.log('    • facilitator_id:', data.facilitator_id || 'undefined');
         console.log('    • adhoc_staff_id:', data.adhoc_staff_id || 'undefined');
         console.log('    • vendor_id:', data.vendor_id || 'undefined');
         console.log('');
-        console.log('  🌐 API Details:');
+        console.log('  API Details:');
         console.log('    • Endpoint: POST /contract-grants/agreements/');
         console.log('    • Method: POST');
         console.log('    • Content-Type: application/json');
@@ -966,7 +966,7 @@ export default function CreateAgreementRefactored() {
                                                                         variant="outline"
                                                                         size="sm"
                                                                         onClick={() => {
-                                                                            console.log('🔄 Retrying entity fetch...');
+                                                                            console.log('Retrying entity fetch...');
                                                                             fetchEntities(selectedAgreementType);
                                                                         }}
                                                                     >
@@ -1044,7 +1044,7 @@ export default function CreateAgreementRefactored() {
                                                         )}
                                                         {serviceOptions.length === 0 && (
                                                             <p className="text-xs text-orange-600 mt-1">
-                                                                ⚠️ No service categories configured. Please add categories in the admin panel or proceed without selecting a category.
+                                                                No service categories configured. Please add categories in the admin panel or proceed without selecting a category.
                                                             </p>
                                                         )}
                                                     </div>

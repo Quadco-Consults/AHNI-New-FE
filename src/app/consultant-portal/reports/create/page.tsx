@@ -135,7 +135,7 @@ export default function CreateConsultantReportPage() {
                 ? applicant.consultants[0]
                 : applicant.consultants || applicant.consultancy;
 
-            console.log('✅ Found consultant data:', {
+            console.log('Found consultant data:', {
                 email: consultantEmail,
                 applicantName: applicant.name,
                 managementId,
@@ -148,7 +148,7 @@ export default function CreateConsultantReportPage() {
             };
         }
 
-        console.warn('⚠️ Could not find consultant data for:', consultantEmail);
+        console.warn('Could not find consultant data for:', consultantEmail);
         return {
             currentConsultantManagementId: null,
             currentApplicant: null
@@ -180,7 +180,7 @@ export default function CreateConsultantReportPage() {
     // Auto-fill supervisor when consultant management data loads
     useEffect(() => {
         if (consultantManagement?.supervisor) {
-            console.log('✅ Auto-filling supervisor:', consultantManagement.supervisor);
+            console.log('Auto-filling supervisor:', consultantManagement.supervisor);
             form.setValue("supervisor", consultantManagement.supervisor);
         }
     }, [consultantManagement, form]);
@@ -189,19 +189,19 @@ export default function CreateConsultantReportPage() {
     useEffect(() => {
         if (currentApplicant) {
             if (currentApplicant.project) {
-                console.log('✅ Auto-filling project:', currentApplicant.project);
+                console.log('Auto-filling project:', currentApplicant.project);
                 form.setValue("project", currentApplicant.project);
             }
 
             // Auto-fill consultancy start date if available
             if (currentApplicant.start_duration_date) {
-                console.log('✅ Auto-filling start date:', currentApplicant.start_duration_date);
+                console.log('Auto-filling start date:', currentApplicant.start_duration_date);
                 form.setValue("consultancy_start_date", currentApplicant.start_duration_date);
             }
 
             // Auto-fill consultancy end date if available
             if (currentApplicant.end_duration_date) {
-                console.log('✅ Auto-filling end date:', currentApplicant.end_duration_date);
+                console.log('Auto-filling end date:', currentApplicant.end_duration_date);
                 form.setValue("consultancy_end_date", currentApplicant.end_duration_date);
             }
         }
@@ -251,7 +251,7 @@ export default function CreateConsultantReportPage() {
             if (locationCoords) {
                 formData.append('submission_latitude', locationCoords.latitude.toString());
                 formData.append('submission_longitude', locationCoords.longitude.toString());
-                console.log('📍 Location captured:', locationCoords);
+                console.log('Location captured:', locationCoords);
             }
 
             // Add first document if uploaded (backend expects single file for now)
@@ -259,7 +259,7 @@ export default function CreateConsultantReportPage() {
                 formData.append('document', documents[0]);
             }
 
-            console.log('📤 Submitting consultant report with document and location');
+            console.log('Submitting consultant report with document and location');
 
             // Use ConsultantAxiosWithToken to send FormData with consultant authentication
             await ConsultantAxiosWithToken.post("contract-grants/consultant-portal/reports/", formData, {
@@ -271,7 +271,7 @@ export default function CreateConsultantReportPage() {
             toast.success("Report submitted successfully");
             router.push('/consultant-portal/reports');
         } catch (error: any) {
-            console.error('❌ Report submission error:', error);
+            console.error('Report submission error:', error);
             const errorMessage = error?.response?.data?.message ?? error?.message ?? "Something went wrong";
             toast.error(errorMessage);
         } finally {

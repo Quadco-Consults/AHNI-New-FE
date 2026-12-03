@@ -77,7 +77,7 @@ export default function ScopeOfWork() {
     const maxSizeInMB = 30; // 30MB limit (to account for base64 encoding overhead + other form data)
     const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
 
-    console.log(`📁 File selected: ${file.name}, Size: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+    console.log(`File selected: ${file.name}, Size: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
 
     if (file.size > maxSizeInBytes) {
       const fileSizeMB = (file.size / 1024 / 1024).toFixed(2);
@@ -124,11 +124,11 @@ export default function ScopeOfWork() {
         const calculatedDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         // Ensure minimum 1 day (same day = 1 day duration)
         duration = calculatedDays === 0 ? 1 : calculatedDays;
-        console.log(`📅 Calculated duration: ${duration} days (from ${applicationDetails.commencement_date} to ${applicationDetails.end_date})`);
+        console.log(`Calculated duration: ${duration} days (from ${applicationDetails.commencement_date} to ${applicationDetails.end_date})`);
       }
 
-      console.log('🔍 Application Details from sessionStorage:', applicationDetails);
-      console.log('🔍 Duration value:', duration);
+      console.log('Application Details from sessionStorage:', applicationDetails);
+      console.log('Duration value:', duration);
 
       let payload = {
         ...applicationDetails,
@@ -143,8 +143,8 @@ export default function ScopeOfWork() {
         ...(consultantId ? {} : { type: type as "CONSULTANT" | "ADHOC" | "FACILITATOR" }),
       };
 
-      console.log('📦 Final payload before API call:', payload);
-      console.log('📦 Duration in payload:', payload.duration);
+      console.log('Final payload before API call:', payload);
+      console.log('Duration in payload:', payload.duration);
 
       // Map consultant fields to facilitator fields when creating facilitators
       if (pathname?.includes("facilitator-management") && !consultantId) {
@@ -243,14 +243,14 @@ export default function ScopeOfWork() {
     if (isAdhocPage && adhocRequisitionData) {
       const requisition = adhocRequisitionData.data || adhocRequisitionData;
 
-      console.log("🔍 Populating Scope of Work from Adhoc Requisition:", requisition);
+      console.log("Populating Scope of Work from Adhoc Requisition:", requisition);
 
       // Populate form fields from adhoc requisition
       form.setValue("description", requisition.job_description || "", { shouldValidate: false });
       form.setValue("background", requisition.business_justification || "", { shouldValidate: false });
       form.setValue("objectives", requisition.key_responsibilities || "", { shouldValidate: false });
 
-      console.log("✅ Populated Scope of Work fields:", {
+      console.log("Populated Scope of Work fields:", {
         description: requisition.job_description ? "✓" : "✗",
         background: requisition.business_justification ? "✓" : "✗",
         objectives: requisition.key_responsibilities ? "✓" : "✗",

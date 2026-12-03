@@ -475,7 +475,7 @@ export default function CreateRecoveryInvoicePage() {
               {getTotalAllocatedPercentage() > 100 && (
                 <div className="p-3 bg-destructive/10 border border-destructive rounded-lg">
                   <p className="text-sm text-destructive font-medium">
-                    ⚠ Total allocation exceeds 100%. Please adjust.
+                    Total allocation exceeds 100%. Please adjust.
                   </p>
                 </div>
               )}

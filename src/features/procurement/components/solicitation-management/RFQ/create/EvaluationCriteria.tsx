@@ -73,7 +73,7 @@ const EvaluationCriteria = () => {
       try {
         const parsedQuotation = JSON.parse(storedQuotationData);
         setQuotationData(parsedQuotation);
-        console.log("📋 Loaded quotation data:", parsedQuotation);
+        console.log("Loaded quotation data:", parsedQuotation);
       } catch (error) {
         console.error("Error parsing quotation data:", error);
       }
@@ -83,7 +83,7 @@ const EvaluationCriteria = () => {
       try {
         const parsedItems = JSON.parse(storedItemsData);
         setItemsData(parsedItems);
-        console.log("📋 Loaded items data:", parsedItems);
+        console.log("Loaded items data:", parsedItems);
       } catch (error) {
         console.error("Error parsing items data:", error);
       }
@@ -99,7 +99,7 @@ const EvaluationCriteria = () => {
         criteria: data.criteria.map((criteria) => criteria.criteria),
       };
 
-      console.log("🚀 Creating RFQ with complete data:", finalData);
+      console.log("Creating RFQ with complete data:", finalData);
 
       // Create RFQ using the API
       const result = await createSolicitation(finalData);

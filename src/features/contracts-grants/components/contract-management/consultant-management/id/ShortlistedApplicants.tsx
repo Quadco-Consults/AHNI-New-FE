@@ -22,7 +22,7 @@ export default function ShortlistedAppplicants() {
   // Detect if we're in adhoc mode
   const isAdhoc = !!(pathname && pathname.includes("adhoc-management"));
 
-  console.log("🔍 Query Parameters:", {
+  console.log("Query Parameters:", {
     page: currentPage,
     size: 10,
     consultants: id,
@@ -66,7 +66,7 @@ export default function ShortlistedAppplicants() {
     const interviewMap = new Map<string, any>();
     const interviews = interviewsData.data;
 
-    console.log('📋 Interviews data received:', interviews);
+    console.log('Interviews data received:', interviews);
 
     if (Array.isArray(interviews)) {
       interviews.forEach((interview: any) => {
@@ -74,12 +74,12 @@ export default function ShortlistedAppplicants() {
         const applicantId = interview.application || interview.applicant;
         if (applicantId) {
           interviewMap.set(applicantId, interview);
-          console.log('✅ Found interview for applicant:', applicantId, interview);
+          console.log('Found interview for applicant:', applicantId, interview);
         }
       });
     }
 
-    console.log('📊 Applicant interview map:', Array.from(interviewMap.entries()));
+    console.log('Applicant interview map:', Array.from(interviewMap.entries()));
     return interviewMap;
   }, [interviewsData]);
 
@@ -99,7 +99,7 @@ export default function ShortlistedAppplicants() {
         applicant.consultant_id === id;
 
       if (!belongsToThisConsultant) {
-        console.warn("⚠️ Filtering out applicant with wrong consultant_id:", {
+        console.warn("Filtering out applicant with wrong consultant_id:", {
           applicantName: applicant.name,
           applicantId: applicant.id,
           applicantConsultants: applicant.consultants,
@@ -143,7 +143,7 @@ export default function ShortlistedAppplicants() {
       };
     }) || [];
 
-  console.log("🔍 ShortlistedApplicants Debug:");
+  console.log("ShortlistedApplicants Debug:");
   console.log("- Current Consultant ID:", id);
   console.log("- Original Results Count:", data?.data?.results?.length || 0);
   console.log("- Mapped Results Count:", mappedShortlistedApplicants.length);
@@ -151,7 +151,7 @@ export default function ShortlistedAppplicants() {
 
   // Log raw applicant data to see consultancy values
   if (data?.data?.results && data.data.results.length > 0) {
-    console.log("📋 Raw API Response - All Applicants:");
+    console.log("Raw API Response - All Applicants:");
     data.data.results.forEach((applicant, index) => {
       console.log(`  Applicant ${index + 1}:`, {
         name: applicant.name,
@@ -167,7 +167,7 @@ export default function ShortlistedAppplicants() {
   }
 
   if (mappedShortlistedApplicants.length > 0) {
-    console.log("✅ SHORTLISTED APPLICANT DATA:");
+    console.log("SHORTLISTED APPLICANT DATA:");
     mappedShortlistedApplicants.forEach((applicant, index) => {
       console.log(`  Shortlisted ${index + 1}:`, {
         name: `${applicant.first_name} ${applicant.last_name}`,

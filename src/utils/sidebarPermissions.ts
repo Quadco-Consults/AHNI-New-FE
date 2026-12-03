@@ -24,7 +24,7 @@ function isSuperAdmin(userPermissions: any[], userRoles?: any[], user?: IUser): 
   if (user) {
     // DIRECT admin flags check first
     if (user.is_superuser || user.is_staff) {
-      console.log('✅ Direct admin flag detected:', {
+      console.log('Direct admin flag detected:', {
         is_superuser: user.is_superuser,
         is_staff: user.is_staff
       });
@@ -92,7 +92,7 @@ function isSuperAdmin(userPermissions: any[], userRoles?: any[], user?: IUser): 
   // Super admins should have significantly more permissions than regular users
   const hasHighPermissionCount = userPermissions.length >= 50; // Restored from 20 back to 50
 
-  console.log('🔍 Super admin detection:', {
+  console.log('Super admin detection:', {
     hasAdminPermissions,
     hasAllModules,
     hasHighPermissionCount,
@@ -117,7 +117,7 @@ export function hasPermission(
   user?: IUser
 ): boolean {
   // Debug logging to see what's happening
-  console.log('🔍 Permission Check:', {
+  console.log('Permission Check:', {
     userPermissionsCount: userPermissions.length,
     requiredPermissions: requiredPermissions?.map(r => `${r.module}:${r.codenames.join(',')}`),
     userRolesCount: userRoles?.length,
@@ -126,12 +126,12 @@ export function hasPermission(
 
   // RE-ENABLE super admin bypass with improved detection
   const isSuper = isSuperAdmin(userPermissions, userRoles, user);
-  console.log('🔍 Super admin check result:', isSuper);
+  console.log('Super admin check result:', isSuper);
   if (isSuper) {
-    console.log('✅ Super admin access granted');
+    console.log('Super admin access granted');
     return true;
   }
-  console.log('📋 Non-admin user - using standard permission checking');
+  console.log('Non-admin user - using standard permission checking');
 
   // If no permissions required, item is visible to all authenticated users
   if (!requiredPermissions || requiredPermissions.length === 0) {
@@ -164,7 +164,7 @@ export function hasPermission(
             hrPermissions.some(perm => perm.codename === code)
           );
           if (hasSpecificHRPermission) {
-            console.log('✅ HR specific permission granted for codenames:', codenames);
+            console.log('HR specific permission granted for codenames:', codenames);
             return true;
           }
           break;
@@ -200,7 +200,7 @@ export function hasPermission(
             );
 
             if (hasFinanceManagerAccess) {
-              console.log('🏦 Finance manager email-based access granted for:', user.email, 'codenames:', codenames);
+              console.log('Finance manager email-based access granted for:', user.email, 'codenames:', codenames);
               return true;
             }
           }
@@ -263,7 +263,7 @@ export function hasPermission(
     );
 
     if (!userModulePerms) {
-      console.log(`❌ No permissions found for module: ${requirement.module}`);
+      console.log(`No permissions found for module: ${requirement.module}`);
       return false;
     }
 
@@ -272,7 +272,7 @@ export function hasPermission(
       (p: any) => p.codename
     ) || [];
 
-    console.log(`🔍 Checking ${requirement.module} module:`, {
+    console.log(`Checking ${requirement.module} module:`, {
       requiredCodenames: requirement.codenames,
       userCodenames: userCodenames,
       requireAll: requirement.requireAll
@@ -283,24 +283,24 @@ export function hasPermission(
       const hasAll = requirement.codenames.every(codename =>
         userCodenames.includes(codename)
       );
-      console.log(`🔍 AND logic result for ${requirement.module}:`, hasAll);
+      console.log(`AND logic result for ${requirement.module}:`, hasAll);
       return hasAll;
     } else {
       // OR logic - user must have at least ONE required codename (default)
       const hasAny = requirement.codenames.some(codename =>
         userCodenames.includes(codename)
       );
-      console.log(`🔍 OR logic result for ${requirement.module}:`, hasAny);
+      console.log(`OR logic result for ${requirement.module}:`, hasAny);
       return hasAny;
     }
   });
 
   if (hasLegacyPermission) {
-    console.log('✅ Legacy permission granted for:', requiredPermissions?.[0]?.module);
+    console.log('Legacy permission granted for:', requiredPermissions?.[0]?.module);
     return true;
   }
 
-  console.log('❌ Permission denied for:', requiredPermissions?.[0]?.module);
+  console.log('Permission denied for:', requiredPermissions?.[0]?.module);
   return false;
 }
 

@@ -467,7 +467,7 @@ export default function EvaluationCriteriaProcess() {
                 onClick={async () => {
                   await form.handleSubmit(async (data) => {
                     await onSubmit(data);
-                    router.push(RouteEnum.PROGRAM_SUPPORTIVE_SUPERVISION); // ✅ only after final submit
+                    router.push(RouteEnum.PROGRAM_SUPPORTIVE_SUPERVISION); // only after final submit
                   })();
                 }}
               >

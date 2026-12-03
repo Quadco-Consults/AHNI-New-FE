@@ -137,7 +137,7 @@ export default function ApprovedPaymentRequestsPage() {
                 {formatCurrency(0)}
               </span>
               <Badge variant="outline" className="text-xs border-orange-300 text-orange-700">
-                ⚠ Incomplete
+                Incomplete
               </Badge>
             </div>
           );
@@ -153,7 +153,7 @@ export default function ApprovedPaymentRequestsPage() {
                 className="w-fit text-xs border-red-300 text-red-700"
                 title={dupes.map((d: any) => `${d.payment_reason} (${d.status})`).join("\n")}
               >
-                ⚠ Possible duplicate ({dupes.length})
+                Possible duplicate ({dupes.length})
               </Badge>
             )}
           </div>

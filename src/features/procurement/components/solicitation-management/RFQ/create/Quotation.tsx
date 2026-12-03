@@ -116,7 +116,7 @@ const Quotation = () => {
   // Auto-set tender type and inherit all EOI details when coming from EOI
   useEffect(() => {
     if (eoiType === "OPEN_TENDER") {
-      console.log("🔍 Inheriting EOI Details:", {
+      console.log("Inheriting EOI Details:", {
         eoiName,
         eoiDescription,
         eoiNumber,
@@ -140,36 +140,36 @@ const Quotation = () => {
       // Inherit EOI details
       if (eoiName) {
         form.setValue("title", decodeURIComponent(eoiName), { shouldValidate: true });
-        console.log("✅ EOI Title inherited:", decodeURIComponent(eoiName));
+        console.log("EOI Title inherited:", decodeURIComponent(eoiName));
       }
 
       if (eoiDescription) {
         form.setValue("background", decodeURIComponent(eoiDescription), { shouldValidate: true });
-        console.log("✅ EOI Background inherited:", decodeURIComponent(eoiDescription));
+        console.log("EOI Background inherited:", decodeURIComponent(eoiDescription));
       }
 
       if (eoiNumber) {
         // Generate RFQ ID based on EOI number
         const rfqId = `RFQ-${eoiNumber}-${new Date().getFullYear()}`;
         form.setValue("rfq_id", rfqId, { shouldValidate: true });
-        console.log("✅ RFQ ID generated from EOI:", rfqId);
+        console.log("RFQ ID generated from EOI:", rfqId);
       }
 
       // Inherit categories if provided
       if (eoiCategories) {
         const categoryIds = eoiCategories.split(",").filter(Boolean);
         form.setValue("categories", categoryIds);
-        console.log("✅ EOI Categories inherited:", categoryIds);
+        console.log("EOI Categories inherited:", categoryIds);
       }
 
       // Set the EOI field if we have an ID (for form submission purposes)
       if (eoiId) {
         form.setValue("eoi_tender", eoiId);
-        console.log("✅ EOI field set for form submission:", eoiId);
+        console.log("EOI field set for form submission:", eoiId);
       }
 
       // Log the current form values after setting
-      console.log("✅ Form values after EOI inheritance:", {
+      console.log("Form values after EOI inheritance:", {
         tender_type: form.getValues("tender_type"),
         request_type: form.getValues("request_type"),
         title: form.getValues("title"),
@@ -205,8 +205,8 @@ const Quotation = () => {
     const dataWithLotMode = { ...dataWithEoi, lot_mode: lotMode };
     sessionStorage.setItem("rfqQuotationFormData", JSON.stringify(dataWithLotMode));
 
-    console.log("📝 RFQ Quotation Data Saved:", dataWithLotMode);
-    console.log("🔍 Selected vendors field specifically:", {
+    console.log("RFQ Quotation Data Saved:", dataWithLotMode);
+    console.log("Selected vendors field specifically:", {
       selected_vendors: data.selected_vendors,
       tender_type: data.tender_type,
       vendorCount: data.selected_vendors?.length || 0,
@@ -228,7 +228,7 @@ const Quotation = () => {
     const currentParams = searchParams?.toString() || "";
     const finalPath = currentParams ? `${path}?${currentParams}` : path;
 
-    console.log("🔗 Navigating to:", finalPath, "| Lot Mode:", lotMode);
+    console.log("Navigating to:", finalPath, "| Lot Mode:", lotMode);
     router.push(finalPath);
   };
 
@@ -310,7 +310,7 @@ const Quotation = () => {
             </>
           </div>
 
-          {/* ✅ Hook Form Controlled Input for Description */}
+          {/* Hook Form Controlled Input for Description */}
           <Controller
             control={form.control}
             name={`documents.${index}.description` as any}

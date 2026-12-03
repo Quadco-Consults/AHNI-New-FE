@@ -151,7 +151,7 @@ export default function AdhocContractAcceptanceDetails() {
 
       // Try to create user account
       try {
-        console.log("🔐 Creating user account for accepted applicant...");
+        console.log("Creating user account for accepted applicant...");
 
         const userResult = await createUserAccountFromApplicant(
           {
@@ -163,12 +163,12 @@ export default function AdhocContractAcceptanceDetails() {
         );
 
         if (userResult.success) {
-          console.log("✅ User account created successfully:", userResult.userId);
+          console.log("User account created successfully:", userResult.userId);
           toast.success(
             "Contract accepted successfully! Your user account has been created."
           );
         } else if (userResult.userExists) {
-          console.log("ℹ️  User account already exists");
+          console.log("ℹ  User account already exists");
           toast.success(
             "Contract accepted successfully! Your existing user account is already active."
           );
@@ -178,7 +178,7 @@ export default function AdhocContractAcceptanceDetails() {
           );
         }
       } catch (userError: any) {
-        console.error("❌ Failed to create user account:", userError);
+        console.error("Failed to create user account:", userError);
         toast.warning(
           "Contract accepted! However, user account creation failed. Admin will create your account manually."
         );

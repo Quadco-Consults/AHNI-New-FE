@@ -52,7 +52,7 @@ export default function FuelConsumptionDetail() {
   );
 
   // Debug fuel consumption data structure
-  console.log("🔍 VEHICLE FUEL REQUEST DEBUG:", {
+  console.log("VEHICLE FUEL REQUEST DEBUG:", {
     fuelConsumptionData: fuelConsumption,
     data: fuelConsumption?.data,
     assignedDriver: fuelConsumption?.data?.assigned_driver,

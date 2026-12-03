@@ -257,7 +257,7 @@ export default function Summary() {
                     <div className='bg-red-100 border-l-4 border-red-500 p-3 rounded'>
                       <div className='flex items-center'>
                         <div className='text-red-700'>
-                          <p className='font-medium'>⚠️ Budget Exceeded</p>
+                          <p className='font-medium'>Budget Exceeded</p>
                           <p className='text-sm'>
                             This request would exceed the project budget by{' '}
                             {FundRequestDisplayUtils.formatCurrency(Math.abs(afterRequestRemaining), programFundRequest?.currency || 'NGN')}
@@ -271,7 +271,7 @@ export default function Summary() {
                     <div className='bg-yellow-100 border-l-4 border-yellow-500 p-3 rounded'>
                       <div className='flex items-center'>
                         <div className='text-yellow-700'>
-                          <p className='font-medium'>⚠️ Low Budget Remaining</p>
+                          <p className='font-medium'>Low Budget Remaining</p>
                           <p className='text-sm'>
                             After this request, only{' '}
                             {FundRequestDisplayUtils.formatCurrency(afterRequestRemaining, programFundRequest?.currency || 'NGN')}{' '}
@@ -286,7 +286,7 @@ export default function Summary() {
                     <div className='bg-green-100 border-l-4 border-green-500 p-3 rounded'>
                       <div className='flex items-center'>
                         <div className='text-green-700'>
-                          <p className='font-medium'>✅ Budget Available</p>
+                          <p className='font-medium'>Budget Available</p>
                           <p className='text-sm'>
                             After this request,{' '}
                             {FundRequestDisplayUtils.formatCurrency(afterRequestRemaining, programFundRequest?.currency || 'NGN')}{' '}
@@ -302,7 +302,7 @@ export default function Summary() {
           ) : (
             <div className='bg-yellow-50 p-4 rounded-lg'>
               <p className='text-sm text-yellow-700'>
-                ⚠️ Unable to load project disbursement data. Validation will use basic available balance check.
+                Unable to load project disbursement data. Validation will use basic available balance check.
               </p>
             </div>
           )}

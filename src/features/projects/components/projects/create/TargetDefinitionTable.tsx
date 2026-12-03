@@ -399,7 +399,7 @@ export default function TargetDefinitionTable({ targets, onTargetsChange, viewMo
           </div>
 
           <div className="mt-3 text-xs text-blue-600">
-            💡 These targets will be used for progress tracking once the project starts. Achievements will be recorded during project execution.
+            These targets will be used for progress tracking once the project starts. Achievements will be recorded during project execution.
           </div>
         </div>
       )}

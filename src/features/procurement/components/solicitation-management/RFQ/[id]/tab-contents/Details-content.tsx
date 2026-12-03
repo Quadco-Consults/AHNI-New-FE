@@ -19,19 +19,19 @@ const DetailsContent = (props: ISolicitationRFQData) => {
   } = props;
 
   // Enhanced Debug: Log the items data
-  console.log("🔍 RFQ Details - FULL PROPS:", props);
-  console.log("🔍 RFQ Details - solicitation_items:", solicitation_items);
-  console.log("🔍 RFQ Details - solicitation_items length:", solicitation_items?.length);
-  console.log("🔍 RFQ Details - solicitation_items type:", typeof solicitation_items);
+  console.log("RFQ Details - FULL PROPS:", props);
+  console.log("RFQ Details - solicitation_items:", solicitation_items);
+  console.log("RFQ Details - solicitation_items length:", solicitation_items?.length);
+  console.log("RFQ Details - solicitation_items type:", typeof solicitation_items);
 
   // Check if items exist in other possible field names
-  console.log("🔍 RFQ Details - props.items:", (props as any).items);
-  console.log("🔍 RFQ Details - all props keys:", Object.keys(props));
+  console.log("RFQ Details - props.items:", (props as any).items);
+  console.log("RFQ Details - all props keys:", Object.keys(props));
 
   // Deep inspection of first item
   if (solicitation_items && solicitation_items.length > 0) {
-    console.log("🔍 RFQ Details - First item full structure:", JSON.stringify(solicitation_items[0], null, 2));
-    console.log("🔍 RFQ Details - First item keys:", Object.keys(solicitation_items[0]));
+    console.log("RFQ Details - First item full structure:", JSON.stringify(solicitation_items[0], null, 2));
+    console.log("RFQ Details - First item keys:", Object.keys(solicitation_items[0]));
   }
 
   return (
@@ -97,7 +97,7 @@ const DetailsContent = (props: ISolicitationRFQData) => {
             {(!solicitation_items || solicitation_items.length === 0) && (
               <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-yellow-800 text-sm">
-                  ⚠️ No items found. Check browser console for debugging info.
+                  No items found. Check browser console for debugging info.
                 </p>
                 <p className="text-xs text-yellow-600 mt-1">
                   Expected: solicitation_items array with item data

@@ -37,7 +37,7 @@ const getEntityName = (agreement: IAgreementPaginatedData): string => {
     // Backend hasn't added these fields yet - show a message
     const serviceType = agreement.service_type_display;
     if (serviceType === 'Consultant' || serviceType === 'Adhoc Staff' || serviceType === 'Facilitator') {
-        return `⚠️ ${serviceType} (Name field pending)`;
+        return `${serviceType} (Name field pending)`;
     }
 
     // Fallback to service type display if no entity name

@@ -67,15 +67,15 @@ export default function VendorLoginPage() {
 
     login(data, {
       onSuccess: () => {
-        console.log('🎯 Frontend: Login successful, initiating redirect...');
+        console.log('Frontend: Login successful, initiating redirect...');
         // Force immediate redirect to vendor dashboard
         setTimeout(() => {
-          console.log('🚀 Frontend: Executing redirect to vendor dashboard');
+          console.log('Frontend: Executing redirect to vendor dashboard');
           router.push('/vendor-portal/dashboard');
         }, 100); // Small delay to ensure token storage completes
       },
       onError: (error: any) => {
-        console.error('❌ Frontend: Login error occurred:', error);
+        console.error('Frontend: Login error occurred:', error);
         const errorMessage = error?.response?.data?.message ||
                            error?.response?.data?.error ||
                            error?.message ||
@@ -199,33 +199,6 @@ export default function VendorLoginPage() {
                     >
                       Login
                     </FormButton>
-                  </div>
-
-                  {/* Test Credentials - Compact Developer Section */}
-                  <div className="w-full self-stretch pt-4">
-                    <details className="group">
-                      <summary className="flex cursor-pointer items-center justify-center gap-2 text-xs text-gray-400 hover:text-gray-600">
-                        <span>Test Accounts</span>
-                        <svg className="h-3 w-3 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </summary>
-                      <div className="mt-3 space-y-2">
-                        <div className="rounded bg-blue-50 p-2 text-xs">
-                          <div className="font-medium text-blue-900">Demo Account:</div>
-                          <div className="font-mono text-blue-700">test@vendor.com / test123</div>
-                          <div className="text-blue-600 mt-1">✓ Full mock data available</div>
-                        </div>
-                        <div className="rounded bg-amber-50 p-2 text-xs border border-amber-200">
-                          <div className="font-medium text-amber-900">Live Backend Access:</div>
-                          <div className="text-amber-700 mt-1">
-                            <div>• Backend API is fully operational</div>
-                            <div>• Test vendor accounts need to be created</div>
-                            <div>• Contact: procurement@ahni.org</div>
-                          </div>
-                        </div>
-                      </div>
-                    </details>
                   </div>
 
                   {/* Help Links */}

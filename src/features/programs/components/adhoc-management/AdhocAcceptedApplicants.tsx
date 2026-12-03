@@ -29,7 +29,7 @@ export default function AdhocAcceptedApplicants({ advertisementId }: AdhocAccept
                                          applicant.advertisement?.id === advertisementId;
       const isHired = applicant.status === "HIRED";
 
-      console.log(`🎯 Accepted Filter - Applicant ${applicant.id}:`, {
+      console.log(`Accepted Filter - Applicant ${applicant.id}:`, {
         name: `${applicant.surname} ${applicant.other_names}`,
         status: applicant.status,
         belongsToThisAdvertisement,
@@ -51,7 +51,7 @@ export default function AdhocAcceptedApplicants({ advertisementId }: AdhocAccept
       hired_at: applicant.selection_date || applicant.hired_at,
     })) || [];
 
-  console.log('🎯 Accepted Applicants Debug:', {
+  console.log('Accepted Applicants Debug:', {
     advertisementId,
     totalResults: data?.data?.results?.length || 0,
     acceptedCount: acceptedApplicants.length,

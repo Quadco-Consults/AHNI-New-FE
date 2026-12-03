@@ -6,7 +6,7 @@ import { VendorPortalStats, VendorRFQAccess, VendorCategory } from "../types/ven
 // Debug helper to log API response structure
 const logAPIResponse = (endpoint: string, response: any) => {
   if (process.env.NODE_ENV === 'development') {
-    console.log(`🔍 API Debug - ${endpoint}:`, {
+    console.log(`API Debug - ${endpoint}:`, {
       status: response?.status,
       data: response?.data,
       structure: Object.keys(response?.data || {}),
@@ -294,7 +294,7 @@ export const useVendorAvailableRFQs = (params?: {
       const url = `${VENDOR_DASHBOARD_ENDPOINTS.AVAILABLE_RFQS}${queryParams.toString() ? `?${queryParams}` : ''}`;
 
       try {
-        console.log('🌐 Calling backend for available RFQs:', { url, params });
+        console.log('Calling backend for available RFQs:', { url, params });
         const response = await VendorAxiosWithToken.get(url);
 
         // Log API response for debugging
@@ -302,14 +302,14 @@ export const useVendorAvailableRFQs = (params?: {
 
         return response.data.data || response.data;
       } catch (error: any) {
-        console.error('❌ Available RFQs API error:', error);
+        console.error('Available RFQs API error:', error);
 
         const status = error?.response?.status;
         const errorData = error?.response?.data;
 
         // Handle 403 permission errors - provide fallback mock data
         if (status === 403) {
-          console.warn('🔒 RFQ API permission denied - using fallback mock data');
+          console.warn('RFQ API permission denied - using fallback mock data');
           const fallbackData = {
             count: 2,
             summary: {
@@ -471,14 +471,14 @@ export const useVendorCategories = () => {
           return data.results;
         }
 
-        console.warn('⚠️ Unexpected vendor categories response format:', data);
+        console.warn('Unexpected vendor categories response format:', data);
         return [];
       } catch (error: any) {
-        console.error('❌ Vendor categories API error:', error);
+        console.error('Vendor categories API error:', error);
 
         // If API fails, return empty array instead of throwing
         if (error?.response?.status === 403) {
-          console.warn('🔒 Categories API permission denied - returning empty array');
+          console.warn('Categories API permission denied - returning empty array');
           return [];
         }
 
@@ -527,11 +527,11 @@ export const useRFQSummary = () => {
 
         return data;
       } catch (error: any) {
-        console.error('❌ RFQ Summary API error:', error);
+        console.error('RFQ Summary API error:', error);
 
         // If API fails, return default summary
         if (error?.response?.status === 403) {
-          console.warn('🔒 RFQ Summary API permission denied - returning default');
+          console.warn('RFQ Summary API permission denied - returning default');
           return {
             total_available: 0,
             closing_soon: 0,
@@ -592,7 +592,7 @@ export const useVendorRFQDetails = (rfqId: string) => {
           can_submit_bid: rfq?.can_submit_bid ?? eligibility.can_submit_bid,
         };
       } catch (error: any) {
-        console.error('❌ RFQ Details API error:', error);
+        console.error('RFQ Details API error:', error);
         throw error;
       }
     },
@@ -660,11 +660,11 @@ export const useVendorEligibleLots = (solicitationId: string) => {
           `${VENDOR_DASHBOARD_ENDPOINTS.AVAILABLE_RFQS}eligible_lots/?solicitation_id=${solicitationId}`
         );
 
-        console.log('✅ Eligible lots response:', response.data);
+        console.log('Eligible lots response:', response.data);
 
         return response.data.data || response.data;
       } catch (error: any) {
-        console.error('❌ Eligible lots API error:', error);
+        console.error('Eligible lots API error:', error);
 
         if (error?.response?.status === 401) {
           VendorAuthUtils.removeVendorToken();
@@ -710,7 +710,7 @@ export const useSubmitRFQBid = () => {
         throw new Error('No vendor token found');
       }
 
-      console.log('📤 Submitting RFQ bid:', data);
+      console.log('Submitting RFQ bid:', data);
 
       // Format items for backend (parse items array if it's a string)
       const formattedData = {
@@ -723,7 +723,7 @@ export const useSubmitRFQBid = () => {
         formattedData
       );
 
-      console.log('✅ RFQ bid submitted successfully:', response.data);
+      console.log('RFQ bid submitted successfully:', response.data);
 
       return response.data;
     },
@@ -735,7 +735,7 @@ export const useSubmitRFQBid = () => {
       queryClient.invalidateQueries({ queryKey: ['vendor-dashboard-stats'] });
     },
     onError: (error: any) => {
-      console.error('❌ RFQ bid submission error:', error);
+      console.error('RFQ bid submission error:', error);
 
       if (error?.response?.status === 401) {
         VendorAuthUtils.removeVendorToken();
@@ -766,14 +766,14 @@ export const useSaveRFQDraft = () => {
         throw new Error('No vendor token found');
       }
 
-      console.log('💾 Saving RFQ bid draft:', data);
+      console.log('Saving RFQ bid draft:', data);
 
       const response = await VendorAxiosWithToken.post(
         VENDOR_DASHBOARD_ENDPOINTS.SUBMISSIONS,
         { ...data, status: 'DRAFT' }
       );
 
-      console.log('✅ RFQ draft saved successfully:', response.data);
+      console.log('RFQ draft saved successfully:', response.data);
 
       return response.data;
     },
@@ -781,7 +781,7 @@ export const useSaveRFQDraft = () => {
       queryClient.invalidateQueries({ queryKey: ['vendor-submissions'] });
     },
     onError: (error: any) => {
-      console.error('❌ RFQ draft save error:', error);
+      console.error('RFQ draft save error:', error);
 
       if (error?.response?.status === 401) {
         VendorAuthUtils.removeVendorToken();
@@ -811,7 +811,7 @@ export const useSubmitRFPProposal = () => {
         throw new Error('No vendor token found');
       }
 
-      console.log('📤 Submitting RFP proposal');
+      console.log('Submitting RFP proposal');
 
       // Use the RFP submissions endpoint (needs to be added to vendor portal router)
       const response = await VendorAxiosWithToken.post(
@@ -824,7 +824,7 @@ export const useSubmitRFPProposal = () => {
         }
       );
 
-      console.log('✅ RFP proposal submitted successfully:', response.data);
+      console.log('RFP proposal submitted successfully:', response.data);
 
       return response.data;
     },
@@ -836,7 +836,7 @@ export const useSubmitRFPProposal = () => {
       queryClient.invalidateQueries({ queryKey: ['vendor-dashboard-stats'] });
     },
     onError: (error: any) => {
-      console.error('❌ RFP proposal submission error:', error);
+      console.error('RFP proposal submission error:', error);
 
       if (error?.response?.status === 401) {
         VendorAuthUtils.removeVendorToken();
@@ -867,7 +867,7 @@ export const useSaveRFPDraft = () => {
         throw new Error('No vendor token found');
       }
 
-      console.log('💾 Saving RFP proposal draft');
+      console.log('Saving RFP proposal draft');
 
       // Ensure status is set to DRAFT
       formData.set('status', 'DRAFT');
@@ -882,7 +882,7 @@ export const useSaveRFPDraft = () => {
         }
       );
 
-      console.log('✅ RFP draft saved successfully:', response.data);
+      console.log('RFP draft saved successfully:', response.data);
 
       return response.data;
     },
@@ -890,7 +890,7 @@ export const useSaveRFPDraft = () => {
       queryClient.invalidateQueries({ queryKey: ['vendor-submissions'] });
     },
     onError: (error: any) => {
-      console.error('❌ RFP draft save error:', error);
+      console.error('RFP draft save error:', error);
 
       if (error?.response?.status === 401) {
         VendorAuthUtils.removeVendorToken();

@@ -22,7 +22,7 @@ const EmployeeInformation = () => {
 
   const [activeTab, setActiveTab] = useState("basic_information");
 
-  console.log("🔍 URL PARAMS DEBUG:", {
+  console.log("URL PARAMS DEBUG:", {
     rawParams: useParams(),
     id: id,
     idType: typeof id,

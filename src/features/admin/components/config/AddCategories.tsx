@@ -126,7 +126,7 @@ const AddCategories = () => {
           />
 
           <div className="bg-blue-50 border border-blue-200 rounded-md p-3 text-sm text-blue-800">
-            <p className="font-medium">📋 Creating a Category</p>
+            <p className="font-medium">Creating a Category</p>
             <p className="text-xs mt-1">
               Categories are standalone groups. To add subcategories like "Fixed Assets" or "IT Equipment", use the Subcategories tab after creating this category.
             </p>

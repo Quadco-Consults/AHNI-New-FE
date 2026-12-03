@@ -268,7 +268,7 @@ const BulkUploadCompensationSpreadModal = (props: PropsType) => {
                 )}
                 {parsedData.length > 0 && (
                   <p className="mt-2 text-xs text-blue-600">
-                    ✅ {parsedData.length} employee records ready to upload
+                    {parsedData.length} employee records ready to upload
                   </p>
                 )}
               </div>

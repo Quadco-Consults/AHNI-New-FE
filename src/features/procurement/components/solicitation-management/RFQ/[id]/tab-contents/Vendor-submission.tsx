@@ -25,7 +25,7 @@ const VendorSubmission = (props?: any) => {
   const id = params?.id as string;
 
 
-  console.log("🚀 VendorSubmission Component Loaded!", {
+  console.log("VendorSubmission Component Loaded!", {
     componentProps: props,
     paramsId: id,
     timestamp: new Date().toISOString()
@@ -40,7 +40,7 @@ const VendorSubmission = (props?: any) => {
   );
 
   // Enhanced Debug logging
-  console.log("🔍 Vendor Submission Debug:", {
+  console.log("Vendor Submission Debug:", {
     solicitationId: id,
     fullData: data,
     isLoading: isLoading,
@@ -100,7 +100,7 @@ const VendorSubmission = (props?: any) => {
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-red-800 text-sm">
-              ❌ Error loading bids: {error.message}
+              Error loading bids: {error.message}
             </p>
           </div>
         )}
@@ -108,7 +108,7 @@ const VendorSubmission = (props?: any) => {
         {isLoading && (
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <p className="text-blue-800 text-sm">
-              🔄 Loading bid submissions...
+              Loading bid submissions...
             </p>
           </div>
         )}
@@ -129,7 +129,7 @@ const VendorSubmission = (props?: any) => {
               {!isLoading && !error && !hasResults && (
                 <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <p className="text-yellow-800 text-sm">
-                    ⚠️ No bid submissions found for this RFQ
+                    No bid submissions found for this RFQ
                   </p>
                   <p className="text-xs text-yellow-600 mt-1">
                     Solicitation ID: {id}
@@ -309,7 +309,7 @@ const ActionListAction = ({ data, cbaData }: any) => {
     .replace(":id", data?.id as string)           // vendor submission ID
     .replace(":appID", data?.solicitation?.id);   // solicitation ID
 
-  console.log("🔗 Evaluation URL:", evaluationUrl);
+  console.log("Evaluation URL:", evaluationUrl);
 
   return (
     <div className="flex gap-2">

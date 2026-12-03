@@ -235,7 +235,7 @@ export default function ProjectAssignmentModal({
           {projectOptions.length === 0 && !projectsLoading && (
             <div className="bg-yellow-50 p-3 rounded-lg">
               <p className="text-sm text-yellow-800">
-                ⚠️ No advertised projects found. Projects are only available from job advertisements.
+                No advertised projects found. Projects are only available from job advertisements.
               </p>
             </div>
           )}
@@ -243,7 +243,7 @@ export default function ProjectAssignmentModal({
           {projectOptions.length > 0 && (
             <div className="bg-blue-50 p-3 rounded-lg">
               <p className="text-sm text-blue-800">
-                💡 Showing {projectOptions.length} project(s) from job advertisements
+                Showing {projectOptions.length} project(s) from job advertisements
               </p>
             </div>
           )}

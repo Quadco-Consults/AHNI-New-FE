@@ -47,7 +47,7 @@ export default function PaymentRequestDetails() {
   const { id } = useParams() as { id: string };
   const { canManageApprovals } = usePermissions();
 
-  console.log('🔐 PAYMENT REQUEST PERMISSIONS:', {
+  console.log('PAYMENT REQUEST PERMISSIONS:', {
     canManageApprovals,
     paymentRequestId: id,
     context: 'payment_request_detail'

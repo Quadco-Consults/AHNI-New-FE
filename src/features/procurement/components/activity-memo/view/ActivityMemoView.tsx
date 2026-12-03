@@ -31,9 +31,9 @@ const ActivityMemoView = () => {
   // Debug: Log memo data to see structure
   useEffect(() => {
     if (memoData) {
-      console.log("📋 Activity Memo Data:", memoData);
-      console.log("📋 Through Details:", memoData.through_details);
-      console.log("📋 Through IDs:", memoData.through);
+      console.log("Activity Memo Data:", memoData);
+      console.log("Through Details:", memoData.through_details);
+      console.log("Through IDs:", memoData.through);
     }
   }, [memoData]);
 

@@ -81,7 +81,7 @@ const ManualBidSubmission = () => {
 
   const onSubmit = async (data: z.infer<typeof RFPSubmissionSchema>) => {
     try {
-      console.log("🚀 Submitting RFP proposal data:", data);
+      console.log("Submitting RFP proposal data:", data);
 
       // Validate that vendor is selected
       if (!data.vendor) {
@@ -120,7 +120,7 @@ const ManualBidSubmission = () => {
         formData.append("evaluations", JSON.stringify(data.evaluations));
       }
 
-      console.log("📦 FormData prepared with files:", {
+      console.log("FormData prepared with files:", {
         technicalFilesCount: technicalFiles.length,
         commercialFilesCount: commercialFiles.length,
         vendor: data.vendor,

@@ -102,7 +102,7 @@ function ActivitySelectionFields({
 
       {!selectedProject && (
         <div className='text-sm text-orange-600 bg-orange-50 p-2 rounded'>
-          ⚠️ Please select a project above to see available activities
+          Please select a project above to see available activities
         </div>
       )}
 
@@ -162,7 +162,7 @@ function ActivitySelectionFields({
 
       {(workplanActivity || unplannedActivity) && (
         <div className='text-sm text-green-600 bg-green-50 p-2 rounded'>
-          ✅ Activity selected - budget line and activity code will be auto-populated
+          Activity selected - budget line and activity code will be auto-populated
         </div>
       )}
     </div>

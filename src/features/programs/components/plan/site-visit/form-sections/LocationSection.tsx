@@ -205,7 +205,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
           </RadioGroup>
           {requiresFacility && (
             <p className="text-xs text-blue-600 bg-blue-50 p-2 rounded border border-blue-200">
-              ℹ️ Supportive supervision visits must be conducted at AHNi facilities
+              ℹ Supportive supervision visits must be conducted at AHNi facilities
             </p>
           )}
         </div>
@@ -424,7 +424,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
 
         {/* Location Guidelines */}
         <div className="bg-gray-50 p-3 rounded-lg border">
-          <h4 className="font-medium text-gray-900 mb-2">📍 Location Selection Guide</h4>
+          <h4 className="font-medium text-gray-900 mb-2">Location Selection Guide</h4>
           <ul className="text-sm text-gray-700 space-y-1 list-disc ml-4">
             {venueType === "ahni_facility" ? (
               <>

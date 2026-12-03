@@ -107,7 +107,7 @@ export default function AcceptedApplicants() {
       : applicant.status === "ACCEPTED"
   );
 
-  console.log("🔍 AcceptedApplicants Debug:");
+  console.log("AcceptedApplicants Debug:");
   console.log("- Current Consultancy ID:", consultancyId);
   console.log("- Original Results Count:", data?.data?.results?.length || 0);
   console.log("- Mapped Results Count:", mappedApplicants.length);
@@ -115,7 +115,7 @@ export default function AcceptedApplicants() {
   console.log("- Is Fetching:", isFetching);
 
   if (acceptedApplicants.length > 0) {
-    console.log("✅ ACCEPTED APPLICANT DATA:");
+    console.log("ACCEPTED APPLICANT DATA:");
     acceptedApplicants.forEach((applicant, index) => {
       console.log(`  Accepted ${index + 1}:`, {
         name: `${applicant.first_name} ${applicant.last_name}`,

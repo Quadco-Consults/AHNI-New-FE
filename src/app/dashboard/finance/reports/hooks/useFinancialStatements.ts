@@ -181,7 +181,7 @@ export const useTrialBalance = (params?: FinancialStatementParams) => {
           queryParams.include_inactive = params.include_inactive.toString();
         }
 
-        console.log("🔍 Trial Balance Request:", {
+        console.log("Trial Balance Request:", {
           url: "/finance/reports/trial-balance/",
           params: queryParams,
         });
@@ -191,11 +191,11 @@ export const useTrialBalance = (params?: FinancialStatementParams) => {
           { params: queryParams }
         );
 
-        console.log("✅ Trial Balance Response:", response.data);
+        console.log("Trial Balance Response:", response.data);
 
         return response.data.data;
       } catch (error: any) {
-        console.error("❌ Trial Balance Error:", {
+        console.error("Trial Balance Error:", {
           message: error.message,
           response: error.response?.data,
           status: error.response?.status,
@@ -264,7 +264,7 @@ export const useGeneralLedger = (params?: GeneralLedgerParams) => {
           queryParams.project_id = params.project_id;
         }
 
-        console.log("🔍 General Ledger Request:", {
+        console.log("General Ledger Request:", {
           url: "/finance/reports/general-ledger/",
           params: queryParams,
         });
@@ -274,11 +274,11 @@ export const useGeneralLedger = (params?: GeneralLedgerParams) => {
           { params: queryParams }
         );
 
-        console.log("✅ General Ledger Response:", response.data);
+        console.log("General Ledger Response:", response.data);
 
         return response.data.data;
       } catch (error: any) {
-        console.error("❌ General Ledger Error:", {
+        console.error("General Ledger Error:", {
           message: error.message,
           response: error.response?.data,
           status: error.response?.status,
@@ -339,7 +339,7 @@ export const useCashFlowStatement = (params?: FinancialStatementParams) => {
           queryParams.project_id = params.project_id;
         }
 
-        console.log("🔍 Cash Flow Request:", {
+        console.log("Cash Flow Request:", {
           url: "/finance/reports/cash-flow/",
           params: queryParams,
         });
@@ -349,11 +349,11 @@ export const useCashFlowStatement = (params?: FinancialStatementParams) => {
           { params: queryParams }
         );
 
-        console.log("✅ Cash Flow Response:", response.data);
+        console.log("Cash Flow Response:", response.data);
 
         return response.data.data;
       } catch (error: any) {
-        console.error("❌ Cash Flow Error:", {
+        console.error("Cash Flow Error:", {
           message: error.message,
           response: error.response?.data,
           status: error.response?.status,
@@ -419,7 +419,7 @@ export const useBudgetVariance = (params?: BudgetVarianceParams) => {
           queryParams.period_type = params.period_type;
         }
 
-        console.log("🔍 Budget Variance Request:", {
+        console.log("Budget Variance Request:", {
           url: "/finance/reports/budget-variance/",
           params: queryParams,
         });
@@ -429,11 +429,11 @@ export const useBudgetVariance = (params?: BudgetVarianceParams) => {
           { params: queryParams }
         );
 
-        console.log("✅ Budget Variance Response:", response.data);
+        console.log("Budget Variance Response:", response.data);
 
         return response.data.data;
       } catch (error: any) {
-        console.error("❌ Budget Variance Error:", {
+        console.error("Budget Variance Error:", {
           message: error.message,
           response: error.response?.data,
           status: error.response?.status,

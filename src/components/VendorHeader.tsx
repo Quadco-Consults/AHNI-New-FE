@@ -43,11 +43,11 @@ const VendorHeader = ({ sidebarWidth }: VendorHeaderProps) => {
 
     logout(undefined, {
       onSuccess: () => {
-        console.log('✅ Vendor logout successful');
+        console.log('Vendor logout successful');
         router.push('/vendor-portal/login');
       },
       onError: (error) => {
-        console.error('❌ Vendor logout error:', error);
+        console.error('Vendor logout error:', error);
         // Still redirect even if API call fails
         router.push('/vendor-portal/login');
       },

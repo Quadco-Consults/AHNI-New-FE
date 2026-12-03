@@ -301,7 +301,7 @@ const Preview = () => {
   console.log("Budget Line Details from API:", requestsDetails?.budget_line_details);
   console.log("Found Cost Category:", costCategory);
   console.log("Found Cost Input:", costInput);
-  console.log("🔍 FCO DEBUGGING - Final Preview:");
+  console.log("FCO DEBUGGING - Final Preview:");
   console.log("Found FCO Number object:", fcoNumber);
   console.log("FCO Number Details from Activity Memo API:", requestsDetails?.fconumber_details);
   console.log("FCO Number Details from Purchase Request API:", apiData?.fconumber_details);

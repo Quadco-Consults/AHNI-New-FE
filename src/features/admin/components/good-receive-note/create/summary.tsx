@@ -71,7 +71,7 @@ export default function CreateGoodReceiveNote() {
     // (fully_received comes from the server; before, any PO with a GRN was hidden)
     const availablePOs = purchaseOrder.results.filter((po: any) => po.fully_received !== true);
 
-    console.log('✅ Available POs for GRN:', availablePOs.length);
+    console.log('Available POs for GRN:', availablePOs.length);
 
     // @ts-ignore
     return availablePOs.map(({ purchase_order_number, id, vendor_detail }) => ({
@@ -145,9 +145,9 @@ export default function CreateGoodReceiveNote() {
         item.quantity_received && parseFloat(item.quantity_received) > 0
       );
 
-      console.log("🔍 Total items:", data.items.length);
-      console.log("🔍 Items with quantity:", itemsWithQuantity.length);
-      console.log("🔍 All items data:", data.items);
+      console.log("Total items:", data.items.length);
+      console.log("Items with quantity:", itemsWithQuantity.length);
+      console.log("All items data:", data.items);
 
       if (itemsWithQuantity.length === 0) {
         toast.error("Please enter received quantity for at least one item.");
@@ -161,7 +161,7 @@ export default function CreateGoodReceiveNote() {
 
         // Validate that item_id exists and is a valid number
         if (!itemId || isNaN(Number(itemId))) {
-          console.error(`❌ Item ${index} has invalid item_id:`, {
+          console.error(`Item ${index} has invalid item_id:`, {
             item_id: item.item_id,
             full_item: item,
             type: typeof item.item_id
@@ -186,9 +186,9 @@ export default function CreateGoodReceiveNote() {
         grn_items: grn_items,
       };
 
-      console.log("📦 Transformed data to store:", transformedData);
-      console.log("📦 GRN items count:", grn_items.length);
-      console.log("📦 First GRN item:", grn_items[0]);
+      console.log("Transformed data to store:", transformedData);
+      console.log("GRN items count:", grn_items.length);
+      console.log("First GRN item:", grn_items[0]);
 
       // Store data in localStorage for uploads page
       const dataToStore = {
@@ -197,7 +197,7 @@ export default function CreateGoodReceiveNote() {
         editId: id
       };
 
-      console.log("💾 Storing to localStorage:", dataToStore);
+      console.log("Storing to localStorage:", dataToStore);
       localStorage.setItem('grnFormData', JSON.stringify(dataToStore));
 
       // Navigate to uploads page
@@ -224,8 +224,8 @@ export default function CreateGoodReceiveNote() {
   // Populate items array when purchase order is selected
   useEffect(() => {
     if (singlePurchaseOrder?.data?.purchase_order_items) {
-      console.log("🔍 Purchase Order Items Data:", singlePurchaseOrder.data.purchase_order_items);
-      console.log("🔍 First Item Full Data:", singlePurchaseOrder.data.purchase_order_items[0]);
+      console.log("Purchase Order Items Data:", singlePurchaseOrder.data.purchase_order_items);
+      console.log("First Item Full Data:", singlePurchaseOrder.data.purchase_order_items[0]);
 
       // what is still to come on each line (ordered - received on earlier GRNs)
       const toCome: Record<string, string> = {};
@@ -254,7 +254,7 @@ export default function CreateGoodReceiveNote() {
             <form className='space-y-6' onSubmit={form.handleSubmit(onSubmit)}>
               {purchaseOrderOptions.length === 0 && (
                 <div className='bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 mb-4'>
-                  <h4 className='font-semibold text-yellow-900 mb-2'>⚠️ No Available Purchase Orders</h4>
+                  <h4 className='font-semibold text-yellow-900 mb-2'>No Available Purchase Orders</h4>
                   <p className='text-sm text-yellow-800'>
                     All approved purchase orders already have Good Receive Notes created.
                     {' '}To create a new GRN, you need to:
@@ -277,7 +277,7 @@ export default function CreateGoodReceiveNote() {
 
               {/* Phase 3: Destination Store Selection */}
               <div className='bg-blue-50 border border-blue-200 rounded-lg p-4'>
-                <h4 className='font-semibold text-blue-900 mb-2'>📦 Destination Store</h4>
+                <h4 className='font-semibold text-blue-900 mb-2'>Destination Store</h4>
                 <p className='text-sm text-blue-700 mb-3'>
                   Select the store where these goods will be received and stocked.
                 </p>
@@ -292,7 +292,7 @@ export default function CreateGoodReceiveNote() {
 
               {singlePurchaseOrder && (
                 <div className='bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6'>
-                  <h3 className='font-bold text-xl text-blue-900 mb-2'>📦 Items to Receive</h3>
+                  <h3 className='font-bold text-xl text-blue-900 mb-2'>Items to Receive</h3>
                   <p className='text-blue-700 text-sm'>
                     Review each item from Purchase Order <strong>{singlePurchaseOrder?.data?.purchase_order_number}</strong> and
                     enter the actual quantities received along with your comments.
@@ -385,7 +385,7 @@ export default function CreateGoodReceiveNote() {
 
               {/* GRN Information Section */}
               <div className='bg-gray-50 border border-gray-200 rounded-lg p-4 my-6'>
-                <h3 className='font-bold text-xl text-gray-900 mb-2'>📋 Good Receive Note Information</h3>
+                <h3 className='font-bold text-xl text-gray-900 mb-2'>Good Receive Note Information</h3>
                 <p className='text-gray-700 text-sm mb-4'>
                   Enter the delivery and invoice details for this goods receipt.
                 </p>

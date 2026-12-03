@@ -242,10 +242,10 @@ export default function EditUnplannedActivityModal() {
 
             try {
                 const result = await editActivityPlan(activityUpdateData);
-                console.log('✅ Activity Plan updated successfully');
+                console.log('Activity Plan updated successfully');
                 console.log('Activity Plan Update Result:', result);
             } catch (activityError) {
-                console.error('❌ Activity Plan Update Failed:', activityError);
+                console.error('Activity Plan Update Failed:', activityError);
                 throw activityError;
             }
 
@@ -269,14 +269,14 @@ export default function EditUnplannedActivityModal() {
 
                 try {
                     const trackerResult = await patchActivityTracker(trackerUpdateData);
-                    console.log('✅ Work Plan Tracker updated successfully');
+                    console.log('Work Plan Tracker updated successfully');
                     console.log('Tracker Update Result:', trackerResult);
                 } catch (trackerError) {
-                    console.error('❌ Tracker Update Failed:', trackerError);
+                    console.error('Tracker Update Failed:', trackerError);
                     // Don't throw - continue even if tracker update fails
                 }
             } else {
-                console.log('⚠️ No Activity Tracker found for this activity - skipping tracker update');
+                console.log('No Activity Tracker found for this activity - skipping tracker update');
             }
 
             console.log('=== DUAL API UPDATE COMPLETE ===');
@@ -286,7 +286,7 @@ export default function EditUnplannedActivityModal() {
                 onSuccess();
             }
         } catch (error: any) {
-            console.error('❌ Update failed:', error);
+            console.error('Update failed:', error);
             toast.error(error?.response?.data?.message || "Failed to update activity");
         }
     };
@@ -297,7 +297,7 @@ export default function EditUnplannedActivityModal() {
             toast.success("Activity updated successfully");
 
             // Invalidate React Query cache to force refetch
-            console.log('🔄 Invalidating query cache after successful update...');
+            console.log('Invalidating query cache after successful update...');
             queryClient.invalidateQueries({ queryKey: ["activity-plans"] });
             queryClient.invalidateQueries({ queryKey: ["activity-trackers"] });
             queryClient.invalidateQueries({ queryKey: ["work-plan-activities"] });

@@ -24,7 +24,7 @@ export const useDepartmentFeatures = () => {
   // Debug department detection in development (only log once per user change)
   const userKey = user?.id || user?.email;
   if (process.env.NODE_ENV === 'development' && userDepartment && userKey && !debugLoggedRef.current) {
-    console.log('🏢 Department Features Debug:', {
+    console.log('Department Features Debug:', {
       userDepartment,
       employeeDepartment: user?.employee?.department?.name,
       directDepartment: user?.department?.name,
@@ -104,7 +104,7 @@ export const useDepartmentFeatures = () => {
 
     // Debug admin feature access (development only)
     if (process.env.NODE_ENV === 'development' && userEmail.includes('admin')) {
-      console.log('🔍 Admin Features Debug:', {
+      console.log('Admin Features Debug:', {
         userEmail,
         userPosition,
         isAdminDepartment,
@@ -126,7 +126,7 @@ export const useDepartmentFeatures = () => {
 
   // Temporary HR debug for troubleshooting - placed after all feature access definitions
   if (process.env.NODE_ENV === 'development' && userEmail.includes('hr') && userKey) {
-    console.log('🏢 HR Manager Debug:', {
+    console.log('HR Manager Debug:', {
       email: userEmail,
       isHROfficer,
       position: userPosition,
@@ -163,12 +163,12 @@ export const useDepartmentFeatures = () => {
   // Get department color/theme
   const getDepartmentTheme = () => {
     const themes: { [key: string]: { primary: string; secondary: string; icon: string } } = {
-      'PROGRAMS': { primary: '#3B82F6', secondary: '#EFF6FF', icon: '📋' },
-      'C ANG G': { primary: '#10B981', secondary: '#ECFDF5', icon: '📄' },
-      'HR': { primary: '#F59E0B', secondary: '#FFFBEB', icon: '👥' },
-      'FINANCE': { primary: '#EF4444', secondary: '#FEF2F2', icon: '💰' },
-      'ADMIN': { primary: '#8B5CF6', secondary: '#F5F3FF', icon: '⚙️' },
-      'PROCUREMENT': { primary: '#06B6D4', secondary: '#F0F9FF', icon: '🛒' },
+      'PROGRAMS': { primary: '#3B82F6', secondary: '#EFF6FF', icon: '' },
+      'C ANG G': { primary: '#10B981', secondary: '#ECFDF5', icon: '' },
+      'HR': { primary: '#F59E0B', secondary: '#FFFBEB', icon: '' },
+      'FINANCE': { primary: '#EF4444', secondary: '#FEF2F2', icon: '' },
+      'ADMIN': { primary: '#8B5CF6', secondary: '#F5F3FF', icon: '' },
+      'PROCUREMENT': { primary: '#06B6D4', secondary: '#F0F9FF', icon: '' },
     };
 
     return userDepartment ? themes[userDepartment] : themes['ADMIN'];

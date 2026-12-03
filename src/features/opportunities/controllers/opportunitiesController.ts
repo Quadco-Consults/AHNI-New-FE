@@ -148,8 +148,8 @@ const isAuthenticated = () => {
 export function useGetAllOpportunities(filters: OpportunityFilters = {}) {
   const authenticated = isAuthenticated();
 
-  console.log("🔐 Authentication Status:", authenticated ? "Authenticated" : "Not Authenticated");
-  console.log("🔐 Current Page Path:", typeof window !== 'undefined' ? window.location.pathname : 'SSR');
+  console.log("Authentication Status:", authenticated ? "Authenticated" : "Not Authenticated");
+  console.log("Current Page Path:", typeof window !== 'undefined' ? window.location.pathname : 'SSR');
 
   // Get data from all sources (enabled for all users, but public endpoints should be used for non-authenticated users)
   const {
@@ -198,7 +198,7 @@ export function useGetAllOpportunities(filters: OpportunityFilters = {}) {
   return useQuery({
     queryKey: ["unified-opportunities", filters],
     queryFn: async () => {
-      console.log("🔍 Unified Opportunities Debug:");
+      console.log("Unified Opportunities Debug:");
       console.log("HR Jobs Data:", hrJobsData);
       console.log("Consultant Data:", consultantData);
       console.log("Adhoc Data:", adhocData);
@@ -208,7 +208,7 @@ export function useGetAllOpportunities(filters: OpportunityFilters = {}) {
 
       // If not authenticated, provide sample data for demo purposes
       if (!authenticated) {
-        console.log("🔒 User not authenticated - providing sample data for demo");
+        console.log("User not authenticated - providing sample data for demo");
         const sampleOpportunities: UnifiedOpportunity[] = [
           {
             id: "sample-hr-1",
@@ -247,33 +247,33 @@ export function useGetAllOpportunities(filters: OpportunityFilters = {}) {
 
       // Transform and add HR jobs
       if (hrJobsData?.data?.results) {
-        console.log("✅ Adding HR jobs:", hrJobsData.data.results.length);
+        console.log("Adding HR jobs:", hrJobsData.data.results.length);
         const hrOpportunities = hrJobsData.data.results.map(transformHRJob);
         opportunities.push(...hrOpportunities);
       }
 
       // Transform and add consultant positions
       if (consultantData?.data?.results) {
-        console.log("✅ Adding consultant ads:", consultantData.data.results.length);
+        console.log("Adding consultant ads:", consultantData.data.results.length);
         const consultantOpportunities = consultantData.data.results.map(transformConsultant);
         opportunities.push(...consultantOpportunities);
       }
 
       // Transform and add adhoc positions
       if (adhocData?.data?.results) {
-        console.log("✅ Adding adhoc ads:", adhocData.data.results.length);
+        console.log("Adding adhoc ads:", adhocData.data.results.length);
         const adhocOpportunities = adhocData.data.results.map(transformAdhoc);
         opportunities.push(...adhocOpportunities);
       }
 
       // Add facilitator positions
       if (facilitatorData?.data?.results) {
-        console.log("✅ Adding facilitator ads:", facilitatorData.data.results.length);
+        console.log("Adding facilitator ads:", facilitatorData.data.results.length);
         const facilitatorOpportunities = facilitatorData.data.results.map(transformFacilitator);
         opportunities.push(...facilitatorOpportunities);
       }
 
-      console.log("🎯 Total opportunities aggregated:", opportunities.length);
+      console.log("Total opportunities aggregated:", opportunities.length);
 
       // Apply client-side filtering
       let filteredOpportunities = opportunities;

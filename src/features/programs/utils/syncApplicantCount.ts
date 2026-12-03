@@ -22,9 +22,9 @@ export const syncAdvertisementApplicantCount = async (advertisementId: string): 
       total_applicants: actualCount,
     });
 
-    console.log(`✅ Synced applicant count for advertisement ${advertisementId}: ${actualCount}`);
+    console.log(`Synced applicant count for advertisement ${advertisementId}: ${actualCount}`);
   } catch (error) {
-    console.error(`❌ Failed to sync applicant count for advertisement ${advertisementId}:`, error);
+    console.error(`Failed to sync applicant count for advertisement ${advertisementId}:`, error);
   }
 };
 

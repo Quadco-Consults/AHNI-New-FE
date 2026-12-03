@@ -88,7 +88,7 @@ export const useChatStore = create<ChatStore>()(
             conversation_id: currentConversationId || undefined,
           });
 
-          console.log('📨 Raw API response:', response);
+          console.log('Raw API response:', response);
 
           // Add bot response
           const botMessage: ChatMessage = {
@@ -101,11 +101,11 @@ export const useChatStore = create<ChatStore>()(
             structuredData: response.structured_data,
           };
 
-          console.log('🤖 Created bot message:', botMessage);
+          console.log('Created bot message:', botMessage);
 
           set((state) => {
             const updatedMessages = [...state.messages, botMessage];
-            console.log('💬 All messages after update:', updatedMessages);
+            console.log('All messages after update:', updatedMessages);
 
             return {
               messages: updatedMessages,
@@ -118,7 +118,7 @@ export const useChatStore = create<ChatStore>()(
           await get().loadConversations();
 
         } catch (error: any) {
-          console.error('❌ Chat send message error:', error);
+          console.error('Chat send message error:', error);
 
           let errorMessage = error.message || 'Failed to send message';
 
@@ -163,19 +163,19 @@ export const useChatStore = create<ChatStore>()(
         try {
           set({ isLoading: true, error: null });
 
-          console.log('🔄 Loading conversation:', conversationId);
+          console.log('Loading conversation:', conversationId);
           const conversation = await chatService.getConversation(conversationId);
-          console.log('📑 Loaded conversation:', conversation);
+          console.log('Loaded conversation:', conversation);
 
           set({
             currentConversationId: conversationId,
             messages: conversation.messages,
           });
 
-          console.log('✅ Conversation loaded into store with messages:', conversation.messages);
+          console.log('Conversation loaded into store with messages:', conversation.messages);
 
         } catch (error: any) {
-          console.error('❌ Failed to load conversation:', error);
+          console.error('Failed to load conversation:', error);
           set({ error: error.message || 'Failed to load conversation' });
         } finally {
           set({ isLoading: false });

@@ -33,7 +33,7 @@ const TableComponent = () => {
   const dispatch = useAppDispatch();
 
   if (process.env.NODE_ENV === 'development') {
-    console.log("🔍 CBA CheckApproval Debug:", {
+    console.log("CBA CheckApproval Debug:", {
       solicitationId: id,
       cbaId: cba,
       searchParams: Object.fromEntries(searchParams?.entries() || []),
@@ -106,7 +106,7 @@ const TableComponent = () => {
   }, [isCommitteeCBA, memberEvaluations, calculateConsensus]);
 
   if (process.env.NODE_ENV === 'development') {
-    console.log("✅ CBA Bid Data Debug:", {
+    console.log("CBA Bid Data Debug:", {
       summaryData,
       id,
       isLoading,
@@ -133,11 +133,11 @@ const TableComponent = () => {
 
   function formatBidData(inputData: any) {
     if (process.env.NODE_ENV === 'development') {
-      console.log("🔧 formatBidData called with:", inputData);
+      console.log("formatBidData called with:", inputData);
 
       // Log the complete data structure to understand what we're receiving
       if (inputData) {
-        console.log("🔧 formatBidData - Complete data structure:", {
+        console.log("formatBidData - Complete data structure:", {
           topLevelKeys: Object.keys(inputData),
           status: inputData.status,
           message: inputData.message,
@@ -177,12 +177,12 @@ const TableComponent = () => {
     }
 
     if (process.env.NODE_ENV === 'development') {
-      console.log("🔧 formatBidData results found at:", dataPath, "with length:", results?.length);
+      console.log("formatBidData results found at:", dataPath, "with length:", results?.length);
     }
 
     if (!results || !Array.isArray(results) || results.length === 0) {
       if (process.env.NODE_ENV === 'development') {
-        console.log("❌ formatBidData: No valid results found");
+        console.log("formatBidData: No valid results found");
       }
       return {
         data: {
@@ -194,8 +194,8 @@ const TableComponent = () => {
     }
 
     if (process.env.NODE_ENV === 'development') {
-      console.log("🔧 formatBidData processing", results.length, "results");
-      console.log("🔧 Sample result structure:", results[0]);
+      console.log("formatBidData processing", results.length, "results");
+      console.log("Sample result structure:", results[0]);
     }
 
     try {
@@ -280,7 +280,7 @@ const TableComponent = () => {
       };
 
       if (process.env.NODE_ENV === 'development') {
-        console.log("✅ formatBidData success:", {
+        console.log("formatBidData success:", {
           companiesCount: companies.length,
           itemsCount: itemsMap.size,
           extraDataCount: extraDataMap.size,
@@ -293,7 +293,7 @@ const TableComponent = () => {
 
     } catch (error) {
       if (process.env.NODE_ENV === 'development') {
-        console.error("❌ formatBidData error:", error);
+        console.error("formatBidData error:", error);
       }
       return {
         data: {
@@ -543,7 +543,7 @@ const TableComponent = () => {
 
   // Enhanced debugging for missing data
   if (process.env.NODE_ENV === 'development') {
-    console.log("🔧 CBA Data Analysis:", {
+    console.log("CBA Data Analysis:", {
       hasSummaryData: !!summaryData,
       hasFormattedData: !!formattedData,
       formattedDataStructure: formattedData ? Object.keys(formattedData) : null,

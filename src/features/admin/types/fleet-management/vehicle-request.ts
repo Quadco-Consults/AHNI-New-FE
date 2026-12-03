@@ -16,7 +16,7 @@ export const VehicleRequestSchema = z.object({
   recommendations: z.string().min(1, "Please enter a recommendation"),
   purpose_of_travel: z.string().min(1, "Please enter purpose of travel"), // Required by backend (has default "General travel")
 
-  // ⚠️ WARNING: project and activity are NOT in the backend VehicleRequest model
+  // WARNING: project and activity are NOT in the backend VehicleRequest model
   // These fields are currently sent but NOT SAVED by the backend
   // TODO: Either remove from frontend OR add to backend model
   project: z.string().min(1, "Please select a project"),

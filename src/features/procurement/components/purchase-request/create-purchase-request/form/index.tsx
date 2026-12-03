@@ -53,17 +53,17 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   // Get activity memo data from Redux store
   const activityMemoData = useSelector((state: RootState) => state.activity.activity);
   // Debug console.log commented to prevent render loops
-  // console.log("📊 Activity memo data from Redux:", activityMemoData);
-  // console.log("📊 Number of entries in Redux:", activityMemoData?.length);
+  // console.log("Activity memo data from Redux:", activityMemoData);
+  // console.log("Number of entries in Redux:", activityMemoData?.length);
   // if (activityMemoData?.length > 0) {
   //   const latestEntry = activityMemoData[activityMemoData.length - 1];
-  //   console.log("📊 Latest entry:", latestEntry);
-  //   console.log("📊 Latest entry expenses:", latestEntry?.expenses);
-  //   console.log("📊 Latest entry FCO (fconumber):", latestEntry?.fconumber);
-  //   console.log("📊 FCO Array check:", Array.isArray(latestEntry?.fconumber));
-  //   console.log("📊 FCO Length:", latestEntry?.fconumber?.length);
-  //   console.log("📊 FCO Content:", latestEntry?.fconumber);
-  //   console.log("📊 All keys in latest entry:", Object.keys(latestEntry || {}));
+  //   console.log("Latest entry:", latestEntry);
+  //   console.log("Latest entry expenses:", latestEntry?.expenses);
+  //   console.log("Latest entry FCO (fconumber):", latestEntry?.fconumber);
+  //   console.log("FCO Array check:", Array.isArray(latestEntry?.fconumber));
+  //   console.log("FCO Length:", latestEntry?.fconumber?.length);
+  //   console.log("FCO Content:", latestEntry?.fconumber);
+  //   console.log("All keys in latest entry:", Object.keys(latestEntry || {}));
   // }
 
   // The memo comes from the URL (?request=<memo id>) and is always loaded from the API: Redux keeps
@@ -73,7 +73,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
   // If Redux is empty but we have a memo ID, try to fetch from API
   const shouldFetchApi = !!finalMemoId;
-  // console.log("🔧 API fetch decision:", {
+  // console.log("API fetch decision:", {
   //   finalMemoId,
   //   activityMemoDataLength: activityMemoData.length,
   //   shouldFetchApi
@@ -82,9 +82,9 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   const { data: apiMemoData, isLoading: apiMemoLoading, error: apiMemoError } = useGetActivityMemo(finalMemoId as string, shouldFetchApi);
   // The memo endpoint returns the memo itself (older code expected it wrapped in { data }).
   const apiMemo: any = (apiMemoData as any)?.data ?? apiMemoData;
-  // console.log("🌐 API memo data:", apiMemoData);
-  // console.log("🌐 API memo loading:", apiMemoLoading);
-  // console.log("🌐 API memo error:", apiMemoError);
+  // console.log("API memo data:", apiMemoData);
+  // console.log("API memo loading:", apiMemoLoading);
+  // console.log("API memo error:", apiMemoError);
 
   useEffect(() => {
     if (finalMemoId && !apiMemoLoading && !apiMemo) {
@@ -132,17 +132,17 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
   // Debug logging for departments and locations comparison
   React.useEffect(() => {
-    console.log("📊 DEPARTMENTS COMPARISON:");
-    console.log("📊 User-specific departments:", departments);
-    console.log("📊 All AHNi departments:", allDepartments);
-    console.log("📊 User dept count:", departments?.data?.results?.length || 0);
-    console.log("📊 All dept count:", allDepartments?.length || 0);
+    console.log("DEPARTMENTS COMPARISON:");
+    console.log("User-specific departments:", departments);
+    console.log("All AHNi departments:", allDepartments);
+    console.log("User dept count:", departments?.data?.results?.length || 0);
+    console.log("All dept count:", allDepartments?.length || 0);
 
-    console.log("📊 LOCATIONS COMPARISON:");
-    console.log("📊 User-specific locations:", locations);
-    console.log("📊 All AHNi locations:", allLocations);
-    console.log("📊 User locations count:", locations?.data?.results?.length || 0);
-    console.log("📊 All locations count:", allLocations?.length || 0);
+    console.log("LOCATIONS COMPARISON:");
+    console.log("User-specific locations:", locations);
+    console.log("All AHNi locations:", allLocations);
+    console.log("User locations count:", locations?.data?.results?.length || 0);
+    console.log("All locations count:", allLocations?.length || 0);
   }, [departments, allDepartments, locations, allLocations]);
 
   const [, setFile] = useState<File | null>(null);
@@ -152,10 +152,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     if (activityMemoData?.length > 0 && fco) {
       const latestEntry = activityMemoData[activityMemoData.length - 1];
       if (latestEntry?.fconumber) {
-        console.log("📊 Checking FCO ID matches:");
+        console.log("Checking FCO ID matches:");
         latestEntry.fconumber.forEach((fcoId: string, index: number) => {
           const matchingFco = fco.find((f: any) => f.id === fcoId);
-          console.log(`📊 FCO ${index} (${fcoId}):`, matchingFco ? matchingFco.name : 'NOT FOUND');
+          console.log(`FCO ${index} (${fcoId}):`, matchingFco ? matchingFco.name : 'NOT FOUND');
         });
       }
     }
@@ -196,7 +196,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   // Debug form errors
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
-      console.log("❌ Form validation errors:", errors);
+      console.log("Form validation errors:", errors);
     }
   }, [errors]);
 
@@ -216,21 +216,21 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     if (!currentRefNumber || currentRefNumber === '') {
       const prNumber = generatePRNumber();
       setValue('ref_number', prNumber);
-      console.log("📝 Auto-generated PR Number:", prNumber);
+      console.log("Auto-generated PR Number:", prNumber);
     }
 
     // Auto-populate special_instruction if empty
     const currentSpecialInstruction = watch('special_instruction');
     if (!currentSpecialInstruction || currentSpecialInstruction === '') {
       setValue('special_instruction', 'Standard procurement request');
-      console.log("📝 Auto-populated special instruction");
+      console.log("Auto-populated special instruction");
     }
   }, [setValue, watch]);
 
   // Auto-populate requested_by with current user (only for standalone PR without memo)
   useEffect(() => {
     if (currentUserProfile?.data?.id && !finalMemoId) {
-      console.log("🔐 Auto-populating requested_by with current user:", currentUserProfile.data.id);
+      console.log("Auto-populating requested_by with current user:", currentUserProfile.data.id);
       setValue('requested_by', String(currentUserProfile.data.id));
 
       // Also auto-populate role_requested_by
@@ -239,7 +239,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
           ? currentUserProfile.data.position.id
           : currentUserProfile.data.position;
         setValue('role_requested_by', roleId);
-        console.log("✅ Auto-set role_requested_by:", roleId);
+        console.log("Auto-set role_requested_by:", roleId);
       }
     }
   }, [currentUserProfile, finalMemoId, setValue]);
@@ -247,8 +247,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   // Debug: Watch form values to see what's actually in the form
   const formValues = watch();
   // Debug console.log commented to prevent render loops
-  // console.log("🏠 Current form values:", formValues);
-  // console.log("🏠 Form items:", formValues?.items);
+  // console.log("Current form values:", formValues);
+  // console.log("Form items:", formValues?.items);
   // if (formValues?.items && formValues.items.length > 0) {
   //   formValues.items.forEach((item: any, index: number) => {
   //     // Debug: Form item validation
@@ -279,10 +279,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
   // Users options for display purposes (to show names instead of IDs)
   // Debug console.log commented to prevent render loops
-  // console.log("👥 Users data for display:", (users as any)?.data?.results?.length || 0, "users loaded");
-  // console.log("👥 Users options created:", usersOptions.length, "options");
+  // console.log("Users data for display:", (users as any)?.data?.results?.length || 0, "users loaded");
+  // console.log("Users options created:", usersOptions.length, "options");
   // if (usersOptions.length > 0) {
-  //   console.log("👥 Sample user option:", usersOptions[0]);
+  //   console.log("Sample user option:", usersOptions[0]);
   // }
 
 
@@ -295,7 +295,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
   const onSubmit = async (data: z.infer<typeof PurchaseRequestSchema>) => {
     try {
-      console.log("🚀 Attempting to submit purchase request:", data);
+      console.log("Attempting to submit purchase request:", data);
 
       // Enhanced validation with detailed error messages
       const validationErrors = [];
@@ -351,18 +351,18 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
       }
 
       if (roleWarnings.length > 0) {
-        console.warn("⚠️ Role warnings:", roleWarnings);
-        console.warn("🔍 Role details:", roleDetails);
+        console.warn("Role warnings:", roleWarnings);
+        console.warn("Role details:", roleDetails);
         toast.warning(`Role information incomplete:\n• ${roleWarnings.join('\n• ')}\n\nPlease ensure user positions are properly configured.`);
       }
 
       if (validationErrors.length > 0) {
-        console.error("❌ Form validation failed:", validationErrors);
+        console.error("Form validation failed:", validationErrors);
         toast.error(`Please fix the following issues:\n• ${validationErrors.join('\n• ')}`);
         return;
       }
 
-      console.log("✅ Form validation passed, proceeding with submission...");
+      console.log("Form validation passed, proceeding with submission...");
 
       const payload = {
         items: data.items.map((item: any, index: number) => {
@@ -370,7 +370,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
           const { description, ...itemWithoutDescription } = item;
 
           // Debug FCO number for this item
-          console.log(`📦 Item ${index} FCO data:`, {
+          console.log(`Item ${index} FCO data:`, {
             fco_number: item.fco_number,
             fco_is_array: Array.isArray(item.fco_number),
             fco_length: item.fco_number?.length,
@@ -469,8 +469,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
       // console.log("Using activity memo data from Redux:", latestActivityMemo);
 
       if (latestActivityMemo?.expenses && latestActivityMemo.expenses.length > 0) {
-        // console.log("🔄 Processing expenses from Redux:", latestActivityMemo.expenses);
-        // console.log("🔄 FCO numbers from Redux:", latestActivityMemo?.fconumber);
+        // console.log("Processing expenses from Redux:", latestActivityMemo.expenses);
+        // console.log("FCO numbers from Redux:", latestActivityMemo?.fconumber);
 
         // Activity items (done/paid directly) stay on the memo; only procurement items are bought.
         const mappedExpenses = latestActivityMemo.expenses.filter((exp: any) => exp?.is_procurement !== false).map((exp: any, index: number) => {
@@ -481,7 +481,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
             item: typeof exp?.item === 'object' ? (exp?.item?.id || "") : (exp?.item || ""), // Ensure we get the ID, not the object
             fco_number: Array.isArray(latestActivityMemo?.fconumber) ? latestActivityMemo.fconumber : [], // FCO numbers from memo level
             uom: uomOf(exp), // same unit the memo shows
-            // ✅ SERVICE SUPPORT: Preserve service-specific fields
+            // SERVICE SUPPORT: Preserve service-specific fields
             is_service: exp?.is_service || false,
             duration: exp?.duration || 1,
             duration_unit: exp?.duration_unit || 'month',
@@ -491,18 +491,18 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
           return mappedItem;
         });
 
-        // console.log("🔄 Final mapped expenses from Redux:", mappedExpenses);
+        // console.log("Final mapped expenses from Redux:", mappedExpenses);
         return mappedExpenses;
       }
     }
 
     // If Redux is empty but we have API data as fallback
     if (finalMemoId && apiMemo) {
-      // console.log("📡 Using activity memo data from API as fallback:", apiMemo);
+      // console.log("Using activity memo data from API as fallback:", apiMemo);
 
       if (apiMemo.expenses && apiMemo.expenses.length > 0) {
-        // console.log("🔄 Processing expenses from API:", apiMemo.expenses);
-        // console.log("🔄 FCO numbers from API:", apiMemo?.fconumber);
+        // console.log("Processing expenses from API:", apiMemo.expenses);
+        // console.log("FCO numbers from API:", apiMemo?.fconumber);
 
         // Activity items (done/paid directly) stay on the memo; only procurement items are bought.
         const mappedExpenses = apiMemo.expenses.filter((exp: any) => exp?.is_procurement !== false).map((exp: any, index: number) => {
@@ -513,7 +513,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
             item: typeof exp?.item === 'object' ? (exp?.item?.id || "") : (exp?.item || ""), // Ensure we get the ID, not the object
             fco_number: Array.isArray(apiMemo?.fconumber) ? apiMemo.fconumber : [], // FCO numbers from memo level
             uom: uomOf(exp), // same unit the memo shows
-            // ✅ SERVICE SUPPORT: Preserve service-specific fields
+            // SERVICE SUPPORT: Preserve service-specific fields
             is_service: exp?.is_service || false,
             duration: exp?.duration || 1,
             duration_unit: exp?.duration_unit || 'month',
@@ -523,7 +523,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
           return mappedItem;
         });
 
-        // console.log("🔄 Final mapped expenses from API:", mappedExpenses);
+        // console.log("Final mapped expenses from API:", mappedExpenses);
         return mappedExpenses;
       }
     }
@@ -550,31 +550,31 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   // Helper function to extract position/role ID from object or string
   const extractRoleId = (roleField: any): string => {
     // Debug console.log commented to prevent render loops
-    // console.log("🔍 Extracting role ID from:", roleField, "Type:", typeof roleField);
+    // console.log("Extracting role ID from:", roleField, "Type:", typeof roleField);
 
     if (typeof roleField === 'string' && roleField.trim()) {
-      // console.log("✅ Found string role ID:", roleField);
+      // console.log("Found string role ID:", roleField);
       return roleField;
     } else if (typeof roleField === 'object' && roleField) {
       if (roleField?.id) {
-        // console.log("✅ Found object role ID:", roleField.id);
+        // console.log("Found object role ID:", roleField.id);
         return roleField.id;
       } else if (roleField?.value) {
-        // console.log("✅ Found object role value:", roleField.value);
+        // console.log("Found object role value:", roleField.value);
         return roleField.value;
       } else if (roleField?.name) {
-        // console.log("✅ Found object role name:", roleField.name);
+        // console.log("Found object role name:", roleField.name);
         return roleField.name;
       } else if (roleField?.role_id) {
-        // console.log("✅ Found object role_id:", roleField.role_id);
+        // console.log("Found object role_id:", roleField.role_id);
         return roleField.role_id;
       } else if (roleField?.position_id) {
-        // console.log("✅ Found object position_id:", roleField.position_id);
+        // console.log("Found object position_id:", roleField.position_id);
         return roleField.position_id;
       }
-      // console.log("⚠️ Role object found but no recognizable ID field:", Object.keys(roleField));
+      // console.log("Role object found but no recognizable ID field:", Object.keys(roleField));
     }
-    // console.log("❌ No valid role ID found");
+    // console.log("No valid role ID found");
     return '';
   };
 
@@ -585,14 +585,14 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     // Get memo data from Redux or API
     if (activityMemoData.length > 0) {
       memoData = activityMemoData[activityMemoData.length - 1];
-      console.log("👥 Using approval data from Redux:", memoData);
+      console.log("Using approval data from Redux:", memoData);
     } else if (apiMemo) {
       memoData = apiMemo;
-      console.log("👥 Using approval data from API:", memoData);
+      console.log("Using approval data from API:", memoData);
     }
 
     if (memoData) {
-      console.log("👥 Populating approval fields from memo:", {
+      console.log("Populating approval fields from memo:", {
         created_by: memoData.created_by,
         created_by_type: typeof memoData.created_by,
         reviewed_by: memoData.reviewed_by,
@@ -610,7 +610,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
       const createdByField = memoData.created_by_details || memoData.created_by;
       if (createdByField) {
         const requestedById = extractUserId(createdByField);
-        console.log("👥 Setting requested_by:", {
+        console.log("Setting requested_by:", {
           original: createdByField,
           extracted: requestedById,
           type: typeof requestedById
@@ -624,18 +624,18 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         if (requestedUser?.position) {
           const roleId = extractRoleId(requestedUser.position);
           setValue("role_requested_by", roleId || "");
-          console.log("👥 Set role_requested_by:", roleId, "from:", requestedUser.position);
+          console.log("Set role_requested_by:", roleId, "from:", requestedUser.position);
         } else {
           setValue("role_requested_by", "");
         }
-        console.log("👥 Set requested_by:", requestedById, "from:", createdByField);
+        console.log("Set requested_by:", requestedById, "from:", createdByField);
       }
 
-      // ✅ Auto-populate reviewed_by from activity memo
+      // Auto-populate reviewed_by from activity memo
       const reviewedByField = memoData.reviewed_by_details || memoData.reviewed_by;
       if (reviewedByField && Array.isArray(reviewedByField) && reviewedByField.length > 0) {
         const reviewedById = extractUserId(reviewedByField[0]);
-        console.log("👥 Setting reviewed_by:", {
+        console.log("Setting reviewed_by:", {
           original: reviewedByField[0],
           extracted: reviewedById,
           type: typeof reviewedById
@@ -647,18 +647,18 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         if (reviewedUser?.position) {
           const roleId = extractRoleId(reviewedUser.position);
           setValue("role_reviewed_by", roleId || "");
-          console.log("👥 Set role_reviewed_by:", roleId, "from:", reviewedUser.position);
+          console.log("Set role_reviewed_by:", roleId, "from:", reviewedUser.position);
         } else {
           setValue("role_reviewed_by", "");
         }
-        console.log("👥 Set reviewed_by:", reviewedById, "from:", reviewedByField[0]);
+        console.log("Set reviewed_by:", reviewedById, "from:", reviewedByField[0]);
       }
 
-      // ✅ Auto-populate authorised_by from activity memo
+      // Auto-populate authorised_by from activity memo
       const authorisedByField = memoData.authorised_by_details || memoData.authorised_by;
       if (authorisedByField && Array.isArray(authorisedByField) && authorisedByField.length > 0) {
         const authorizedById = extractUserId(authorisedByField[0]);
-        console.log("👥 Setting authorised_by:", {
+        console.log("Setting authorised_by:", {
           original: authorisedByField[0],
           extracted: authorizedById,
           type: typeof authorizedById
@@ -670,18 +670,18 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         if (authorizedUser?.position) {
           const roleId = extractRoleId(authorizedUser.position);
           setValue("role_authorised_by", roleId || "");
-          console.log("👥 Set role_authorised_by:", roleId, "from:", authorizedUser.position);
+          console.log("Set role_authorised_by:", roleId, "from:", authorizedUser.position);
         } else {
           setValue("role_authorised_by", "");
         }
-        console.log("👥 Set authorised_by:", authorizedById, "from:", authorisedByField[0]);
+        console.log("Set authorised_by:", authorizedById, "from:", authorisedByField[0]);
       }
 
-      // ✅ Auto-populate approved_by from activity memo
+      // Auto-populate approved_by from activity memo
       const approvedByField = memoData.approved_by_details || memoData.approved_by;
       if (approvedByField) {
         const approvedById = extractUserId(approvedByField);
-        console.log("👥 Setting approved_by:", {
+        console.log("Setting approved_by:", {
           original: approvedByField,
           extracted: approvedById,
           type: typeof approvedById
@@ -693,17 +693,17 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         if (approvedUser?.position) {
           const roleId = extractRoleId(approvedUser.position);
           setValue("role_approved_by", roleId || "");
-          console.log("👥 Set role_approved_by:", roleId, "from:", approvedUser.position);
+          console.log("Set role_approved_by:", roleId, "from:", approvedUser.position);
         } else {
           setValue("role_approved_by", "");
         }
-        console.log("👥 Set approved_by:", approvedById, "from:", approvedByField);
+        console.log("Set approved_by:", approvedById, "from:", approvedByField);
       }
 
       // Ensure all required fields have values to prevent validation errors
       setTimeout(() => {
         const currentValues = watch();
-        console.log("👥 Checking form validation after auto-population:", {
+        console.log("Checking form validation after auto-population:", {
           requested_by: currentValues.requested_by,
           reviewed_by: currentValues.reviewed_by,
           authorised_by: currentValues.authorised_by,
@@ -722,22 +722,22 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         if (!currentValues.requested_by) {
           const requestedId = memoData.created_by ? extractUserId(memoData.created_by) : fallbackUserId;
           setValue("requested_by", String(requestedId));
-          console.log("👥 Set fallback requested_by:", requestedId);
+          console.log("Set fallback requested_by:", requestedId);
         }
         if (!currentValues.reviewed_by) {
           const reviewedId = memoData.reviewed_by?.[0] ? extractUserId(memoData.reviewed_by[0]) : fallbackUserId;
           setValue("reviewed_by", String(reviewedId));
-          console.log("👥 Set fallback reviewed_by:", reviewedId);
+          console.log("Set fallback reviewed_by:", reviewedId);
         }
         if (!currentValues.authorised_by) {
           const authorizedId = memoData.authorised_by?.[0] ? extractUserId(memoData.authorised_by[0]) : fallbackUserId;
           setValue("authorised_by", String(authorizedId));
-          console.log("👥 Set fallback authorised_by:", authorizedId);
+          console.log("Set fallback authorised_by:", authorizedId);
         }
         if (!currentValues.approved_by) {
           const approvedId = memoData.approved_by ? extractUserId(memoData.approved_by) : fallbackUserId;
           setValue("approved_by", String(approvedId));
-          console.log("👥 Set fallback approved_by:", approvedId);
+          console.log("Set fallback approved_by:", approvedId);
         }
 
         // Provide fallback roles if not found - use first available user's position or generate UUID-like fallbacks
@@ -765,7 +765,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         }
         if (!currentValues.special_instruction) setValue("special_instruction", "Standard procurement request");
 
-        console.log("👥 Auto-populated basic required fields");
+        console.log("Auto-populated basic required fields");
       }, 500);
 
       toast.success("Approval workflow loaded from activity memo");
@@ -779,7 +779,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   // Reset the loaded flag when memo ID changes
   useEffect(() => {
     if (finalMemoId !== loadedMemoIdRef.current) {
-      console.log("🔄 Memo ID changed, resetting loaded flag");
+      console.log("Memo ID changed, resetting loaded flag");
       expensesLoadedRef.current = false;
       loadedMemoIdRef.current = finalMemoId;
     }
@@ -788,12 +788,12 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
   useEffect(() => {
     // Only load expenses once when expensesData is available
     if (expensesData && expensesData.length > 0 && !expensesLoadedRef.current) {
-      console.log("✍️ Populating form with expenses data:", expensesData);
+      console.log("Populating form with expenses data:", expensesData);
       expensesLoadedRef.current = true; // Mark as loaded FIRST to prevent race conditions
 
       // Debug each item being set
       expensesData.forEach((item: any, index: number) => {
-        console.log(`✍️ Setting form item ${index}:`, {
+        console.log(`Setting form item ${index}:`, {
           item: item.item,
           fco_number: item.fco_number,
           fco_array_check: Array.isArray(item.fco_number),
@@ -804,11 +804,11 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         });
       });
 
-      console.log("✍️ Calling setValue with:", expensesData);
+      console.log("Calling setValue with:", expensesData);
 
       // Clear existing items first
       if (fields.length > 0) {
-        console.log("✍️ Clearing existing fields:", fields.length);
+        console.log("Clearing existing fields:", fields.length);
         // Remove all existing fields
         for (let i = fields.length - 1; i >= 0; i--) {
           remove(i);
@@ -817,10 +817,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
       // Add new items using append to ensure proper field array management
       expensesData.forEach((item: any, index: number) => {
-        console.log(`✍️ Appending item ${index}:`, item);
-        console.log(`✍️ Item.item field for ${index}:`, item.item);
-        console.log(`✍️ Item.item type:`, typeof item.item);
-        console.log(`✍️ Item.item empty check:`, item.item === "" || !item.item);
+        console.log(`Appending item ${index}:`, item);
+        console.log(`Item.item field for ${index}:`, item.item);
+        console.log(`Item.item type:`, typeof item.item);
+        console.log(`Item.item empty check:`, item.item === "" || !item.item);
 
         // Ensure all fields are safe strings/primitives, not objects
         const safeItem = {
@@ -830,9 +830,9 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
           quantity: item.quantity || 1,
           unit_cost: item.unit_cost || 0,
           amount: item.amount || 0,
-          // ✅ UOM: Preserve unit of measurement from activity memo, same rule as the memo (uomOf)
+          // UOM: Preserve unit of measurement from activity memo, same rule as the memo (uomOf)
           uom: uomOf(item),
-          // ✅ SERVICE SUPPORT: Preserve service fields
+          // SERVICE SUPPORT: Preserve service fields
           is_service: item.is_service || false,
           duration: item.duration || 1,
           duration_unit: item.duration_unit || 'month',
@@ -847,10 +847,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
       // Verify the form data was set correctly
       setTimeout(() => {
         const currentFormValues = watch("items");
-        console.log("✍️ Form values after setValue:", currentFormValues);
+        console.log("Form values after setValue:", currentFormValues);
         if (currentFormValues && currentFormValues.length > 0) {
           currentFormValues.forEach((item: any, index: number) => {
-            console.log(`✍️ Form item ${index} after setValue:`, {
+            console.log(`Form item ${index} after setValue:`, {
               item: item?.item,
               fco_number: item?.fco_number,
               fco_array_check: Array.isArray(item?.fco_number),
@@ -995,7 +995,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                         : departments?.data?.results || [];
 
                       // Debug console.log commented to prevent render loops
-                      // console.log(`🏢 Using ${useComprehensive ? 'COMPREHENSIVE' : 'USER-SPECIFIC'} departments (${departmentsList.length} total)`);
+                      // console.log(`Using ${useComprehensive ? 'COMPREHENSIVE' : 'USER-SPECIFIC'} departments (${departmentsList.length} total)`);
 
                       return departmentsList.map((department: any) => (
                         <SelectItem key={department?.id} value={String(department?.id)}>
@@ -1019,7 +1019,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                         : locations?.data?.results || [];
 
                       // Debug console.log commented to prevent render loops
-                      // console.log(`📍 Using ${useComprehensive ? 'COMPREHENSIVE' : 'USER-SPECIFIC'} locations (${locationsList.length} total)`);
+                      // console.log(`Using ${useComprehensive ? 'COMPREHENSIVE' : 'USER-SPECIFIC'} locations (${locationsList.length} total)`);
 
                       return locationsList.map((location: any) => (
                         <SelectItem key={location?.id} value={String(location?.id)}>
@@ -1185,7 +1185,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                                         }
 
                                         setValue(`items.${index}.uom`, uomValue);
-                                        console.log(`✅ Auto-populated UOM for item ${index}:`, uomValue);
+                                        console.log(`Auto-populated UOM for item ${index}:`, uomValue);
                                       }
                                     }}
                                   >
@@ -1257,7 +1257,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                             // show "FCO-123 — Project" (the multi-select displays `name`)
                             const fcoOptions = (fco || []).map((f: any) => ({ ...f, name: f.display || f.name }));
 
-                            console.log("🔍 FCO Dropdown Debug:", {
+                            console.log("FCO Dropdown Debug:", {
                               itemIndex: index,
                               fcoData: fco,
                               fcoOptionsLength: fcoOptions.length,
@@ -1275,14 +1275,14 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                                     options={fcoOptions}
                                     defaultValue={Array.isArray(field.value) ? field.value.map((val: any) => typeof val === 'object' ? val.id : val) : []}
                                     onValueChange={(value) => {
-                                      console.log("🔍 FCO Selection Changed:", {
+                                      console.log("FCO Selection Changed:", {
                                         raw: value,
                                         isArray: Array.isArray(value),
                                         length: value?.length
                                       });
                                       // Ensure we're only passing IDs, not objects
                                       const safeValue = Array.isArray(value) ? value.map((val: any) => typeof val === 'object' ? val.id : val) : value;
-                                      console.log("🔍 FCO Safe Value:", safeValue);
+                                      console.log("FCO Safe Value:", safeValue);
                                       field.onChange(safeValue);
                                     }}
                                     placeholder={Array.isArray(field.value) && field.value.length > 0 ? `${field.value.length} selected` : 'Select fcos'}
@@ -1385,8 +1385,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                 type='button'
                 className='text-primary bg-brand-light hover:bg-[#FFE5E5] flex gap-2 items-center justify-center px-6 py-3'
                 onClick={() => {
-                  console.log("🔵 Add Item button clicked");
-                  console.log("🔵 Current fields length:", fields.length);
+                  console.log("Add Item button clicked");
+                  console.log("Current fields length:", fields.length);
                   append({
                     item: "",
                     fco_number: [],
@@ -1395,7 +1395,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                     unit_cost: 0,
                     quantity: 1,
                   });
-                  console.log("🔵 After append - fields length:", fields.length);
+                  console.log("After append - fields length:", fields.length);
                 }}
               >
                 <AddSquareIcon />
@@ -1530,7 +1530,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                           if (selectedUser?.position) {
                             const roleId = typeof selectedUser.position === 'object' ? selectedUser.position.id : selectedUser.position;
                             setValue('role_reviewed_by', roleId);
-                            console.log("✅ Auto-set role_reviewed_by:", roleId);
+                            console.log("Auto-set role_reviewed_by:", roleId);
                           }
                         }}
                       />
@@ -1586,7 +1586,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                           if (selectedUser?.position) {
                             const roleId = typeof selectedUser.position === 'object' ? selectedUser.position.id : selectedUser.position;
                             setValue('role_authorised_by', roleId);
-                            console.log("✅ Auto-set role_authorised_by:", roleId);
+                            console.log("Auto-set role_authorised_by:", roleId);
                           }
                         }}
                       />
@@ -1642,7 +1642,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                           if (selectedUser?.position) {
                             const roleId = typeof selectedUser.position === 'object' ? selectedUser.position.id : selectedUser.position;
                             setValue('role_approved_by', roleId);
-                            console.log("✅ Auto-set role_approved_by:", roleId);
+                            console.log("Auto-set role_approved_by:", roleId);
                           }
                         }}
                       />
@@ -1657,11 +1657,11 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
               <p className='text-xs text-blue-800'>
                 {finalMemoId ? (
                   <>
-                    <strong>ℹ️ Note:</strong> Approval workflow is automatically set from the activity memo and cannot be modified.
+                    <strong>ℹ Note:</strong> Approval workflow is automatically set from the activity memo and cannot be modified.
                   </>
                 ) : (
                   <>
-                    <strong>ℹ️ Note:</strong> Select the appropriate users for each approval stage. This determines the approval workflow for this purchase request.
+                    <strong>ℹ Note:</strong> Select the appropriate users for each approval stage. This determines the approval workflow for this purchase request.
                   </>
                 )}
               </p>

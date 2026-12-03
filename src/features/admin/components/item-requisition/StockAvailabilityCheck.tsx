@@ -23,7 +23,7 @@ interface ItemStockDisplayProps {
 const ItemStockDisplay = ({ itemId, itemName, requestedQuantity }: ItemStockDisplayProps) => {
   const { data: itemData, isLoading, error } = useGetSingleItemQuery(itemId, !!itemId);
 
-  console.log('🔍 Item Stock Data:', { itemId, itemName, itemData, error });
+  console.log('Item Stock Data:', { itemId, itemName, itemData, error });
 
   if (isLoading) {
     return (
@@ -101,7 +101,7 @@ const ItemStockDisplay = ({ itemId, itemName, requestedQuantity }: ItemStockDisp
                 <p className="font-semibold">Insufficient Stock!</p>
                 <p>Need {requestedQuantity - currentStock} more units to fulfill this requisition.</p>
                 <p className="mt-1 text-xs">
-                  💡 Create a GRN (Good Receive Note) to add stock before issuing.
+                  Create a GRN (Good Receive Note) to add stock before issuing.
                 </p>
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function StockAvailabilityCheck({ items }: StockAvailabilityCheck
 
       <div className="space-y-3">
         {items.map((item, index) => {
-          console.log('🔍 Stock Check - Raw Item Data:', item);
+          console.log('Stock Check - Raw Item Data:', item);
 
           // Handle both paginated and single data structures
           // Paginated: item.item.id, Single: item.consummable (full object with nested properties)
@@ -161,10 +161,10 @@ export default function StockAvailabilityCheck({ items }: StockAvailabilityCheck
             itemName = consumable.name || '';
           }
 
-          console.log('🔍 Stock Check - Extracted:', { itemId, itemName });
+          console.log('Stock Check - Extracted:', { itemId, itemName });
 
           if (!itemId) {
-            console.warn('⚠️ No item ID found for item at index:', index, item);
+            console.warn('No item ID found for item at index:', index, item);
             return null;
           }
 

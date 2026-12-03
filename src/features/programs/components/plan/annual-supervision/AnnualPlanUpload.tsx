@@ -156,16 +156,16 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
   );
 
   // Debug logging (can be removed in production)
-  // console.log('🔍 DEBUG: Financial Years Data:', { count: financialYears.length, isLoading: isLoadingFinancialYears });
-  // console.log('🔍 DEBUG: Users Data:', { count: users.length, isLoading: isLoadingUsers });
+  // console.log('DEBUG: Financial Years Data:', { count: financialYears.length, isLoading: isLoadingFinancialYears });
+  // console.log('DEBUG: Users Data:', { count: users.length, isLoading: isLoadingUsers });
 
   // Log errors if any
   if (financialYearsError) {
-    console.error('❌ Financial Years API Error:', financialYearsError);
+    console.error('Financial Years API Error:', financialYearsError);
   }
 
   if (usersError) {
-    console.error('❌ Users API Error:', usersError);
+    console.error('Users API Error:', usersError);
   }
 
   const handleFileChange = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -221,7 +221,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
     }
   };
 
-  // 🧪 TEST FUNCTION: Validate endpoint isolation
+  // TEST FUNCTION: Validate endpoint isolation
   const handleTestValidateOnly = async () => {
     if (!uploadFile) {
       toast.error("Please select a file first");
@@ -229,8 +229,8 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
     }
 
     try {
-      console.log('🧪 TESTING VALIDATE-UPLOAD ENDPOINT ONLY:');
-      console.log('📁 File being validated:', {
+      console.log('TESTING VALIDATE-UPLOAD ENDPOINT ONLY:');
+      console.log('File being validated:', {
         name: uploadFile.name,
         size: uploadFile.size,
         type: uploadFile.type
@@ -238,29 +238,29 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
 
       const result = await validateUploadMutation.mutateAsync(uploadFile);
 
-      console.log('✅ VALIDATE ENDPOINT SUCCESS:', result);
+      console.log('VALIDATE ENDPOINT SUCCESS:', result);
 
       if (result.isValid) {
-        toast.success(`✅ Validate endpoint works! Found ${result.validRowsCount} valid entries. Your backend validation is working!`);
+        toast.success(`Validate endpoint works! Found ${result.validRowsCount} valid entries. Your backend validation is working!`);
       } else {
-        toast.warning(`⚠️ Validate endpoint works but found validation issues: ${result.errors.length} errors`);
+        toast.warning(`Validate endpoint works but found validation issues: ${result.errors.length} errors`);
       }
 
       // Check for enhanced validation markers
       const hasEnhancedValidation = JSON.stringify(result).includes('[ENHANCED_VALIDATION]');
-      console.log('🔍 Enhanced validation detected:', hasEnhancedValidation);
+      console.log('Enhanced validation detected:', hasEnhancedValidation);
 
       if (hasEnhancedValidation) {
-        toast.success('🎯 [ENHANCED_VALIDATION] markers found - your backend code IS working!');
+        toast.success('[ENHANCED_VALIDATION] markers found - your backend code IS working!');
       }
 
     } catch (error: any) {
-      console.error('❌ VALIDATE ENDPOINT FAILED:', error);
+      console.error('VALIDATE ENDPOINT FAILED:', error);
 
       if (error.response?.status === 500) {
-        toast.error('🚨 Validate endpoint also returns 500 - this is a Heroku/routing level issue!');
+        toast.error('Validate endpoint also returns 500 - this is a Heroku/routing level issue!');
       } else if (error.response?.status === 405) {
-        toast.warning('⚠️ Validate endpoint returns 405 - endpoint may not exist');
+        toast.warning('Validate endpoint returns 405 - endpoint may not exist');
       } else {
         toast.error(`Validate endpoint error: ${error.message}`);
       }
@@ -275,7 +275,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
 
     // Prevent multiple submissions
     if (createAnnualPlanMutation.isPending || isSubmitting) {
-      console.warn("⚠️ Preventing duplicate submission - already in progress");
+      console.warn("Preventing duplicate submission - already in progress");
       toast.info("Plan creation is already in progress...");
       return;
     }
@@ -284,7 +284,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
       setIsSubmitting(true);
 
       // Debug file state before submission
-      console.log("🔍 DEBUG: File state before submission:", {
+      console.log("DEBUG: File state before submission:", {
         file: uploadFile,
         name: uploadFile?.name,
         size: uploadFile?.size,
@@ -297,7 +297,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
         throw new Error("File appears to be empty or corrupted. Please select the file again.");
       }
 
-      console.log("🚀 Starting annual plan creation with validation...");
+      console.log("Starting annual plan creation with validation...");
       toast.info("Processing file and creating annual plan, this may take a few minutes...", { duration: 5000 });
 
       const result = await createAnnualPlanMutation.mutateAsync({
@@ -310,14 +310,14 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
         upload_file: uploadFile!,
       });
 
-      console.log("✅ Annual plan created successfully!");
+      console.log("Annual plan created successfully!");
       toast.success("Annual plan created successfully!");
 
       if (onSuccess) {
         onSuccess(result);
       }
     } catch (error: any) {
-      console.error("❌ Plan creation failed:", error);
+      console.error("Plan creation failed:", error);
 
       // Handle specific error types
       const responseData = error.response?.data;
@@ -341,7 +341,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
         );
 
         // Log detailed info for backend team
-        console.error("🔧 BACKEND ISSUE: Django reports 'Empty file' but frontend file is valid:", {
+        console.error("BACKEND ISSUE: Django reports 'Empty file' but frontend file is valid:", {
           fileSize: uploadFile?.size,
           fileName: uploadFile?.name,
           fileType: uploadFile?.type,
@@ -372,7 +372,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
       }
     } finally {
       setIsSubmitting(false);
-      console.log("🔄 Submission state reset");
+      console.log("Submission state reset");
     }
   };
 
@@ -712,7 +712,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
                   </Button>
                 )}
 
-                {/* 🧪 TEST BUTTON: Validate Endpoint Only */}
+                {/* TEST BUTTON: Validate Endpoint Only */}
                 <Button
                   type="button"
                   variant="secondary"
@@ -727,7 +727,7 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
                     </>
                   ) : (
                     <>
-                      🧪 Test Validate Only
+                      Test Validate Only
                     </>
                   )}
                 </Button>

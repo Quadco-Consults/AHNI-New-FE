@@ -30,7 +30,7 @@ const Header = ({ sidebarWidth }: { sidebarWidth: boolean }) => {
   const { data: profile } = useGetUserProfile();
 
   // Debug avatar data
-  console.log('🖼️ Header Avatar Debug:', {
+  console.log('Header Avatar Debug:', {
     hasProfile: !!profile,
     profileStructure: profile ? Object.keys(profile) : [],
     profilePicture: profile?.profile_picture,
@@ -47,7 +47,7 @@ const Header = ({ sidebarWidth }: { sidebarWidth: boolean }) => {
 
   const logoutHandler = async () => {
     try {
-      console.log('🚪 Starting logout process...');
+      console.log('Starting logout process...');
 
       // Set logout state to suppress authentication toasts
       logoutStateManager.setLoggingOut(true);
@@ -64,32 +64,32 @@ const Header = ({ sidebarWidth }: { sidebarWidth: boolean }) => {
         localStorage.removeItem('vendor_refresh_token');
         localStorage.removeItem('vendor_user');
         localStorage.removeItem("persist:ahni");
-        console.log('✅ localStorage cleared successfully');
+        console.log('localStorage cleared successfully');
       } catch (storageError) {
-        console.error('❌ Failed to clear localStorage:', storageError);
+        console.error('Failed to clear localStorage:', storageError);
         // Continue logout process even if localStorage fails
       }
 
       // Clear TanStack Query cache with error handling
       try {
         await queryClient.clear();
-        console.log('✅ Query cache cleared successfully');
+        console.log('Query cache cleared successfully');
       } catch (queryError) {
-        console.error('❌ Failed to clear query cache:', queryError);
+        console.error('Failed to clear query cache:', queryError);
         // Continue logout process even if cache clearing fails
       }
 
       // Navigate to login page
-      console.log('🔄 Redirecting to login page...');
+      console.log('Redirecting to login page...');
       router.push(AuthRoutes.LOGIN);
 
     } catch (error) {
-      console.error('❌ Logout process encountered an error:', error);
+      console.error('Logout process encountered an error:', error);
       // Force redirect even if logout fails
       try {
         router.push(AuthRoutes.LOGIN);
       } catch (routerError) {
-        console.error('❌ Router navigation failed, using fallback:', routerError);
+        console.error('Router navigation failed, using fallback:', routerError);
         // Last resort fallback
         window.location.href = AuthRoutes.LOGIN;
       }

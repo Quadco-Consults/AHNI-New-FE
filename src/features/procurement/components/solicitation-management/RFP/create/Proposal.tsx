@@ -144,7 +144,7 @@ const Proposal = () => {
       try {
         const parsed = JSON.parse(storedData);
         setQuotationData(parsed);
-        console.log("📋 Loaded RFP proposal data:", parsed);
+        console.log("Loaded RFP proposal data:", parsed);
       } catch (error) {
         console.error("Error parsing RFP proposal data:", error);
       }
@@ -159,7 +159,7 @@ const Proposal = () => {
 
   const onSubmit: SubmitHandler<RFPProposalFormData> = async (data) => {
     try {
-      console.log("🔍 RFP Form Data Received:", data);
+      console.log("RFP Form Data Received:", data);
 
       // Validate required fields
       if (!data.title) {
@@ -211,7 +211,7 @@ const Proposal = () => {
         solicitation_evaluations: [],
       };
 
-      console.log("🚀 Creating RFP with Django REST API format:", finalData);
+      console.log("Creating RFP with Django REST API format:", finalData);
 
       // Validate required Django API fields before submission
       if (!finalData.title) {
@@ -224,13 +224,13 @@ const Proposal = () => {
       // Create RFP using the API
       const result = await createSolicitation(finalData);
 
-      console.log("📋 RFP Creation Result:", result);
+      console.log("RFP Creation Result:", result);
 
       if (result) {
         toast.success("RFP created successfully!");
 
         // Invalidate solicitations cache to ensure list refreshes
-        console.log("🔄 Invalidating solicitations cache...");
+        console.log("Invalidating solicitations cache...");
         await queryClient.invalidateQueries({
           queryKey: ["solicitations"],
           exact: false,
@@ -248,7 +248,7 @@ const Proposal = () => {
       }
 
     } catch (error: any) {
-      console.error("🚨 Error creating RFP:", {
+      console.error("Error creating RFP:", {
         error: error,
         message: error?.message,
         response: error?.response?.data,
@@ -296,7 +296,7 @@ const Proposal = () => {
                   )}
                   {purchaseRequestData?.data?.items && (
                     <p className="text-xs text-green-600 mt-1">
-                      ✅ {purchaseRequestData.data.items.length} items loaded from this purchase request
+                      {purchaseRequestData.data.items.length} items loaded from this purchase request
                     </p>
                   )}
                 </div>

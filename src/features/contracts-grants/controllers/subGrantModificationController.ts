@@ -72,14 +72,14 @@ export const useGetAllSubGrantModifications = ({
 
         // If response is successful but has no results, use mock data
         if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 Using mock modifications for sub-grant: ${subGrantId}`);
+          console.log(`Using mock modifications for sub-grant: ${subGrantId}`);
           return getMockModificationsForSubGrant(subGrantId) as any;
         }
 
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.log(`🎭 Modifications API failed, using mock data for sub-grant: ${subGrantId}`);
+        console.log(`Modifications API failed, using mock data for sub-grant: ${subGrantId}`);
 
         // If API fails, use mock data
         return getMockModificationsForSubGrant(subGrantId) as any;

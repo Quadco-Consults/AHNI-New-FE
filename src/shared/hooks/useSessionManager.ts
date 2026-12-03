@@ -57,20 +57,20 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
   // Refresh the access token
   const refreshAccessToken = useCallback(async (): Promise<boolean> => {
     if (isRefreshingRef.current) {
-      console.log('🔄 Token refresh already in progress, skipping...');
+      console.log('Token refresh already in progress, skipping...');
       return true;
     }
 
     const refreshToken = localStorage.getItem('refresh_token');
     if (!refreshToken) {
-      console.warn('⚠️ No refresh token available');
+      console.warn('No refresh token available');
       return false;
     }
 
     isRefreshingRef.current = true;
 
     try {
-      console.log('🔄 Proactively refreshing access token...');
+      console.log('Proactively refreshing access token...');
       const baseURL = getBaseURL();
 
       const response = await axios.post(`${baseURL}auth/token/refresh/`, {
@@ -87,25 +87,25 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
 
       if (newAccessToken) {
         localStorage.setItem('token', newAccessToken);
-        console.log('✅ Access token refreshed successfully');
+        console.log('Access token refreshed successfully');
 
         if (newRefreshToken) {
           localStorage.setItem('refresh_token', newRefreshToken);
-          console.log('✅ Refresh token rotated successfully');
+          console.log('Refresh token rotated successfully');
         }
 
         onTokenRefreshed?.();
         return true;
       } else {
-        console.error('❌ Invalid token refresh response:', response.data);
+        console.error('Invalid token refresh response:', response.data);
         return false;
       }
     } catch (error: any) {
-      console.error('❌ Token refresh failed:', error.response?.data || error.message);
+      console.error('Token refresh failed:', error.response?.data || error.message);
 
       // If refresh fails with 401, the refresh token is invalid
       if (error.response?.status === 401) {
-        console.warn('🔒 Refresh token expired or invalid, logging out...');
+        console.warn('Refresh token expired or invalid, logging out...');
         handleSessionExpired();
         return false;
       }
@@ -118,7 +118,7 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
 
   // Handle session expiration
   const handleSessionExpired = useCallback(() => {
-    console.log('🔒 Session expired due to inactivity');
+    console.log('Session expired due to inactivity');
 
     // Clear tokens
     localStorage.removeItem('token');
@@ -176,7 +176,7 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
     // Set up periodic refresh
     refreshTimerRef.current = setInterval(checkAndRefresh, refreshIntervalMs);
 
-    console.log(`🔄 Token refresh interval started (every ${refreshIntervalMs / 1000 / 60} minutes)`);
+    console.log(`Token refresh interval started (every ${refreshIntervalMs / 1000 / 60} minutes)`);
   }, [refreshIntervalMs, idleTimeoutMs, isAuthenticated, refreshAccessToken, handleSessionExpired]);
 
   // Initialize session management
@@ -191,11 +191,11 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
     }
 
     if (!isAuthenticated()) {
-      console.log('📋 Session manager: User not authenticated, skipping setup');
+      console.log('Session manager: User not authenticated, skipping setup');
       return;
     }
 
-    console.log('🚀 Session manager initialized');
+    console.log('Session manager initialized');
     console.log(`   - Idle timeout: ${idleTimeoutMs / 1000 / 60} minutes`);
     console.log(`   - Token refresh interval: ${refreshIntervalMs / 1000 / 60} minutes`);
 
@@ -217,7 +217,7 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
     // Also track visibility changes (tab switching)
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        console.log('👁️ Tab became visible, updating activity');
+        console.log('Tab became visible, updating activity');
         updateActivity();
 
         // Proactively refresh token when user returns to tab
@@ -230,7 +230,7 @@ export const useSessionManager = (options: UseSessionManagerOptions = {}) => {
 
     // Cleanup
     return () => {
-      console.log('🧹 Session manager cleanup');
+      console.log('Session manager cleanup');
 
       ACTIVITY_EVENTS.forEach(event => {
         window.removeEventListener(event, handleActivity);

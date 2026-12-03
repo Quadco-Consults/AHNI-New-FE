@@ -21,7 +21,7 @@ const VendorSubmission = (props?: any) => {
   const params = useParams();
   const id = params?.id as string;
 
-  console.log("🚀 RFP VendorSubmission Component Loaded!", {
+  console.log("RFP VendorSubmission Component Loaded!", {
     componentProps: props,
     paramsId: id,
     timestamp: new Date().toISOString()
@@ -78,7 +78,7 @@ const VendorSubmission = (props?: any) => {
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-red-800 text-sm">
-              ❌ Error loading proposals: {error.message}
+              Error loading proposals: {error.message}
             </p>
           </div>
         )}
@@ -86,7 +86,7 @@ const VendorSubmission = (props?: any) => {
         {isLoading && (
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <p className="text-blue-800 text-sm">
-              🔄 Loading proposal submissions...
+              Loading proposal submissions...
             </p>
           </div>
         )}
@@ -106,7 +106,7 @@ const VendorSubmission = (props?: any) => {
               {!isLoading && !error && !hasResults && (
                 <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <p className="text-yellow-800 text-sm">
-                    ⚠️ No proposal submissions found for this RFP
+                    No proposal submissions found for this RFP
                   </p>
                   <p className="text-xs text-yellow-600 mt-1">
                     Solicitation ID: {id}

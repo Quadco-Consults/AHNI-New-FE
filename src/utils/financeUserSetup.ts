@@ -103,7 +103,7 @@ export function shouldUserHaveFinanceAccess(user: any): boolean {
  * Debug function to check finance user configuration
  */
 export function debugFinanceUserAccess(user: any) {
-  console.log('🏦 Finance User Debug:', {
+  console.log('Finance User Debug:', {
     email: user?.email,
     hasFinanceEmail: user?.email?.toLowerCase().includes('finance'),
     department: user?.department?.name || user?.employee?.department?.name,

@@ -61,7 +61,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
   const filteredMemos = status === 'approved'
     ? (data?.data?.results || []).filter(memo => {
         // Debug logging commented to prevent render loops
-        // console.log('📝 Activity Memo Debug (Approved):', {
+        // console.log('Activity Memo Debug (Approved):', {
         //   memoId: memo.id,
         //   memoStatus: memo.status,
         //   memoCreatedBy: memo.created_by,
@@ -81,7 +81,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
       }) // Show APPROVED memos (all for admin, own for regular users)
     : (data?.data?.results || []).filter(memo => {
         // Debug logging commented to prevent render loops
-        // console.log('📝 Activity Memo Debug (Pending):', {
+        // console.log('Activity Memo Debug (Pending):', {
         //   memoId: memo.id,
         //   memoStatus: memo.status,
         //   memoCreatedBy: memo.created_by,
@@ -697,7 +697,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                     variant="outline"
                     size="sm"
                   >
-                    🖨️ Print
+                    Print
                   </Button>
                   <Button
                     onClick={() => {
@@ -731,7 +731,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
                     variant="outline"
                     size="sm"
                   >
-                    💾 Download
+                    Download
                   </Button>
                 </div>
               </div>

@@ -60,13 +60,13 @@ export default function SimplifiedCreateFacilitator() {
         status: "APPROVED", // Directly set as APPROVED since no review process
       };
 
-      console.log('📤 Creating facilitator:', payload);
+      console.log('Creating facilitator:', payload);
 
       await createFacilitatorApplicant(payload);
       toast.success("Facilitator added successfully");
       router.push("/dashboard/c-and-g/facilitator-management");
     } catch (error: any) {
-      console.error('❌ Facilitator creation error:', error);
+      console.error('Facilitator creation error:', error);
       toast.error(error?.message || "Something went wrong");
     }
   };

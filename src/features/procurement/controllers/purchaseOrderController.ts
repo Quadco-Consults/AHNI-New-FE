@@ -140,10 +140,10 @@ export const useModifyPurchaseOrder = (id: string) => {
   const modifyPurchaseOrder = async (details: any) => {
     try {
       const response = await callApi(details);
-      console.log("✅ Purchase order modify response:", response);
+      console.log("Purchase order modify response:", response);
       return response;
     } catch (error) {
-      console.error("❌ Purchase order modify error:", error);
+      console.error("Purchase order modify error:", error);
       throw error;
     }
   };

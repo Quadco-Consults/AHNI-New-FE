@@ -99,7 +99,7 @@ export default function ConsultancyDatabase() {
                 <TableFilters onSearchChange={(e) => setSearchQuery(e.target.value)}>
                     {!isLoading && results.length === 0 ? (
                         <div className="text-center py-12 px-6">
-                            <div className="text-gray-400 text-6xl mb-4">👥</div>
+                            <div className="text-gray-400 text-6xl mb-4"></div>
                             <h3 className="text-xl font-semibold text-gray-700 mb-2">No Active Consultants</h3>
                             <p className="text-gray-500 mb-4">
                                 There are currently no consultants who have accepted their contracts.

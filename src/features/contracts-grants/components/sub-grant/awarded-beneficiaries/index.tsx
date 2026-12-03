@@ -83,7 +83,7 @@ export default function AwardedBeneficiaries() {
                 // Fetch award details for each sub-grant to get submission info
                 const enrichedPromises = subGrants.map(async (sg: any) => {
                     try {
-                        console.log(`🔍 AWARD API CALL: Fetching award for sub-grant: ${sg.id} (${sg.title})`);
+                        console.log(`AWARD API CALL: Fetching award for sub-grant: ${sg.id} (${sg.title})`);
 
                         // Use the existing axios helper to fetch awards for this sub-grant
                         const response = await AxiosWithToken.get(
@@ -145,7 +145,7 @@ export default function AwardedBeneficiaries() {
 
                 // Check if we have new API data first
                 if (newApiData?.data?.partners && newApiData.data.partners.length > 0) {
-                    console.log("🎉 Using NEW MULTI-PARTNER API data:", newApiData);
+                    console.log("Using NEW MULTI-PARTNER API data:", newApiData);
 
                     const newApiEnrichedData = newApiData.data.partners.map((partner: any) => ({
                         id: partner.award_id,
@@ -215,8 +215,8 @@ export default function AwardedBeneficiaries() {
                 </p>
                 {newApiData?.data?.summary && (
                     <div className="mt-2 text-sm text-blue-600">
-                        📍 {newApiData.data.summary.total_locations_covered} locations •
-                        💰 ${newApiData.data.summary.total_amount_awarded_usd?.toLocaleString()} total awarded
+                        {newApiData.data.summary.total_locations_covered} locations •
+                        ${newApiData.data.summary.total_amount_awarded_usd?.toLocaleString()} total awarded
                     </div>
                 )}
             </div>

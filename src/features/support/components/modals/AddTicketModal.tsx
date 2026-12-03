@@ -31,16 +31,16 @@ const AddTicketModal = () => {
     const userData = userProfile?.data || currentUser?.data;
 
     // Debug logging
-    console.log("🔍 User Profile Data:", userProfile);
-    console.log("🔍 Profile Loading:", isUserLoading);
-    console.log("🔍 Current User Data:", currentUser);
-    console.log("🔍 Current User Loading:", isCurrentUserLoading);
-    console.log("🔍 Using userData:", userData);
-    console.log("🔍 Department structure:", userData?.department);
+    console.log("User Profile Data:", userProfile);
+    console.log("Profile Loading:", isUserLoading);
+    console.log("Current User Data:", currentUser);
+    console.log("Current User Loading:", isCurrentUserLoading);
+    console.log("Using userData:", userData);
+    console.log("Department structure:", userData?.department);
 
     // Log authentication state from localStorage
-    console.log("🔍 Local Storage Token:", localStorage.getItem('token')?.substring(0, 20) + '...');
-    console.log("🔍 Local Storage User:", JSON.parse(localStorage.getItem('user') || '{}'));
+    console.log("Local Storage Token:", localStorage.getItem('token')?.substring(0, 20) + '...');
+    console.log("Local Storage User:", JSON.parse(localStorage.getItem('user') || '{}'));
 
     const { createTicket, isLoading: isCreatingLoading } =
     useCreateTicket();
@@ -132,10 +132,10 @@ const AddTicketModal = () => {
                     {/* Debug information */}
                     <div className="p-3 bg-gray-50 rounded-md border border-gray-200 text-xs">
                         <p className="font-medium text-gray-700 mb-1">Debug Info:</p>
-                        <p>Profile Loading: {isUserLoading ? '⏳' : '✅'}</p>
-                        <p>Current User Loading: {isCurrentUserLoading ? '⏳' : '✅'}</p>
-                        <p>Has User Data: {userData ? '✅' : '❌'}</p>
-                        <p>Has Auth Token: {typeof localStorage !== 'undefined' && localStorage.getItem('token') ? '✅' : '❌'}</p>
+                        <p>Profile Loading: {isUserLoading ? '⏳' : ''}</p>
+                        <p>Current User Loading: {isCurrentUserLoading ? '⏳' : ''}</p>
+                        <p>Has User Data: {userData ? '' : ''}</p>
+                        <p>Has Auth Token: {typeof localStorage !== 'undefined' && localStorage.getItem('token') ? '' : ''}</p>
                         {userData && <p>Email: {userData.email}</p>}
                         {userData && <p>Department: {typeof userData.department === 'object' ? userData.department?.name : userData.department}</p>}
                     </div>

@@ -34,14 +34,14 @@ export default function DashboardLayout({
             toast.error("Your session has expired due to inactivity. Please log in again.");
         },
         onTokenRefreshed: () => {
-            console.log("🔄 Session extended due to user activity");
+            console.log("Session extended due to user activity");
         },
     });
 
     useEffect(() => {
         // Wait for auth initialization before checking
         if (isInitialized && !isAuthenticated) {
-            console.log('🔄 No authentication detected, redirecting to login');
+            console.log('No authentication detected, redirecting to login');
             router.push("/auth/login");
         }
     }, [router, isInitialized, isAuthenticated]);

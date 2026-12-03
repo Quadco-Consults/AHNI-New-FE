@@ -16,7 +16,7 @@ import { TPaginatedResponse, TResponse } from "definitions/index";
 
 // Fallback template creation function
 const createFallbackTemplate = (): ITemplateDownloadResult => {
-  console.log('📝 Creating fallback Excel template...');
+  console.log('Creating fallback Excel template...');
 
   // Create comprehensive CSV content with the required columns and better examples
   const csvContent = `Location Name,Location Code,Facility Name,Visit Type,Requires Evaluation,Preferred Quarter,Duration (Days)
@@ -53,13 +53,13 @@ const createFallbackTemplate = (): ITemplateDownloadResult => {
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
       } catch (cleanupError) {
-        console.warn('⚠️ Cleanup warning:', cleanupError);
+        console.warn('Cleanup warning:', cleanupError);
       }
     }, 1000);
 
-    console.log('✅ Fallback CSV template downloaded successfully');
-    console.log('📋 Template includes 5 sample entries with all required and optional fields');
-    console.log('💡 Tip: Save this CSV file and open it in Excel to use as your template');
+    console.log('Fallback CSV template downloaded successfully');
+    console.log('Template includes 5 sample entries with all required and optional fields');
+    console.log('Tip: Save this CSV file and open it in Excel to use as your template');
 
     return {
       success: true,
@@ -68,7 +68,7 @@ const createFallbackTemplate = (): ITemplateDownloadResult => {
       message: 'CSV template downloaded successfully. Open in Excel to edit and save as .xlsx when done.'
     };
   } catch (error: any) {
-    console.error('❌ Failed to create fallback template:', error);
+    console.error('Failed to create fallback template:', error);
     throw new Error('Unable to download template. Please contact support.');
   }
 };
@@ -187,7 +187,7 @@ export const useValidateExcelUpload = () => {
         const formData = new FormData();
         formData.append('upload_file', file);  // Fixed: Use 'upload_file' to match backend expectation
 
-        console.log('🔍 DEBUG: Validating file:', {
+        console.log('DEBUG: Validating file:', {
           name: file.name,
           size: file.size,
           type: file.type
@@ -206,7 +206,7 @@ export const useValidateExcelUpload = () => {
 
         // Transform backend response to match frontend interface
         const backendData = response.data?.data || response.data;
-        console.log('🔍 DEBUG: Backend validation response:', backendData);
+        console.log('DEBUG: Backend validation response:', backendData);
 
         // Extract errors array - handle both object and string formats
         const errors = [];
@@ -237,14 +237,14 @@ export const useValidateExcelUpload = () => {
           message: backendData.message || (backendData.is_valid ? 'Validation successful' : 'Validation completed with issues')
         };
 
-        console.log('🔍 DEBUG: Transformed response:', transformedResponse);
+        console.log('DEBUG: Transformed response:', transformedResponse);
         return transformedResponse;
       } catch (error: any) {
         console.error("Validation error:", error);
 
         // If the endpoint returns 405 Method Not Allowed, skip validation
         if (error.response?.status === 405) {
-          console.warn("⚠️ Validation endpoint not available (405), skipping validation step");
+          console.warn("Validation endpoint not available (405), skipping validation step");
           return {
             isValid: true,
             errors: [],
@@ -275,7 +275,7 @@ export const useCreateAnnualPlan = () => {
     retry: false, // Disable automatic retries to prevent multiple requests
     mutationFn: async (data: ICreateAnnualPlanRequest): Promise<IUploadProcessingResult> => {
       try {
-        console.log('🔍 DEBUG: Create Annual Plan Data:', {
+        console.log('DEBUG: Create Annual Plan Data:', {
           financial_year_id: data.financial_year_id,
           title: data.title,
           description: data.description,
@@ -293,7 +293,7 @@ export const useCreateAnnualPlan = () => {
         }
 
         // Add workflow assignment fields with explicit logging
-        console.log('🔍 DEBUG: Assignment field values:', {
+        console.log('DEBUG: Assignment field values:', {
           reviewer_id: data.reviewer_id,
           authorizer_id: data.authorizer_id,
           approver_id: data.approver_id
@@ -301,19 +301,19 @@ export const useCreateAnnualPlan = () => {
 
         if (data.reviewer_id && data.reviewer_id !== 'none') {
           formData.append('reviewer_id', data.reviewer_id);
-          console.log('✅ Added reviewer_id:', data.reviewer_id);
+          console.log('Added reviewer_id:', data.reviewer_id);
         }
         if (data.authorizer_id && data.authorizer_id !== 'none') {
           formData.append('authorizer_id', data.authorizer_id);
-          console.log('✅ Added authorizer_id:', data.authorizer_id);
+          console.log('Added authorizer_id:', data.authorizer_id);
         }
         if (data.approver_id && data.approver_id !== 'none') {
           formData.append('approver_id', data.approver_id);
-          console.log('✅ Added approver_id:', data.approver_id);
+          console.log('Added approver_id:', data.approver_id);
         }
 
         // Debug file before appending to FormData
-        console.log('🔍 DEBUG: File before FormData append:', {
+        console.log('DEBUG: File before FormData append:', {
           file: data.upload_file,
           name: data.upload_file?.name,
           size: data.upload_file?.size,
@@ -329,19 +329,19 @@ export const useCreateAnnualPlan = () => {
         try {
           const fileSlice = data.upload_file.slice(0, 100);
           const arrayBuffer = await fileSlice.arrayBuffer();
-          console.log('🔍 File content validation:', {
+          console.log('File content validation:', {
             firstBytesLength: arrayBuffer.byteLength,
             firstFewBytes: Array.from(new Uint8Array(arrayBuffer.slice(0, 20))).map(b => b.toString(16).padStart(2, '0')).join(' ')
           });
         } catch (readError) {
-          console.error('❌ File read validation failed:', readError);
+          console.error('File read validation failed:', readError);
           throw new Error('File appears to be corrupted or unreadable. Please select a different file.');
         }
 
         formData.append('upload_file', data.upload_file);
 
         // Log what's in formData
-        console.log('🔍 DEBUG: FormData contents:');
+        console.log('DEBUG: FormData contents:');
         for (let [key, value] of formData.entries()) {
           if (value instanceof File) {
             console.log(`  ${key}:`, {
@@ -357,13 +357,13 @@ export const useCreateAnnualPlan = () => {
 
         // Check token before making request
         const token = localStorage.getItem('token');
-        console.log('🔍 DEBUG: Token status:', {
+        console.log('DEBUG: Token status:', {
           hasToken: !!token,
           tokenPreview: token ? `${token.substring(0, 20)}...` : 'NO TOKEN'
         });
 
         // === COMPREHENSIVE REQUEST DEBUG START ===
-        console.log('🔥 ABOUT TO MAKE REQUEST - COMPLETE DEBUG:', {
+        console.log('ABOUT TO MAKE REQUEST - COMPLETE DEBUG:', {
           url: ANNUAL_PLAN_BASE_URL,
           fullUrl: `${AxiosWithToken.defaults.baseURL || ''}${ANNUAL_PLAN_BASE_URL}`,
           method: 'POST',
@@ -374,10 +374,10 @@ export const useCreateAnnualPlan = () => {
         });
 
         // Detailed FormData analysis
-        console.log('📋 DETAILED FORMDATA ANALYSIS:');
+        console.log('DETAILED FORMDATA ANALYSIS:');
         for (const [key, value] of formData.entries()) {
           if (value instanceof File) {
-            console.log(`  📁 ${key}:`, {
+            console.log(`  ${key}:`, {
               name: value.name,
               size: value.size,
               type: value.type,
@@ -385,7 +385,7 @@ export const useCreateAnnualPlan = () => {
               isFile: true
             });
           } else {
-            console.log(`  📝 ${key}:`, {
+            console.log(`  ${key}:`, {
               value: value,
               type: typeof value,
               length: value?.length || 0,
@@ -395,7 +395,7 @@ export const useCreateAnnualPlan = () => {
         }
 
         // Environment debug
-        console.log('🌐 REQUEST ENVIRONMENT:', {
+        console.log('REQUEST ENVIRONMENT:', {
           nodeEnv: process.env.NODE_ENV,
           baseUrl: process.env.NEXT_PUBLIC_BASE_URL,
           userAgent: navigator.userAgent,
@@ -407,15 +407,15 @@ export const useCreateAnnualPlan = () => {
           // Note: Don't set Content-Type - let browser handle FormData boundaries
         });
 
-        console.log('🎉 REQUEST COMPLETED SUCCESSFULLY:', {
+        console.log('REQUEST COMPLETED SUCCESSFULLY:', {
           status: response.status,
           statusText: response.statusText,
           responseSize: JSON.stringify(response.data || {}).length,
           responseHeaders: response.headers
         });
 
-        console.log('✅ Upload Success response:', response.data);
-        console.log('🔍 DEBUG: Created plan assignment fields from upload:', {
+        console.log('Upload Success response:', response.data);
+        console.log('DEBUG: Created plan assignment fields from upload:', {
           reviewer_id: response.data?.data?.reviewer_id,
           authorizer_id: response.data?.data?.authorizer_id,
           approver_id: response.data?.data?.approver_id,
@@ -427,10 +427,10 @@ export const useCreateAnnualPlan = () => {
         return response.data;
       } catch (error: any) {
         // === COMPREHENSIVE ERROR ANALYSIS ===
-        console.error("❌ UPLOAD FAILED - COMPREHENSIVE ERROR ANALYSIS:");
+        console.error("UPLOAD FAILED - COMPREHENSIVE ERROR ANALYSIS:");
 
         // Basic error info
-        console.error("🔍 BASIC ERROR INFO:", {
+        console.error("BASIC ERROR INFO:", {
           errorType: error.constructor.name,
           message: error.message,
           code: error.code,
@@ -439,7 +439,7 @@ export const useCreateAnnualPlan = () => {
 
         // Response analysis
         if (error.response) {
-          console.error("📡 HTTP RESPONSE DETAILS:", {
+          console.error("HTTP RESPONSE DETAILS:", {
             status: error.response.status,
             statusText: error.response.statusText,
             headers: {...error.response.headers},
@@ -450,7 +450,7 @@ export const useCreateAnnualPlan = () => {
 
           // Special analysis for different status codes
           if (error.response.status === 500) {
-            console.error("🚨 500 INTERNAL SERVER ERROR ANALYSIS:", {
+            console.error("500 INTERNAL SERVER ERROR ANALYSIS:", {
               likelyCauses: [
                 'Backend code error',
                 'Database connection issue',
@@ -464,14 +464,14 @@ export const useCreateAnnualPlan = () => {
           }
 
           if (error.response.status === 400) {
-            console.error("📋 400 BAD REQUEST ANALYSIS:", {
+            console.error("400 BAD REQUEST ANALYSIS:", {
               validationErrors: error.response.data?.errors || 'No validation errors in response',
               message: error.response.data?.message || 'No message in response',
               enhancedValidation: JSON.stringify(error.response.data).includes('[ENHANCED_VALIDATION]')
             });
           }
         } else if (error.request) {
-          console.error("🌐 NETWORK/REQUEST ERROR:", {
+          console.error("NETWORK/REQUEST ERROR:", {
             noResponse: true,
             requestInfo: {
               url: error.config?.url,
@@ -487,7 +487,7 @@ export const useCreateAnnualPlan = () => {
             ]
           });
         } else {
-          console.error("⚙️ CLIENT-SIDE ERROR:", {
+          console.error("CLIENT-SIDE ERROR:", {
             clientError: true,
             message: error.message,
             likelyCauses: [
@@ -500,19 +500,19 @@ export const useCreateAnnualPlan = () => {
 
         // Request data analysis
         if (error.config?.data instanceof FormData) {
-          console.error("📋 REQUEST DATA ANALYSIS:");
-          console.error("  🔍 FormData contents that were sent:");
+          console.error("REQUEST DATA ANALYSIS:");
+          console.error("  FormData contents that were sent:");
           Array.from(error.config.data.entries()).forEach((entry: any) => {
             const [key, value] = entry;
             if (value instanceof File) {
-              console.error(`    📁 ${key}:`, {
+              console.error(`    ${key}:`, {
                 fileName: value.name,
                 fileSize: value.size,
                 fileType: value.type,
                 lastModified: new Date(value.lastModified).toISOString()
               });
             } else {
-              console.error(`    📝 ${key}:`, {
+              console.error(`    ${key}:`, {
                 value: value,
                 type: typeof value,
                 length: String(value).length
@@ -522,7 +522,7 @@ export const useCreateAnnualPlan = () => {
         }
 
         // Configuration analysis
-        console.error("⚙️ REQUEST CONFIGURATION:", {
+        console.error("REQUEST CONFIGURATION:", {
           url: error.config?.url,
           method: error.config?.method,
           baseURL: error.config?.baseURL,
@@ -531,7 +531,7 @@ export const useCreateAnnualPlan = () => {
         });
 
         // Environment context
-        console.error("🌍 ENVIRONMENT CONTEXT:", {
+        console.error("ENVIRONMENT CONTEXT:", {
           userAgent: navigator.userAgent,
           currentTime: new Date().toISOString(),
           currentUrl: window.location.href,
@@ -569,7 +569,7 @@ export const useCreateAnnualPlanManual = () => {
   return useMutation({
     mutationFn: async (data: ICreateAnnualPlanManualRequest): Promise<IAnnualSupervisionPlan> => {
       try {
-        console.log('📊 Sending JSON data to manual endpoint:', data);
+        console.log('Sending JSON data to manual endpoint:', data);
 
         // Send JSON data directly to manual endpoint
         const requestData = {
@@ -607,21 +607,21 @@ export const useCreateAnnualPlanManual = () => {
 
             // Validate that required fields have valid values
             if (!mappedVisit.location_name || mappedVisit.location_name.trim() === '') {
-              console.error('❌ Missing required location_name for visit:', visit);
+              console.error('Missing required location_name for visit:', visit);
             }
             if (!mappedVisit.visit_type || !['SUPPORTIVE_SUPERVISION', 'INTEGRATED_SUPPORTIVE_SUPERVISION'].includes(mappedVisit.visit_type)) {
-              console.error('❌ Invalid visit_type for visit:', visit);
+              console.error('Invalid visit_type for visit:', visit);
             }
             if (typeof mappedVisit.requires_evaluation !== 'boolean') {
-              console.error('❌ Invalid requires_evaluation type for visit:', visit);
+              console.error('Invalid requires_evaluation type for visit:', visit);
             }
 
             return mappedVisit;
           })
         };
 
-        console.log('📋 JSON request data for manual endpoint:', JSON.stringify(requestData, null, 2));
-        console.log('🔗 API URL:', `${ANNUAL_PLAN_BASE_URL}manual/`);
+        console.log('JSON request data for manual endpoint:', JSON.stringify(requestData, null, 2));
+        console.log('API URL:', `${ANNUAL_PLAN_BASE_URL}manual/`);
 
         const response = await AxiosWithToken.post(`${ANNUAL_PLAN_BASE_URL}manual/`, requestData, {
           headers: {
@@ -629,8 +629,8 @@ export const useCreateAnnualPlanManual = () => {
           },
         });
 
-        console.log('✅ Success response:', response.data);
-        console.log('🔍 DEBUG: Created plan assignment fields:', {
+        console.log('Success response:', response.data);
+        console.log('DEBUG: Created plan assignment fields:', {
           reviewer_id: response.data?.data?.reviewer_id,
           authorizer_id: response.data?.data?.authorizer_id,
           approver_id: response.data?.data?.approver_id,
@@ -640,15 +640,15 @@ export const useCreateAnnualPlanManual = () => {
         });
         return response.data;
       } catch (error: any) {
-        console.error("❌ Manual creation error:", error);
-        console.error("📊 Error details:", {
+        console.error("Manual creation error:", error);
+        console.error("Error details:", {
           status: error.response?.status,
           statusText: error.response?.statusText,
           message: error.message,
           data: error.response?.data,
           headers: error.response?.headers
         });
-        console.error("🌐 Request that failed:", {
+        console.error("Request that failed:", {
           url: `${ANNUAL_PLAN_BASE_URL}manual/`,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -916,8 +916,8 @@ export const useDownloadExcelTemplate = () => {
   return useMutation({
     mutationFn: async (): Promise<ITemplateDownloadResult> => {
       try {
-        console.log('🔄 Starting template download...');
-        console.log('📡 API URL:', `${ANNUAL_PLAN_BASE_URL}download-template/`);
+        console.log('Starting template download...');
+        console.log('API URL:', `${ANNUAL_PLAN_BASE_URL}download-template/`);
 
         const response = await AxiosWithToken.get(
           `${ANNUAL_PLAN_BASE_URL}download-template/`,
@@ -927,21 +927,21 @@ export const useDownloadExcelTemplate = () => {
           }
         );
 
-        console.log('✅ Template downloaded successfully');
-        console.log('📊 Response status:', response.status);
-        console.log('📁 Response headers:', response.headers);
-        console.log('📝 Blob size:', response.data?.size || 0);
-        console.log('📝 Blob type:', response.data?.type || 'unknown');
+        console.log('Template downloaded successfully');
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        console.log('Blob size:', response.data?.size || 0);
+        console.log('Blob type:', response.data?.type || 'unknown');
 
         // Check if the response is actually a blob
         if (!response.data || response.data.size === 0) {
-          console.warn('⚠️ Downloaded file is empty, using fallback template...');
+          console.warn('Downloaded file is empty, using fallback template...');
           return createFallbackTemplate();
         }
 
         // Check if the response is actually JSON (error response disguised as blob)
         if (response.data.type === 'application/json' || response.data.size < 100) {
-          console.warn('⚠️ Response appears to be JSON error, using fallback template...');
+          console.warn('Response appears to be JSON error, using fallback template...');
           return createFallbackTemplate();
         }
 
@@ -956,12 +956,12 @@ export const useDownloadExcelTemplate = () => {
           }
         }
 
-        console.log('📄 Filename:', filename);
+        console.log('Filename:', filename);
 
         // Ensure we have a proper blob
         let blob = response.data;
         if (!(blob instanceof Blob)) {
-          console.log('🔧 Converting response to blob...');
+          console.log('Converting response to blob...');
           blob = new Blob([response.data], {
             type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
           });
@@ -985,17 +985,17 @@ export const useDownloadExcelTemplate = () => {
             window.URL.revokeObjectURL(url);
           }, 1000);
 
-          console.log('🎉 File download initiated successfully');
+          console.log('File download initiated successfully');
           return { success: true, filename };
         } catch (downloadError: any) {
-          console.error('❌ Download link creation failed:', downloadError);
-          console.log('⚠️ Falling back to CSV template...');
+          console.error('Download link creation failed:', downloadError);
+          console.log('Falling back to CSV template...');
           return createFallbackTemplate();
         }
 
       } catch (error: any) {
-        console.error("❌ Template download error:", error);
-        console.error("📊 Error details:", {
+        console.error("Template download error:", error);
+        console.error("Error details:", {
           message: error.message,
           status: error.response?.status,
           statusText: error.response?.statusText,
@@ -1007,7 +1007,7 @@ export const useDownloadExcelTemplate = () => {
 
         // Handle specific error cases
         if (error.response?.status === 404) {
-          console.log('⚠️ Backend template endpoint not found, creating fallback template...');
+          console.log('Backend template endpoint not found, creating fallback template...');
           return createFallbackTemplate();
         } else if (error.response?.status === 401) {
           throw new Error("Authentication required. Please log in again.");
@@ -1016,15 +1016,15 @@ export const useDownloadExcelTemplate = () => {
         } else if (error.response?.status === 500) {
           throw new Error("Server error. Please try again later or contact support.");
         } else if (error.code === 'NETWORK_ERROR' || error.code === 'ERR_NETWORK' || !error.response) {
-          console.log('⚠️ Network error, using fallback template...');
+          console.log('Network error, using fallback template...');
           return createFallbackTemplate();
         } else if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
-          console.log('⚠️ Request timeout, using fallback template...');
+          console.log('Request timeout, using fallback template...');
           return createFallbackTemplate();
         }
 
         // If all else fails, use fallback template
-        console.log('⚠️ Unexpected error, using fallback template...');
+        console.log('Unexpected error, using fallback template...');
         return createFallbackTemplate();
       }
     },

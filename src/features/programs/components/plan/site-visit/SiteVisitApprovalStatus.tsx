@@ -125,7 +125,7 @@ const SiteVisitApprovalStatus = ({
 
   const handleSubmitAction = async () => {
     try {
-      console.log("🔍 Submitting approval action:", {
+      console.log("Submitting approval action:", {
         actionType,
         comments,
         activeStepId,
@@ -141,10 +141,10 @@ const SiteVisitApprovalStatus = ({
           comments: comments || undefined,
           rejection_reason: actionType === 'reject' ? comments : undefined,
         };
-        console.log("🔍 Direct API payload:", payload);
+        console.log("Direct API payload:", payload);
 
         const result = await directApprovalMutation.mutateAsync(payload);
-        console.log("🔍 API success result:", result);
+        console.log("API success result:", result);
 
         // Check if EA was automatically created by backend
         if (actionType === "approve" && result?.data?.ea_created) {
@@ -186,7 +186,7 @@ const SiteVisitApprovalStatus = ({
   };
 
   // Debug travel request data
-  console.log("🔍 Site Visit Approval Data:", {
+  console.log("Site Visit Approval Data:", {
     reviewer: siteVisit.reviewer,
     authorizer: siteVisit.authorizer,
     approver: siteVisit.approver,
@@ -323,7 +323,7 @@ const SiteVisitApprovalStatus = ({
             const isRejected = step.approval && step.approval.status === "REJECTED";
             const canApprove = getCurrentUserCanApprove(step);
 
-            console.log(`🔍 Step ${step.role}:`, {
+            console.log(`Step ${step.role}:`, {
               step: step,
               canApprove: canApprove,
               approvalStatus: step.approval?.status,

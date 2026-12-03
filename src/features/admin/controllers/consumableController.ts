@@ -128,7 +128,7 @@ export const useGetAllConsumableStockCards = (
           params.store = storeId;
         }
 
-        console.log("🔍 Stock Movements API Request:", {
+        console.log("Stock Movements API Request:", {
           endpoint: '/stock-movements/',
           params,
           itemId: id,
@@ -137,7 +137,7 @@ export const useGetAllConsumableStockCards = (
 
         const response = await AxiosWithToken.get(`/stock-movements/`, { params });
 
-        console.log("🔍 Stock Movements API Response:", {
+        console.log("Stock Movements API Response:", {
           status: response.status,
           dataStructure: response.data,
           resultsCount: response.data?.data?.data?.results?.length || response.data?.data?.results?.length || 0

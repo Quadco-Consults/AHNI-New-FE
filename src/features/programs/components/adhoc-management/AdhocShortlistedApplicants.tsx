@@ -24,7 +24,7 @@ export default function AdhocShortlistedApplicants({ advertisementId }: AdhocSho
 
   // Debug: Log raw applicant data
   if (data?.data?.results && process.env.NODE_ENV === 'development') {
-    console.log('📊 AdHoc Shortlisted Applicants Debug:', {
+    console.log('AdHoc Shortlisted Applicants Debug:', {
       advertisementId,
       totalResults: data.data.results.length,
       shortlisted: data.data.results.filter((a: any) => a.status === "SHORTLISTED"),
@@ -51,7 +51,7 @@ export default function AdhocShortlistedApplicants({ advertisementId }: AdhocSho
       total_experience_years: applicant.years_of_experience || applicant.total_experience_years || 0,
     })) || [];
 
-  console.log(`🔍 Shortlisted Applicants:`, shortlistedApplicants.length);
+  console.log(`Shortlisted Applicants:`, shortlistedApplicants.length);
 
   return (
     <section className='space-y-5'>

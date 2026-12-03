@@ -139,10 +139,10 @@ export const useModifyServiceOrder = (id: string) => {
   const modifyServiceOrder = async (details: any) => {
     try {
       const response = await callApi(details);
-      console.log("✅ Service order modify response:", response);
+      console.log("Service order modify response:", response);
       return response;
     } catch (error) {
-      console.error("❌ Service order modify error:", error);
+      console.error("Service order modify error:", error);
       throw error;
     }
   };

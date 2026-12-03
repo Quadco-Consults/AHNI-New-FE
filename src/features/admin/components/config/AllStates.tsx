@@ -70,40 +70,40 @@ export default function AllStates() {
     setSeedProgress({ current: 0, total: nigerianStatesStats.totalStates, stateName: "" });
 
     // Open console to see debug logs
-    console.log("🔧 Starting states seeding process (using form workaround)...");
+    console.log("Starting states seeding process (using form workaround)...");
 
     try {
       const result = await seedStatesManually((current, total, stateName) => {
         setSeedProgress({ current, total, stateName });
       });
 
-      console.log("📊 Manual seeding result:", result);
+      console.log("Manual seeding result:", result);
 
       if (result.success && result.data) {
         if (result.data.created > 0) {
           toast.success(
-            `🔧 States seeded successfully! Created: ${result.data.created}, Errors: ${result.data.errors}`,
+            `States seeded successfully! Created: ${result.data.created}, Errors: ${result.data.errors}`,
             { duration: 5000 }
           );
           // Refresh the states list
           refetch();
         } else if (result.data.errors > 0) {
           toast.error(
-            `❌ Failed to seed states! All ${result.data.errors} states failed to create. Check console for details.`,
+            `Failed to seed states! All ${result.data.errors} states failed to create. Check console for details.`,
             { duration: 8000 }
           );
-          console.error("💡 Manual seeding failed. This might indicate issues with the state creation API or validation.");
-          console.log("📋 Failed state details:", result.data.details);
+          console.error("Manual seeding failed. This might indicate issues with the state creation API or validation.");
+          console.log("Failed state details:", result.data.details);
         } else {
           toast.info("No states needed to be created.");
         }
       } else {
         toast.error(result.message || "Failed to seed states");
-        console.error("❌ Manual seeding failed:", result.message);
+        console.error("Manual seeding failed:", result.message);
       }
     } catch (error: any) {
       toast.error(error?.message || "An error occurred while seeding states");
-      console.error("❌ Manual seeding error:", error);
+      console.error("Manual seeding error:", error);
     } finally {
       setIsSeedingStates(false);
       setSeedProgress({ current: 0, total: 0, stateName: "" });
@@ -111,13 +111,13 @@ export default function AllStates() {
   };
 
   const handleTestAPI = async () => {
-    console.log("🧪 Testing States API...");
+    console.log("Testing States API...");
     try {
       const existingStates = await checkExistingStates();
-      console.log("✅ API test completed. Existing states:", existingStates);
+      console.log("API test completed. Existing states:", existingStates);
       toast.success(`API test completed. Found ${existingStates.length} existing states. Check console for details.`);
     } catch (error: any) {
-      console.error("❌ API test failed:", error);
+      console.error("API test failed:", error);
       toast.error(`API test failed: ${error?.message || "Unknown error"}. Check console for details.`);
     }
   };
@@ -144,7 +144,7 @@ export default function AllStates() {
               className="bg-blue-600 hover:bg-blue-700 text-white"
               size="sm"
             >
-              🧪 Test API
+              Test API
             </Button>
             {isIncomplete && (
               <Button
@@ -158,7 +158,7 @@ export default function AllStates() {
                     <span>Seeding... ({seedProgress.current}/{seedProgress.total})</span>
                   </div>
                 ) : (
-                  `🔧 Auto-Populate States (${expectedStateCount - currentStateCount} missing)`
+                  `Auto-Populate States (${expectedStateCount - currentStateCount} missing)`
                 )}
               </Button>
             )}
@@ -305,7 +305,7 @@ export default function AllStates() {
                       disabled={isSeedingStates || isManualSeedingLoading}
                       className="mt-4 bg-green-600 hover:bg-green-700 text-white"
                     >
-                      🔧 Auto-Populate All States
+                      Auto-Populate All States
                     </Button>
                   )}
                 </div>

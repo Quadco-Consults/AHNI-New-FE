@@ -86,22 +86,22 @@ const StaffInformation = ({ info }: { info: EmployeeOnboarding }) => {
   console.log("StaffInformation - data:", data);
   console.log("StaffInformation - data structure:", JSON.stringify(data, null, 2));
   console.log("StaffInformation - qualifications:", qualifications);
-  console.log("🔍 Workforce - Employee Onboarding:", {
+  console.log("Workforce - Employee Onboarding:", {
     employeeOnboarding,
     onboardingLoading,
     applicationId: jobApplicationId
   });
-  console.log("🔍 Workforce - Job Application:", {
+  console.log("Workforce - Job Application:", {
     jobApplication,
     jobLoading,
     advertisementId
   });
-  console.log("🔍 Workforce - Advertisement:", {
+  console.log("Workforce - Advertisement:", {
     advertisement,
     adLoading,
     jobTitle: advertisement?.data?.title
   });
-  console.log("🔍 Workforce - Image Files:", {
+  console.log("Workforce - Image Files:", {
     passport_file_raw: data?.passport_file,
     signature_file_raw: data?.signature_file,
     passport_file_cleaned: passportUrl,
@@ -120,7 +120,7 @@ const StaffInformation = ({ info }: { info: EmployeeOnboarding }) => {
     || (typeof data?.designation === 'string' ? data?.designation : null)
     || "N/A";
 
-  console.log("🔍 Workforce - Designation resolution:", {
+  console.log("Workforce - Designation resolution:", {
     advertisementTitle: advertisement?.data?.title,
     designationObj: data?.designation,
     positionObj: data?.position,

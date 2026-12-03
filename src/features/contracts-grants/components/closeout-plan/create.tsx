@@ -500,7 +500,7 @@ function TaskItem({
               required
             />
             <p className='text-xs text-gray-500 -mt-3'>
-              💡 Tip: To create a section header, just fill in the description and leave dates/designation empty
+              Tip: To create a section header, just fill in the description and leave dates/designation empty
             </p>
             <div className='grid grid-cols-2 gap-5'>
               <FormSelect

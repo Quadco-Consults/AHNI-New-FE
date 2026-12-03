@@ -138,7 +138,7 @@ const PriceIntelligence = () => {
 
   // Debug information in development
   if (process.env.NODE_ENV === 'development' && data) {
-    console.log('🔍 Price Intelligence API Response:', {
+    console.log('Price Intelligence API Response:', {
       totalItems: pagination?.count || 0,
       currentPage: pagination?.page || 1,
       pageSize: pagination?.page_size || 0,
@@ -151,10 +151,10 @@ const PriceIntelligence = () => {
 
   // Handle item click to open modal
   const handleItemClick = (itemId: string) => {
-    console.log("🔍 Item clicked:", itemId);
+    console.log("Item clicked:", itemId);
     setSelectedItemId(itemId);
     setIsModalOpen(true);
-    console.log("🔍 Modal should open now. State:", { selectedItemId: itemId, isModalOpen: true });
+    console.log("Modal should open now. State:", { selectedItemId: itemId, isModalOpen: true });
   };
 
 
@@ -447,7 +447,7 @@ const PriceIntelligence = () => {
 
 // Component to display item details and price history
 const ItemDetailsContent = ({ itemData }: { itemData: any }) => {
-  console.log("🔍 Item Details Data Structure:", {
+  console.log("Item Details Data Structure:", {
     fullData: itemData,
     availableFields: itemData ? Object.keys(itemData) : null,
     categoryField: itemData?.category,

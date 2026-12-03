@@ -93,7 +93,7 @@ export default function CreateAdhocRequisitionPage() {
     const data = positionsData || positionsFallback;
     if (!data) return [];
 
-    console.log('🔍 POSITIONS DATA SOURCE:', positionsData ? 'UNRESTRICTED API' : 'FALLBACK API');
+    console.log('POSITIONS DATA SOURCE:', positionsData ? 'UNRESTRICTED API' : 'FALLBACK API');
     console.log('Positions API Response:', data);
     console.log('Positions Pagination Info:', {
       total: (data as any)?.data?.count,
@@ -119,7 +119,7 @@ export default function CreateAdhocRequisitionPage() {
 
     // Apply fallback data merge for adhoc staff requisitions
     const mergedPositions = mergeFallbackPositions(apiPositions);
-    console.log(`📋 Final positions count: ${mergedPositions.length} (${apiPositions.length} from API + ${mergedPositions.length - apiPositions.length} fallback)`);
+    console.log(`Final positions count: ${mergedPositions.length} (${apiPositions.length} from API + ${mergedPositions.length - apiPositions.length} fallback)`);
 
     return mergedPositions;
   }, [positionsData, positionsFallback]);
@@ -128,7 +128,7 @@ export default function CreateAdhocRequisitionPage() {
     const data = departmentsData || departmentsFallback;
     if (!data) return [];
 
-    console.log('🔍 DEPARTMENTS DATA SOURCE:', departmentsData ? 'UNRESTRICTED API' : 'FALLBACK API');
+    console.log('DEPARTMENTS DATA SOURCE:', departmentsData ? 'UNRESTRICTED API' : 'FALLBACK API');
     console.log('Departments API Response:', data);
     console.log('Departments Pagination Info:', {
       total: (data as any)?.data?.count,
@@ -154,7 +154,7 @@ export default function CreateAdhocRequisitionPage() {
 
     // Apply fallback data merge for adhoc staff requisitions
     const mergedDepartments = mergeFallbackDepartments(apiDepartments);
-    console.log(`🏢 Final departments count: ${mergedDepartments.length} (${apiDepartments.length} from API + ${mergedDepartments.length - apiDepartments.length} fallback)`);
+    console.log(`Final departments count: ${mergedDepartments.length} (${apiDepartments.length} from API + ${mergedDepartments.length - apiDepartments.length} fallback)`);
 
     return mergedDepartments;
   }, [departmentsData, departmentsFallback]);
@@ -203,7 +203,7 @@ export default function CreateAdhocRequisitionPage() {
 
   const budgetLines = useMemo(() => {
     if (!masterBudgetLines || masterBudgetLines.length === 0) {
-      console.log('💰 Budget Lines: Empty or loading...', {
+      console.log('Budget Lines: Empty or loading...', {
         hasData: !!masterBudgetLines,
         count: masterBudgetLines?.length || 0,
         isLoading: masterConfigLoading,
@@ -212,7 +212,7 @@ export default function CreateAdhocRequisitionPage() {
       return [];
     }
 
-    console.log('💰 Budget Lines from Master Config API:', {
+    console.log('Budget Lines from Master Config API:', {
       masterBudgetLines,
       count: masterBudgetLines.length,
       isLoading: masterConfigLoading,
@@ -220,7 +220,7 @@ export default function CreateAdhocRequisitionPage() {
     });
 
     if (masterConfigError) {
-      console.error('💰 Budget Lines Error:', masterConfigError);
+      console.error('Budget Lines Error:', masterConfigError);
     }
 
     return masterBudgetLines.map((bl: any) => ({

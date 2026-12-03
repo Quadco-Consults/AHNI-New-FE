@@ -2,7 +2,8 @@ import { Button } from "@/components/ui/button";
 import { RouteEnum } from "@/constants/RouterConstants";
 import Link from "next/link";
 
-const TermsAndConditions = () => {
+/** AHNi Standard Purchase Order Terms and Conditions (staff page, and the supplier portal with showActions off). */
+const TermsAndConditions = ({ showActions = true }: { showActions?: boolean }) => {
   return (
     <div className='py-6'>
       <h3 className='text-[20px] font-semibold mb-6 text-center'>
@@ -14,7 +15,7 @@ const TermsAndConditions = () => {
             These Standard Purchase Orders Terms and Conditions are particularly
             incorporated into, and are material terms and conditions for every
             Purchase Order entered into by and between Achieving Health Nigeria
-            Imitative(AHNi) its vendors ("Vendor") and shall apply to all goods,
+            Initiative (AHNi) and its vendors ("Vendor") and shall apply to all goods,
             services and works ordered by AHNi and provided for by the Vendor.
             By signing a Purchase Order with AHNi, Vendor acknowledges that it
             has read, understood and agreed to these Terms and Conditions. Each
@@ -123,7 +124,7 @@ const TermsAndConditions = () => {
           </p>
 
           <h4 className='text-[14px] font-bold underline my-3'>
-            6. TAX DEDUCTIONS AND EXAMPTION:
+            6. TAX DEDUCTIONS AND EXEMPTION:
           </h4>
           <p className='text-[13px] leading-6'>
             AHNi is Value Added Tax (VAT) exempted but deduct at source
@@ -387,11 +388,13 @@ const TermsAndConditions = () => {
         </div>
       </div>
 
-      <div className='w-full flex justify-end my-8'>
-        <Link href={RouteEnum.PURCHASE_ORDER} className=''>
-          <Button>Purchase Order</Button>
-        </Link>
-      </div>
+      {showActions && (
+        <div className='w-full flex justify-end my-8'>
+          <Link href={RouteEnum.PURCHASE_ORDER} className=''>
+            <Button>Purchase Order</Button>
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

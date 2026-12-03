@@ -376,7 +376,7 @@ export const useGetEligibleTeamMembers = (search?: string) => {
     queryKey: ["eligible-team-members", search],
     queryFn: async () => {
       try {
-        console.log('🔍 FETCHING ELIGIBLE TEAM MEMBERS:', {
+        console.log('FETCHING ELIGIBLE TEAM MEMBERS:', {
           url: `${SITE_VISIT_BASE_URL}eligible_team_members/`,
           search,
           hasToken: !!localStorage.getItem('token')
@@ -386,7 +386,7 @@ export const useGetEligibleTeamMembers = (search?: string) => {
           params: search ? { search } : {},
         });
 
-        console.log('✅ ELIGIBLE TEAM MEMBERS RESPONSE:', {
+        console.log('ELIGIBLE TEAM MEMBERS RESPONSE:', {
           status: response.status,
           data: response.data,
           totalCount: response.data?.data?.total_count
@@ -395,7 +395,7 @@ export const useGetEligibleTeamMembers = (search?: string) => {
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error('❌ ELIGIBLE TEAM MEMBERS ERROR:', {
+        console.error('ELIGIBLE TEAM MEMBERS ERROR:', {
           message: axiosError.message,
           status: axiosError.response?.status,
           data: axiosError.response?.data

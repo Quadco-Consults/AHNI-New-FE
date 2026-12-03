@@ -448,16 +448,16 @@ const ApprovalWorkflow = ({
   const getPersonDetails = (step: ApprovalStep): { name: string; role: string; email?: string; id?: string } => {
     const data = purchaseRequestData?.data;
     if (!data) {
-      console.log(`❌ No purchase request data for step ${step.id}`);
+      console.log(`No purchase request data for step ${step.id}`);
       return { name: 'N/A', role: 'N/A' };
     }
 
-    console.log(`🔍 Getting person details for step: ${step.id}`);
-    console.log(`🔍 Purchase request data keys:`, Object.keys(data));
-    console.log(`🔍 reviewed_by_detail:`, data.reviewed_by_detail);
-    console.log(`🔍 authorised_by_detail:`, data.authorised_by_detail);
-    console.log(`🔍 authorized_by_detail:`, data.authorized_by_detail);
-    console.log(`🔍 approved_by_detail:`, data.approved_by_detail);
+    console.log(`Getting person details for step: ${step.id}`);
+    console.log(`Purchase request data keys:`, Object.keys(data));
+    console.log(`reviewed_by_detail:`, data.reviewed_by_detail);
+    console.log(`authorised_by_detail:`, data.authorised_by_detail);
+    console.log(`authorized_by_detail:`, data.authorized_by_detail);
+    console.log(`approved_by_detail:`, data.approved_by_detail);
 
     // Always try to get detailed person information first
     let personDetail = null;
@@ -465,22 +465,22 @@ const ApprovalWorkflow = ({
     switch (step.id) {
       case 'review':
         personDetail = data.reviewed_by_detail;
-        console.log(`🔍 Review personDetail:`, personDetail);
+        console.log(`Review personDetail:`, personDetail);
         break;
       case 'authorization':
         // Handle both American and British spelling
         personDetail = data.authorised_by_detail || data.authorized_by_detail;
-        console.log(`🔍 Authorization personDetail:`, personDetail);
+        console.log(`Authorization personDetail:`, personDetail);
         break;
       case 'approval':
         personDetail = data.approved_by_detail;
-        console.log(`🔍 Approval personDetail:`, personDetail);
+        console.log(`Approval personDetail:`, personDetail);
         break;
       case 'activity_memo':
         if (activityMemoData?.data?.approved_by_detail) {
           personDetail = activityMemoData.data.approved_by_detail;
         }
-        console.log(`🔍 Activity memo personDetail:`, personDetail);
+        console.log(`Activity memo personDetail:`, personDetail);
         break;
     }
 

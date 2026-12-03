@@ -302,13 +302,13 @@ const EditPurchaseRequestForm = ({
 
   // Update form when data is loaded
   useEffect(() => {
-    console.log("📝 Form data loading...");
+    console.log("Form data loading...");
     console.log("Activity Memo Data:", activityMemoData);
     console.log("Purchase Request Data:", purchaseRequestData);
 
     // Debug the specific fields
     if (activityMemoData) {
-      console.log("🔍 FIELD DEBUGGING:");
+      console.log("FIELD DEBUGGING:");
       console.log("  through_details:", JSON.stringify(activityMemoData?.through_details));
       console.log("  copy_details:", JSON.stringify(activityMemoData?.copy_details));
       console.log("  approved_by_details:", JSON.stringify(activityMemoData?.approved_by_details));
@@ -324,11 +324,11 @@ const EditPurchaseRequestForm = ({
 
     if (activityMemoData?.expenses && activityMemoData.expenses.length > 0) {
       // Use Activity Memo expenses if available
-      console.log("✅ Using expenses from Activity Memo:", activityMemoData.expenses.length);
+      console.log("Using expenses from Activity Memo:", activityMemoData.expenses.length);
       expensesToUse = activityMemoData.expenses;
     } else if (purchaseRequestData?.items && purchaseRequestData.items.length > 0) {
       // Fallback to Purchase Request items
-      console.log("✅ Using items from Purchase Request:", purchaseRequestData.items.length);
+      console.log("Using items from Purchase Request:", purchaseRequestData.items.length);
       expensesToUse = purchaseRequestData.items.map((item: any) => ({
         item: typeof item.item === 'object' ? item.item.id : item.item,
         quantity: item.quantity || 1,
@@ -339,7 +339,7 @@ const EditPurchaseRequestForm = ({
       }));
     }
 
-    console.log("📊 Final expenses to populate:", expensesToUse.length, "items");
+    console.log("Final expenses to populate:", expensesToUse.length, "items");
 
     if (activityMemoData || purchaseRequestData) {
       // Extract user IDs from detail objects
@@ -383,7 +383,7 @@ const EditPurchaseRequestForm = ({
         createdById = profile.id;
       }
 
-      console.log("🔍 EXTRACTED USER IDs:");
+      console.log("EXTRACTED USER IDs:");
       console.log("  through (authorisers):", throughIds);
       console.log("  copy (reviewers):", copyIds);
       console.log("  approved_by (raw):", activityMemoData?.approved_by_details);
@@ -412,7 +412,7 @@ const EditPurchaseRequestForm = ({
         expenses: expensesToUse,
       });
 
-      console.log("✅ Form reset complete with", expensesToUse.length, "expenses");
+      console.log("Form reset complete with", expensesToUse.length, "expenses");
     }
   }, [activityMemoData, purchaseRequestData, reset]);
 
@@ -422,14 +422,14 @@ const EditPurchaseRequestForm = ({
   });
 
   const onSubmit = async (data: z.infer<typeof EditMemoSchema>) => {
-    console.log("🚀 EDIT FORM SUBMISSION STARTED!");
+    console.log("EDIT FORM SUBMISSION STARTED!");
     console.log("Form data received:", data);
-    console.log("  📋 Modules from form:", data.module);
-    console.log("  👤 Approved By (To) from form:", data.approved_by);
-    console.log("  👥 Through (Authorisers) from form:", data.through);
-    console.log("  📧 Copy/CC (Reviewers) from form:", data.copy);
-    console.log("  💰 Expenses count:", data.expenses?.length);
-    console.log("\n🔄 MAPPING STRATEGY:");
+    console.log("  Modules from form:", data.module);
+    console.log("  Approved By (To) from form:", data.approved_by);
+    console.log("  Through (Authorisers) from form:", data.through);
+    console.log("  Copy/CC (Reviewers) from form:", data.copy);
+    console.log("  Expenses count:", data.expenses?.length);
+    console.log("\nMAPPING STRATEGY:");
     console.log("  Activity Memo: copy (array) → reviewed_by (array), through (array) → authorised_by (array)");
     console.log("  Purchase Request: copy[0] → reviewed_by (single), through[0] → authorized_by (single)");
 
@@ -441,7 +441,7 @@ const EditPurchaseRequestForm = ({
 
       // Update activity memo if it exists
       if (activityMemoData?.id) {
-        console.log("📝 Patching activity memo ID:", activityMemoData.id);
+        console.log("Patching activity memo ID:", activityMemoData.id);
         const activityMemoUpdateData = {
           activity: data.activity || activityMemoData.activity, // Include activity field
           subject: data.subject,
@@ -464,25 +464,25 @@ const EditPurchaseRequestForm = ({
           expenses: data.expenses,
         };
 
-        console.log("📤 Activity Memo PATCH Payload:", JSON.stringify(activityMemoUpdateData, null, 2));
+        console.log("Activity Memo PATCH Payload:", JSON.stringify(activityMemoUpdateData, null, 2));
 
         try {
           await patchActivityMemo(activityMemoUpdateData);
-          console.log("✅ Activity memo patched successfully (partial update)");
+          console.log("Activity memo patched successfully (partial update)");
           activityMemoSuccess = true;
         } catch (memoError: any) {
-          console.error("❌ Activity Memo Update Error:", memoError);
+          console.error("Activity Memo Update Error:", memoError);
           console.error("  Error message:", memoError?.message);
           console.error("  Error response:", memoError?.response?.data);
           throw new Error(`Activity Memo update failed: ${memoError?.response?.data?.message || memoError?.message || 'Unknown error'}`);
         }
       } else {
-        console.log("⚠️ No activity memo ID found, skipping activity memo update");
+        console.log("No activity memo ID found, skipping activity memo update");
       }
 
       // Update purchase request if available
       if (purchaseRequestId) {
-        console.log("📝 Updating purchase request ID:", purchaseRequestId);
+        console.log("Updating purchase request ID:", purchaseRequestId);
         const purchaseRequestUpdateData = {
           items: data.expenses.map((expense: any) => ({
             item: expense.item,
@@ -509,48 +509,48 @@ const EditPurchaseRequestForm = ({
           requested_by: data.created_by || profile?.id,
         };
 
-        console.log("📤 Purchase Request PUT Payload:", JSON.stringify(purchaseRequestUpdateData, null, 2));
-        console.log("⚠️ Note: Backend may have item duplication issues with PUT");
+        console.log("Purchase Request PUT Payload:", JSON.stringify(purchaseRequestUpdateData, null, 2));
+        console.log("Note: Backend may have item duplication issues with PUT");
         console.log("   Sending item count:", purchaseRequestUpdateData.items.length);
         console.log("   If you see duplicates, the backend needs to be fixed to replace items instead of appending");
 
         try {
           await updatePurchaseRequest(purchaseRequestUpdateData);
-          console.log("✅ Purchase request updated successfully");
+          console.log("Purchase request updated successfully");
           purchaseRequestSuccess = true;
 
           // Invalidate and refetch Purchase Request queries to get populated detail objects
-          console.log("🔄 Refetching Purchase Request data to get populated user details...");
+          console.log("Refetching Purchase Request data to get populated user details...");
           await queryClient.invalidateQueries({ queryKey: ["purchase-request", purchaseRequestId] });
           await queryClient.invalidateQueries({ queryKey: ["purchase-requests"] });
           await queryClient.invalidateQueries({ queryKey: ["purchase-request-list"] });
-          console.log("✅ Purchase Request data refreshed with user details");
+          console.log("Purchase Request data refreshed with user details");
 
         } catch (prError: any) {
-          console.error("❌ Purchase Request Update Error:", prError);
+          console.error("Purchase Request Update Error:", prError);
           console.error("  Error message:", prError?.message);
           console.error("  Error response:", prError?.response?.data);
           throw new Error(`Purchase Request update failed: ${prError?.response?.data?.message || prError?.message || 'Unknown error'}`);
         }
       } else {
-        console.log("⚠️ No purchase request ID found, skipping purchase request update");
+        console.log("No purchase request ID found, skipping purchase request update");
       }
 
       // Invalidate Activity Memo queries as well
       if (activityMemoSuccess && activityMemoData?.id) {
-        console.log("🔄 Refetching Activity Memo data...");
+        console.log("Refetching Activity Memo data...");
         await queryClient.invalidateQueries({ queryKey: ["activity-memo", activityMemoData.id] });
         await queryClient.invalidateQueries({ queryKey: ["activity-memos"] });
-        console.log("✅ Activity Memo data refreshed");
+        console.log("Activity Memo data refreshed");
       }
 
       // Show success message
       if (activityMemoSuccess && purchaseRequestSuccess) {
-        console.log("🎉 Both updates successful!");
+        console.log("Both updates successful!");
         toast.success("Activity Memo and Purchase Request updated successfully!");
 
         // Warn about potential item duplication issue
-        console.warn("\n⚠️ KNOWN BACKEND ISSUE:");
+        console.warn("\nKNOWN BACKEND ISSUE:");
         console.warn("If you see duplicate items in the Purchase Request, this is a backend bug.");
         console.warn("The backend PUT endpoint should REPLACE items, not APPEND them.");
         console.warn("Workaround: Delete the PR and create a new one instead of editing.");
@@ -571,13 +571,13 @@ const EditPurchaseRequestForm = ({
       }
 
       // Navigate back to purchase request list (with delay to allow refetch to complete)
-      console.log("🔄 Navigating back to purchase request list...");
+      console.log("Navigating back to purchase request list...");
       setTimeout(() => {
         router.push(RouteEnum.PURCHASE_REQUEST);
       }, 1000); // Increased delay to allow refetch to complete
 
     } catch (error: any) {
-      console.error("❌ UPDATE FAILED:", error);
+      console.error("UPDATE FAILED:", error);
       console.error("  Error type:", typeof error);
       console.error("  Error object:", error);
       console.error("  Error stack:", error?.stack);
@@ -586,14 +586,14 @@ const EditPurchaseRequestForm = ({
       toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
-      console.log("🏁 Form submission complete");
+      console.log("Form submission complete");
     }
   };
 
   // Log form validation errors
   React.useEffect(() => {
     if (Object.keys(errors).length > 0) {
-      console.log("❌ FORM VALIDATION ERRORS:", errors);
+      console.log("FORM VALIDATION ERRORS:", errors);
     }
   }, [errors]);
 
@@ -603,7 +603,7 @@ const EditPurchaseRequestForm = ({
         {/* Validation Errors Display */}
         {Object.keys(errors).length > 0 && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <h4 className="text-red-800 font-semibold mb-2">⚠️ Form Validation Errors:</h4>
+            <h4 className="text-red-800 font-semibold mb-2">Form Validation Errors:</h4>
             <ul className="list-disc list-inside text-red-700 text-sm">
               {Object.entries(errors).map(([field, error]: [string, any]) => (
                 <li key={field}>
@@ -616,18 +616,18 @@ const EditPurchaseRequestForm = ({
 
         <form
           onSubmit={(e) => {
-            console.log("📝 Form submit event triggered");
+            console.log("Form submit event triggered");
             console.log("Current form errors:", errors);
             console.log("Form values:", form.getValues());
 
             // Check if there are validation errors
             if (Object.keys(errors).length > 0) {
-              console.error("❌ Form has validation errors:", errors);
+              console.error("Form has validation errors:", errors);
               Object.entries(errors).forEach(([field, error]) => {
                 console.error(`  - ${field}:`, error);
               });
             } else {
-              console.log("✅ Form validation passed, proceeding with submit");
+              console.log("Form validation passed, proceeding with submit");
             }
 
             handleSubmit(onSubmit)(e);

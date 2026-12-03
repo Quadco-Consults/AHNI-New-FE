@@ -34,10 +34,10 @@ export default function ConsultantDashboardPage() {
     // Small delay to allow token storage after login before checking auth
     const checkAuth = setTimeout(() => {
       if (!ConsultantAuthUtils.isConsultantAuthenticated()) {
-        console.log('🔒 Dashboard: No consultant token found, redirecting to login');
+        console.log('Dashboard: No consultant token found, redirecting to login');
         router.push('/consultant-portal/login');
       } else {
-        console.log('✅ Dashboard: Consultant authenticated, proceeding to load dashboard');
+        console.log('Dashboard: Consultant authenticated, proceeding to load dashboard');
       }
     }, 200);
 

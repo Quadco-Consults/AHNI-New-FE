@@ -30,7 +30,7 @@ export default function AdhocApplicantDetails() {
 
   // Debug logging for applicant details
   if (process.env.NODE_ENV === 'development') {
-    console.log("📄 AdHoc Applicant Details Debug:");
+    console.log("AdHoc Applicant Details Debug:");
     console.log("- ApplicantId:", applicantId);
     console.log("- AdHocId:", adhocId);
     console.log("- Has Data:", !!applicantData);

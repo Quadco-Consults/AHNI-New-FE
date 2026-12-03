@@ -111,24 +111,24 @@ export default function SupervisionEvaluationForm({
 
   // Debug travel requests and categories loading
   useEffect(() => {
-    console.log("🔍 Travel requests raw data:", siteVisitsData);
-    console.log("🔍 Filtered travel requests:", filteredSiteVisits);
+    console.log("Travel requests raw data:", siteVisitsData);
+    console.log("Filtered travel requests:", filteredSiteVisits);
     if (filteredSiteVisits.length === 0 && siteVisitsData) {
-      console.log("⚠️ No filtered travel requests found. Check filtering logic.");
+      console.log("No filtered travel requests found. Check filtering logic.");
 
       // Log available data to help debug
       const results = (siteVisitsData as any)?.data?.results || siteVisitsData?.results || [];
       if (Array.isArray(results) && results.length > 0) {
-        console.log("📊 Available travel request statuses:", results.map(sv => sv.status_display).filter(Boolean));
-        console.log("📊 Available travel request types:", results.map(sv => sv.visit_type_display).filter(Boolean));
-        console.log("📊 Sample travel request:", results[0]);
+        console.log("Available travel request statuses:", results.map(sv => sv.status_display).filter(Boolean));
+        console.log("Available travel request types:", results.map(sv => sv.visit_type_display).filter(Boolean));
+        console.log("Sample travel request:", results[0]);
       }
     }
   }, [siteVisitsData, filteredSiteVisits]);
 
   // Debug categories loading
   useEffect(() => {
-    console.log("🔍 Categories loading state:", {
+    console.log("Categories loading state:", {
       isLoading: isLoadingCategories,
       hasData: !!categoriesData,
       hasError: !!categoriesError,
@@ -140,7 +140,7 @@ export default function SupervisionEvaluationForm({
 
     // If we have data but it's not an array, check the structure
     if (categoriesData && !Array.isArray(categoriesData)) {
-      console.log("📊 Categories data structure exploration:", {
+      console.log("Categories data structure exploration:", {
         keys: Object.keys(categoriesData),
         hasResults: 'results' in categoriesData,
         hasData: 'data' in categoriesData,
@@ -157,7 +157,7 @@ export default function SupervisionEvaluationForm({
         return;
       }
 
-      console.log("🔄 Loading criteria for categories:", selectedCategories);
+      console.log("Loading criteria for categories:", selectedCategories);
       const newCriteriaByCategory: Record<string, any[]> = {};
 
       for (const categoryId of selectedCategories) {
@@ -166,7 +166,7 @@ export default function SupervisionEvaluationForm({
           const token = localStorage.getItem("token");
 
           if (!token) {
-            console.error(`❌ No auth token found for category ${categoryId}`);
+            console.error(`No auth token found for category ${categoryId}`);
             newCriteriaByCategory[categoryId] = [];
             continue;
           }
@@ -181,9 +181,9 @@ export default function SupervisionEvaluationForm({
 
           if (response.ok) {
             const responseData = await response.json();
-            console.log(`📊 Direct API criteria response for category ${categoryId}:`, responseData);
-            console.log(`🌐 Criteria API URL called:`, response.url);
-            console.log(`📡 Criteria API status:`, response.status, response.statusText);
+            console.log(`Direct API criteria response for category ${categoryId}:`, responseData);
+            console.log(`Criteria API URL called:`, response.url);
+            console.log(`Criteria API status:`, response.status, response.statusText);
 
             // Handle different possible response structures
             let criteriaData = [];
@@ -201,17 +201,17 @@ export default function SupervisionEvaluationForm({
             }
 
             newCriteriaByCategory[categoryId] = criteriaData;
-            console.log(`✅ Loaded ${criteriaData?.length || 0} criteria for category ${categoryId}`);
+            console.log(`Loaded ${criteriaData?.length || 0} criteria for category ${categoryId}`);
           } else {
-            console.log(`⚠️ No criteria found for category ${categoryId} (${response.status})`);
-            console.log(`🌐 Failed Criteria API URL:`, response.url);
-            console.log(`📡 Failed Criteria API status:`, response.status, response.statusText);
+            console.log(`No criteria found for category ${categoryId} (${response.status})`);
+            console.log(`Failed Criteria API URL:`, response.url);
+            console.log(`Failed Criteria API status:`, response.status, response.statusText);
             const errorText = await response.text();
-            console.log(`📝 Error response body:`, errorText);
+            console.log(`Error response body:`, errorText);
             newCriteriaByCategory[categoryId] = [];
           }
         } catch (error) {
-          console.error(`❌ Failed to load criteria for category ${categoryId}:`, error);
+          console.error(`Failed to load criteria for category ${categoryId}:`, error);
           newCriteriaByCategory[categoryId] = [];
         }
       }
@@ -228,7 +228,7 @@ export default function SupervisionEvaluationForm({
     const selectedSiteVisit = filteredSiteVisits?.find(sv => sv.id === watchedSiteVisitId);
 
     if (selectedSiteVisit && watchedSiteVisitId) {
-      console.log("🔄 Auto-populating form from travel request:", selectedSiteVisit);
+      console.log("Auto-populating form from travel request:", selectedSiteVisit);
 
       // Auto-populate evaluation title based on travel request details
       const autoTitle = `${selectedSiteVisit.visit_type_display} Evaluation - ${selectedSiteVisit.location_name}`;
@@ -258,11 +258,11 @@ export default function SupervisionEvaluationForm({
         if (suggestedCategories.length > 0) {
           setSelectedCategories(suggestedCategories.map(cat => cat.id));
           form.setValue("selected_categories", suggestedCategories.map(cat => cat.id));
-          console.log("💡 Auto-suggested categories:", suggestedCategories.map(cat => cat.name));
+          console.log("Auto-suggested categories:", suggestedCategories.map(cat => cat.name));
         }
       }
 
-      console.log("✅ Auto-populated form fields:", {
+      console.log("Auto-populated form fields:", {
         title: autoTitle,
         description: autoDescription,
         evaluation_date: evaluationDate,
@@ -386,16 +386,16 @@ export default function SupervisionEvaluationForm({
         selected_criteria: selectedCriteria.map(c => c.id),
       };
 
-      console.log("🚀 Creating evaluation with payload:", payload);
-      console.log("🔍 Form data:", data);
-      console.log("🔍 Selected categories:", selectedCategories);
-      console.log("🔍 Selected criteria:", selectedCriteria);
+      console.log("Creating evaluation with payload:", payload);
+      console.log("Form data:", data);
+      console.log("Selected categories:", selectedCategories);
+      console.log("Selected criteria:", selectedCriteria);
 
       const result = await createEvaluationMutation.mutateAsync(payload);
 
-      console.log("✅ Evaluation created successfully:", result);
-      console.log("📊 Full response structure:", JSON.stringify(result, null, 2));
-      console.log("🔍 Checking ID paths:", {
+      console.log("Evaluation created successfully:", result);
+      console.log("Full response structure:", JSON.stringify(result, null, 2));
+      console.log("Checking ID paths:", {
         'result.data.id': result.data?.id,
         'result.id': result.id,
         'result.data': result.data,
@@ -413,7 +413,7 @@ export default function SupervisionEvaluationForm({
                           result.uuid ||
                           null;
 
-      console.log("🔍 Extracted evaluation ID:", evaluationId);
+      console.log("Extracted evaluation ID:", evaluationId);
 
       if (evaluationId) {
         if (onSuccess) {
@@ -422,10 +422,10 @@ export default function SupervisionEvaluationForm({
           router.push(`/dashboard/programs/plan/supervision-evaluation/${evaluationId}`);
         }
       } else {
-        console.warn("⚠️ Backend didn't return evaluation ID - attempting to fetch the created evaluation");
+        console.warn("Backend didn't return evaluation ID - attempting to fetch the created evaluation");
 
         try {
-          console.log("🔍 Attempting to find newly created evaluation for travel request:", payload.site_visit_id);
+          console.log("Attempting to find newly created evaluation for travel request:", payload.site_visit_id);
 
           // Method 1: Try to fetch evaluations with search/filtering
           const token = localStorage.getItem('token');
@@ -439,7 +439,7 @@ export default function SupervisionEvaluationForm({
 
           if (response.ok) {
             const evaluationsData = await response.json();
-            console.log("📊 All evaluations search result:", evaluationsData);
+            console.log("All evaluations search result:", evaluationsData);
 
             const evaluations = evaluationsData?.data?.results || evaluationsData?.results || [];
             const matchingEvaluation = evaluations.find((evaluation: any) =>
@@ -448,7 +448,7 @@ export default function SupervisionEvaluationForm({
             );
 
             if (matchingEvaluation?.id) {
-              console.log("✅ Found newly created evaluation ID via search:", matchingEvaluation.id);
+              console.log("Found newly created evaluation ID via search:", matchingEvaluation.id);
 
               if (onSuccess) {
                 onSuccess(matchingEvaluation.id);
@@ -460,7 +460,7 @@ export default function SupervisionEvaluationForm({
           }
 
           // Method 2: Try the original by-site-visit endpoint as fallback
-          console.log("🔄 Trying by-site-visit endpoint as fallback...");
+          console.log("Trying by-site-visit endpoint as fallback...");
           response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/programs/supervision-evaluations/by-site-visit/${payload.site_visit_id}/`, {
             headers: {
               'Authorization': `Bearer ${token}`,
@@ -469,13 +469,13 @@ export default function SupervisionEvaluationForm({
 
           if (response.ok) {
             const evaluationsData = await response.json();
-            console.log("📊 By-site-visit evaluations:", evaluationsData);
+            console.log("By-site-visit evaluations:", evaluationsData);
 
             const evaluations = evaluationsData?.data?.results || evaluationsData?.results || [];
             const latestEvaluation = evaluations[evaluations.length - 1];
 
             if (latestEvaluation?.id) {
-              console.log("✅ Found evaluation ID via by-site-visit:", latestEvaluation.id);
+              console.log("Found evaluation ID via by-site-visit:", latestEvaluation.id);
 
               if (onSuccess) {
                 onSuccess(latestEvaluation.id);
@@ -485,15 +485,15 @@ export default function SupervisionEvaluationForm({
               return;
             }
           } else if (response.status === 404) {
-            console.log("ℹ️ By-site-visit endpoint returned 404 - this is expected when evaluation is very new");
+            console.log("ℹ By-site-visit endpoint returned 404 - this is expected when evaluation is very new");
           }
 
         } catch (fetchError) {
-          console.warn("⚠️ Failed to fetch created evaluation:", fetchError);
+          console.warn("Failed to fetch created evaluation:", fetchError);
         }
 
         // If all attempts fail, fall back to travel request navigation
-        console.warn("⚠️ Using travel request fallback navigation");
+        console.warn("Using travel request fallback navigation");
 
         if (onSuccess) {
           // Pass a placeholder ID that the parent can handle
@@ -508,14 +508,14 @@ export default function SupervisionEvaluationForm({
         // Trigger evaluations refresh if available
         setTimeout(() => {
           if ((window as any).refreshEvaluationsList) {
-            console.log("🔄 Triggering evaluations refresh from form...");
+            console.log("Triggering evaluations refresh from form...");
             (window as any).refreshEvaluationsList();
           }
         }, 500);
       }
     } catch (error: any) {
-      console.error("❌ Evaluation creation failed:", error);
-      console.error("❌ Error details:", {
+      console.error("Evaluation creation failed:", error);
+      console.error("Error details:", {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status,

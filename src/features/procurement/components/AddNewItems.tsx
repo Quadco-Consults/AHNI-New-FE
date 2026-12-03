@@ -51,27 +51,27 @@ const AddNewItems = () => {
 
   const dispatch = useAppDispatch();
   const onSubmit: SubmitHandler<TItemFormValues> = async (data) => {
-    console.log("🚀 ITEM CREATION - Starting:", data);
+    console.log("ITEM CREATION - Starting:", data);
     try {
       if (dialogProps?.type === "update") {
-        console.log("🔄 ITEM UPDATE - ID:", dialogProps?.data?.id);
+        console.log("ITEM UPDATE - ID:", dialogProps?.data?.id);
         await updateItems({
           //@ts-ignore
           id: String(dialogProps?.data?.id),
           body: data,
         });
-        console.log("✅ ITEM UPDATE - Success");
+        console.log("ITEM UPDATE - Success");
       } else {
-        console.log("➕ ITEM CREATE - Calling API with data:", data);
+        console.log("ITEM CREATE - Calling API with data:", data);
         const result = await items(data);
-        console.log("✅ ITEM CREATE - Success, result:", result);
+        console.log("ITEM CREATE - Success, result:", result);
       }
 
       toast.success("Item Added Succesfully");
       dispatch(closeDialog());
       form.reset();
     } catch (error: any) {
-      console.error("❌ ITEM CREATION ERROR:", error);
+      console.error("ITEM CREATION ERROR:", error);
       toast.error(
         error.response?.data?.message ?? error.message ?? "Something went wrong"
       );

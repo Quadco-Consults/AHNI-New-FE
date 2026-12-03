@@ -38,15 +38,15 @@ export const useGetAllConfigDropdown = () => {
     queryKey: ["all-config-dropdown"],
     queryFn: async () => {
       try {
-        console.log("🚀 Fetching comprehensive config data from backend...");
+        console.log("Fetching comprehensive config data from backend...");
         const response = await AxiosWithToken.get("/config/all-dropdown/");
-        console.log("✅ Comprehensive config data received:", response.data);
-        console.log("📊 Data counts:", response.data?.counts);
-        console.log("🔢 FCO Numbers in API response:", response.data?.data?.fco_numbers?.length || 0, "items");
-        console.log("🔢 FCO Numbers details:", response.data?.data?.fco_numbers);
+        console.log("Comprehensive config data received:", response.data);
+        console.log("Data counts:", response.data?.counts);
+        console.log("FCO Numbers in API response:", response.data?.data?.fco_numbers?.length || 0, "items");
+        console.log("FCO Numbers details:", response.data?.data?.fco_numbers);
         return response.data;
       } catch (error) {
-        console.error("❌ Failed to fetch comprehensive config data:", error);
+        console.error("Failed to fetch comprehensive config data:", error);
         console.error("Error details:", {
           message: error?.message,
           status: error?.response?.status,
@@ -63,7 +63,7 @@ export const useGetAllConfigDropdown = () => {
 
   // Log errors when they occur
   if (query.error) {
-    console.error("🚨 React Query error for comprehensive config:", query.error);
+    console.error("React Query error for comprehensive config:", query.error);
   }
 
   return query;
@@ -114,7 +114,7 @@ export const useGetBudgetLinesDropdown = () => {
   const budgetLinesData = data?.data?.budget_lines || [];
   const count = data?.counts?.budget_lines || 0;
 
-  console.log(`📊 Budget Lines Hook - Count: ${count}, Has Error: ${!!error}, Loading: ${isLoading}`);
+  console.log(`Budget Lines Hook - Count: ${count}, Has Error: ${!!error}, Loading: ${isLoading}`);
   if (error) console.error("Budget Lines Hook Error:", error);
 
   return {
@@ -171,8 +171,8 @@ export const useGetFCONumbersDropdown = () => {
   const fcoData = data?.data?.fco_numbers || [];
   const count = data?.counts?.fco_numbers || 0;
 
-  console.log(`🔢 FCO Numbers Hook - Count: ${count}, Has Error: ${!!error}, Loading: ${isLoading}`);
-  console.log("🔢 FCO Numbers Raw API Response Data:", {
+  console.log(`FCO Numbers Hook - Count: ${count}, Has Error: ${!!error}, Loading: ${isLoading}`);
+  console.log("FCO Numbers Raw API Response Data:", {
     allData: data,
     fcoNumbers: data?.data?.fco_numbers,
     counts: data?.counts,

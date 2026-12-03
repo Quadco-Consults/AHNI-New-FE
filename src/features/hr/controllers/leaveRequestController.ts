@@ -398,13 +398,13 @@ export const useGetLeaveBalances = (enabledOrEmployeeId?: boolean | string, enab
     queryFn: async () => {
       try {
         // Backend uses request.user.employee to get current employee's balances
-        console.log("🚀 Fetching leave balances...");
+        console.log("Fetching leave balances...");
         const response = await AxiosWithToken.get(`hr/leave-balance/`);
-        console.log("✅ Leave balances response received:", response.data);
+        console.log("Leave balances response received:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ Leave balances error details:", {
+        console.error("Leave balances error details:", {
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
           data: axiosError.response?.data,
@@ -424,7 +424,7 @@ export const useGetLeaveBalances = (enabledOrEmployeeId?: boolean | string, enab
           errorMessage = apiError.error;
         }
 
-        console.log("🔍 Leave balances error message:", errorMessage);
+        console.log("Leave balances error message:", errorMessage);
         throw new Error("Sorry: " + errorMessage);
       }
     },
@@ -441,13 +441,13 @@ export const useGetLeaveDashboard = (enabled: boolean = true) => {
       try {
         // Backend uses request.user.employee to get current employee
         // No need to pass employee_id - it's inferred from the authenticated user
-        console.log("🚀 Fetching leave dashboard...");
+        console.log("Fetching leave dashboard...");
         const response = await AxiosWithToken.get(`${BASE_URL}dashboard/`);
-        console.log("✅ Dashboard response received:", response.data);
+        console.log("Dashboard response received:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ Dashboard error details:", {
+        console.error("Dashboard error details:", {
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
           data: axiosError.response?.data,
@@ -469,7 +469,7 @@ export const useGetLeaveDashboard = (enabled: boolean = true) => {
           errorMessage = axiosError.message;
         }
 
-        console.log("🔍 Final error message being thrown:", errorMessage);
+        console.log("Final error message being thrown:", errorMessage);
         throw new Error(errorMessage);
       }
     },

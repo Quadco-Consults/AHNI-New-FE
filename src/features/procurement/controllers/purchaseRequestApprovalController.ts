@@ -14,17 +14,17 @@ const BASE_URL = "procurements/purchase-request";
 // Add new endpoint for approval info
 export const getApprovalInfo = async (requestId: string): Promise<any> => {
   try {
-    console.log(`🔍 Fetching approval info for request ${requestId}...`);
+    console.log(`Fetching approval info for request ${requestId}...`);
     const response = await AxiosWithToken.get(`${BASE_URL}/${requestId}/approval_info/`);
-    console.log(`✅ Approval info response:`, response.data);
+    console.log(`Approval info response:`, response.data);
     return response.data;
   } catch (error) {
     const axiosError = error as AxiosError;
-    console.error(`❌ Error fetching approval info:`, error);
+    console.error(`Error fetching approval info:`, error);
 
     // If the endpoint doesn't exist, return null to indicate fallback should be used
     if (axiosError.response?.status === 404) {
-      console.warn(`⚠️ approval_info endpoint not found for request ${requestId}`);
+      console.warn(`approval_info endpoint not found for request ${requestId}`);
       return null;
     }
     throw error;
@@ -131,7 +131,7 @@ export const PurchaseRequestApprovalAPI = {
   // Review purchase request
   review: async (requestId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Reviewing purchase request ${requestId}...`);
+      console.log(`Reviewing purchase request ${requestId}...`);
 
       // Validate request ID
       if (!requestId || requestId.trim() === '') {
@@ -149,31 +149,31 @@ export const PurchaseRequestApprovalAPI = {
       const payload = { action: "review" };
       const payloadString = JSON.stringify({ action: "review" });
 
-      console.log(`📤 Sending review payload to ${BASE_URL}/${requestId}/:`);
-      console.log(`📤 Payload object:`, payload);
-      console.log(`📤 Payload stringified:`, payloadString);
-      console.log(`📤 Action value:`, payload.action, `(type: ${typeof payload.action})`);
-      console.log(`📤 Full URL:`, `${BASE_URL}/${requestId}/`);
+      console.log(`Sending review payload to ${BASE_URL}/${requestId}/:`);
+      console.log(`Payload object:`, payload);
+      console.log(`Payload stringified:`, payloadString);
+      console.log(`Action value:`, payload.action, `(type: ${typeof payload.action})`);
+      console.log(`Full URL:`, `${BASE_URL}/${requestId}/`);
 
-      console.log(`🌐 About to send PATCH request with JSON object...`);
+      console.log(`About to send PATCH request with JSON object...`);
       // Send as plain object (axios will stringify it)
       const response = await AxiosWithToken.patch(`${BASE_URL}/${requestId}/`, payload, {
         headers: {
           'Content-Type': 'application/json'
         }
       }).catch(err => {
-        console.error(`🔥 PATCH request failed immediately:`, err);
-        console.error(`🔥 Error response:`, err.response?.data);
-        console.error(`🔥 Error status:`, err.response?.status);
+        console.error(`PATCH request failed immediately:`, err);
+        console.error(`Error response:`, err.response?.data);
+        console.error(`Error status:`, err.response?.status);
         throw err;
       });
-      console.log(`🌐 PATCH request completed`);
+      console.log(`PATCH request completed`);
 
-      console.log(`✅ Review response full:`, response);
-      console.log(`✅ Review response.data:`, response.data);
-      console.log(`✅ Review response.status:`, response.status);
-      console.log(`✅ Review response data type:`, typeof response.data);
-      console.log(`✅ Review response data keys:`, Object.keys(response.data || {}));
+      console.log(`Review response full:`, response);
+      console.log(`Review response.data:`, response.data);
+      console.log(`Review response.status:`, response.status);
+      console.log(`Review response data type:`, typeof response.data);
+      console.log(`Review response data keys:`, Object.keys(response.data || {}));
 
       // Handle different response formats
       if (response.data) {
@@ -182,27 +182,27 @@ export const PurchaseRequestApprovalAPI = {
           message: "Purchase request reviewed successfully",
           data: response.data
         };
-        console.log(`✅ Returning success result:`, result);
+        console.log(`Returning success result:`, result);
         return result;
       }
 
-      console.log(`✅ Returning raw response.data:`, response.data);
+      console.log(`Returning raw response.data:`, response.data);
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Review error:`, error);
-      console.error(`❌ Error response status:`, axiosError.response?.status);
-      console.error(`❌ Error response headers:`, axiosError.response?.headers);
-      console.error(`❌ Error response data (raw):`, axiosError.response?.data);
-      console.error(`❌ Error response data (stringified):`, JSON.stringify(axiosError.response?.data, null, 2));
-      console.error(`❌ Error config URL:`, axiosError.config?.url);
-      console.error(`❌ Error config method:`, axiosError.config?.method);
-      console.error(`❌ Error config data:`, axiosError.config?.data);
+      console.error(`Review error:`, error);
+      console.error(`Error response status:`, axiosError.response?.status);
+      console.error(`Error response headers:`, axiosError.response?.headers);
+      console.error(`Error response data (raw):`, axiosError.response?.data);
+      console.error(`Error response data (stringified):`, JSON.stringify(axiosError.response?.data, null, 2));
+      console.error(`Error config URL:`, axiosError.config?.url);
+      console.error(`Error config method:`, axiosError.config?.method);
+      console.error(`Error config data:`, axiosError.config?.data);
 
       const errorData = axiosError.response?.data as any;
       let errorMessage = errorData?.message || errorData?.detail || errorData?.error || axiosError.message || "Unknown error occurred";
 
-      console.error(`❌ Extracted error message:`, errorMessage);
+      console.error(`Extracted error message:`, errorMessage);
 
       // Handle specific error cases
       if (errorMessage.includes("Invalid action") || errorMessage.includes("current status")) {
@@ -226,7 +226,7 @@ export const PurchaseRequestApprovalAPI = {
   // Authorize purchase request
   authorize: async (requestId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Authorizing purchase request ${requestId}...`);
+      console.log(`Authorizing purchase request ${requestId}...`);
 
       // Validate request ID
       if (!requestId || requestId.trim() === '') {
@@ -241,11 +241,11 @@ export const PurchaseRequestApprovalAPI = {
       }
 
       const payload = { action };
-      console.log(`📤 Sending authorize payload:`, payload);
+      console.log(`Sending authorize payload:`, payload);
 
       const response = await AxiosWithToken.patch(`${BASE_URL}/${requestId}/`, payload);
 
-      console.log(`✅ Authorize response:`, response.data);
+      console.log(`Authorize response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -259,7 +259,7 @@ export const PurchaseRequestApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Authorize error:`, error);
+      console.error(`Authorize error:`, error);
 
       const errorData = axiosError.response?.data as any;
       let errorMessage = errorData?.message || errorData?.detail || errorData?.error || axiosError.message || "Unknown error occurred";
@@ -286,7 +286,7 @@ export const PurchaseRequestApprovalAPI = {
   // Approve purchase request
   approve: async (requestId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Approving purchase request ${requestId}...`);
+      console.log(`Approving purchase request ${requestId}...`);
 
       // Validate request ID
       if (!requestId || requestId.trim() === '') {
@@ -301,11 +301,11 @@ export const PurchaseRequestApprovalAPI = {
       }
 
       const payload = { action };
-      console.log(`📤 Sending approve payload:`, payload);
+      console.log(`Sending approve payload:`, payload);
 
       const response = await AxiosWithToken.patch(`${BASE_URL}/${requestId}/`, payload);
 
-      console.log(`✅ Approve response:`, response.data);
+      console.log(`Approve response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -319,7 +319,7 @@ export const PurchaseRequestApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Approve error:`, error);
+      console.error(`Approve error:`, error);
 
       const errorData = axiosError.response?.data as any;
       let errorMessage = errorData?.message || errorData?.detail || errorData?.error || axiosError.message || "Unknown error occurred";

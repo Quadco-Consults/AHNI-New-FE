@@ -158,11 +158,11 @@ export default function DocumentUploadModal({ onClose, onUpload }: DocumentUploa
 
       // Summary notification
       if (successCount > 0) {
-        toast.success(`✅ Successfully uploaded ${successCount} of ${files.length} document(s)`);
+        toast.success(`Successfully uploaded ${successCount} of ${files.length} document(s)`);
       }
 
       if (errorCount > 0) {
-        toast.error(`❌ Failed to upload ${errorCount} document(s)`);
+        toast.error(`Failed to upload ${errorCount} document(s)`);
       }
 
       // Call the onUpload callback if provided

@@ -108,7 +108,7 @@ const PayGroup: React.FC = () => {
       <div className='w-full'>
         <DataTable
           columns={columns}
-          data={(payGroupsData as any)?.data?.results || []} // ✅ Ensure data is always an array
+          data={(payGroupsData as any)?.data?.results || []} // Ensure data is always an array
           isLoading={isLoadingPayGroups}
           pagination={{
             total: (payGroupsData as any)?.data?.pagination?.count ?? (payGroupsData as any)?.data?.results?.length ?? 0,

@@ -85,12 +85,12 @@ export default function UnplannedActivities() {
       });
     }
 
-    console.log('🔍 ActivityTracker lookup map:', trackerLookup);
-    console.log('📊 Available trackers:', activityTrackers?.data?.results?.length || 0);
+    console.log('ActivityTracker lookup map:', trackerLookup);
+    console.log('Available trackers:', activityTrackers?.data?.results?.length || 0);
 
     // Map unplanned activities with comprehensive field mapping
     const unplannedActivities = unplannedOnly.map((plan: any) => {
-      console.log('🔄 Processing unplanned activity:', plan.id);
+      console.log('Processing unplanned activity:', plan.id);
       console.log('Available fields:', Object.keys(plan));
       console.log('Specific field values:');
       console.log('  - indicator:', plan.indicator);
@@ -104,9 +104,9 @@ export default function UnplannedActivities() {
 
       // Check if there's tracker data for this activity
       const tracker = plan.work_plan_activity ? trackerLookup.get(plan.work_plan_activity) : null;
-      console.log('📍 Tracker found for activity:', !!tracker);
+      console.log('Tracker found for activity:', !!tracker);
       if (tracker) {
-        console.log('📋 Tracker metadata fields:');
+        console.log('Tracker metadata fields:');
         console.log('  - indicator:', tracker.indicator);
         console.log('  - mov:', tracker.mov);
         console.log('  - cost_category_name:', tracker.cost_category_name);
@@ -266,7 +266,7 @@ export default function UnplannedActivities() {
             Activities with justification are automatically marked as unplanned during upload.
           </p>
           <p className="text-sm text-orange-700 font-medium mt-2">
-            💡 To create cost sheets: Click the expand arrow (▼) on any activity row, then click "Manage Cost Sheets"
+            To create cost sheets: Click the expand arrow (▼) on any activity row, then click "Manage Cost Sheets"
           </p>
         </div>
       </Card>
@@ -358,7 +358,7 @@ export default function UnplannedActivities() {
             )}
             canExpand={(row: any) => {
               // Show expand button for all unplanned activities with an ID
-              console.log('🔍 canExpand check for unplanned:', {
+              console.log('canExpand check for unplanned:', {
                 hasId: !!row.id,
                 rowId: row.id,
                 rowKeys: Object.keys(row)

@@ -90,7 +90,7 @@ export default function SupervisionEvaluationDetails({
 
   // Debug: Log API fetch status
   React.useEffect(() => {
-    console.log("🔍 API Fetch Status:", {
+    console.log("API Fetch Status:", {
       evaluationId,
       isLoading,
       hasEvaluationData: !!evaluationData,
@@ -127,7 +127,7 @@ export default function SupervisionEvaluationDetails({
     const evaluationCategories = currentEvaluation?.selected_categories || currentEvaluation?.categories;
     const evaluationCriteria = currentEvaluation?.selected_criteria || currentEvaluation?.criteria;
 
-    console.log("🔍 Current Evaluation for criteria fetch:", {
+    console.log("Current Evaluation for criteria fetch:", {
       currentEvaluation,
       selected_categories: currentEvaluation?.selected_categories,
       selected_criteria: currentEvaluation?.selected_criteria,
@@ -139,7 +139,7 @@ export default function SupervisionEvaluationDetails({
     });
 
     if (!evaluationCategories) {
-      console.log("❌ Criteria fetch skipped:", {
+      console.log("Criteria fetch skipped:", {
         hasSelectedCategories: !!currentEvaluation?.selected_categories,
         hasCategories: !!currentEvaluation?.categories,
         hasEvaluationCategories: !!evaluationCategories,
@@ -150,7 +150,7 @@ export default function SupervisionEvaluationDetails({
       return;
     }
 
-    console.log("✅ Criteria fetch proceeding:", {
+    console.log("Criteria fetch proceeding:", {
       evaluationCategories,
       categoriesDataAvailable: !!categoriesData
     });
@@ -167,7 +167,7 @@ export default function SupervisionEvaluationDetails({
               evaluation_category: categoryId
             }
           });
-          console.log(`📊 Criteria API Response for category ${categoryId}:`, response.data);
+          console.log(`Criteria API Response for category ${categoryId}:`, response.data);
           const criteria = response.data?.data?.results || response.data?.results || [];
           return { categoryId, criteria };
         } catch (error) {
@@ -180,13 +180,13 @@ export default function SupervisionEvaluationDetails({
       const newCriteriaMap = new Map();
 
       results.forEach(({ categoryId, criteria }) => {
-        console.log(`📝 Processing category ${categoryId}:`, criteria);
+        console.log(`Processing category ${categoryId}:`, criteria);
         criteria.forEach(criterion => {
           newCriteriaMap.set(criterion.id, { ...criterion, categoryId });
         });
       });
 
-      console.log("✅ Criteria map created:", {
+      console.log("Criteria map created:", {
         mapSize: newCriteriaMap.size,
         criteriaIds: Array.from(newCriteriaMap.keys()),
         sampleCriterion: newCriteriaMap.size > 0 ? newCriteriaMap.values().next().value : null
@@ -255,7 +255,7 @@ export default function SupervisionEvaluationDetails({
   React.useEffect(() => {
     // Note: retrieve endpoint returns data directly (not wrapped in .data)
     const evalData = evaluationData;
-    console.log("🔍 DETAILS PAGE DEBUG:", {
+    console.log("DETAILS PAGE DEBUG:", {
       evaluation: {
         id: evalData?.id,
         status: evalData?.status,
@@ -287,14 +287,14 @@ export default function SupervisionEvaluationDetails({
 
     // Warning if no responses
     if (!unifiedResponsesData?.results || unifiedResponsesData.results.length === 0) {
-      console.warn("⚠️ NO UNIFIED RESPONSES AVAILABLE!");
+      console.warn("NO UNIFIED RESPONSES AVAILABLE!");
       console.warn("   - Raw responses:", responsesData?.results?.length || 0);
       console.warn("   - Evaluation items:", (evalData?.evaluation_items || []).length);
       console.warn("   - Selected categories:", (evalData?.selected_categories || []).length);
       console.warn("   - Selected criteria:", (evalData?.selected_criteria || []).length);
     } else {
       // Log detailed info about the first few responses
-      console.log("📊 Sample Unified Responses:", unifiedResponsesData.results.slice(0, 3).map((r: any) => ({
+      console.log("Sample Unified Responses:", unifiedResponsesData.results.slice(0, 3).map((r: any) => ({
         criteria_id: r.criteria_id,
         compliance_status: r.compliance_status,
         is_compliant: r.is_compliant,
@@ -336,7 +336,7 @@ export default function SupervisionEvaluationDetails({
         };
       });
 
-      console.log("📝 Responses Map Populated:", {
+      console.log("Responses Map Populated:", {
         totalResponses: Object.keys(responseMap).length,
         sampleResponse: Object.values(responseMap)[0],
         criteriaIds: Object.keys(responseMap).slice(0, 5)
@@ -381,7 +381,7 @@ export default function SupervisionEvaluationDetails({
           };
         });
 
-      console.log("💾 Saving responses:", responsesToSave);
+      console.log("Saving responses:", responsesToSave);
 
       if (responsesToSave.length === 0) {
         toast.warning("No responses to save. Please make at least one selection or add a comment.");
@@ -392,12 +392,12 @@ export default function SupervisionEvaluationDetails({
       let savedCount = 0;
       for (const response of responsesToSave) {
         try {
-          console.log(`📤 Attempting to save response:`, response);
+          console.log(`Attempting to save response:`, response);
           const result = await updateResponseMutation.mutateAsync(response);
-          console.log(`✅ Successfully saved response for criteria ${response.criteria_id}:`, result);
+          console.log(`Successfully saved response for criteria ${response.criteria_id}:`, result);
           savedCount++;
         } catch (error: any) {
-          console.error(`❌ Error saving response for criteria ${response.criteria_id}:`, {
+          console.error(`Error saving response for criteria ${response.criteria_id}:`, {
             error,
             response: error.response?.data,
             status: error.response?.status,
@@ -710,9 +710,9 @@ export default function SupervisionEvaluationDetails({
                 <div className="bg-red-50 border border-red-200 rounded p-3 mb-3 text-sm">
                   <strong className="text-red-800">Issue Summary:</strong>
                   <ul className="text-red-700 mt-1 list-disc list-inside">
-                    <li>✅ Creation saves categories/criteria (confirmed in previous logs)</li>
-                    <li>❌ Details endpoint returns empty arrays: categories: {JSON.stringify(evaluation?.categories)}</li>
-                    <li>🔧 Backend needs to include relationships in evaluation details response</li>
+                    <li>Creation saves categories/criteria (confirmed in previous logs)</li>
+                    <li>Details endpoint returns empty arrays: categories: {JSON.stringify(evaluation?.categories)}</li>
+                    <li>Backend needs to include relationships in evaluation details response</li>
                   </ul>
                 </div>
 
@@ -741,7 +741,7 @@ export default function SupervisionEvaluationDetails({
               const matches = categoryIdToCheck === categoryId;
 
               if (matches) {
-                console.log(`✅ Criterion ${criterion.id} matches category ${categoryId}`, {
+                console.log(`Criterion ${criterion.id} matches category ${categoryId}`, {
                   criterion,
                   categoryIdToCheck,
                   lookingFor: categoryId
@@ -751,7 +751,7 @@ export default function SupervisionEvaluationDetails({
               return matches;
             });
 
-            console.log(`🔍 Category ${categoryId} criteria:`, {
+            console.log(`Category ${categoryId} criteria:`, {
               categoryName: category?.name,
               allCriteriaForCategory,
               criteriaMapSize: criteriaMap.size,
@@ -788,7 +788,7 @@ export default function SupervisionEvaluationDetails({
 
                   // Debug: Log first criterion to check response mapping
                   if (criteriaIndex === 0 && categoryIndex === 0) {
-                    console.log("🔍 First Criterion Debug:", {
+                    console.log("First Criterion Debug:", {
                       criteriaId,
                       criterionName: criterion?.name || criterion?.title,
                       hasResponse: !!responses[criteriaId],
@@ -998,7 +998,7 @@ export default function SupervisionEvaluationDetails({
 
                                 // Debug: Log first response to check data
                                 if (categoryResponses.indexOf(response) === 0) {
-                                  console.log("🔍 First Response in Category:", {
+                                  console.log("First Response in Category:", {
                                     categoryName: category?.name,
                                     response: response,
                                     compliance_status: response.compliance_status,
@@ -1385,7 +1385,7 @@ export default function SupervisionEvaluationDetails({
               {progress < 100 && (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mt-4">
                   <div className="flex items-start gap-2">
-                    <div className="text-yellow-600 mt-1">⚠️</div>
+                    <div className="text-yellow-600 mt-1"></div>
                     <div>
                       <p className="text-sm font-medium text-yellow-800">Incomplete Evaluation</p>
                       <p className="text-sm text-yellow-700">

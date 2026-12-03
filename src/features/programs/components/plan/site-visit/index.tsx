@@ -46,8 +46,8 @@ const SiteVisitList = () => {
   });
 
   // Debug logging
-  console.log("🔍 Site Visits Data:", siteVisits);
-  console.log("🔍 Site Visits Results:", siteVisits?.data?.results?.slice(0, 2));
+  console.log("Site Visits Data:", siteVisits);
+  console.log("Site Visits Results:", siteVisits?.data?.results?.slice(0, 2));
 
 
   const breadcrumbs = [
@@ -129,7 +129,7 @@ const SiteVisitList = () => {
       header: "Type",
       cell: ({ row }: any) => {
         const item = row.original;
-        console.log("🔍 Visit type data:", { visit_type: item.visit_type, visit_type_display: item.visit_type_display });
+        console.log("Visit type data:", { visit_type: item.visit_type, visit_type_display: item.visit_type_display });
 
         // If we have the enum value, use it; otherwise, try to map from display value or show display text
         if (item.visit_type && SiteVisitTypeLabels[item.visit_type as SiteVisitType]) {
@@ -170,7 +170,7 @@ const SiteVisitList = () => {
       header: "Status",
       cell: ({ row }: any) => {
         const item = row.original;
-        console.log("🔍 Status data:", { status: item.status, status_display: item.status_display });
+        console.log("Status data:", { status: item.status, status_display: item.status_display });
 
         // If we have the enum value, use it; otherwise, try to map from display value or show display text
         if (item.status && SiteVisitStatusLabels[item.status as SiteVisitStatus]) {

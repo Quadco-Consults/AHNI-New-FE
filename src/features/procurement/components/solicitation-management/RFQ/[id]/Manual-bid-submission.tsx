@@ -91,17 +91,17 @@ const ManualBidSubmission = () => {
 
   // Enhanced Debug for Manual Bid Submission
   const bidItemsData = useMemo(() => {
-    console.log("🔍 Manual Bid - FULL singleSolicitation:", singleSolicitation);
-    console.log("🔍 Manual Bid - singleSolicitation.data:", singleSolicitation?.data);
-    console.log("🔍 Manual Bid - solicitation_items:", singleSolicitation?.data?.solicitation_items);
-    console.log("🔍 Manual Bid - items field:", singleSolicitation?.data?.items);
+    console.log("Manual Bid - FULL singleSolicitation:", singleSolicitation);
+    console.log("Manual Bid - singleSolicitation.data:", singleSolicitation?.data);
+    console.log("Manual Bid - solicitation_items:", singleSolicitation?.data?.solicitation_items);
+    console.log("Manual Bid - items field:", singleSolicitation?.data?.items);
 
     // Check if solicitation_items exists and has data
     const items = singleSolicitation?.data?.solicitation_items || singleSolicitation?.data?.items;
-    console.log("🔍 Manual Bid - Final items used:", items);
+    console.log("Manual Bid - Final items used:", items);
 
     if (!items || items.length === 0) {
-      console.log("⚠️ Manual Bid - No items found!");
+      console.log("Manual Bid - No items found!");
       return [];
     }
 
@@ -116,7 +116,7 @@ const ManualBidSubmission = () => {
   }, [singleSolicitation]);
 
   const evaluationData = useMemo(() => {
-    console.log("🔍 RFQ Evaluation Data Debug:", {
+    console.log("RFQ Evaluation Data Debug:", {
       solicitation_evaluations: singleSolicitation?.data?.solicitation_evaluations,
       solicitationCriteria: solicitationCriteria?.results,
     });
@@ -125,7 +125,7 @@ const ManualBidSubmission = () => {
       !singleSolicitation?.data?.solicitation_evaluations ||
       !solicitationCriteria?.results
     ) {
-      console.log("⚠️ No evaluation criteria found:", {
+      console.log("No evaluation criteria found:", {
         hasEvaluations: !!singleSolicitation?.data?.solicitation_evaluations,
         hasCriteria: !!solicitationCriteria?.results,
       });
@@ -146,7 +146,7 @@ const ManualBidSubmission = () => {
         )?.name || "Unknown Criteria",
       }));
 
-    console.log("🎯 Final evaluation data:", result);
+    console.log("Final evaluation data:", result);
     return result;
   }, [singleSolicitation, solicitationCriteria]);
 
@@ -169,7 +169,7 @@ const ManualBidSubmission = () => {
       const selectedVendors = singleSolicitation.data.selected_vendors;
       const selectedVendorsDetails = singleSolicitation.data.selected_vendors_details;
 
-      console.log("🔍 Checking for pre-selected vendors:", {
+      console.log("Checking for pre-selected vendors:", {
         tenderType,
         selectedVendors,
         selectedVendorsDetails,
@@ -182,15 +182,15 @@ const ManualBidSubmission = () => {
       if (tenderType === "SINGLE SOURCE" || tenderType === "CLOSED SOURCE") {
         if (selectedVendors && selectedVendors.length > 0) {
           const firstVendorId = selectedVendors[0];
-          console.log("✅ Pre-populating first vendor:", firstVendorId);
+          console.log("Pre-populating first vendor:", firstVendorId);
 
           if (selectedVendorsDetails && selectedVendorsDetails.length > 0) {
-            console.log("📋 Vendor details:", selectedVendorsDetails[0]);
+            console.log("Vendor details:", selectedVendorsDetails[0]);
           }
 
           setValue("vendor", firstVendorId);
         } else {
-          console.warn("⚠️ Single/Closed source RFQ but no vendors found in selected_vendors!");
+          console.warn("Single/Closed source RFQ but no vendors found in selected_vendors!");
           console.log("Available fields:", Object.keys(singleSolicitation.data));
         }
       }
@@ -201,7 +201,7 @@ const ManualBidSubmission = () => {
 
   const onSubmit = async (data: z.infer<typeof SolicitationSubmissionSchema>) => {
     try {
-      console.log("🚀 Submitting complete bid data:", {
+      console.log("Submitting complete bid data:", {
         ...data,
         total_items: data.bid_items.length,
         total_amount: data.bid_items.reduce((acc, item) => acc + (Number(item.unit_price) * Number(item.quantity)), 0)

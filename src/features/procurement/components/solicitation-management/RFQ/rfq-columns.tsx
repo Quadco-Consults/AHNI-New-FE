@@ -112,9 +112,9 @@ export const createRFQColumns = ({
           )}
         >
           <span className="mr-1">
-            {status === "OPEN" && "🟢"}
-            {status === "CLOSED" && "🔴"}
-            {status === "IN_PROGRESS" && "🟡"}
+            {status === "OPEN" && ""}
+            {status === "CLOSED" && ""}
+            {status === "IN_PROGRESS" && ""}
           </span>
           {status}
         </Badge>

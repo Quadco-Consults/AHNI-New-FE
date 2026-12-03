@@ -92,12 +92,12 @@ const ServiceOrderNew = () => {
 
   // Debug full solicitation data
   if (fullSolicitation?.data) {
-    console.log("🔍 Full Solicitation Data:", fullSolicitation);
-    console.log("🔍 Full Solicitation Data Structure:", JSON.stringify(fullSolicitation?.data, null, 2));
-    console.log("🔍 Has purchase_request field:", !!(fullSolicitation.data as any).purchase_request);
-    console.log("🔍 Has requesting_department field:", !!(fullSolicitation.data as any).requesting_department);
-    console.log("🔍 Has solicitation_items field:", !!(fullSolicitation.data as any).solicitation_items);
-    console.log("🔍 Available fields:", Object.keys(fullSolicitation.data));
+    console.log("Full Solicitation Data:", fullSolicitation);
+    console.log("Full Solicitation Data Structure:", JSON.stringify(fullSolicitation?.data, null, 2));
+    console.log("Has purchase_request field:", !!(fullSolicitation.data as any).purchase_request);
+    console.log("Has requesting_department field:", !!(fullSolicitation.data as any).requesting_department);
+    console.log("Has solicitation_items field:", !!(fullSolicitation.data as any).solicitation_items);
+    console.log("Available fields:", Object.keys(fullSolicitation.data));
   }
 
 
@@ -124,11 +124,11 @@ const ServiceOrderNew = () => {
   });
 
   // Debug FCO data
-  console.log("🔍 FCO API Response:", fco);
-  console.log("🔍 FCO Data:", fco?.data);
-  console.log("🔍 FCO Data Structure:", JSON.stringify(fco?.data, null, 2));
-  console.log("🔍 FCO Results:", fco?.data?.results);
-  console.log("🔍 FCO Data Keys:", Object.keys(fco?.data || {}));
+  console.log("FCO API Response:", fco);
+  console.log("FCO Data:", fco?.data);
+  console.log("FCO Data Structure:", JSON.stringify(fco?.data, null, 2));
+  console.log("FCO Results:", fco?.data?.results);
+  console.log("FCO Data Keys:", Object.keys(fco?.data || {}));
 
   // Fetch users for approval workflow (only needed for standalone SO creation)
   const { data: users, isLoading: usersIsLoading } = useGetAllUsers({
@@ -203,43 +203,43 @@ const ServiceOrderNew = () => {
 
   const data = useMemo(() => {
     const items = (requestsDetails?.data as any)?.items || (requestsDetails as any)?.items;
-    console.log("🔍 Full Purchase Request Response:", requestsDetails);
-    console.log("🔍 Purchase Request Data:", requestsDetails?.data);
-    console.log("🔍 Items from purchase request:", items);
+    console.log("Full Purchase Request Response:", requestsDetails);
+    console.log("Purchase Request Data:", requestsDetails?.data);
+    console.log("Items from purchase request:", items);
 
     // Log the first item structure for debugging
     if (items && items.length > 0) {
-      console.log("🔍 Sample first item structure:", JSON.stringify(items[0], null, 2));
+      console.log("Sample first item structure:", JSON.stringify(items[0], null, 2));
     }
 
     if (!items) return [];
 
     const mappedItems = items.map((data: any) => {
-      console.log("🔍 Processing PR item:", data);
-      console.log("🔍 Item details:", data?.item_detail);
-      console.log("🔍 Item object:", data?.item);
-      console.log("🔍 Full item structure:", JSON.stringify(data, null, 2));
+      console.log("Processing PR item:", data);
+      console.log("Item details:", data?.item_detail);
+      console.log("Item object:", data?.item);
+      console.log("Full item structure:", JSON.stringify(data, null, 2));
 
       // Extract UOM from the item structure based on your API response
       const extractUOM = () => {
         // Based on your structure: item.uom is the direct field
         if (data?.item_detail?.uom) {
-          console.log("🔍 UOM found in item_detail.uom:", data.item_detail.uom);
+          console.log("UOM found in item_detail.uom:", data.item_detail.uom);
           return data.item_detail.uom;
         }
         // This is likely the main path based on your item structure
         if (data?.item?.uom) {
-          console.log("🔍 UOM found in item.uom:", data.item.uom);
+          console.log("UOM found in item.uom:", data.item.uom);
           return data.item.uom;
         }
         // Fallback to direct uom property
         if (data?.uom) {
-          console.log("🔍 UOM found in direct uom property:", data.uom);
+          console.log("UOM found in direct uom property:", data.uom);
           return data.uom;
         }
 
-        console.log("🔍 No UOM found. Available item properties:", Object.keys(data?.item || {}));
-        console.log("🔍 Item object:", data?.item);
+        console.log("No UOM found. Available item properties:", Object.keys(data?.item || {}));
+        console.log("Item object:", data?.item);
         return "";
       };
 
@@ -247,23 +247,23 @@ const ServiceOrderNew = () => {
       const extractDescription = () => {
         // Based on your structure: item.name contains the item name
         if (data?.item?.name) {
-          console.log("🔍 Description found in item.name:", data.item.name);
+          console.log("Description found in item.name:", data.item.name);
           return data.item.name;
         }
         if (data?.item_detail?.name) {
-          console.log("🔍 Description found in item_detail.name:", data.item_detail.name);
+          console.log("Description found in item_detail.name:", data.item_detail.name);
           return data.item_detail.name;
         }
         if (data?.description) {
-          console.log("🔍 Description found in direct description:", data.description);
+          console.log("Description found in direct description:", data.description);
           return data.description;
         }
         if (data?.name) {
-          console.log("🔍 Description found in direct name:", data.name);
+          console.log("Description found in direct name:", data.name);
           return data.name;
         }
 
-        console.log("🔍 No description found. Available item properties:", Object.keys(data?.item || {}));
+        console.log("No description found. Available item properties:", Object.keys(data?.item || {}));
         return "No description";
       };
 
@@ -297,19 +297,19 @@ const ServiceOrderNew = () => {
         name: extractDescription(),
       };
 
-      console.log("🔍 Mapped item result:", mappedItem);
+      console.log("Mapped item result:", mappedItem);
       return mappedItem;
     });
 
-    console.log("🔍 Mapped items for form:", mappedItems);
+    console.log("Mapped items for form:", mappedItems);
     return mappedItems;
   }, [requestsDetails]);
 
   useEffect(() => {
     if (data && data.length > 0) {
-      console.log("🔄 Setting form items from Purchase Request:", data);
-      console.log("🔄 First item UOM:", data[0]?.uom);
-      console.log("🔄 First item structure:", data[0]);
+      console.log("Setting form items from Purchase Request:", data);
+      console.log("First item UOM:", data[0]?.uom);
+      console.log("First item structure:", data[0]);
 
       // Only populate items if not already populated from CBA
       if (!cbaItemsPopulated.current) {
@@ -340,12 +340,12 @@ const ServiceOrderNew = () => {
   useEffect(() => {
     if (requestsDetails?.data) {
       const prData = requestsDetails.data;
-      console.log("🔍 Purchase Request Details for auto-populate:", prData);
-      console.log("🔍 PR Data keys:", Object.keys(prData));
+      console.log("Purchase Request Details for auto-populate:", prData);
+      console.log("PR Data keys:", Object.keys(prData));
 
       // Log the requesting_department_detail structure
-      console.log("🔍 requesting_department_detail:", (prData as any).requesting_department_detail);
-      console.log("🔍 location_detail:", (prData as any).location_detail);
+      console.log("requesting_department_detail:", (prData as any).requesting_department_detail);
+      console.log("location_detail:", (prData as any).location_detail);
 
       // Try multiple possible field names for department
       const departmentId = (prData as any).requesting_department ||
@@ -355,7 +355,7 @@ const ServiceOrderNew = () => {
                           (prData as any).department_id ||
                           (prData as any).requesting_unit;
 
-      console.log("🔍 Extracted department ID:", departmentId);
+      console.log("Extracted department ID:", departmentId);
 
       // Try to extract location for delivery
       const locationName = (prData as any).location_detail?.name ||
@@ -363,25 +363,25 @@ const ServiceOrderNew = () => {
                           (prData as any).location ||
                           "";
 
-      console.log("🔍 Extracted location:", locationName);
+      console.log("Extracted location:", locationName);
 
       // Set department from purchase request
       if (departmentId) {
-        console.log("🔍 Setting department from PR:", departmentId);
+        console.log("Setting department from PR:", departmentId);
         setRequestValue(departmentId);
       } else {
-        console.warn("⚠️ No department field found in Purchase Request");
-        console.warn("⚠️ Available fields:", Object.keys(prData));
-        console.warn("⚠️ requesting_department value:", (prData as any).requesting_department);
-        console.warn("⚠️ requesting_department_detail value:", (prData as any).requesting_department_detail);
+        console.warn("No department field found in Purchase Request");
+        console.warn("Available fields:", Object.keys(prData));
+        console.warn("requesting_department value:", (prData as any).requesting_department);
+        console.warn("requesting_department_detail value:", (prData as any).requesting_department_detail);
       }
 
       // Set delivery location from purchase request
       if (locationName) {
-        console.log("🔍 Setting delivery location from PR:", locationName);
+        console.log("Setting delivery location from PR:", locationName);
         setValue("delivery_lead_time", locationName);
       } else {
-        console.warn("⚠️ No location found in Purchase Request");
+        console.warn("No location found in Purchase Request");
       }
 
       // Note: payment_terms doesn't exist in PurchaseRequestResultsData
@@ -391,17 +391,17 @@ const ServiceOrderNew = () => {
 
   // Auto-populate form from CBA data (same logic as AnalysisResultsView)
   useEffect(() => {
-    console.log("🔍 CBA Auto-populate useEffect triggered");
-    console.log("🔍 Has cbaData:", !!cbaData?.data);
-    console.log("🔍 Has submissionData:", !!submissionData);
-    console.log("🔍 Has fullSolicitation:", !!fullSolicitation?.data);
-    console.log("🔍 Has cbaId:", !!cbaId);
-    console.log("🔍 Already populated:", cbaItemsPopulated.current);
+    console.log("CBA Auto-populate useEffect triggered");
+    console.log("Has cbaData:", !!cbaData?.data);
+    console.log("Has submissionData:", !!submissionData);
+    console.log("Has fullSolicitation:", !!fullSolicitation?.data);
+    console.log("Has cbaId:", !!cbaId);
+    console.log("Already populated:", cbaItemsPopulated.current);
 
     // Wait for ALL required data before processing
     if (cbaData?.data && submissionData && fullSolicitation?.data && cbaId && !cbaItemsPopulated.current) {
-      console.log("🔍 CBA Data for SO:", cbaData.data);
-      console.log("🔍 Submission Data for SO:", submissionData);
+      console.log("CBA Data for SO:", cbaData.data);
+      console.log("Submission Data for SO:", submissionData);
 
       // Set vendor from URL parameter
       if (vendorIdFromUrl) {
@@ -412,26 +412,26 @@ const ServiceOrderNew = () => {
       const submissions = (submissionData as any)?.data?.data?.results ||
                          (submissionData as any)?.data?.results ||
                          [];
-      console.log("🔍 All submissions:", submissions);
+      console.log("All submissions:", submissions);
 
       // Get selected vendor and items from CBA
       const selectedBidId = cbaData.data.selected_bid_submission;
       const selectedItemIds = cbaData.data.selected_items || [];
-      console.log("🔍 Selected vendor/bid ID:", selectedBidId);
-      console.log("🔍 Selected item IDs:", selectedItemIds);
+      console.log("Selected vendor/bid ID:", selectedBidId);
+      console.log("Selected item IDs:", selectedItemIds);
 
       // Find the selected vendor submission (same as AnalysisResultsView line 156)
       const selectedVendor = submissions.find((sub: any) => sub.id === selectedBidId);
-      console.log("🔍 Selected vendor submission:", selectedVendor);
+      console.log("Selected vendor submission:", selectedVendor);
 
       if (!selectedVendor) {
-        console.warn("⚠️ Selected vendor submission not found");
+        console.warn("Selected vendor submission not found");
         return;
       }
 
       // Extract the actual vendor ID from the selected submission
       const actualVendorId = selectedVendor.vendor?.id;
-      console.log("🔍 Actual vendor ID:", actualVendorId);
+      console.log("Actual vendor ID:", actualVendorId);
 
       if (actualVendorId) {
         setVendorValue(actualVendorId);
@@ -449,16 +449,16 @@ const ServiceOrderNew = () => {
            (solicitation as any).pr_id)
         : null;
 
-      console.log("🔍 Full Solicitation data:", solicitation);
-      console.log("🔍 Purchase Request ID from solicitation:", purchaseRequestId);
+      console.log("Full Solicitation data:", solicitation);
+      console.log("Purchase Request ID from solicitation:", purchaseRequestId);
 
       if (purchaseRequestId) {
-        console.log("🔍 Setting purchase request value:", purchaseRequestId);
+        console.log("Setting purchase request value:", purchaseRequestId);
         setPurchaseValue(purchaseRequestId);
         setValue("purchase_request", purchaseRequestId);
         // This will trigger the useEffect that fetches PR details and auto-populates department
       } else {
-        console.warn("⚠️ No purchase request ID found in solicitation");
+        console.warn("No purchase request ID found in solicitation");
       }
 
       // Note: Department will be populated automatically by the requestsDetails useEffect
@@ -469,15 +469,15 @@ const ServiceOrderNew = () => {
       const deliveryTime = selectedVendor.delivery_time ||
                           selectedVendor.delivery_leadtime ||
                           selectedVendor.delivery_lead_time || "";
-      console.log("🔍 Payment Terms from vendor:", paymentTerms);
-      console.log("🔍 Delivery Time from vendor:", deliveryTime);
+      console.log("Payment Terms from vendor:", paymentTerms);
+      console.log("Delivery Time from vendor:", deliveryTime);
 
       // Get bid_items from the selected vendor (same as AnalysisResultsView line 160)
       const bidItems = selectedVendor.bid_items || [];
-      console.log("🔍 Bid items from selected vendor:", bidItems);
+      console.log("Bid items from selected vendor:", bidItems);
 
       if (bidItems.length === 0) {
-        console.warn("⚠️ No bid items found for selected vendor");
+        console.warn("No bid items found for selected vendor");
         return;
       }
 
@@ -485,17 +485,17 @@ const ServiceOrderNew = () => {
       const selectedBidItems = bidItems.filter((bidItem: any) =>
         selectedItemIds.includes(bidItem.id)
       );
-      console.log("🔍 Filtered selected bid items:", selectedBidItems);
+      console.log("Filtered selected bid items:", selectedBidItems);
 
       if (selectedBidItems.length > 0) {
         // Get solicitation items to extract item details - use fullSolicitation data
         const solicitationItems = fullSolicitation?.data?.solicitation_items ||
                                  (typeof solicitation === 'object' ? (solicitation as any)?.solicitation_items : []) ||
                                  [];
-        console.log("🔍 Solicitation items for reference:", solicitationItems);
+        console.log("Solicitation items for reference:", solicitationItems);
 
         const mappedItems = selectedBidItems.map((bidItem: any) => {
-          console.log("🔍 Processing bid item:", bidItem);
+          console.log("Processing bid item:", bidItem);
 
           const quantity = parseFloat(bidItem.solicitation_item_quantity || bidItem.quantity || 0);
           const unitPrice = parseFloat(bidItem.unit_price || 0);
@@ -503,11 +503,11 @@ const ServiceOrderNew = () => {
 
           // Get the solicitation item ID
           const solicitationItemId = bidItem.solicitation_item;
-          console.log("🔍 Looking for solicitation item ID:", solicitationItemId);
+          console.log("Looking for solicitation item ID:", solicitationItemId);
 
           // Find matching solicitation item to get full item details
           const matchingSolicitationItem = solicitationItems.find((si: any) => si.id === solicitationItemId);
-          console.log("🔍 Matching solicitation item:", matchingSolicitationItem);
+          console.log("Matching solicitation item:", matchingSolicitationItem);
 
           // Extract item details from solicitation item
           const itemName = matchingSolicitationItem?.item_detail?.name ||
@@ -527,7 +527,7 @@ const ServiceOrderNew = () => {
                               matchingSolicitationItem?.item_detail?.id ||
                               solicitationItemId;
 
-          console.log("🔍 Extracted - Name:", itemName, "UOM:", itemUom, "Item ID:", actualItemId);
+          console.log("Extracted - Name:", itemName, "UOM:", itemUom, "Item ID:", actualItemId);
 
           return {
             description: actualItemId || "",
@@ -541,7 +541,7 @@ const ServiceOrderNew = () => {
           };
         });
 
-        console.log("🔍 Mapped items for SO form:", mappedItems);
+        console.log("Mapped items for SO form:", mappedItems);
 
         // Use form.reset for non-array fields, then use replace for items
         // This ensures React Hook Form and useFieldArray are properly synchronized
@@ -557,15 +557,15 @@ const ServiceOrderNew = () => {
         // Use replace to properly sync with useFieldArray
         replace(mappedItems);
 
-        console.log("🔍 Form reset with items");
-        console.log("🔍 Form values after reset:", form.getValues());
-        console.log("🔍 Field array after replace:", fields);
+        console.log("Form reset with items");
+        console.log("Form values after reset:", form.getValues());
+        console.log("Field array after replace:", fields);
 
         // Mark as populated to prevent re-running
         cbaItemsPopulated.current = true;
-        console.log("✅ CBA items populated successfully");
+        console.log("CBA items populated successfully");
       } else {
-        console.warn("⚠️ No selected items found in bid items");
+        console.warn("No selected items found in bid items");
       }
 
       // Set CBA ID in form (if your schema supports it)
@@ -578,7 +578,7 @@ const ServiceOrderNew = () => {
 
   // Debug: Log initial state and items/fields changes
   useEffect(() => {
-    console.log("🔍 Component mounted/fields changed:");
+    console.log("Component mounted/fields changed:");
     console.log("  - Fields array:", fields);
     console.log("  - Fields count:", fields.length);
     console.log("  - Form items:", form.getValues("items"));
@@ -589,7 +589,7 @@ const ServiceOrderNew = () => {
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
       if (name === "items" || name?.startsWith("items.")) {
-        console.log("🔍 Form items changed via watch:");
+        console.log("Form items changed via watch:");
         console.log("  - Items in form data:", value.items);
         console.log("  - Items count:", value.items?.length || 0);
         console.log("  - Fields count:", fields.length);
@@ -637,27 +637,27 @@ const ServiceOrderNew = () => {
     // Only auto-set if different from current value
     const currentTransactionType = watch("transaction_type");
     if (mostCommonType !== currentTransactionType) {
-      console.log(`🔍 Auto-inferring transaction_type: ${mostCommonType} (from ${transactionTypes.length} items)`);
+      console.log(`Auto-inferring transaction_type: ${mostCommonType} (from ${transactionTypes.length} items)`);
       setValue("transaction_type", mostCommonType as any);
     }
   }, [watch("items"), item, setValue]);
 
   const onSubmit = async (data: z.infer<typeof ServiceOrderListSchema>) => {
-    console.log("📝 Form submission started");
-    console.log("📝 Form submission data:", data);
-    console.log("📝 Form errors:", form.formState.errors);
+    console.log("Form submission started");
+    console.log("Form submission data:", data);
+    console.log("Form errors:", form.formState.errors);
 
     // Check required fields
-    console.log("📝 Validation check:");
-    console.log("  - purchase_request:", data?.purchase_request ? "✅" : "❌ MISSING");
-    console.log("  - vendor (from data):", data?.vendor ? "✅" : "❌ MISSING");
-    console.log("  - vendor (from state):", vendorValue ? "✅" : "❌ MISSING");
-    console.log("  - items:", data?.items?.length > 0 ? `✅ (${data.items.length} items)` : "❌ MISSING OR EMPTY");
+    console.log("Validation check:");
+    console.log("  - purchase_request:", data?.purchase_request ? "" : "MISSING");
+    console.log("  - vendor (from data):", data?.vendor ? "" : "MISSING");
+    console.log("  - vendor (from state):", vendorValue ? "" : "MISSING");
+    console.log("  - items:", data?.items?.length > 0 ? `(${data.items.length} items)` : "MISSING OR EMPTY");
     console.log("  - items detail:", data?.items);
 
     // Validate items exist
     if (!data?.items || data.items.length === 0) {
-      console.error("❌ Cannot submit: No items in the service order");
+      console.error("Cannot submit: No items in the service order");
       return;
     }
 
@@ -707,18 +707,18 @@ const ServiceOrderNew = () => {
       }),
     };
 
-    console.log("📤 Sending form data:", formData);
-    console.log("📤 NOTE: Approval workflow fields NOT included - SO will be created with status PENDING");
+    console.log("Sending form data:", formData);
+    console.log("NOTE: Approval workflow fields NOT included - SO will be created with status PENDING");
 
     try {
       const res = await createServiceOrderMutation(formData);
-      console.log("✅ API Response:", res);
+      console.log("API Response:", res);
 
       if (res?.data || res?.status === "success") {
         router.push(RouteEnum.SERVICE_ORDERS);
       }
     } catch (error) {
-      console.error("❌ Form submission error:", error);
+      console.error("Form submission error:", error);
     }
   };
 
@@ -759,8 +759,8 @@ const ServiceOrderNew = () => {
 
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit, (errors) => {
-          console.error("❌ Form validation failed:", errors);
-          console.error("❌ Form values:", form.getValues());
+          console.error("Form validation failed:", errors);
+          console.error("Form values:", form.getValues());
           // Show validation errors to user
           Object.keys(errors).forEach(key => {
             const error = errors[key as keyof typeof errors];
@@ -1142,10 +1142,10 @@ const ServiceOrderNew = () => {
             <tbody>
               {fields.map((field, index) => {
                 if (index === 0) {
-                  console.log("🔍 Rendering table with fields.length:", fields.length);
-                  console.log("🔍 Fields array:", fields);
+                  console.log("Rendering table with fields.length:", fields.length);
+                  console.log("Fields array:", fields);
                 }
-                console.log(`🔍 Rendering row ${index} for field:`, field);
+                console.log(`Rendering row ${index} for field:`, field);
                 return (
                   <tr key={index} className="w-full">
                     <td className="w-fit p-2 text-center ">
@@ -1169,19 +1169,19 @@ const ServiceOrderNew = () => {
                           disabled={false}
                           onChange={(e) => {
                             const selectedItemId = e.target.value;
-                            console.log("🔍 Selected item ID:", selectedItemId);
+                            console.log("Selected item ID:", selectedItemId);
 
                             // Find the selected item from the items list
                             const selectedItem = item?.data?.results?.find(
                               (itm: any) => itm.id === selectedItemId
                             );
 
-                            console.log("🔍 Selected item details:", selectedItem);
+                            console.log("Selected item details:", selectedItem);
 
                             if (selectedItem) {
                               // Update the UOM field with the item's unit (ItemData uses 'unit' not 'uom')
                               setValue(`items.${index}.uom` as any, selectedItem.unit || "");
-                              console.log("🔍 Set UOM to:", selectedItem.unit);
+                              console.log("Set UOM to:", selectedItem.unit);
 
                               // Also update the description field
                               setValue(`items.${index}.description` as any, selectedItemId);
@@ -1233,25 +1233,25 @@ const ServiceOrderNew = () => {
                                   if ((fco?.data as any)?.data?.results) {
                                     // Your FCO API structure: { data: { data: { results: [...] } } }
                                     fcoData = (fco.data as any).data.results;
-                                    console.log("🔍 Found FCO data in fco.data.data.results:", fcoData);
+                                    console.log("Found FCO data in fco.data.data.results:", fcoData);
                                   } else if (fco?.data?.results) {
                                     // Standard paginated response: { data: { results: [...] } }
                                     fcoData = fco.data.results;
-                                    console.log("🔍 Found FCO data in fco.data.results:", fcoData);
+                                    console.log("Found FCO data in fco.data.results:", fcoData);
                                   } else if (Array.isArray((fco?.data as any)?.data)) {
                                     // Direct array in nested data: { data: { data: [...] } }
                                     fcoData = (fco.data as any).data;
-                                    console.log("🔍 Found FCO data in fco.data.data:", fcoData);
+                                    console.log("Found FCO data in fco.data.data:", fcoData);
                                   } else if (Array.isArray(fco?.data)) {
                                     // Direct array: { data: [...] }
                                     fcoData = fco.data as any;
-                                    console.log("🔍 Found FCO data in fco.data:", fcoData);
+                                    console.log("Found FCO data in fco.data:", fcoData);
                                   } else {
-                                    console.log("🔍 No FCO data found in any expected location");
-                                    console.log("🔍 Full FCO structure for debugging:", fco?.data);
+                                    console.log("No FCO data found in any expected location");
+                                    console.log("Full FCO structure for debugging:", fco?.data);
                                   }
 
-                                  console.log("🔍 Final FCO data being used for options:", fcoData);
+                                  console.log("Final FCO data being used for options:", fcoData);
 
                                   return fcoData.map((item: any) => ({
                                     id: item.id,

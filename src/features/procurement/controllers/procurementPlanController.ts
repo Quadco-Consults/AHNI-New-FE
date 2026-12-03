@@ -132,11 +132,11 @@ export const useGetProcurementPlansByProject = (
           }
         });
 
-        console.log("✅ All plans by project fetched:", response.data);
+        console.log("All plans by project fetched:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ Failed to fetch plans by project:", axiosError);
+        console.error("Failed to fetch plans by project:", axiosError);
         throw new Error(
           (axiosError.response?.data as any)?.message ||
           axiosError.message ||
@@ -286,10 +286,10 @@ export const useGetProcurementPlanLineItems = (
             response = await AxiosWithToken.get(endpoint, {
               params: { size: 10000 }
             });
-            console.log(`✅ Success! Line items found at: ${endpoint}`, response.data);
+            console.log(`Success! Line items found at: ${endpoint}`, response.data);
             return response.data;
           } catch (err) {
-            console.log(`❌ Endpoint ${endpoint} failed:`, err);
+            console.log(`Endpoint ${endpoint} failed:`, err);
             lastError = err;
             continue;
           }
@@ -299,7 +299,7 @@ export const useGetProcurementPlanLineItems = (
         throw lastError;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ All line items endpoints failed. Backend may need to implement this endpoint.");
+        console.error("All line items endpoints failed. Backend may need to implement this endpoint.");
         throw new Error(
           "Line items endpoint not available. The backend needs to implement an endpoint to return procurement plan line items."
         );

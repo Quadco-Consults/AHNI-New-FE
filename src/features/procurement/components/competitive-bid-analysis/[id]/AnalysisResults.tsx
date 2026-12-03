@@ -39,7 +39,7 @@ const AnalysisResults = ({ cbaId: propCbaId }: AnalysisResultsProps) => {
   }, [isCommitteeCBA, memberEvaluations, calculateConsensus]);
 
   // Debug logging
-  console.log("🔍 Analysis Results Debug:", {
+  console.log("Analysis Results Debug:", {
     cbaId,
     analysisData,
     error,

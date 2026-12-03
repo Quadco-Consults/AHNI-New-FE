@@ -23,7 +23,7 @@ export default function FacilitatorDatabase() {
         enabled: true,
     });
 
-    console.log("🔍 Facilitator Database Data:", {
+    console.log("Facilitator Database Data:", {
         total: data?.data?.results?.length || 0,
         isLoading,
         data: data?.data?.results

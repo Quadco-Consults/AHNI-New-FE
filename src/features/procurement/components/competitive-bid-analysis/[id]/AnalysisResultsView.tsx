@@ -81,7 +81,7 @@ const AnalysisResultsView = () => {
   const analysisLoading = cbaLoading;
 
   // Debug logging
-  console.log("🔍 Analysis Results View Debug:", {
+  console.log("Analysis Results View Debug:", {
     cbaId,
     solicitationId,
     cbaData,
@@ -611,7 +611,7 @@ const AnalysisResultsView = () => {
               <div className="flex items-start gap-3">
                 <AlertTriangle size={24} className="text-red-600 flex-shrink-0" />
                 <div>
-                  <h4 className="font-bold text-red-800 mb-2">⚠️ Warning: Selection Differs from Committee Consensus</h4>
+                  <h4 className="font-bold text-red-800 mb-2">Warning: Selection Differs from Committee Consensus</h4>
                   <p className="text-sm text-red-700">
                     The selected vendor <strong>{vendorData.name}</strong> differs from the committee's recommended vendor{' '}
                     <strong>{consensusResults.recommended_vendor.name}</strong> (Consensus: {consensusResults.recommended_vendor.consensus_score?.toFixed(1)}/100,

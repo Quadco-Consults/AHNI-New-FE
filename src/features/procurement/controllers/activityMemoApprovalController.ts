@@ -126,10 +126,10 @@ export const ActivityMemoApprovalAPI = {
   // Submit memo for review
   submit: async (memoId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Submitting activity memo ${memoId} for review...`);
+      console.log(`Submitting activity memo ${memoId} for review...`);
       const response = await AxiosWithToken.post(`${BASE_URL}/${memoId}/submit/`);
 
-      console.log(`✅ Submit response:`, response.data);
+      console.log(`Submit response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -143,7 +143,7 @@ export const ActivityMemoApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Submit error:`, error);
+      console.error(`Submit error:`, error);
 
       const errorMessage =
         (axiosError.response?.data as any)?.message ||
@@ -159,10 +159,10 @@ export const ActivityMemoApprovalAPI = {
   // Review memo
   review: async (memoId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Reviewing activity memo ${memoId}...`);
+      console.log(`Reviewing activity memo ${memoId}...`);
       const response = await AxiosWithToken.post(`${BASE_URL}/${memoId}/review/`);
 
-      console.log(`✅ Review response:`, response.data);
+      console.log(`Review response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -176,7 +176,7 @@ export const ActivityMemoApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Review error:`, error);
+      console.error(`Review error:`, error);
 
       const errorMessage =
         (axiosError.response?.data as any)?.message ||
@@ -192,10 +192,10 @@ export const ActivityMemoApprovalAPI = {
   // Authorize memo (REVIEWED → AUTHORISED)
   authorize: async (memoId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Authorizing activity memo ${memoId}...`);
+      console.log(`Authorizing activity memo ${memoId}...`);
       const response = await AxiosWithToken.post(`${BASE_URL}/${memoId}/authorise/`);
 
-      console.log(`✅ Authorize response:`, response.data);
+      console.log(`Authorize response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -209,7 +209,7 @@ export const ActivityMemoApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Authorize error:`, error);
+      console.error(`Authorize error:`, error);
 
       const errorMessage =
         (axiosError.response?.data as any)?.message ||
@@ -225,10 +225,10 @@ export const ActivityMemoApprovalAPI = {
   // Approve memo (AUTHORISED → APPROVED)
   approve: async (memoId: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Approving activity memo ${memoId}...`);
+      console.log(`Approving activity memo ${memoId}...`);
       const response = await AxiosWithToken.post(`${BASE_URL}/${memoId}/approve/`);
 
-      console.log(`✅ Approve response:`, response.data);
+      console.log(`Approve response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -242,7 +242,7 @@ export const ActivityMemoApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Approve error:`, error);
+      console.error(`Approve error:`, error);
 
       const errorMessage =
         (axiosError.response?.data as any)?.message ||
@@ -258,12 +258,12 @@ export const ActivityMemoApprovalAPI = {
   // Reject memo
   reject: async (memoId: string, reason: string): Promise<ApiResponse<any>> => {
     try {
-      console.log(`🔄 Rejecting activity memo ${memoId} with reason: ${reason}`);
+      console.log(`Rejecting activity memo ${memoId} with reason: ${reason}`);
       const response = await AxiosWithToken.post(`${BASE_URL}/${memoId}/reject/`, {
         reason
       });
 
-      console.log(`✅ Reject response:`, response.data);
+      console.log(`Reject response:`, response.data);
 
       // Handle different response formats
       if (response.data) {
@@ -277,7 +277,7 @@ export const ActivityMemoApprovalAPI = {
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError;
-      console.error(`❌ Reject error:`, error);
+      console.error(`Reject error:`, error);
 
       const errorMessage =
         (axiosError.response?.data as any)?.message ||

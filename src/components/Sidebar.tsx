@@ -83,7 +83,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Debug after hydration
     if (process.env.NODE_ENV === 'development') {
-      console.log('🔍 SIDEBAR HYDRATED DEBUG:', {
+      console.log('SIDEBAR HYDRATED DEBUG:', {
         isAuthenticated: authState.isAuthenticated,
         hasUser: !!user,
         userEmail: user?.email || 'no user'
@@ -98,7 +98,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Debug department features (development only)
     if (process.env.NODE_ENV === 'development' && user?.email?.includes('admin')) {
-      console.log('🏢 Department Features Debug:', {
+      console.log('Department Features Debug:', {
         userEmail: user?.email,
         features,
         adminFeature: features.admin,
@@ -241,7 +241,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
       // Show employee profile warning if needed
       if (!hasEmployeeProfile && process.env.NODE_ENV === 'development') {
-        console.warn('⚠️ Employee profile not set up - limited menu access');
+        console.warn('Employee profile not set up - limited menu access');
       }
 
       // Department-based filtering logic
@@ -433,7 +433,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
           item.name.includes('Fleet'); // Add Fleet Management to debug
 
         if (isImportantItem || !finalAccess || isChild) {
-          console.log(`🔍 ENHANCED Department Check: "${item.name}"`, {
+          console.log(`ENHANCED Department Check: "${item.name}"`, {
           isChild: isChild,
           parentDepartment: parentDepartment,
           userPosition: userPosition,
@@ -466,7 +466,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
       // Debug logging for Finance menu children specifically
       if (process.env.NODE_ENV === 'development' && item.name === 'Finance') {
-        console.log('🏦 FINANCE CHILDREN FILTERING DEBUG:', {
+        console.log('FINANCE CHILDREN FILTERING DEBUG:', {
           originalChildrenCount: item.children?.length || 0,
           filteredChildrenCount: filteredChildren?.length || 0,
           originalChildren: item.children?.map(c => c.name) || [],
@@ -478,7 +478,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
       // Debug logging for Settings menu children specifically
       if (process.env.NODE_ENV === 'development' && (item.name === 'Settings' || item.name === 'Access Management')) {
-        console.log(`⚙️ SETTINGS CHILDREN FILTERING DEBUG: "${item.name}"`, {
+        console.log(`SETTINGS CHILDREN FILTERING DEBUG: "${item.name}"`, {
           originalChildrenCount: item.children?.length || 0,
           filteredChildrenCount: filteredChildren?.length || 0,
           originalChildren: item.children?.map(c => c.name) || [],
@@ -506,7 +506,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
   const filteredDepartmentalLinks = useMemo(() => {
     // Enhanced debugging for authentication state
     if (process.env.NODE_ENV === 'development') {
-      console.log('🔍 DEPARTMENTAL LINKS FILTERING:', {
+      console.log('DEPARTMENTAL LINKS FILTERING:', {
         isHydrated,
         permissionsLoading,
         isAuthenticated: authState.isAuthenticated,
@@ -526,7 +526,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     if (!canShowLinks) {
       if (process.env.NODE_ENV === 'development') {
-        console.log('❌ DEPARTMENTAL LINKS BLOCKED:', {
+        console.log('DEPARTMENTAL LINKS BLOCKED:', {
           reason: !isHydrated ? 'Not hydrated' :
                   !authState.isAuthenticated ? 'Not authenticated' :
                   !user ? 'No user data' :
@@ -601,7 +601,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Debug logging (development only) - Check departmental filtering
     if (process.env.NODE_ENV === 'development') {
-      console.log('🏢 DEPARTMENTAL FILTERING Debug:', {
+      console.log('DEPARTMENTAL FILTERING Debug:', {
         userType: isActualAdminUser ? 'Admin' : 'Regular User',
         userPosition: user?.position?.title,
         userDepartment: userDepartment,
@@ -664,7 +664,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Debug logging (development only)
     if (process.env.NODE_ENV === 'development') {
-      console.log('🔍 UNIFIED Module Links Filtering:', {
+      console.log('UNIFIED Module Links Filtering:', {
         originalCount: moduleLinks.length,
         filteredCount: filtered.length,
         isActualAdminUserForSettings: isActualAdminUserForSettings,
@@ -782,7 +782,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
       // Special debug for Finance Manager users
       if (user?.email?.toLowerCase().includes('finance') ||
           user?.position?.title?.toLowerCase().includes('finance')) {
-        console.log('💰 FINANCE MANAGER GLOBAL HUB DEBUG:', {
+        console.log('FINANCE MANAGER GLOBAL HUB DEBUG:', {
           userEmail: user?.email,
           userPosition: user?.position?.title,
           isStaff: user?.is_staff,
@@ -806,7 +806,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
         });
       }
 
-      console.log('🌐 GLOBAL HUB ROLE-BASED ACCESS (ENHANCED FOR MANAGERS):', {
+      console.log('GLOBAL HUB ROLE-BASED ACCESS (ENHANCED FOR MANAGERS):', {
         policy: 'Global Hub accessible to all, but content filtered by department and permissions',
         originalCount: globalHubLinks.length,
         visibleItemsCount: filtered.length,
@@ -842,7 +842,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Debug logging for grouped categories
     if (process.env.NODE_ENV === 'development') {
-      console.log('🗂️ GLOBAL HUB GROUPED CATEGORIES:', {
+      console.log('GLOBAL HUB GROUPED CATEGORIES:', {
         totalCategories: grouped.length,
         categories: grouped.map(cat => ({
           category: cat.category,
@@ -1280,7 +1280,7 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
           {/* Global Hub - only show if user has access */}
           {(() => {
             if (process.env.NODE_ENV === 'development') {
-              console.log('🌐 GLOBAL HUB RENDER CHECK:', {
+              console.log('GLOBAL HUB RENDER CHECK:', {
                 userHasGlobalHubAccess,
                 groupedGlobalHubMenuLength: groupedGlobalHubMenu.length,
                 willRender: userHasGlobalHubAccess && groupedGlobalHubMenu.length > 0

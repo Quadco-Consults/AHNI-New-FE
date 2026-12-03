@@ -114,8 +114,8 @@ const Items = () => {
         const parsed = JSON.parse(storedData);
         setQuotationData(parsed);
         setLotMode(parsed.lot_mode || "single");
-        console.log("📋 Loaded quotation data from sessionStorage:", parsed);
-        console.log("🔍 Selected vendors field from sessionStorage:", {
+        console.log("Loaded quotation data from sessionStorage:", parsed);
+        console.log("Selected vendors field from sessionStorage:", {
           selected_vendors: parsed.selected_vendors,
           tender_type: parsed.tender_type,
           vendorCount: parsed.selected_vendors?.length || 0,
@@ -132,7 +132,7 @@ const Items = () => {
   // Reset loaded flag when PR ID changes
   useEffect(() => {
     if (purchaseRequestId !== loadedPRIdRef.current) {
-      console.log("🔄 Purchase Request ID changed, resetting loaded flag");
+      console.log("Purchase Request ID changed, resetting loaded flag");
       itemsLoadedRef.current = false;
       loadedPRIdRef.current = purchaseRequestId;
     }
@@ -157,7 +157,7 @@ const Items = () => {
     const isPersonnelCost = personnelKeywords.some(keyword => combinedText.includes(keyword));
 
     if (isPersonnelCost) {
-      console.log(`⚠️ Excluding personnel item from RFQ: ${itemName}`);
+      console.log(`Excluding personnel item from RFQ: ${itemName}`);
       return false;
     }
 
@@ -166,7 +166,7 @@ const Items = () => {
     const MICRO_PURCHASE_THRESHOLD = 50000;
 
     if (itemTotal < MICRO_PURCHASE_THRESHOLD) {
-      console.log(`⚠️ Excluding micro purchase (₦${itemTotal}) from RFQ: ${itemName}`);
+      console.log(`Excluding micro purchase (₦${itemTotal}) from RFQ: ${itemName}`);
       return false;
     }
 
@@ -178,7 +178,7 @@ const Items = () => {
   useEffect(() => {
     // CRITICAL: Check ref first to prevent duplicate loading, even if state/props change
     if (purchaseRequestData?.data?.items && !itemsLoadedRef.current && !isPopulating) {
-      console.log("🔄 Populating items from Purchase Request:", purchaseRequestData.data.items);
+      console.log("Populating items from Purchase Request:", purchaseRequestData.data.items);
 
       // Mark as loaded FIRST to prevent race conditions
       itemsLoadedRef.current = true;
@@ -233,7 +233,7 @@ const Items = () => {
           `Loaded ${includedItems.length} items for RFQ (excluded ${excludedCount} personnel/direct payment items)`,
           { duration: 5000 }
         );
-        console.log(`📋 RFQ Items Summary: ${includedItems.length} included, ${excludedCount} excluded (personnel/micro purchases)`);
+        console.log(`RFQ Items Summary: ${includedItems.length} included, ${excludedCount} excluded (personnel/micro purchases)`);
       } else {
         toast.success(`Populated ${includedItems.length} items from Purchase Request!`);
       }
@@ -277,7 +277,7 @@ const Items = () => {
         return;
       }
 
-      console.log("✅ Items validation passed:", transformedItems);
+      console.log("Items validation passed:", transformedItems);
 
       // Prepare final solicitation data for API
       const finalData = {
@@ -286,8 +286,8 @@ const Items = () => {
         solicitation_evaluations: [], // Empty criteria array since we're skipping evaluation criteria
       };
 
-      console.log("🚀 Creating RFQ with complete data:", finalData);
-      console.log("🔍 Selected vendors field tracking:", {
+      console.log("Creating RFQ with complete data:", finalData);
+      console.log("Selected vendors field tracking:", {
         selectedVendorsInQuotationData: quotationData?.selected_vendors,
         selectedVendorsInFinalData: finalData.selected_vendors,
         tenderTypeInQuotationData: quotationData?.tender_type,
@@ -299,11 +299,11 @@ const Items = () => {
 
       // Verify selected_vendors field is present for SINGLE SOURCE and CLOSED SOURCE
       if (["SINGLE SOURCE", "CLOSED SOURCE"].includes(finalData.tender_type)) {
-        console.log("⚠️ SINGLE/CLOSED SOURCE RFQ - Vendors must be present!");
+        console.log("SINGLE/CLOSED SOURCE RFQ - Vendors must be present!");
         if (!finalData.selected_vendors || finalData.selected_vendors.length === 0) {
-          console.error("❌ ERROR: selected_vendors field is missing or empty for SINGLE/CLOSED SOURCE RFQ!");
+          console.error("ERROR: selected_vendors field is missing or empty for SINGLE/CLOSED SOURCE RFQ!");
         } else {
-          console.log(`✅ Selected vendors field is present with ${finalData.selected_vendors.length} vendor(s):`, finalData.selected_vendors);
+          console.log(`Selected vendors field is present with ${finalData.selected_vendors.length} vendor(s):`, finalData.selected_vendors);
         }
       }
 
@@ -369,7 +369,7 @@ const Items = () => {
               {lotMode === "multiple" && (
                 <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
                   <p className="text-sm text-purple-800">
-                    <strong>⚡ Multi-Lot Mode:</strong> Each item must be assigned to a lot. Vendors will bid on individual lots based on their categories.
+                    <strong>Multi-Lot Mode:</strong> Each item must be assigned to a lot. Vendors will bid on individual lots based on their categories.
                   </p>
                 </div>
               )}
@@ -386,7 +386,7 @@ const Items = () => {
                   )}
                   {purchaseRequestData?.data?.items && (
                     <p className="text-xs text-green-600 mt-1">
-                      ✅ {purchaseRequestData.data.items.length} items loaded from this purchase request
+                      {purchaseRequestData.data.items.length} items loaded from this purchase request
                     </p>
                   )}
                 </div>

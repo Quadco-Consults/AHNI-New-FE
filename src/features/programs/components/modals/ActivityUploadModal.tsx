@@ -124,7 +124,7 @@ const ActivityUploadModal = ({
     // Function to analyze uploaded file and detect duplicates
     const analyzeFileForDuplicates = async (file: File) => {
         try {
-            console.log("📊 Analyzing file for duplicates:", file.name);
+            console.log("Analyzing file for duplicates:", file.name);
 
             // For demo purposes, simulate duplicate detection based on filename
             // In production, this would parse the Excel file content
@@ -165,7 +165,7 @@ const ActivityUploadModal = ({
                     })
                     .filter(activity => activity.name && activity.name.trim() !== '' && activity.name !== `Activity ${0}`); // Filter out empty activities
 
-                console.log("📄 Parsed Excel data:", {
+                console.log("Parsed Excel data:", {
                     totalRows: rows.length,
                     parsedActivities: uploadingActivities.length,
                     sample: uploadingActivities.slice(0, 3) // Show first 3 for debugging
@@ -178,7 +178,7 @@ const ActivityUploadModal = ({
                     )
                 );
 
-                console.log("🔍 Duplicate analysis:", {
+                console.log("Duplicate analysis:", {
                     uploading: uploadingActivities.length,
                     existing: existing.length,
                     duplicates: duplicates.length,
@@ -239,7 +239,7 @@ const ActivityUploadModal = ({
                 return;
             }
 
-            console.log("🚀 Modal submitting upload with:", {
+            console.log("Modal submitting upload with:", {
                 project: finalProject,
                 financialYear: finalFinancialYear,
                 fileName: file.name,
@@ -263,7 +263,7 @@ const ActivityUploadModal = ({
                 : "Activities uploaded successfully! The system will auto-detect planned vs unplanned based on justification field.";
 
             // Invalidate activity plans cache to refresh the data
-            console.log("🔄 Invalidating activity plans cache...");
+            console.log("Invalidating activity plans cache...");
             queryClient.invalidateQueries({ queryKey: ["activity-plans"] });
 
             toast.success(successMessage);
@@ -373,7 +373,7 @@ const ActivityUploadModal = ({
             {showDuplicateDialog && duplicateInfo && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
-                        <h3 className="text-xl font-semibold text-red-600 mb-4">⚠️ Duplicate Activities Detected</h3>
+                        <h3 className="text-xl font-semibold text-red-600 mb-4">Duplicate Activities Detected</h3>
 
                         <div className="space-y-4">
                             <p className="text-gray-700">

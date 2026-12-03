@@ -103,16 +103,16 @@ export class VendorLookupUtil {
 
   // Console helper for developers
   static async quickCheck(email: string) {
-    console.log(`🔍 Checking vendor: ${email}`);
+    console.log(`Checking vendor: ${email}`);
     console.log('=====================================');
 
     // Method 1: Search in vendor list
-    console.log('📋 Method 1: Searching vendor database...');
+    console.log('Method 1: Searching vendor database...');
     const vendorCheck = await this.checkVendorExists(email);
 
     if (vendorCheck.exists && vendorCheck.vendor) {
-      console.log('✅ FOUND in vendor database!');
-      console.log('📊 Vendor Details:', {
+      console.log('FOUND in vendor database!');
+      console.log('Vendor Details:', {
         id: vendorCheck.vendor.id,
         company_name: vendorCheck.vendor.company_name,
         email: vendorCheck.vendor.email,
@@ -121,37 +121,37 @@ export class VendorLookupUtil {
         created_date: vendorCheck.vendor.registration_date || vendorCheck.vendor.created_date
       });
     } else {
-      console.log('❌ NOT FOUND in vendor database');
+      console.log('NOT FOUND in vendor database');
       if (vendorCheck.error) {
-        console.log('⚠️ Error:', vendorCheck.error);
+        console.log('Error:', vendorCheck.error);
       }
     }
 
     // Method 2: Test login
-    console.log('\n🔐 Method 2: Testing login endpoint...');
+    console.log('\nMethod 2: Testing login endpoint...');
     const loginCheck = await this.testVendorLogin(email);
-    console.log(`📝 Result: ${loginCheck.message}`);
+    console.log(`Result: ${loginCheck.message}`);
 
     if (loginCheck.accountExists) {
-      console.log('✅ Account exists in authentication system');
+      console.log('Account exists in authentication system');
     } else {
-      console.log('❌ No account in authentication system');
+      console.log('No account in authentication system');
     }
 
     // Summary
-    console.log('\n📋 SUMMARY FOR:', email);
+    console.log('\nSUMMARY FOR:', email);
     console.log('=====================================');
     if (vendorCheck.exists || loginCheck.accountExists) {
-      console.log('✅ VENDOR ACCOUNT EXISTS');
+      console.log('VENDOR ACCOUNT EXISTS');
       if (vendorCheck.exists) {
-        console.log(`📊 Status: ${vendorCheck.vendor?.status || 'Unknown'}`);
-        console.log(`🏢 Company: ${vendorCheck.vendor?.company_name || 'Unknown'}`);
+        console.log(`Status: ${vendorCheck.vendor?.status || 'Unknown'}`);
+        console.log(`Company: ${vendorCheck.vendor?.company_name || 'Unknown'}`);
       }
-      console.log('🔐 To login: Go to /vendor-portal/login');
-      console.log('💡 If password unknown, admin can reset it');
+      console.log('To login: Go to /vendor-portal/login');
+      console.log('If password unknown, admin can reset it');
     } else {
-      console.log('❌ NO VENDOR ACCOUNT FOUND');
-      console.log('💡 Options:');
+      console.log('NO VENDOR ACCOUNT FOUND');
+      console.log('Options:');
       console.log('   1. Register via EOI process');
       console.log('   2. Admin can create account manually');
       console.log('   3. Use admin dashboard to add vendor');

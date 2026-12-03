@@ -206,21 +206,21 @@ export default function ViewStoreStockDialog({
                         {alertLevel === "OUT_OF_STOCK" && (
                           <div className="bg-red-50 border border-red-200 rounded p-2">
                             <p className="text-xs text-red-800 font-medium">
-                              ⚠️ Out of stock - Restock needed
+                              Out of stock - Restock needed
                             </p>
                           </div>
                         )}
                         {alertLevel === "CRITICAL" && (
                           <div className="bg-orange-50 border border-orange-200 rounded p-2">
                             <p className="text-xs text-orange-800 font-medium">
-                              ⚠️ Critical level - Reorder immediately
+                              Critical level - Reorder immediately
                             </p>
                           </div>
                         )}
                         {alertLevel === "LOW" && (
                           <div className="bg-yellow-50 border border-yellow-200 rounded p-2">
                             <p className="text-xs text-yellow-800 font-medium">
-                              ⚠️ Low stock - Consider reordering
+                              Low stock - Consider reordering
                             </p>
                           </div>
                         )}

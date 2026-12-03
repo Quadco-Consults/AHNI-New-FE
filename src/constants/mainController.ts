@@ -76,7 +76,7 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
     const target = url || endpoint;
     // Enhanced logging for login debugging
     if (endpoint === "auth/login/") {
-      console.log('🔍 LOGIN DEBUG - Starting API call:', {
+      console.log('LOGIN DEBUG - Starting API call:', {
         endpoint,
         method,
         isAuth,
@@ -89,7 +89,7 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
       // Deep type checking for login data
       if (details && typeof details === 'object') {
         Object.entries(details).forEach(([key, value]) => {
-          console.log(`🔍 LOGIN FIELD DEBUG - ${key}:`, {
+          console.log(`LOGIN FIELD DEBUG - ${key}:`, {
             type: typeof value,
             value: value,
             constructor: value?.constructor?.name,
@@ -117,8 +117,8 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
         case "POST":
           // For login, log the exact JSON being sent
           if (endpoint === "auth/login/") {
-            console.log('🔍 LOGIN DEBUG - JSON being sent:', JSON.stringify(details, null, 2));
-            console.log('🔍 LOGIN DEBUG - Config:', config);
+            console.log('LOGIN DEBUG - JSON being sent:', JSON.stringify(details, null, 2));
+            console.log('LOGIN DEBUG - Config:', config);
           }
           response = await axiosInstance.post(target, details, config);
           break;
@@ -141,7 +141,7 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
 
       // Enhanced logging for login debugging
       if (endpoint === "auth/login/") {
-        console.log('✅ LOGIN DEBUG - Successful API response:', {
+        console.log('LOGIN DEBUG - Successful API response:', {
           status: response.status,
           statusText: response.statusText,
           responseData: response.data,
@@ -154,7 +154,7 @@ const useApiManager = <TData = unknown, TError = Error, TVariables = unknown>({
 
       // For login success, the backend returns status: "success" instead of status: true
       if (endpoint === "auth/login/" && responseData.status === "success") {
-        console.log('🔄 LOGIN DEBUG - Normalizing response format from "success" to true');
+        console.log('LOGIN DEBUG - Normalizing response format from "success" to true');
         return {
           ...responseData,
           status: true // Normalize to boolean for consistent handling

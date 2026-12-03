@@ -88,25 +88,25 @@ export const UPLOAD_DESIGN = {
       name: 'Validating',
       range: [0, 30] as [number, number],
       color: 'text-blue-600',
-      icon: '🔍'
+      icon: ''
     },
     {
       name: 'Uploading',
       range: [30, 60] as [number, number],
       color: 'text-indigo-600',
-      icon: '⬆️'
+      icon: '⬆'
     },
     {
       name: 'Processing',
       range: [60, 90] as [number, number],
       color: 'text-purple-600',
-      icon: '⚙️'
+      icon: ''
     },
     {
       name: 'Complete',
       range: [90, 100] as [number, number],
       color: 'text-green-600',
-      icon: '✅'
+      icon: ''
     }
   ],
 

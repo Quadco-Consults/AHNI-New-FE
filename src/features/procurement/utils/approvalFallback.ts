@@ -28,7 +28,7 @@ export const fallbackPurchaseRequestApproval = {
         review_status: 'approved'
       };
 
-      console.log("🔄 Fallback review update:", updateData);
+      console.log("Fallback review update:", updateData);
       await modifyPurchaseRequest(updateData);
 
       toast.success("Purchase request reviewed successfully!");
@@ -36,7 +36,7 @@ export const fallbackPurchaseRequestApproval = {
       return { status: true, message: "Review completed successfully" };
 
     } catch (error: any) {
-      console.error("❌ Fallback review error:", error);
+      console.error("Fallback review error:", error);
       const errorMessage = error?.message || "Failed to review purchase request";
       toast.error(`Review failed: ${errorMessage}`);
       throw error;
@@ -61,7 +61,7 @@ export const fallbackPurchaseRequestApproval = {
         authorization_status: 'approved'
       };
 
-      console.log("🔄 Fallback authorize update:", updateData);
+      console.log("Fallback authorize update:", updateData);
       await modifyPurchaseRequest(updateData);
 
       toast.success("Purchase request authorized successfully!");
@@ -69,7 +69,7 @@ export const fallbackPurchaseRequestApproval = {
       return { status: true, message: "Authorization completed successfully" };
 
     } catch (error: any) {
-      console.error("❌ Fallback authorize error:", error);
+      console.error("Fallback authorize error:", error);
       const errorMessage = error?.message || "Failed to authorize purchase request";
       toast.error(`Authorization failed: ${errorMessage}`);
       throw error;
@@ -95,7 +95,7 @@ export const fallbackPurchaseRequestApproval = {
         status: 'approved' // Update overall status
       };
 
-      console.log("🔄 Fallback approve update:", updateData);
+      console.log("Fallback approve update:", updateData);
       await modifyPurchaseRequest(updateData);
 
       toast.success("Purchase request approved successfully!");
@@ -103,7 +103,7 @@ export const fallbackPurchaseRequestApproval = {
       return { status: true, message: "Approval completed successfully" };
 
     } catch (error: any) {
-      console.error("❌ Fallback approve error:", error);
+      console.error("Fallback approve error:", error);
       const errorMessage = error?.message || "Failed to approve purchase request";
       toast.error(`Approval failed: ${errorMessage}`);
       throw error;
@@ -135,30 +135,30 @@ export const performApprovalWithFallback = async (
   // Try the new API first if provided
   if (newApiFunction) {
     try {
-      console.log(`🚀 Attempting new API for ${action}...`);
-      console.log(`🚀 newApiFunction type:`, typeof newApiFunction);
-      console.log(`🚀 Calling newApiFunction now...`);
+      console.log(`Attempting new API for ${action}...`);
+      console.log(`newApiFunction type:`, typeof newApiFunction);
+      console.log(`Calling newApiFunction now...`);
       const result = await newApiFunction();
-      console.log(`🚀 newApiFunction returned:`, result);
+      console.log(`newApiFunction returned:`, result);
 
       if (result && result.status !== false) {
-        console.log(`✅ New API ${action} successful:`, result);
+        console.log(`New API ${action} successful:`, result);
         options.onSuccess();
         return result;
       } else {
         throw new Error(result?.message || "New API returned failure status");
       }
     } catch (error: any) {
-      console.error(`❌ New API ${action} failed with error:`, error);
-      console.error(`❌ Error message:`, error.message);
-      console.error(`❌ Error response:`, error.response?.data);
-      console.warn(`⚠️ Falling back to legacy method...`);
+      console.error(`New API ${action} failed with error:`, error);
+      console.error(`Error message:`, error.message);
+      console.error(`Error response:`, error.response?.data);
+      console.warn(`Falling back to legacy method...`);
 
       // Fall back to the legacy method
       try {
         return await fallbackFunction(fallbackOptions);
       } catch (fallbackError) {
-        console.error(`❌ Fallback ${action} also failed:`, fallbackError);
+        console.error(`Fallback ${action} also failed:`, fallbackError);
         throw fallbackError;
       }
     }

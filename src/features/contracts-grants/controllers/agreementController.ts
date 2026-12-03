@@ -68,11 +68,11 @@ export const useGetAllAgreements = ({
             expand: 'consultant,facilitator,adhoc_staff,vendor,location,service'
           },
         });
-        console.log('📋 GET All Agreements Response:', response.data);
+        console.log('GET All Agreements Response:', response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error('❌ GET All Agreements Error:', axiosError.response?.data);
+        console.error('GET All Agreements Error:', axiosError.response?.data);
         throw new Error("Sorry: " + (axiosError.response?.data as any)?.message);
       }
     },
@@ -93,11 +93,11 @@ export const useGetSingleAgreement = (id: string, enabled: boolean = true) => {
             expand: 'consultant,facilitator,adhoc_staff,vendor,location,service'
           }
         });
-        console.log('📥 GET Single Agreement Response:', response.data);
+        console.log('GET Single Agreement Response:', response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error('❌ GET Single Agreement Error:', axiosError.response?.data);
+        console.error('GET Single Agreement Error:', axiosError.response?.data);
         throw new Error("Sorry: " + (axiosError.response?.data as any)?.message);
       }
     },
@@ -122,7 +122,7 @@ export const useCreateAgreement = () => {
   const createAgreement = async (details: TAgreementFormData) => {
     try {
       const response = await callApi(details);
-      console.log('✅ Agreement created successfully:', response);
+      console.log('Agreement created successfully:', response);
       return response;
     } catch (error) {
       console.error("Agreement create error:", error);
@@ -148,12 +148,12 @@ export const useUpdateAgreement = (id: string) => {
 
   const updateAgreement = async (details: TAgreementFormData) => {
     try {
-      console.log('📝 Updating Agreement:', id);
-      console.log('📤 Update Payload:', details);
+      console.log('Updating Agreement:', id);
+      console.log('Update Payload:', details);
       await callApi(details);
-      console.log('✅ Update successful');
+      console.log('Update successful');
     } catch (error) {
-      console.error("❌ Agreement update error:", error);
+      console.error("Agreement update error:", error);
       throw error; // Re-throw to handle in the calling component
     }
   };
@@ -211,11 +211,11 @@ export const useUploadContractDocument = (agreementId: string) => {
 
   const uploadDocument = async (formData: FormData) => {
     try {
-      console.log('📤 Uploading document to:', `${BASE_URL}${agreementId}/documents/`);
+      console.log('Uploading document to:', `${BASE_URL}${agreementId}/documents/`);
       await callApi(formData);
-      console.log('✅ Upload response data:', data);
+      console.log('Upload response data:', data);
     } catch (error) {
-      console.error("❌ Document upload error:", error);
+      console.error("Document upload error:", error);
       throw error; // Re-throw to trigger error handling
     }
   };
@@ -283,8 +283,8 @@ export const useGetAgreementDocuments = (agreementId: string, enabled: boolean =
             include_inactive: true,  // Include inactive documents
           }
         });
-        console.log('🔍 GET Documents API Response:', response.data);
-        console.log('🔍 Response structure:', {
+        console.log('GET Documents API Response:', response.data);
+        console.log('Response structure:', {
           hasStatus: 'status' in response.data,
           hasMessage: 'message' in response.data,
           hasData: 'data' in response.data,
@@ -295,7 +295,7 @@ export const useGetAgreementDocuments = (agreementId: string, enabled: boolean =
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error('❌ GET Documents Error:', axiosError.response?.data);
+        console.error('GET Documents Error:', axiosError.response?.data);
         throw new Error("Sorry: " + (axiosError.response?.data as any)?.message);
       }
     },

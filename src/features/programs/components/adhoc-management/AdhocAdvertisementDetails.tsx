@@ -29,7 +29,7 @@ export default function AdhocAdvertisementDetails() {
 
   // Debug logging for details page
   if (process.env.NODE_ENV === 'development') {
-    console.log('📄 AdhocAdvertisementDetails Debug:', {
+    console.log('AdhocAdvertisementDetails Debug:', {
       id,
       tabValue,
       isLoading,

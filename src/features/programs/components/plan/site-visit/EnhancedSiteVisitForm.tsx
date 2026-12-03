@@ -380,7 +380,7 @@ const EnhancedSiteVisitForm = ({
             <strong>Linked to Annual Plan:</strong> This visit will be linked to the planned visit for {selectedPlannedVisit.location_name}.
             {selectedPlannedVisit.requires_evaluation && (
               <span className="text-orange-600 ml-2">
-                ⚠️ Post-visit evaluation will be required.
+                Post-visit evaluation will be required.
               </span>
             )}
           </AlertDescription>

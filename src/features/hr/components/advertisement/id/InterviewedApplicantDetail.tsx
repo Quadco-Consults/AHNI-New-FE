@@ -19,7 +19,7 @@ const InterviewedApplicantDetail = () => {
   const applicantId = params?.applicantId as string;
   const advertisementId = params?.id as string;
 
-  console.log("🔍 URL Params:", { applicantId, advertisementId });
+  console.log("URL Params:", { applicantId, advertisementId });
 
   // Fetch applicant details
   const { data: applicantData, isLoading: applicantLoading, error: applicantError } = useGetJobApplication(
@@ -28,10 +28,10 @@ const InterviewedApplicantDetail = () => {
 
   const applicant = applicantData?.data as any;
 
-  console.log("🔍 Applicant API Response:", applicantData);
-  console.log("🔍 Applicant data:", applicant);
-  console.log("🔍 Applicant Error:", applicantError);
-  console.log("🔍 Applicant Loading:", applicantLoading);
+  console.log("Applicant API Response:", applicantData);
+  console.log("Applicant data:", applicant);
+  console.log("Applicant Error:", applicantError);
+  console.log("Applicant Loading:", applicantLoading);
 
   // The interview might be just an ID string or an object with id property
   // Also check for interviewer field as fallback
@@ -43,9 +43,9 @@ const InterviewedApplicantDetail = () => {
     ? applicant?.interviewer
     : applicant?.interviewer?.id;
 
-  console.log("🔍 Interview ID extracted:", interviewId);
-  console.log("🔍 Interview field:", applicant?.interview);
-  console.log("🔍 Interviewer field:", applicant?.interviewer);
+  console.log("Interview ID extracted:", interviewId);
+  console.log("Interview field:", applicant?.interview);
+  console.log("Interviewer field:", applicant?.interviewer);
 
   // Fetch all interviews for this advertisement as a fallback
   const { data: allInterviewsData, isLoading: allInterviewsLoading } = useGetInterviews({
@@ -57,27 +57,27 @@ const InterviewedApplicantDetail = () => {
   // Find the interview for this specific application from all interviews
   const foundInterview = !interviewId && allInterviewsData
     ? (allInterviewsData as any)?.data?.results?.find((interview: any) => {
-        console.log("🔍 Searching interview:", interview.id, "for applicant:", applicantId);
-        console.log("🔍 Interview application field:", interview.application);
+        console.log("Searching interview:", interview.id, "for applicant:", applicantId);
+        console.log("Interview application field:", interview.application);
 
         // Check direct string match
         if (typeof interview.application === 'string') {
           const match = interview.application === applicantId;
-          console.log("🔍 String match:", match);
+          console.log("String match:", match);
           return match;
         }
 
         // Check object with id property
         if (typeof interview.application === 'object' && interview.application?.id) {
           const match = interview.application.id === applicantId;
-          console.log("🔍 Object ID match:", match);
+          console.log("Object ID match:", match);
           return match;
         }
 
         // Check if application field contains applicant email
         if (applicant?.applicant_email && interview.application?.applicant_email) {
           const match = interview.application.applicant_email === applicant.applicant_email;
-          console.log("🔍 Email match:", match);
+          console.log("Email match:", match);
           return match;
         }
 
@@ -86,19 +86,19 @@ const InterviewedApplicantDetail = () => {
         if (applicant && candidateName) {
           const applicantName = `${applicant.applicant_first_name || ""} ${applicant.applicant_last_name || ""}`.trim();
           const match = candidateName.toLowerCase().includes(applicantName.toLowerCase()) && applicantName.length > 0;
-          console.log("🔍 Name match:", match, "comparing:", candidateName, "vs", applicantName);
+          console.log("Name match:", match, "comparing:", candidateName, "vs", applicantName);
           return match;
         }
 
-        console.log("🔍 No match found for this interview");
+        console.log("No match found for this interview");
         return false;
       })
     : null;
 
   const finalInterviewId = interviewId || foundInterview?.id;
 
-  console.log("🔍 Final Interview ID:", finalInterviewId);
-  console.log("🔍 Found Interview from search:", foundInterview);
+  console.log("Final Interview ID:", finalInterviewId);
+  console.log("Found Interview from search:", foundInterview);
 
   // Fetch interview details
   const { data: interviewData, isLoading: interviewLoading } = useGetInterview(
@@ -115,9 +115,9 @@ const InterviewedApplicantDetail = () => {
   const interview = interviewData?.data;
   const scores = scoresData?.data || [];
 
-  console.log("🔍 Interview data:", interview);
-  console.log("🔍 Scores data:", scores);
-  console.log("🔍 Scores length:", scores.length);
+  console.log("Interview data:", interview);
+  console.log("Scores data:", scores);
+  console.log("Scores length:", scores.length);
 
   // Calculate average scores from all interviewers
   const calculateAverageScores = () => {

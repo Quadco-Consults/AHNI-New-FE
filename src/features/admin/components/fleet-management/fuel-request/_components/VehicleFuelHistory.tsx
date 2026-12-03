@@ -195,7 +195,7 @@ export default function VehicleFuelHistory({
     });
   }, [finalHistory, vehicleData]);
 
-  console.log('🔍 Vehicle Fuel History Debug:', {
+  console.log('Vehicle Fuel History Debug:', {
     vehicleId,
     vehicleName,
     startingOdometer: vehicleData?.odometer_reading,

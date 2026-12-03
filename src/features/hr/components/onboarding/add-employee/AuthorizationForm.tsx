@@ -92,12 +92,12 @@ export const AuthorizationForm = () => {
 
     for (const approach of approaches) {
       try {
-        console.log(`📡 Trying approach: ${approach.name}`);
-        console.log("📤 Request body:", approach.data);
+        console.log(`Trying approach: ${approach.name}`);
+        console.log("Request body:", approach.data);
 
         const response = await AxiosWithToken.post("/hr/employees/system-authorization/", approach.data);
 
-        console.log("✅ Success with approach:", approach.name, response.data);
+        console.log("Success with approach:", approach.name, response.data);
 
         dispatch(
           updateStepCompletion({
@@ -118,13 +118,13 @@ export const AuthorizationForm = () => {
         success = true;
         break;
       } catch (error) {
-        console.warn(`❌ Failed with approach: ${approach.name}`, error);
+        console.warn(`Failed with approach: ${approach.name}`, error);
         // Continue to next approach
       }
     }
 
     if (!success) {
-      console.error("❌ All approaches failed");
+      console.error("All approaches failed");
       toast.error("Authorization form temporarily unavailable due to backend configuration. Please contact IT support.", {
         duration: 6000,
       });

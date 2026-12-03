@@ -41,7 +41,7 @@ export const useManualStateSeeder = () => {
     };
 
     try {
-      console.log("🔧 Starting manual state seeding workaround...");
+      console.log("Starting manual state seeding workaround...");
 
       for (let i = 0; i < nigerianStatesData.length; i++) {
         const state = nigerianStatesData[i];
@@ -52,14 +52,14 @@ export const useManualStateSeeder = () => {
         }
 
         try {
-          console.log(`🔧 Creating state: ${state.name}`);
+          console.log(`Creating state: ${state.name}`);
           await addState(state);
           results.created++;
           results.details.push({
             stateName: state.name,
             status: 'created'
           });
-          console.log(`✅ Created: ${state.name}`);
+          console.log(`Created: ${state.name}`);
         } catch (error: any) {
           results.errors++;
           const errorMessage = error?.response?.data?.message || error?.message || "Unknown error";
@@ -68,14 +68,14 @@ export const useManualStateSeeder = () => {
             status: 'error',
             message: errorMessage
           });
-          console.log(`❌ Failed to create ${state.name}: ${errorMessage}`);
+          console.log(`Failed to create ${state.name}: ${errorMessage}`);
         }
 
         // Small delay to avoid overwhelming
         await new Promise(resolve => setTimeout(resolve, 100));
       }
 
-      const summary = `🔧 Manual seeding completed! Created: ${results.created}, Errors: ${results.errors}`;
+      const summary = `Manual seeding completed! Created: ${results.created}, Errors: ${results.errors}`;
       console.log(summary);
 
       return {
@@ -85,7 +85,7 @@ export const useManualStateSeeder = () => {
       };
 
     } catch (error: any) {
-      console.error("❌ Manual seeding failed:", error);
+      console.error("Manual seeding failed:", error);
       return {
         success: false,
         message: `Manual seeding failed: ${error?.message || 'Unknown error'}`
@@ -109,7 +109,7 @@ export const createTestState = async (stateName: string = "Lagos"): Promise<{ su
       return { success: false, message: `State ${stateName} not found in data` };
     }
 
-    console.log(`🧪 Creating test state: ${stateName}`);
+    console.log(`Creating test state: ${stateName}`);
 
     // This would need to use the mutation directly
     // For now, return a mock success

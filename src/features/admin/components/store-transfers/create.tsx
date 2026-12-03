@@ -241,7 +241,7 @@ export default function CreateStoreTransfer() {
             {/* Store Selection */}
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <h3 className="font-semibold text-blue-900 mb-4">
-                📦 Store Information
+                Store Information
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormSelect
@@ -265,7 +265,7 @@ export default function CreateStoreTransfer() {
             {/* Transfer Details */}
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
               <h3 className="font-semibold text-gray-900 mb-4">
-                📋 Transfer Details
+                Transfer Details
               </h3>
               <div className="space-y-4">
                 <FormTextArea
@@ -288,7 +288,7 @@ export default function CreateStoreTransfer() {
             {/* Items Section */}
             <div className="bg-white border border-gray-200 rounded-lg p-4">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-gray-900">📦 Consumables to Transfer</h3>
+                <h3 className="font-semibold text-gray-900">Consumables to Transfer</h3>
                 <Button
                   type="button"
                   variant="outline"
@@ -304,7 +304,7 @@ export default function CreateStoreTransfer() {
               {!selectedSourceStore && (
                 <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
                   <p className="text-sm text-yellow-800">
-                    ⚠️ Please select a source store first. Only consumables available in the selected store will be shown.
+                    Please select a source store first. Only consumables available in the selected store will be shown.
                   </p>
                 </div>
               )}
@@ -312,7 +312,7 @@ export default function CreateStoreTransfer() {
               {selectedSourceStore && itemOptions.length === 0 && (
                 <div className="bg-orange-50 border border-orange-200 rounded p-3 mb-4">
                   <p className="text-sm text-orange-800">
-                    ⚠️ No consumables with available stock found in the selected source store. Please add inventory to this store first.
+                    No consumables with available stock found in the selected source store. Please add inventory to this store first.
                   </p>
                 </div>
               )}
@@ -430,7 +430,7 @@ function ItemStockInfo({
     return (
       <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
         <p className="text-xs text-red-700 font-medium">
-          ⚠️ This consumable is not available in the source store
+          This consumable is not available in the source store
         </p>
       </div>
     );
@@ -445,7 +445,7 @@ function ItemStockInfo({
     return (
       <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
         <p className="text-xs text-red-700 font-medium">
-          ❌ Requested quantity ({requestedQuantity}) exceeds available stock ({availableQty} units)
+          Requested quantity ({requestedQuantity}) exceeds available stock ({availableQty} units)
         </p>
       </div>
     );

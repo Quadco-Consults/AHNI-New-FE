@@ -76,22 +76,22 @@ export default function StoresHomePage() {
 
       if (currentHasItems && !existingHasItems) {
         // Current store has items, existing doesn't - use current
-        console.log(`🔄 DEDUPLICATION: Replacing empty store "${existingStore.name}" (ID: ${existingStore.id}) with inventory store (ID: ${store.id})`);
+        console.log(`DEDUPLICATION: Replacing empty store "${existingStore.name}" (ID: ${existingStore.id}) with inventory store (ID: ${store.id})`);
         storesByName.set(store.name, store);
       } else if (!currentHasItems && existingHasItems) {
         // Existing store has items, current doesn't - keep existing
-        console.log(`🔄 DEDUPLICATION: Keeping inventory store "${existingStore.name}" (ID: ${existingStore.id}) over empty store (ID: ${store.id})`);
+        console.log(`DEDUPLICATION: Keeping inventory store "${existingStore.name}" (ID: ${existingStore.id}) over empty store (ID: ${store.id})`);
         // Do nothing - keep existing
       } else if (currentHasItems && existingHasItems) {
         // Both have items - use the one with more items
         if (store.available_items_count > existingStore.available_items_count) {
-          console.log(`🔄 DEDUPLICATION: Using store with more items "${store.name}" (ID: ${store.id}, ${store.available_items_count} items) over (ID: ${existingStore.id}, ${existingStore.available_items_count} items)`);
+          console.log(`DEDUPLICATION: Using store with more items "${store.name}" (ID: ${store.id}, ${store.available_items_count} items) over (ID: ${existingStore.id}, ${existingStore.available_items_count} items)`);
           storesByName.set(store.name, store);
         }
       } else {
         // Neither has items - use the more recent one (original logic)
         if (new Date(store.created_datetime) > new Date(existingStore.created_datetime)) {
-          console.log(`🔄 DEDUPLICATION: Using newer empty store "${store.name}" (ID: ${store.id}) over older empty store (ID: ${existingStore.id})`);
+          console.log(`DEDUPLICATION: Using newer empty store "${store.name}" (ID: ${store.id}) over older empty store (ID: ${existingStore.id})`);
           storesByName.set(store.name, store);
         }
       }
@@ -106,13 +106,13 @@ export default function StoresHomePage() {
   const adjustedPagination = pagination;
 
   // Debug logging for stores
-  console.log("🔍 STORES DEBUG - Raw API response:", storesData);
-  console.log("🔍 STORES DEBUG - Pagination info:", pagination);
-  console.log("🔍 STORES DEBUG - Total count from API:", pagination?.count);
-  console.log("🔍 STORES DEBUG - Current page:", page);
-  console.log("🔍 STORES DEBUG - Raw stores count:", rawStores.length);
-  console.log("🔍 STORES DEBUG - Final stores count:", stores.length);
-  console.log("🔍 STORES DEBUG - Store details:", stores.map((store: any) => ({
+  console.log("STORES DEBUG - Raw API response:", storesData);
+  console.log("STORES DEBUG - Pagination info:", pagination);
+  console.log("STORES DEBUG - Total count from API:", pagination?.count);
+  console.log("STORES DEBUG - Current page:", page);
+  console.log("STORES DEBUG - Raw stores count:", rawStores.length);
+  console.log("STORES DEBUG - Final stores count:", stores.length);
+  console.log("STORES DEBUG - Store details:", stores.map((store: any) => ({
     id: store.id,
     name: store.name,
     code: store.code,
@@ -126,12 +126,12 @@ export default function StoresHomePage() {
   const rawStoreNames = rawStores.map((store: any) => store.name);
   const rawDuplicateNames = rawStoreNames.filter((name: string, index: number) => rawStoreNames.indexOf(name) !== index);
   if (rawDuplicateNames.length > 0) {
-    console.log("⚠️ RAW DUPLICATE STORE NAMES DETECTED:", rawDuplicateNames);
+    console.log("RAW DUPLICATE STORE NAMES DETECTED:", rawDuplicateNames);
 
     // Show all duplicate stores with their details
     rawDuplicateNames.forEach((duplicateName: string) => {
       const duplicateStores = rawStores.filter((store: any) => store.name === duplicateName);
-      console.log(`🔍 Raw stores with name "${duplicateName}":`, duplicateStores.map((store: any) => ({
+      console.log(`Raw stores with name "${duplicateName}":`, duplicateStores.map((store: any) => ({
         id: store.id,
         name: store.name,
         code: store.code,
@@ -146,9 +146,9 @@ export default function StoresHomePage() {
   const finalStoreNames = stores.map((store: any) => store.name);
   const finalDuplicateNames = finalStoreNames.filter((name: string, index: number) => finalStoreNames.indexOf(name) !== index);
   if (finalDuplicateNames.length === 0) {
-    console.log("✅ DEDUPLICATION SUCCESSFUL - No duplicate names in final array");
+    console.log("DEDUPLICATION SUCCESSFUL - No duplicate names in final array");
   } else {
-    console.log("❌ DEDUPLICATION FAILED - Still have duplicates:", finalDuplicateNames);
+    console.log("DEDUPLICATION FAILED - Still have duplicates:", finalDuplicateNames);
   }
 
   // Delete mutation

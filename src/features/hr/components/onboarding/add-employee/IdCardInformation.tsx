@@ -48,7 +48,7 @@ const IdCardInformation = () => {
     !!advertisementId
   );
 
-  console.log("🔍 ID Card Data:", {
+  console.log("ID Card Data:", {
     id,
     data,
     isLoading,
@@ -57,21 +57,21 @@ const IdCardInformation = () => {
     email_address: data?.data?.email_address
   });
 
-  console.log("🔍 Employee Onboarding Data:", {
+  console.log("Employee Onboarding Data:", {
     employeeOnboarding,
     onboardingLoading,
     applicationId: jobApplicationId,
     hasApplicationId: !!jobApplicationId
   });
 
-  console.log("🔍 Job Application Data:", {
+  console.log("Job Application Data:", {
     jobApplication,
     jobLoading,
     advertisementId: jobApplication?.data?.advertisement,
     positionAppliedId: jobApplication?.data?.position_applied
   });
 
-  console.log("🔍 Advertisement Data:", {
+  console.log("Advertisement Data:", {
     advertisement,
     adLoading,
     advertisementId,

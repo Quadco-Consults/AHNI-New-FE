@@ -21,15 +21,15 @@ function CreatePurchaseRequest() {
     !!id && isPurchaseRequestId
   );
 
-  console.log("🔍 ID from URL:", id);
-  console.log("🔍 Is UUID (Activity Memo ID):", isUUID);
-  console.log("🔍 Is Purchase Request ID:", isPurchaseRequestId);
-  console.log("🔍 Purchase Request Details:", requestsDetails);
+  console.log("ID from URL:", id);
+  console.log("Is UUID (Activity Memo ID):", isUUID);
+  console.log("Is Purchase Request ID:", isPurchaseRequestId);
+  console.log("Purchase Request Details:", requestsDetails);
 
   if (isUUID) {
-    console.log("🔍 This appears to be an Activity Memo ID - will use Redux data");
+    console.log("This appears to be an Activity Memo ID - will use Redux data");
   } else if (isPurchaseRequestId) {
-    console.log("🔍 This appears to be a Purchase Request ID - will use API data");
+    console.log("This appears to be a Purchase Request ID - will use API data");
   }
 
 

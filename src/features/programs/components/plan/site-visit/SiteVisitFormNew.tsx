@@ -169,7 +169,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
   // Merge all eligible staff types (AHNi + Consultants + Facilitators + Adhoc Staff)
   // Travel request backend expects user UUIDs from the users table
   const allStaff = React.useMemo(() => {
-    console.log('🔍 ELIGIBLE TEAM MEMBERS DEBUG:', {
+    console.log('ELIGIBLE TEAM MEMBERS DEBUG:', {
       hasData: !!eligibleTeamMembersData,
       dataStructure: eligibleTeamMembersData,
       isLoading: isLoadingTeamMembers,
@@ -177,7 +177,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
     });
 
     if (!eligibleTeamMembersData?.data) {
-      console.warn('⚠️ No eligible team members data available');
+      console.warn('No eligible team members data available');
       return [];
     }
 
@@ -189,13 +189,13 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
 
     // If data is double-wrapped (has nested 'data' property), unwrap it
     if (staffData.data && typeof staffData.data === 'object' && 'ahni_staff' in staffData.data) {
-      console.log('📦 Detected double-wrapped response, unwrapping...');
+      console.log('Detected double-wrapped response, unwrapping...');
       staffData = staffData.data;
     }
 
     const { ahni_staff, consultants, facilitators, adhoc_staff } = staffData;
 
-    console.log('📊 STAFF BREAKDOWN:', {
+    console.log('STAFF BREAKDOWN:', {
       ahniCount: ahni_staff?.count || 0,
       consultantsCount: consultants?.count || 0,
       facilitatorsCount: facilitators?.count || 0,
@@ -210,7 +210,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
       ...(adhoc_staff?.members || []),
     ];
 
-    console.log('✅ MERGED STAFF TOTAL:', mergedStaff.length);
+    console.log('MERGED STAFF TOTAL:', mergedStaff.length);
 
     return mergedStaff;
   }, [eligibleTeamMembersData, isLoadingTeamMembers, teamMembersError]);
@@ -277,10 +277,10 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
               accommodation_cost: 0,
               comments: "Auto-added as requester"
             }];
-            console.log('✅ Auto-added current user as team member:', currentUser.email);
+            console.log('Auto-added current user as team member:', currentUser.email);
           }
         } catch (error) {
-          console.warn('⚠️ Could not auto-add current user as team member:', error);
+          console.warn('Could not auto-add current user as team member:', error);
         }
       }
 

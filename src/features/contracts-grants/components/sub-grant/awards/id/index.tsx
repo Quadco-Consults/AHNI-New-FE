@@ -38,7 +38,7 @@ const SubGrantDetails = () => {
     const subGrantStatus = data?.data?.status;
 
     // Debug logging for button visibility
-    console.log("🔍 SUB-GRANT DEBUG INFO - BUTTON VISIBILITY:", {
+    console.log("SUB-GRANT DEBUG INFO - BUTTON VISIBILITY:", {
         subGrantId: id,
         subGrantStatus,
         isLoading,
@@ -51,14 +51,14 @@ const SubGrantDetails = () => {
 
     // More prominent debug
     if (data?.data) {
-        console.log("✅ SUB-GRANT DATA LOADED:", data.data);
-        console.log("🎯 CURRENT STATUS:", subGrantStatus);
-        console.log("🔘 SHOW BUTTONS?", {
+        console.log("SUB-GRANT DATA LOADED:", data.data);
+        console.log("CURRENT STATUS:", subGrantStatus);
+        console.log("SHOW BUTTONS?", {
             openSubmissions: subGrantStatus === "ADVERTISED",
             closeSubmissions: subGrantStatus === "SUBMISSION_OPEN"
         });
     } else {
-        console.log("❌ NO SUB-GRANT DATA YET, isLoading:", isLoading);
+        console.log("NO SUB-GRANT DATA YET, isLoading:", isLoading);
     }
 
     // Workflow control hooks

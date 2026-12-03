@@ -33,7 +33,7 @@ export const useGetAllItemsManager = ({
   return useQuery<ApiResponse<TPaginatedResponse<ItemData>>>({
     queryKey: ["items", page, size, search, category, category__job_category, category__name, expand, _timestamp, parent_category, parent_category_id, is_asset],
     queryFn: async () => {
-      console.log("🔍 ITEMS API - RECEIVED PARAMS:", {
+      console.log("ITEMS API - RECEIVED PARAMS:", {
         page,
         size,
         search,
@@ -56,15 +56,15 @@ export const useGetAllItemsManager = ({
         ...(is_asset && { is_asset: true }),
       };
 
-      console.log("🔍 ITEMS API - FINAL PARAMS OBJECT:", params);
-      console.log("🔍 ITEMS API - AXIOS REQUEST URL:", "config/items/");
-      console.log("🔍 ITEMS API - EXPAND PARAM:", expand);
+      console.log("ITEMS API - FINAL PARAMS OBJECT:", params);
+      console.log("ITEMS API - AXIOS REQUEST URL:", "config/items/");
+      console.log("ITEMS API - EXPAND PARAM:", expand);
 
       const response = await AxiosWithToken.get("config/items/", {
         params,
       });
 
-      console.log("🔍 ITEMS API - RESPONSE:", {
+      console.log("ITEMS API - RESPONSE:", {
         count: response.data?.data?.pagination?.count || response.data?.data?.count,
         resultsLength: response.data?.data?.results?.length,
       });
@@ -72,7 +72,7 @@ export const useGetAllItemsManager = ({
       // Debug first item to check store_stocks structure
       if (response.data?.data?.results && response.data.data.results.length > 0) {
         const firstItem = response.data.data.results[0];
-        console.log("🔍 ITEMS API - FIRST ITEM FROM BACKEND:", {
+        console.log("ITEMS API - FIRST ITEM FROM BACKEND:", {
           name: firstItem.name,
           store_stocks: firstItem.store_stocks,
           store_stocks_type: typeof firstItem.store_stocks,
@@ -232,15 +232,15 @@ export const useBulkUploadItems = () => {
 
   const bulkUploadItems = async (file: File) => {
     try {
-      console.log('🚀 Bulk upload starting for file:', file.name, file.size, 'bytes');
+      console.log('Bulk upload starting for file:', file.name, file.size, 'bytes');
       const formData = new FormData();
       formData.append("file", file);
       // Category is now included in the CSV file, not sent separately
       const result = await callApi(formData);
-      console.log('✅ Bulk upload API response:', JSON.stringify(result, null, 2));
+      console.log('Bulk upload API response:', JSON.stringify(result, null, 2));
       return result;
     } catch (error) {
-      console.error("❌ Bulk upload error:", error);
+      console.error("Bulk upload error:", error);
       throw error;
     }
   };

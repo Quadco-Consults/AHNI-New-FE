@@ -268,7 +268,7 @@ export function useStandardUpload(
         // Parse response
         const data = await response.json();
 
-        console.log('📥 Upload Response:', data); // Debug logging
+        console.log('Upload Response:', data); // Debug logging
 
         if (!response.ok) {
           const failure: any = new Error(
@@ -281,7 +281,7 @@ export function useStandardUpload(
 
         // Parse to standardized format
         const parsedResult = parseResponse(data);
-        console.log('📊 Parsed Result:', parsedResult); // Debug logging
+        console.log('Parsed Result:', parsedResult); // Debug logging
         setResult(parsedResult);
         setErrors(parsedResult.errors);
 

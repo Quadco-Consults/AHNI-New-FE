@@ -57,10 +57,10 @@ export const useGetPerformanceAssesments = ({
           },
         });
         // Debug logging removed to prevent console spam
-        // console.log("🔍 API Raw Response:", response);
-        // console.log("🔍 Response Data:", response.data);
-        // console.log("🔍 Response Data.data:", response.data?.data);
-        // console.log("🔍 Response Data.data.results:", response.data?.data?.results);
+        // console.log("API Raw Response:", response);
+        // console.log("Response Data:", response.data);
+        // console.log("Response Data.data:", response.data?.data);
+        // console.log("Response Data.data.results:", response.data?.data?.results);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;

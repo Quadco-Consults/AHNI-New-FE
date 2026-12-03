@@ -65,7 +65,7 @@ const SupervisionEvaluationPage = () => {
 
   // Debug: Log the evaluations API response
   React.useEffect(() => {
-    console.log("🔍 Evaluations API Debug:", {
+    console.log("Evaluations API Debug:", {
       isLoading: isLoadingEvaluations,
       hasError: !!evaluationsError,
       error: evaluationsError,
@@ -80,9 +80,9 @@ const SupervisionEvaluationPage = () => {
 
     // Log first few evaluations if they exist
     if (evaluationsData?.results?.length > 0) {
-      console.log("📋 First evaluation sample:", evaluationsData.results[0]);
+      console.log("First evaluation sample:", evaluationsData.results[0]);
       const firstEval = evaluationsData.results[0];
-      console.log("🔍 Follow-up data in first evaluation:", {
+      console.log("Follow-up data in first evaluation:", {
         follow_up_required: firstEval?.follow_up_required,
         follow_up_date: firstEval?.follow_up_date,
         follow_up_notes: firstEval?.follow_up_notes,
@@ -92,8 +92,8 @@ const SupervisionEvaluationPage = () => {
       });
     } else if ((evaluationsData as any)?.data?.results?.length > 0) {
       const firstEval = (evaluationsData as any).data.results[0];
-      console.log("📋 First evaluation sample (from data field):", firstEval);
-      console.log("🔍 Follow-up data in first evaluation:", {
+      console.log("First evaluation sample (from data field):", firstEval);
+      console.log("Follow-up data in first evaluation:", {
         follow_up_required: firstEval?.follow_up_required,
         follow_up_date: firstEval?.follow_up_date,
         follow_up_notes: firstEval?.follow_up_notes,
@@ -102,7 +102,7 @@ const SupervisionEvaluationPage = () => {
         availableFields: firstEval ? Object.keys(firstEval) : []
       });
     } else {
-      console.log("❌ No evaluations found in response structure:", evaluationsData);
+      console.log("No evaluations found in response structure:", evaluationsData);
     }
   }, [evaluationsData, isLoadingEvaluations, evaluationsError]);
 
@@ -131,7 +131,7 @@ const SupervisionEvaluationPage = () => {
       evaluationsResults?.map((evaluation: any) => evaluation.site_visit_id || evaluation.site_visit) || []
     );
 
-    console.log("🔍 Processing travel requests for evaluation table:", {
+    console.log("Processing travel requests for evaluation table:", {
       totalEvaluations: evaluationsResults?.length || 0,
       siteVisitIds: Array.from(existingEvaluationSiteVisitIds),
       rawEvaluations: evaluationsResults,
@@ -140,7 +140,7 @@ const SupervisionEvaluationPage = () => {
 
     // Debug: Log each evaluation's travel request mapping
     evaluationsResults?.forEach((evaluation: any) => {
-      console.log(`📋 Evaluation ${evaluation.id}:`, {
+      console.log(`Evaluation ${evaluation.id}:`, {
         title: evaluation.title,
         site_visit_field: evaluation.site_visit,
         site_visit_id_field: evaluation.site_visit_id,
@@ -168,7 +168,7 @@ const SupervisionEvaluationPage = () => {
           evaluationId: evaluation?.id || null,
         };
 
-        console.log(`🔍 Processing travel request ${siteVisit.location_name} (${siteVisit.id}):`, {
+        console.log(`Processing travel request ${siteVisit.location_name} (${siteVisit.id}):`, {
           hasEvaluation,
           evaluationId: evaluation?.id,
           status: evaluation?.status,
@@ -176,13 +176,13 @@ const SupervisionEvaluationPage = () => {
         });
 
         if (hasEvaluation) {
-          console.log(`✅ Travel request ${siteVisit.id} has evaluation:`, {
+          console.log(`Travel request ${siteVisit.id} has evaluation:`, {
             evaluationId: evaluation?.id,
             status: evaluation?.status,
             hasEvaluation
           });
         } else {
-          console.log(`❌ No evaluation found for travel request ${siteVisit.location_name} (${siteVisit.id})`);
+          console.log(`No evaluation found for travel request ${siteVisit.location_name} (${siteVisit.id})`);
         }
 
         return result;
@@ -224,10 +224,10 @@ const SupervisionEvaluationPage = () => {
       (evaluation.site_visit && evaluation.site_visit === siteVisitId)
     );
     if (evaluation) {
-      console.log("🎯 Navigating to evaluation:", evaluation.id, "for travel request:", siteVisitId);
+      console.log("Navigating to evaluation:", evaluation.id, "for travel request:", siteVisitId);
       router.push(`/dashboard/programs/plan/supervision-evaluation/${evaluation.id}`);
     } else {
-      console.warn("❌ No evaluation found for travel request:", siteVisitId);
+      console.warn("No evaluation found for travel request:", siteVisitId);
       console.log("Available evaluations:", evaluationsArray?.map((e: any) => ({
         id: e.id,
         site_visit_id: e.site_visit_id,
@@ -268,20 +268,20 @@ const SupervisionEvaluationPage = () => {
     setEvaluationDialogOpen(false);
     setSelectedSiteVisitId("");
 
-    console.log("✅ Evaluation created successfully, refreshing data...");
+    console.log("Evaluation created successfully, refreshing data...");
 
     // Refetch both evaluations and travel requests to update the table
     // Use a small delay to ensure backend data is consistent
     setTimeout(() => {
       refetchEvaluations();
       refetchSiteVisits();
-      console.log("🔄 Data refetch triggered for evaluations and travel requests");
+      console.log("Data refetch triggered for evaluations and travel requests");
     }, 500);
 
     // Navigate to conduct evaluation if successful
     if (!evaluationId.startsWith('site-visit-')) {
       setTimeout(() => {
-        console.log("🧭 Navigating to evaluation:", evaluationId);
+        console.log("Navigating to evaluation:", evaluationId);
         router.push(`/dashboard/programs/plan/supervision-evaluation/${evaluationId}`);
       }, 1500); // Increased delay to allow data refresh
     }
@@ -297,18 +297,18 @@ const SupervisionEvaluationPage = () => {
 
   // Add manual refresh function for testing
   const handleManualRefresh = async () => {
-    console.log("🔄 Manual refresh triggered...");
+    console.log("Manual refresh triggered...");
 
     try {
-      console.log("🔄 Refetching evaluations...");
+      console.log("Refetching evaluations...");
       const evalResult = await refetchEvaluations();
-      console.log("📊 Evaluations refetch result:", evalResult);
+      console.log("Evaluations refetch result:", evalResult);
 
-      console.log("🔄 Refetching travel requests...");
+      console.log("Refetching travel requests...");
       const siteVisitResult = await refetchSiteVisits();
-      console.log("📊 Travel requests refetch result:", siteVisitResult);
+      console.log("Travel requests refetch result:", siteVisitResult);
     } catch (error) {
-      console.error("❌ Refetch error:", error);
+      console.error("Refetch error:", error);
     }
   };
 
@@ -368,7 +368,7 @@ const SupervisionEvaluationPage = () => {
               onClick={handleManualRefresh}
               className="flex items-center gap-2"
             >
-              🔄 Refresh
+              Refresh
             </Button>
 
             <Dialog open={evaluationDialogOpen} onOpenChange={setEvaluationDialogOpen}>

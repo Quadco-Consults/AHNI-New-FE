@@ -26,7 +26,7 @@ export default function AdhocContractAcceptance() {
     const advertisements = adhocAdvertisementsData?.data?.results || [];
     const allApplicantsRaw = adhocApplicantsData?.data?.results || [];
 
-    console.log("📊 Adhoc Contract Acceptance Debug:");
+    console.log("Adhoc Contract Acceptance Debug:");
     console.log("- Total applicants fetched:", allApplicantsRaw.length);
     console.log("- All statuses:", allApplicantsRaw.map(a => a.status));
 

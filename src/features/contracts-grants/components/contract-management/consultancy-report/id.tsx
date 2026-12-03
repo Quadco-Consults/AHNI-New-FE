@@ -118,7 +118,7 @@ export default function ConsultancyReportDetails() {
             }
         });
 
-        console.log('📋 Created supervisor/project mappings:', {
+        console.log('Created supervisor/project mappings:', {
             supervisors: Object.keys(supervisorMap).length,
             projects: Object.keys(projectMap).length,
         });
@@ -175,9 +175,9 @@ export default function ConsultancyReportDetails() {
             });
 
             toast.success("Report approved successfully!");
-            console.log('✅ Report approved');
+            console.log('Report approved');
         } catch (error: any) {
-            console.error('❌ Failed to approve report:', error);
+            console.error('Failed to approve report:', error);
             console.error('Error details:', error?.response?.data || error?.data);
             const errorMessage = error?.data?.message ?? error?.message ?? "Failed to approve report";
             toast.error(errorMessage);
@@ -187,7 +187,7 @@ export default function ConsultancyReportDetails() {
     };
 
     const handleDownloadPDF = () => {
-        console.log('📥 Downloading PDF...');
+        console.log('Downloading PDF...');
         console.log('Print ref:', printRef.current);
 
         if (!printRef.current) {
@@ -203,7 +203,7 @@ export default function ConsultancyReportDetails() {
     };
 
     const handlePrintReport = () => {
-        console.log('🖨️ Printing report...');
+        console.log('Printing report...');
         console.log('Print ref:', printRef.current);
         console.log('HandlePrint function:', handlePrint);
 
@@ -227,8 +227,8 @@ export default function ConsultancyReportDetails() {
     const report = data?.data;
 
     // Debug: Log full report data and mappings
-    console.log('🔍 Full report data:', report);
-    console.log('🗺️ All mappings:', {
+    console.log('Full report data:', report);
+    console.log('All mappings:', {
         projectIdToTitle,
         supervisorIdToName,
         consultantIdToName,
@@ -250,13 +250,13 @@ export default function ConsultancyReportDetails() {
 
         if (isTitle && titleToId[consultantIdOrTitle]) {
             consultantId = titleToId[consultantIdOrTitle];
-            console.log(`🔄 Details: Converted title "${consultantIdOrTitle}" → ID "${consultantId}"`);
+            console.log(`Details: Converted title "${consultantIdOrTitle}" → ID "${consultantId}"`);
         }
 
         // Look up the actual person's name
         const personName = consultantId ? consultantIdToName[consultantId] : null;
 
-        console.log('📋 Details page consultant:', {
+        console.log('Details page consultant:', {
             original: consultantIdOrTitle,
             consultantId,
             personName,
@@ -273,7 +273,7 @@ export default function ConsultancyReportDetails() {
         // Check if supervisor is already populated with full_name
         if (typeof report.supervisor === 'object' && (report.supervisor as any)?.full_name) {
             const fullName = (report.supervisor as any).full_name;
-            console.log('📋 Details page supervisor (from full_name):', fullName);
+            console.log('Details page supervisor (from full_name):', fullName);
             return fullName;
         }
 
@@ -285,7 +285,7 @@ export default function ConsultancyReportDetails() {
         // Look up supervisor name from mapping
         const name = supervisorId ? supervisorIdToName[supervisorId] : null;
 
-        console.log('📋 Details page supervisor (from mapping):', {
+        console.log('Details page supervisor (from mapping):', {
             original: report.supervisor,
             supervisorId,
             mappedName: name,
@@ -297,7 +297,7 @@ export default function ConsultancyReportDetails() {
 
     // Extract project title
     const projectTitle = useMemo(() => {
-        console.log('🔍 Project field check:', {
+        console.log('Project field check:', {
             hasReport: !!report,
             hasProjectField: report && 'project' in report,
             projectValue: report?.project,
@@ -305,14 +305,14 @@ export default function ConsultancyReportDetails() {
         });
 
         if (!report?.project) {
-            console.warn('⚠️ Project field is missing or null in report data');
+            console.warn('Project field is missing or null in report data');
             return 'N/A';
         }
 
         // Check if project is already populated with title
         if (typeof report.project === 'object' && (report.project as any)?.title) {
             const title = (report.project as any).title;
-            console.log('📋 Details page project (from title):', title);
+            console.log('Details page project (from title):', title);
             return title;
         }
 
@@ -324,7 +324,7 @@ export default function ConsultancyReportDetails() {
         // Look up project title from mapping
         const title = projectId ? projectIdToTitle[projectId] : null;
 
-        console.log('📋 Details page project (from mapping):', {
+        console.log('Details page project (from mapping):', {
             original: report.project,
             projectId,
             mappedTitle: title,

@@ -75,7 +75,7 @@ export default function SimpleTravelExpenseReportPage() {
 
   // Debug expense auth loading
   useEffect(() => {
-    console.log('🔍 EXPENSE AUTH STATUS:', {
+    console.log('EXPENSE AUTH STATUS:', {
       isLoading: isExpenseAuthLoading,
       hasData: !!expenseAuth,
       error: expenseAuthError,
@@ -91,7 +91,7 @@ export default function SimpleTravelExpenseReportPage() {
 
       // Wait for users data to be loaded before setting the value
       if (users) {
-        console.log('🔍 AUTO-POPULATING USER:', user);
+        console.log('AUTO-POPULATING USER:', user);
         form.setValue('user', user.id);
 
         // Also auto-populate staff_id
@@ -109,7 +109,7 @@ export default function SimpleTravelExpenseReportPage() {
 
   // Debug API calls
   useEffect(() => {
-    console.log('🔍 API CALLS STATUS:', {
+    console.log('API CALLS STATUS:', {
       id: id,
       isEditMode: !!id,
       travelExpenseLoading: isTravelExpenseLoading,
@@ -121,7 +121,7 @@ export default function SimpleTravelExpenseReportPage() {
 
   // Options for select fields
   const userOptions = useMemo(() => {
-    console.log('🔍 USERS DATA STRUCTURE:', users);
+    console.log('USERS DATA STRUCTURE:', users);
     // API actually returns data.results structure
     const userResults = (users as any)?.data?.results || users?.results;
     // Filter for AHNi staff only (exclude vendors, consultants, external users)
@@ -141,7 +141,7 @@ export default function SimpleTravelExpenseReportPage() {
   const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions);
 
   const expenseAuthorizationOptions = useMemo(() => {
-    console.log('🔍 EXPENSE AUTH DATA STRUCTURE:', expenseAuth);
+    console.log('EXPENSE AUTH DATA STRUCTURE:', expenseAuth);
     // API actually returns data.results structure
     const authResults = (expenseAuth as any)?.data?.results || expenseAuth?.results;
     return authResults?.map((auth: any) => ({
@@ -176,7 +176,7 @@ export default function SimpleTravelExpenseReportPage() {
                   mileageCost + hotelAccommodation + perDiem +
                   communicationCosts + withinCityTaxi + others;
 
-    console.log('💰 CALCULATING TOTAL:', {
+    console.log('CALCULATING TOTAL:', {
       index,
       visaFee,
       airportTaxi,
@@ -205,7 +205,7 @@ export default function SimpleTravelExpenseReportPage() {
   // Debug: Log form values whenever they change
   useEffect(() => {
     if (Object.keys(allFormValues).length > 0) {
-      console.log('🔄 FORM VALUES UPDATED:', {
+      console.log('FORM VALUES UPDATED:', {
         basic_info: {
           expense_authorization: allFormValues.expense_authorization,
           user: allFormValues.user,
@@ -238,7 +238,7 @@ export default function SimpleTravelExpenseReportPage() {
     if (selectedUserId && users) {
       const userResults = (users as any)?.data?.results || users?.results;
       const selectedUser = userResults?.find((user: any) => user.id === selectedUserId);
-      console.log('🔍 SELECTED USER DATA:', selectedUser);
+      console.log('SELECTED USER DATA:', selectedUser);
 
       // Try different possible field names for employee ID
       // Since IUser interface doesn't have employee_id or staff_id, use id as fallback
@@ -255,7 +255,7 @@ export default function SimpleTravelExpenseReportPage() {
     if (selectedExpenseAuthId && expenseAuth) {
       const authResults = (expenseAuth as any)?.data?.results || expenseAuth?.results;
       const selectedAuth = authResults?.find((auth: any) => auth.id === selectedExpenseAuthId);
-      console.log('🔍 SELECTED EXPENSE AUTH DATA:', selectedAuth);
+      console.log('SELECTED EXPENSE AUTH DATA:', selectedAuth);
 
       // Get travel purpose from destinations if available
       if (selectedAuth?.destinations && selectedAuth.destinations.length > 0) {
@@ -276,17 +276,17 @@ export default function SimpleTravelExpenseReportPage() {
 
   // Load existing data for edit mode
   useEffect(() => {
-    console.log('🔄 EDIT MODE CHECK:', {
+    console.log('EDIT MODE CHECK:', {
       hasTravelExpenseData: !!travelExpense?.data,
       hasId: !!id,
       travelExpenseData: travelExpense?.data
     });
 
     if (travelExpense?.data && id) {
-      console.log('✅ LOADING EDIT MODE DATA');
+      console.log('LOADING EDIT MODE DATA');
       const data = travelExpense.data;
 
-      console.log('📊 RAW API DATA FOR EDIT:', data);
+      console.log('RAW API DATA FOR EDIT:', data);
 
       const formData = {
         expense_authorization: "", // Not needed for edit
@@ -320,29 +320,29 @@ export default function SimpleTravelExpenseReportPage() {
         })),
       };
 
-      console.log('🔄 PROCESSED FORM DATA FOR EDIT:', formData);
-      console.log('📋 APPROVALS FOUND:', {
+      console.log('PROCESSED FORM DATA FOR EDIT:', formData);
+      console.log('APPROVALS FOUND:', {
         reviewer: data.approvals?.find(a => a.approval_level === "REVIEW"),
         authorizer: data.approvals?.find(a => a.approval_level === "AUTHORIZE"),
         approver: data.approvals?.find(a => a.approval_level === "APPROVE"),
       });
-      console.log('🏃 ACTIVITIES CONVERTED:', formData.activities);
+      console.log('ACTIVITIES CONVERTED:', formData.activities);
 
       form.reset(formData);
-      console.log('✅ FORM RESET WITH EDIT DATA COMPLETE');
+      console.log('FORM RESET WITH EDIT DATA COMPLETE');
     } else if (id && !travelExpense?.data) {
       console.log('⏳ WAITING FOR API DATA... ID exists but no data yet');
     } else {
-      console.log('➕ CREATE MODE - No ID provided');
+      console.log('CREATE MODE - No ID provided');
     }
   }, [travelExpense, form, id]);
 
   const onSubmit = async (data: TTravelExpenseFormData) => {
-    console.log('🚨 SUBMIT BUTTON CLICKED - FUNCTION TRIGGERED');
-    console.log('🔍 Raw Form Data:', data);
+    console.log('SUBMIT BUTTON CLICKED - FUNCTION TRIGGERED');
+    console.log('Raw Form Data:', data);
     try {
-      console.log('📝 TER FORM SUBMISSION STARTED');
-      console.log('🔍 Form Data:', data);
+      console.log('TER FORM SUBMISSION STARTED');
+      console.log('Form Data:', data);
 
       // Validate activities
       if (!data.activities || data.activities.length === 0) {
@@ -392,7 +392,7 @@ export default function SimpleTravelExpenseReportPage() {
 
       if (id) {
         // UPDATE MODE - Use JSON payload, not FormData
-        console.log('🔄 UPDATE MODE - ID:', id);
+        console.log('UPDATE MODE - ID:', id);
 
         const updatePayload = {
           user: data.user,
@@ -404,7 +404,7 @@ export default function SimpleTravelExpenseReportPage() {
           activities: activitiesForBackend,
         };
 
-        console.log('📦 Update Payload:', JSON.stringify(updatePayload, null, 2));
+        console.log('Update Payload:', JSON.stringify(updatePayload, null, 2));
 
         // Send as JSON, not FormData
         const response = await AxiosWithToken.patch(
@@ -412,7 +412,7 @@ export default function SimpleTravelExpenseReportPage() {
           updatePayload
         );
 
-        console.log('✅ UPDATE SUCCESS:', response.data);
+        console.log('UPDATE SUCCESS:', response.data);
 
         // Upload document separately if provided
         // Handle both File and FileList
@@ -426,7 +426,7 @@ export default function SimpleTravelExpenseReportPage() {
         }
 
         if (fileToUpload) {
-          console.log('📎 Uploading document separately...', fileToUpload);
+          console.log('Uploading document separately...', fileToUpload);
           const docFormData = new FormData();
           docFormData.append('document', fileToUpload);
 
@@ -434,14 +434,14 @@ export default function SimpleTravelExpenseReportPage() {
             `/admins/reports/travel-expenses/${id}/upload-document/`,
             docFormData
           );
-          console.log('✅ DOCUMENT UPLOADED');
+          console.log('DOCUMENT UPLOADED');
         }
 
         toast.success("Travel Expense Report updated successfully");
         router.push(AdminRoutes.TRAVEL_EXPENSE_REPORT);
       } else {
         // CREATE MODE - Use FormData
-        console.log('➕ CREATE MODE');
+        console.log('CREATE MODE');
 
         const formData = new FormData();
         if (data.expense_authorization) {
@@ -468,20 +468,20 @@ export default function SimpleTravelExpenseReportPage() {
           }
         }
 
-        console.log('📦 Create FormData prepared');
+        console.log('Create FormData prepared');
 
         await createTravelExpense(formData as any);
-        console.log('✅ CREATE SUCCESS');
+        console.log('CREATE SUCCESS');
 
         toast.success("Travel Expense Report created successfully");
         router.push(AdminRoutes.TRAVEL_EXPENSE_REPORT);
       }
     } catch (error: any) {
-      console.error('❌ SUBMISSION ERROR:', error);
-      console.error('❌ Error Response Data:', error?.response?.data);
-      console.error('❌ Error Response Status:', error?.response?.status);
-      console.error('❌ Error Response Headers:', error?.response?.headers);
-      console.error('❌ Full Error Object:', JSON.stringify(error, null, 2));
+      console.error('SUBMISSION ERROR:', error);
+      console.error('Error Response Data:', error?.response?.data);
+      console.error('Error Response Status:', error?.response?.status);
+      console.error('Error Response Headers:', error?.response?.headers);
+      console.error('Full Error Object:', JSON.stringify(error, null, 2));
 
       let errorMessage = "Something went wrong";
       if (error?.response?.data) {
@@ -512,7 +512,7 @@ export default function SimpleTravelExpenseReportPage() {
   useEffect(() => {
     const errors = form.formState.errors;
     if (Object.keys(errors).length > 0) {
-      console.error('❌ FORM HAS VALIDATION ERRORS:', errors);
+      console.error('FORM HAS VALIDATION ERRORS:', errors);
     }
   }, [form.formState.errors]);
 
@@ -520,7 +520,7 @@ export default function SimpleTravelExpenseReportPage() {
   const handleFormSubmit = form.handleSubmit(
     onSubmit,
     (errors) => {
-      console.error('❌ FORM VALIDATION FAILED ON SUBMIT:', errors);
+      console.error('FORM VALIDATION FAILED ON SUBMIT:', errors);
       toast.error('Please fix the validation errors before submitting');
     }
   );
@@ -832,13 +832,13 @@ export default function SimpleTravelExpenseReportPage() {
                   loading={isCreateLoading || isModifyLoading}
                   className="bg-primary"
                   onClick={async () => {
-                    console.log('🖱️ SUBMIT BUTTON CLICKED (onClick event)');
-                    console.log('📋 Current form state:', form.getValues());
+                    console.log('SUBMIT BUTTON CLICKED (onClick event)');
+                    console.log('Current form state:', form.getValues());
 
                     // Trigger validation to get accurate state
                     const isValid = await form.trigger();
-                    console.log('❓ Form is valid after trigger?:', isValid);
-                    console.log('🔍 Form errors after trigger:', form.formState.errors);
+                    console.log('Form is valid after trigger?:', isValid);
+                    console.log('Form errors after trigger:', form.formState.errors);
                   }}
                 >
                   {id ? "Update Report" : "Create Report"}

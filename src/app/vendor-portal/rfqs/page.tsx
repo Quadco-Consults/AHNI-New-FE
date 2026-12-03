@@ -47,7 +47,7 @@ export default function VendorRFQsPage() {
 
   // Debug logging for development
   if (process.env.NODE_ENV === 'development') {
-    console.log('🔍 RFQ Page Debug:', {
+    console.log('RFQ Page Debug:', {
       rfqData,
       availableRFQs,
       rfqSummary,
@@ -57,7 +57,7 @@ export default function VendorRFQsPage() {
 
     // Check if RFQs have proper UUIDs
     if (availableRFQs && availableRFQs.length > 0) {
-      console.log('✅ First RFQ ID check:', {
+      console.log('First RFQ ID check:', {
         id: availableRFQs[0].id,
         rfq_id: availableRFQs[0].rfq_id,
         id_is_uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(availableRFQs[0].id),
@@ -76,7 +76,7 @@ export default function VendorRFQsPage() {
   }
 
   if (error) {
-    console.error('❌ RFQ Page Error:', error);
+    console.error('RFQ Page Error:', error);
     return (
       <Alert variant="destructive">
         <AlertCircle className="h-4 w-4" />
@@ -336,7 +336,7 @@ export default function VendorRFQsPage() {
                           <Button
                             onClick={() => {
                               if (!rfq.id) {
-                                console.error('❌ RFQ missing UUID, skipping navigation', rfq);
+                                console.error('RFQ missing UUID, skipping navigation', rfq);
                                 return;
                               }
                               router.push(`/vendor-portal/rfqs/${rfq.id}`);

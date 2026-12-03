@@ -18,9 +18,9 @@ export const usePurchaseRequestApproval = (requestId: number | string) => {
     queryKey: ['purchase-request-approval', requestId],
     queryFn: async () => {
       try {
-        console.log(`🔍 Fetching approval info for request ${requestId}...`);
+        console.log(`Fetching approval info for request ${requestId}...`);
         const response = await AxiosWithToken.get(`${BASE_URL}/${requestId}/approval_info/`);
-        console.log(`✅ Approval info response:`, response.data);
+        console.log(`Approval info response:`, response.data);
 
         // Handle different response formats
         if (response.data?.data) {
@@ -28,11 +28,11 @@ export const usePurchaseRequestApproval = (requestId: number | string) => {
         }
         return response.data;
       } catch (error: any) {
-        console.error(`❌ Error fetching approval info:`, error);
+        console.error(`Error fetching approval info:`, error);
 
         // If the approval_info endpoint doesn't exist yet, fallback to constructing from purchase request data
         if (error.response?.status === 404) {
-          console.warn(`⚠️ approval_info endpoint not found, using fallback logic`);
+          console.warn(`approval_info endpoint not found, using fallback logic`);
           return constructApprovalInfoFromPurchaseRequest(requestId);
         }
         throw error;
@@ -69,7 +69,7 @@ export const usePurchaseRequestApproval = (requestId: number | string) => {
         memo_id: prData.request_memo?.id || null,
       };
     } catch (error) {
-      console.error(`❌ Error constructing fallback approval info:`, error);
+      console.error(`Error constructing fallback approval info:`, error);
       throw error;
     }
   };
@@ -89,7 +89,7 @@ export const usePurchaseRequestApproval = (requestId: number | string) => {
   const approvalMutation = useMutation({
     mutationFn: async (action: ApprovalAction): Promise<ApprovalResponse> => {
       try {
-        console.log(`🚀 Performing ${action} action for request ${requestId}...`);
+        console.log(`Performing ${action} action for request ${requestId}...`);
 
         // Validate action
         if (!action || action === null || action === undefined) {
@@ -97,11 +97,11 @@ export const usePurchaseRequestApproval = (requestId: number | string) => {
         }
 
         const payload = { action };
-        console.log(`📤 Sending approval payload:`, payload);
+        console.log(`Sending approval payload:`, payload);
 
         const response = await AxiosWithToken.patch(`${BASE_URL}/${requestId}/`, payload);
 
-        console.log(`✅ ${action} action successful:`, response.data);
+        console.log(`${action} action successful:`, response.data);
 
         // Handle different response formats
         if (response.data?.detail) {
@@ -112,7 +112,7 @@ export const usePurchaseRequestApproval = (requestId: number | string) => {
           return { detail: `Purchase request ${action}d successfully!` };
         }
       } catch (error: any) {
-        console.error(`❌ ${action} action failed:`, error);
+        console.error(`${action} action failed:`, error);
 
         const errorData = error.response?.data;
         let errorMessage = errorData?.detail || errorData?.message || errorData?.error || error.message || 'Unknown error occurred';

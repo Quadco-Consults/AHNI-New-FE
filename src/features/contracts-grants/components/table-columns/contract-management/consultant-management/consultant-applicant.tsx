@@ -61,7 +61,7 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
                          applicant.role;
 
         // Debug logging
-        console.log("🔍 Position Debug for applicant:", {
+        console.log("Position Debug for applicant:", {
           id: applicant.id,
           name: applicant.name,
           position_under_contract: applicant.position_under_contract,
@@ -125,7 +125,7 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
         const applicant = row.original;
 
         // Debug: Log the applicant data structure
-        console.log("🔍 Interview Score Debug for applicant:", {
+        console.log("Interview Score Debug for applicant:", {
           id: applicant.id,
           name: applicant.name,
           status: applicant.status,
@@ -150,7 +150,7 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
             return hasValidTotalScore || hasIndividualScores;
           });
 
-          console.log(`📊 Found ${completedInterviews.length} completed interviews out of ${interviews.length} total`);
+          console.log(`Found ${completedInterviews.length} completed interviews out of ${interviews.length} total`);
 
           if (completedInterviews.length > 0) {
             // Calculate average score from completed interviews
@@ -188,7 +188,7 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
               const averageScore = totalScore / scoreCount;
               // Assuming max possible score is 50 (10 criteria × 5 points each)
               const percentage = (averageScore / 50) * 100;
-              console.log(`✅ Calculated average from ${scoreCount} interviews: ${averageScore} -> ${percentage.toFixed(1)}%`);
+              console.log(`Calculated average from ${scoreCount} interviews: ${averageScore} -> ${percentage.toFixed(1)}%`);
               return `${percentage.toFixed(1)}%`;
             }
           }
@@ -208,13 +208,13 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
         // Method 2: Check for direct score fields on applicant
         if (applicant.total_score && applicant.total_score > 0) {
           const percentage = (applicant.total_score / 50) * 100;
-          console.log(`✅ Using applicant total_score: ${applicant.total_score} -> ${percentage.toFixed(1)}%`);
+          console.log(`Using applicant total_score: ${applicant.total_score} -> ${percentage.toFixed(1)}%`);
           return `${percentage.toFixed(1)}%`;
         }
 
         if (applicant.average_score && applicant.average_score > 0) {
           const percentage = (applicant.average_score / 50) * 100;
-          console.log(`✅ Using applicant average_score: ${applicant.average_score} -> ${percentage.toFixed(1)}%`);
+          console.log(`Using applicant average_score: ${applicant.average_score} -> ${percentage.toFixed(1)}%`);
           return `${percentage.toFixed(1)}%`;
         }
 
@@ -223,7 +223,7 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
         if (legacyScores && typeof legacyScores === 'object') {
           if (legacyScores.total_score && legacyScores.total_score > 0) {
             const percentage = (legacyScores.total_score / 50) * 100;
-            console.log(`✅ Using legacy interview_scores: ${percentage.toFixed(1)}%`);
+            console.log(`Using legacy interview_scores: ${percentage.toFixed(1)}%`);
             return `${percentage.toFixed(1)}%`;
           }
 
@@ -244,14 +244,14 @@ export const consultancyStaffColumns: ColumnDef<IConsultancyStaffPaginatedData>[
           if (criteriaScores.length > 0) {
             const totalScore = criteriaScores.reduce((sum, score) => sum + score, 0);
             const percentage = (totalScore / 50) * 100;
-            console.log(`✅ Calculated from legacy criteria: ${percentage.toFixed(1)}%`);
+            console.log(`Calculated from legacy criteria: ${percentage.toFixed(1)}%`);
             return `${percentage.toFixed(1)}%`;
           }
         }
 
         // Fallback based on status
         if (applicant.status === 'INTERVIEWED') {
-          console.warn("⚠️ Applicant is INTERVIEWED but no scores found");
+          console.warn("Applicant is INTERVIEWED but no scores found");
           return "Interview completed";
         }
 

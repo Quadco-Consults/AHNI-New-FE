@@ -316,7 +316,7 @@ export default function TravelExpenses() {
             <CardContent className="space-y-4">
               <div className="space-y-6">
                 <div>
-                  <h4 className="font-semibold text-lg mb-3">📝 What is a Travel Expense Report (TER)?</h4>
+                  <h4 className="font-semibold text-lg mb-3">What is a Travel Expense Report (TER)?</h4>
                   <p className="text-gray-600">
                     A TER documents your actual travel expenses incurred during official travel requests. It's used to reconcile against your pre-approved travel allowances and determine reimbursements or fund returns.
                   </p>
@@ -332,7 +332,7 @@ export default function TravelExpenses() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-lg mb-3">💰 Expense Categories</h4>
+                  <h4 className="font-semibold text-lg mb-3">Expense Categories</h4>
                   <ul className="list-disc list-inside text-gray-600 space-y-1">
                     <li><strong>Airport Taxi:</strong> Transportation to/from airports</li>
                     <li><strong>Registration Fees:</strong> Event or conference registration costs</li>
@@ -342,7 +342,7 @@ export default function TravelExpenses() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-lg mb-3">📄 Required Documents</h4>
+                  <h4 className="font-semibold text-lg mb-3">Required Documents</h4>
                   <ul className="list-disc list-inside text-gray-600 space-y-1">
                     <li>Receipts for all claimed expenses</li>
                     <li>Boarding passes or travel tickets</li>
@@ -352,7 +352,7 @@ export default function TravelExpenses() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-lg mb-3">🔄 Reconciliation Process</h4>
+                  <h4 className="font-semibold text-lg mb-3">Reconciliation Process</h4>
                   <ul className="list-disc list-inside text-gray-600 space-y-1">
                     <li>Your actual expenses are compared against budgeted allowances</li>
                     <li>If you spent more: Difference may be reimbursed (subject to approval)</li>
@@ -362,7 +362,7 @@ export default function TravelExpenses() {
                 </div>
 
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-yellow-800 mb-2">⚠️ Important Notes</h4>
+                  <h4 className="font-semibold text-yellow-800 mb-2">Important Notes</h4>
                   <ul className="list-disc list-inside text-yellow-700 space-y-1 text-sm">
                     <li>All expenses must be reasonable and justified</li>
                     <li>Luxury or excessive expenses may not be reimbursed</li>

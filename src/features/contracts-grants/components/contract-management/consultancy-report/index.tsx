@@ -76,11 +76,11 @@ export default function ConsultancyReport() {
             }
         });
 
-        console.log('✅ Created mappings:');
+        console.log('Created mappings:');
         console.log('   - ID → Name:', Object.keys(idToName).length, 'entries');
         console.log('   - Title → ID:', Object.keys(titleMap).length, 'entries');
-        console.log('📋 Sample ID → Name mappings:', Object.entries(idToName).slice(0, 5));
-        console.log('📋 Sample Title → ID mappings:', Object.entries(titleMap).slice(0, 5));
+        console.log('Sample ID → Name mappings:', Object.entries(idToName).slice(0, 5));
+        console.log('Sample Title → ID mappings:', Object.entries(titleMap).slice(0, 5));
 
         return {
             consultantIdToName: idToName,
@@ -93,12 +93,12 @@ export default function ConsultancyReport() {
         const reports = data?.data.results || [];
 
         if (reports.length === 0) {
-            console.log('⚠️ No reports to enrich yet');
+            console.log('No reports to enrich yet');
             return reports;
         }
 
-        console.log('📊 Enriching', reports.length, 'reports');
-        console.log('📊 First report raw consultant field:', reports[0]?.consultant);
+        console.log('Enriching', reports.length, 'reports');
+        console.log('First report raw consultant field:', reports[0]?.consultant);
 
         let enriched = reports.map((report, index) => {
             // Get the consultant field - could be an ID or a title string
@@ -113,7 +113,7 @@ export default function ConsultancyReport() {
             if (isTitle && titleToId[consultantIdOrTitle]) {
                 consultantId = titleToId[consultantIdOrTitle];
                 if (index < 3) {
-                    console.log(`🔄 Converted title "${consultantIdOrTitle}" → ID "${consultantId}"`);
+                    console.log(`Converted title "${consultantIdOrTitle}" → ID "${consultantId}"`);
                 }
             }
 
@@ -122,7 +122,7 @@ export default function ConsultancyReport() {
 
             // Log first 3 reports in detail
             if (index < 3) {
-                console.log(`\n🔍 Report ${index}:`, {
+                console.log(`\nReport ${index}:`, {
                     reportId: report.id,
                     originalValue: consultantIdOrTitle,
                     isTitle: isTitle,
@@ -152,13 +152,13 @@ export default function ConsultancyReport() {
             typeof r.consultant === 'object' && r.consultant !== null && (r.consultant as any).name
         ).length;
 
-        console.log(`\n✅ Successfully enriched ${enrichedCount}/${reports.length} reports with consultant names`);
+        console.log(`\nSuccessfully enriched ${enrichedCount}/${reports.length} reports with consultant names`);
 
         // Show sample
         if (enriched.length > 0) {
             const sample = enriched[0];
             const sampleConsultant = sample.consultant as any;
-            console.log('📋 Sample enriched report consultant:', {
+            console.log('Sample enriched report consultant:', {
                 id: sampleConsultant?.id,
                 name: sampleConsultant?.name,
                 title: sampleConsultant?.title,

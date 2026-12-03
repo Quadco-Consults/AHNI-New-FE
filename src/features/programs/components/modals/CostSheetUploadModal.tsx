@@ -226,7 +226,7 @@ const CostSheetUploadModal = ({
                 setPreviewData(preview);
                 setShowPreview(true);
 
-                console.log("📊 File preview:", {
+                console.log("File preview:", {
                     totalRows: rows.length - 1, // Exclude header
                     preview: preview.slice(0, 3),
                 });

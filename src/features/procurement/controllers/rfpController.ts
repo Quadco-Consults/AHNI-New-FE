@@ -74,12 +74,12 @@ export const useCreateRFP = () => {
 
   const createRFP = async (details: Partial<IRFPData>) => {
     try {
-      console.log("🌐 Creating RFP:", details);
+      console.log("Creating RFP:", details);
       const res = await callApi(details);
-      console.log("✅ RFP Created:", res);
+      console.log("RFP Created:", res);
       return res;
     } catch (error) {
-      console.error("❌ RFP create error:", error);
+      console.error("RFP create error:", error);
       throw error;
     }
   };
@@ -102,12 +102,12 @@ export const useUpdateRFP = (id: string) => {
 
   const updateRFP = async (details: Partial<IRFPData>) => {
     try {
-      console.log("🔄 Updating RFP:", id, details);
+      console.log("Updating RFP:", id, details);
       const res = await callApi(details);
-      console.log("✅ RFP Updated:", res);
+      console.log("RFP Updated:", res);
       return res;
     } catch (error) {
-      console.error("❌ RFP update error:", error);
+      console.error("RFP update error:", error);
       throw error;
     }
   };
@@ -130,12 +130,12 @@ export const useModifyRFP = (id: string) => {
 
   const modifyRFP = async (details: Partial<IRFPData>) => {
     try {
-      console.log("🔧 Modifying RFP:", id, details);
+      console.log("Modifying RFP:", id, details);
       const res = await callApi(details);
-      console.log("✅ RFP Modified:", res);
+      console.log("RFP Modified:", res);
       return res;
     } catch (error) {
-      console.error("❌ RFP modify error:", error);
+      console.error("RFP modify error:", error);
       throw error;
     }
   };
@@ -158,12 +158,12 @@ export const usePublishRFP = (id: string) => {
 
   const publishRFP = async () => {
     try {
-      console.log("📢 Publishing RFP:", id);
+      console.log("Publishing RFP:", id);
       const res = await callApi({ action: "publish" });
-      console.log("✅ RFP Published:", res);
+      console.log("RFP Published:", res);
       return res;
     } catch (error) {
-      console.error("❌ RFP publish error:", error);
+      console.error("RFP publish error:", error);
       throw error;
     }
   };
@@ -186,12 +186,12 @@ export const useCloseRFP = (id: string) => {
 
   const closeRFP = async () => {
     try {
-      console.log("🔒 Closing RFP:", id);
+      console.log("Closing RFP:", id);
       const res = await callApi({ action: "close" });
-      console.log("✅ RFP Closed:", res);
+      console.log("RFP Closed:", res);
       return res;
     } catch (error) {
-      console.error("❌ RFP close error:", error);
+      console.error("RFP close error:", error);
       throw error;
     }
   };
@@ -214,11 +214,11 @@ export const useDeleteRFP = (id: string) => {
 
   const deleteRFP = async () => {
     try {
-      console.log("🗑️ Deleting RFP:", id);
+      console.log("Deleting RFP:", id);
       await callApi({} as Record<string, never>);
-      console.log("✅ RFP Deleted");
+      console.log("RFP Deleted");
     } catch (error) {
-      console.error("❌ RFP delete error:", error);
+      console.error("RFP delete error:", error);
       throw error;
     }
   };

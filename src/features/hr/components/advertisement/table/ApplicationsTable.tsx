@@ -573,19 +573,19 @@ const ActionList = ({
 
   const handleAccepted = async () => {
     try {
-      console.log("🎯 Attempting to accept application");
-      console.log("📋 Current data.status:", data?.status);
-      console.log("📋 Current realStatus:", realStatus);
-      console.log("📋 Has completed interview:", hasCompletedInterview);
+      console.log("Attempting to accept application");
+      console.log("Current data.status:", data?.status);
+      console.log("Current realStatus:", realStatus);
+      console.log("Has completed interview:", hasCompletedInterview);
 
       if (realStatus === "INTERVIEWED" && data?.status?.toLowerCase() !== "interviewed") {
-        console.log("🔄 Auto-syncing database status to INTERVIEWED");
+        console.log("Auto-syncing database status to INTERVIEWED");
         try {
           const updateResult = await updateJobApplicationToInterviewed();
-          console.log("✅ Status auto-sync successful:", updateResult);
+          console.log("Status auto-sync successful:", updateResult);
           await new Promise(resolve => setTimeout(resolve, 3000));
         } catch (error) {
-          console.error("❌ Failed to sync status to INTERVIEWED:", error);
+          console.error("Failed to sync status to INTERVIEWED:", error);
           toast.error("Failed to update interview status. Please try again.");
           return;
         }
@@ -594,7 +594,7 @@ const ActionList = ({
       await patchJobApplicationAccepted({ status: "ACCEPTED" });
       toast.success("Applicant accepted successfully");
     } catch (error) {
-      console.error("❌ Accept application error:", error);
+      console.error("Accept application error:", error);
       const errorMessage = (error as any)?.response?.data?.message || (error as any)?.message || "Failed to update status";
       toast.error(`Failed to accept application: ${errorMessage}`);
     }

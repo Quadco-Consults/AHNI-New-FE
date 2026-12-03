@@ -48,13 +48,13 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
     // loaded never appeared on the Interviewed tab).
     queryKey: ["combined-application-status", advertisementId, statusFilter, applicationsUpdatedAt, interviewsUpdatedAt],
     queryFn: async (): Promise<CandidateWithRealStatus[]> => {
-      console.log("🔄 Combining application and interview data...");
+      console.log("Combining application and interview data...");
 
       const applications = (applicationsData?.data as any)?.results || [];
       const interviews = (interviewsData as any)?.data?.results || [];
 
-      console.log("📋 Applications found:", applications.length);
-      console.log("📋 Interviews found:", interviews.length);
+      console.log("Applications found:", applications.length);
+      console.log("Interviews found:", interviews.length);
 
       const candidatesWithStatus: CandidateWithRealStatus[] = applications.map((app: any) => {
         // Find matching interview by application ID or email
@@ -73,7 +73,7 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
           return false;
         });
 
-        console.log(`👤 Processing ${app.applicant_email}:`, {
+        console.log(`Processing ${app.applicant_email}:`, {
           applicationId: app.id,
           applicationStatus: app.status,
           hasInterview: !!interview,
@@ -109,7 +109,7 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
 
         // Debug logging for interview completion status
         if (interview) {
-          console.log(`🔍 Interview completion check for ${app.applicant_email}:`, {
+          console.log(`Interview completion check for ${app.applicant_email}:`, {
             hasInterviewerScores: !!(interview.interviewer_scores && interview.interviewer_scores.length > 0),
             interviewerScoresCount: interview.interviewer_scores?.length || 0,
             hasScores: !!(interview.scores && interview.scores.length > 0),
@@ -142,7 +142,7 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
           realStatus = "INTERVIEW_SCHEDULED";
         }
 
-        console.log(`✅ ${app.applicant_email} real status:`, {
+        console.log(`${app.applicant_email} real status:`, {
           original: app.status,
           real: realStatus,
           interviewCompleted,
@@ -159,7 +159,7 @@ export const useCombinedApplicationStatus = (advertisementId: string, statusFilt
         };
       });
 
-      console.log("🎯 Final candidates with real status:", candidatesWithStatus.length);
+      console.log("Final candidates with real status:", candidatesWithStatus.length);
       return candidatesWithStatus;
     },
     enabled: !applicationsLoading && !interviewsLoading && !!applicationsData && !!interviewsData,

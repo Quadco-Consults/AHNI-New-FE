@@ -63,7 +63,7 @@ export default function ApplicationDetails() {
 
   // Debug: Log when contract request ID changes
   useEffect(() => {
-    console.log("📋 Selected Contract Request ID:", selectedContractRequestId);
+    console.log("Selected Contract Request ID:", selectedContractRequestId);
   }, [selectedContractRequestId]);
 
   const { data: location } = useGetAllLocations({
@@ -102,7 +102,7 @@ export default function ApplicationDetails() {
 
   // Debug: Log contract request data
   useEffect(() => {
-    console.log("📦 Selected Contract Request Data:", selectedContractRequest);
+    console.log("Selected Contract Request Data:", selectedContractRequest);
     console.log("⏳ Loading:", isLoadingContractRequest);
   }, [selectedContractRequest, isLoadingContractRequest]);
 
@@ -182,9 +182,9 @@ export default function ApplicationDetails() {
     size: 2000000,
   });
 
-  console.log('🎓 Grades data:', grades);
-  console.log('🎓 Is loading grades:', isLoadingGrades);
-  console.log('🎓 Grades error:', gradesError);
+  console.log('Grades data:', grades);
+  console.log('Is loading grades:', isLoadingGrades);
+  console.log('Grades error:', gradesError);
 
   const gradeOptions = grades?.data?.results?.map(({ name, id }) => ({
     label: name,
@@ -213,26 +213,26 @@ export default function ApplicationDetails() {
     const selectedData = isAdhocPage ? selectedAdhocRequisition : selectedContractRequest;
 
     if (!selectedData) {
-      console.log("⚠️ No data selected");
+      console.log("No data selected");
       return;
     }
 
-    console.log("🔄 useEffect triggered with:", selectedData);
+    console.log("useEffect triggered with:", selectedData);
 
     // Extract data from the response
     let extractedData: any;
     if ('data' in selectedData && 'status' in selectedData) {
       extractedData = selectedData.data;
-      console.log("📦 Extracted from ApiResponse wrapper:", extractedData);
+      console.log("Extracted from ApiResponse wrapper:", extractedData);
     } else {
       extractedData = selectedData;
-      console.log("📦 Direct data:", extractedData);
+      console.log("Direct data:", extractedData);
     }
 
     if (extractedData && extractedData.id) {
       if (isAdhocPage) {
         // Populate ALL fields from adhoc requisition
-        console.log("🔍 Adhoc Requisition Selected:", extractedData);
+        console.log("Adhoc Requisition Selected:", extractedData);
 
         // Title of Consultancy
         form.setValue("title", extractedData.position_title || extractedData.title || "", { shouldValidate: false });
@@ -243,7 +243,7 @@ export default function ApplicationDetails() {
                            extractedData.staff_count ||
                            extractedData.consultants_number;
         const staffNumberString = (staffNumber !== undefined && staffNumber !== null) ? String(staffNumber) : "";
-        console.log("📊 Setting consultants_number to:", staffNumberString);
+        console.log("Setting consultants_number to:", staffNumberString);
         form.setValue("consultants_number", staffNumberString, { shouldValidate: false });
 
         // Job Description
@@ -275,7 +275,7 @@ export default function ApplicationDetails() {
           form.setValue("grade_level", extractedData.grade_level, { shouldValidate: false });
         }
 
-        console.log("✅ Populated all adhoc requisition fields:", {
+        console.log("Populated all adhoc requisition fields:", {
           title: extractedData.position_title,
           positions: staffNumberString,
           description: extractedData.job_description ? "✓" : "✗",
@@ -285,7 +285,7 @@ export default function ApplicationDetails() {
         });
       } else {
         // Populate from contract request
-        console.log("🔍 Contract Request Selected:", extractedData);
+        console.log("Contract Request Selected:", extractedData);
 
         setValue("title", extractedData.title || "");
 
@@ -332,7 +332,7 @@ export default function ApplicationDetails() {
                     <Select
                       onValueChange={(value) => {
                         console.log(
-                          `🎯 ${isAdhocPage ? "Adhoc Requisition" : "Contract Request"} Selected:`,
+                          `${isAdhocPage ? "Adhoc Requisition" : "Contract Request"} Selected:`,
                           value
                         );
                         field.onChange(value);

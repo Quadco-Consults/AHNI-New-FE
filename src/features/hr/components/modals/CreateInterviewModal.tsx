@@ -175,7 +175,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
     const usersResults = (users as any)?.data?.results || [];
     const employeeResults = (employeeData as any)?.data?.results || [];
 
-    console.log('🔍 Raw data sources:', {
+    console.log('Raw data sources:', {
       users: usersResults.length,
       employees: employeeResults.length,
       usersLoading: isUsersLoading,
@@ -209,7 +209,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
       return acc;
     }, []);
 
-    console.log('👥 Combined AHNi staff:', {
+    console.log('Combined AHNi staff:', {
       fromUsers: filterAhniStaffOnly(usersResults).length,
       fromEmployees: employeeResults.length,
       combined: combined.length,
@@ -291,7 +291,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
   const [showFullBackground, setShowFullBackground] = useState(false);
 
   const onSubmit: SubmitHandler<TInterviewFormValues> = async (data) => {
-    console.log("🔥 SAVE BUTTON CLICKED - onSubmit triggered");
+    console.log("SAVE BUTTON CLICKED - onSubmit triggered");
 
     try {
       console.log("=== INTERVIEW CREATION DEBUG ===");
@@ -328,7 +328,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
         return;
       }
 
-      console.log(`📋 Creating interviews for ${shortlistedApplications.length} shortlisted applicants`);
+      console.log(`Creating interviews for ${shortlistedApplications.length} shortlisted applicants`);
 
       // Create interview for each shortlisted applicant
       const promises = shortlistedApplications.map((application: any) => {
@@ -340,13 +340,13 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
           end_date: new Date(data.end_date).toISOString(),
         };
 
-        console.log(`📋 Creating interview for applicant ${application.id}:`, interviewData);
+        console.log(`Creating interview for applicant ${application.id}:`, interviewData);
         return createInterview(interviewData);
       });
 
       // Wait for all interviews to be created
       const results = await Promise.all(promises);
-      console.log("✅ All interviews created successfully:", results);
+      console.log("All interviews created successfully:", results);
 
       toast.success(`Successfully created ${shortlistedApplications.length} interview(s)!`);
 
@@ -542,7 +542,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
                 type="submit"
                 loading={isCreating}
                 onClick={() => {
-                  console.log("🖱️ Save button clicked!");
+                  console.log("Save button clicked!");
                   console.log("Form state:", form.formState);
                   console.log("Form errors:", form.formState.errors);
                   console.log("Form is valid:", form.formState.isValid);

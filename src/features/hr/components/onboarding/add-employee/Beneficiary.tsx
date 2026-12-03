@@ -123,17 +123,17 @@ const Beneficiary = () => {
 
         beneficiaryForm.reset(formData);
       } catch (error: any) {
-        console.error("❌ Update Beneficiary error:", error);
+        console.error("Update Beneficiary error:", error);
         if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }
@@ -150,13 +150,13 @@ const Beneficiary = () => {
         );
         beneficiaryForm.reset();
       } catch (error: any) {
-        console.error("❌ Create Beneficiary error:", error);
+        console.error("Create Beneficiary error:", error);
 
         // Check if this is the known employee_id field error but data was actually saved
         const isFieldNameError = error?.response?.data?.message?.includes('employee_id does not exist');
 
         if (isFieldNameError) {
-          console.warn("⚠️ Known backend field naming issue - data likely saved successfully");
+          console.warn("Known backend field naming issue - data likely saved successfully");
           // Show success since the data was probably saved despite the error
           dispatch(
             openDialog({
@@ -169,15 +169,15 @@ const Beneficiary = () => {
           toast.success("Beneficiary information saved successfully");
           beneficiaryForm.reset();
         } else if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }
@@ -207,13 +207,13 @@ const Beneficiary = () => {
       );
       contingentBeneficiaryForm.reset();
     } catch (error: any) {
-      console.error("❌ Create Contingent Beneficiary error:", error);
+      console.error("Create Contingent Beneficiary error:", error);
 
       // Check if this is the known employee_id field error but data was actually saved
       const isFieldNameError = error?.response?.data?.message?.includes('employee_id does not exist');
 
       if (isFieldNameError) {
-        console.warn("⚠️ Known backend field naming issue - data likely saved successfully");
+        console.warn("Known backend field naming issue - data likely saved successfully");
         // Show success since the data was probably saved despite the error
         dispatch(
           updateStepCompletion({
@@ -231,15 +231,15 @@ const Beneficiary = () => {
         toast.success("Contingent Beneficiary information saved successfully");
         contingentBeneficiaryForm.reset();
       } else if (error?.response) {
-        console.error("❌ Server response:", error.response.data);
-        console.error("❌ Status code:", error.response.status);
+        console.error("Server response:", error.response.data);
+        console.error("Status code:", error.response.status);
         const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
         toast.error(`Server error: ${errorMessage}`);
       } else if (error?.request) {
-        console.error("❌ No response received:", error.request);
+        console.error("No response received:", error.request);
         toast.error("Network error: No response from server");
       } else {
-        console.error("❌ Error message:", error?.message);
+        console.error("Error message:", error?.message);
         toast.error(`Error: ${error?.message || 'Unknown error'}`);
       }
     }
@@ -256,7 +256,7 @@ const Beneficiary = () => {
     formData.append("employee", id as string);
 
     // Handle file upload correctly
-    console.log("📎 Signature file data:", {
+    console.log("Signature file data:", {
       withness_signature: data.withness_signature,
       signature_type: typeof data.withness_signature,
       is_file_list: data.withness_signature instanceof FileList,
@@ -269,28 +269,28 @@ const Beneficiary = () => {
       if (data.withness_signature instanceof FileList && data.withness_signature.length > 0) {
         // From file input - FileList
         formData.append("withness_signature", data.withness_signature[0]);
-        console.log("📎 Added file from FileList:", data.withness_signature[0].name);
+        console.log("Added file from FileList:", data.withness_signature[0].name);
       } else if (data.withness_signature instanceof File) {
         // Direct File object
         formData.append("withness_signature", data.withness_signature);
-        console.log("📎 Added direct File:", data.withness_signature.name);
+        console.log("Added direct File:", data.withness_signature.name);
       } else if (typeof data.withness_signature === 'string' && signature) {
         // Existing file scenario - use stored file
         formData.append("withness_signature", signature);
-        console.log("📎 Added stored file:", signature);
+        console.log("Added stored file:", signature);
       } else {
-        console.warn("⚠️ Invalid signature file format:", data.withness_signature);
+        console.warn("Invalid signature file format:", data.withness_signature);
         toast.error("Please select a valid signature file");
         return;
       }
     } else {
-      console.warn("⚠️ No signature file provided");
+      console.warn("No signature file provided");
       toast.error("Signature file is required");
       return;
     }
 
     // Log FormData contents
-    console.log("📤 FormData being sent:");
+    console.log("FormData being sent:");
     for (let [key, value] of formData.entries()) {
       if (value instanceof File) {
         console.log(`  ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`);
@@ -302,7 +302,7 @@ const Beneficiary = () => {
     if (signatories?.data.results.length) {
       try {
         // Direct Axios call for file upload instead of useApiManager
-        console.log("📡 Making direct Axios call for signatory update...");
+        console.log("Making direct Axios call for signatory update...");
 
         const response = await AxiosWithToken.put(`hr/employees/beneficiaries/signatories/${signatories?.data.results[0].id}/`, formData, {
           headers: {
@@ -310,7 +310,7 @@ const Beneficiary = () => {
           },
         });
 
-        console.log("✅ Direct Axios call success:", response.data);
+        console.log("Direct Axios call success:", response.data);
 
         dispatch(
           updateStepCompletion({
@@ -328,24 +328,24 @@ const Beneficiary = () => {
         );
         signatoriesForm.reset();
       } catch (error: any) {
-        console.error("❌ Update Signatory error:", error);
+        console.error("Update Signatory error:", error);
         if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }
     } else {
       try {
         // Direct Axios call for file upload instead of useApiManager
-        console.log("📡 Making direct Axios call for signatory creation...");
+        console.log("Making direct Axios call for signatory creation...");
 
         const response = await AxiosWithToken.post("hr/employees/beneficiaries/signatories/", formData, {
           headers: {
@@ -353,7 +353,7 @@ const Beneficiary = () => {
           },
         });
 
-        console.log("✅ Direct Axios call success:", response.data);
+        console.log("Direct Axios call success:", response.data);
 
         dispatch(
           updateStepCompletion({
@@ -371,13 +371,13 @@ const Beneficiary = () => {
         );
         signatoriesForm.reset();
       } catch (error: any) {
-        console.error("❌ Create Signatory error:", error);
+        console.error("Create Signatory error:", error);
 
         // Check if this is the known employee_id field error but data was actually saved
         const isFieldNameError = error?.response?.data?.message?.includes('employee_id does not exist');
 
         if (isFieldNameError) {
-          console.warn("⚠️ Known backend field naming issue - data likely saved successfully");
+          console.warn("Known backend field naming issue - data likely saved successfully");
           // Show success since the data was probably saved despite the error
           dispatch(
             updateStepCompletion({
@@ -395,15 +395,15 @@ const Beneficiary = () => {
           toast.success("Signatory information saved successfully");
           signatoriesForm.reset();
         } else if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }

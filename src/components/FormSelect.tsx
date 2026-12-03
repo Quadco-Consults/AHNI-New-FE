@@ -34,11 +34,11 @@ interface SelectProps {
  *
  * Compatible with legacy IOptions interface and className wrapper
  *
- * 🎯 **Auto-Smart Behavior:**
+ * **Auto-Smart Behavior:**
  * - Small lists (< 10 items): Regular dropdown
  * - Large lists (≥ 10 items): Searchable combobox
  *
- * ✅ **100% Backward Compatible** with existing FormSelect usage
+ * **100% Backward Compatible** with existing FormSelect usage
  */
 const FormSelect: FC<SelectProps> = (props) => {
   useDisableNumberInputScroll();

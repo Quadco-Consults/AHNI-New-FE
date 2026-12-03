@@ -79,7 +79,7 @@ export const useGetAllMemberEvaluations = (cbaId: string, enabled: boolean = tru
           `${CBA_BASE_URL}${cbaId}/member-evaluations/`
         );
 
-        console.log("📊 Member Evaluations Response:", response.data);
+        console.log("Member Evaluations Response:", response.data);
         return response.data?.data || response.data?.results || [];
       } catch (error) {
         const axiosError = error as AxiosError;
@@ -109,7 +109,7 @@ export const useGetMemberParticipation = (cbaId: string) => {
         const cbaResponse = await AxiosWithToken.get(`${CBA_BASE_URL}${cbaId}/`);
         const cbaData = cbaResponse.data?.data;
 
-        console.log("🔍 Member Participation Debug:", {
+        console.log("Member Participation Debug:", {
           cbaId,
           cbaResponse: cbaResponse.data,
           cbaData,
@@ -193,7 +193,7 @@ export const useSubmitMemberEvaluation = (cbaId: string) => {
           status: evaluationData.status || 'SUBMITTED'
         };
 
-        console.log("📤 Submitting committee member evaluation:", payload);
+        console.log("Submitting committee member evaluation:", payload);
 
         // Use the committee member evaluation endpoint
         const response = await AxiosWithToken.post(
@@ -204,7 +204,7 @@ export const useSubmitMemberEvaluation = (cbaId: string) => {
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ Error submitting member evaluation:", axiosError.response?.data);
+        console.error("Error submitting member evaluation:", axiosError.response?.data);
         throw new Error("Failed to submit evaluation: " + (axiosError.response?.data as any)?.message);
       }
     },

@@ -156,9 +156,9 @@ const EoIDetails = (props: EoIDetailsProps) => {
             )}
           >
             <span className="mr-1">
-              {data?.status === "OPEN" && "🟢"}
-              {data?.status === "CLOSED" && "🔴"}
-              {data?.status === "IN_PROGRESS" && "🟡"}
+              {data?.status === "OPEN" && ""}
+              {data?.status === "CLOSED" && ""}
+              {data?.status === "IN_PROGRESS" && ""}
             </span>
             {data.status}
           </Badge>

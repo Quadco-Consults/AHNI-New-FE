@@ -60,7 +60,7 @@ export default function SiteVisitsNeedingEvaluation({
 
   // Add URL debugging
   useEffect(() => {
-    console.log("🌐 API Configuration Check:", {
+    console.log("API Configuration Check:", {
       baseUrl: process.env.NEXT_PUBLIC_API_URL,
       searchParams,
       apiPath: "programs/site-visits/",
@@ -77,8 +77,8 @@ export default function SiteVisitsNeedingEvaluation({
   // Log test data
   useEffect(() => {
     if (allSiteVisitsData) {
-      console.log("🧪 Test - All travel requests (no filters):", allSiteVisitsData);
-      console.log("🧪 Data structure exploration:", {
+      console.log("Test - All travel requests (no filters):", allSiteVisitsData);
+      console.log("Data structure exploration:", {
         topLevel: Object.keys(allSiteVisitsData),
         dataProperty: allSiteVisitsData.data,
         resultsProperty: allSiteVisitsData.results,
@@ -93,22 +93,22 @@ export default function SiteVisitsNeedingEvaluation({
                            (allSiteVisitsData as any).data;
 
       if (actualResults && Array.isArray(actualResults)) {
-        console.log("🧪 Found travel requests array:", actualResults);
-        console.log("🧪 Available statuses in your system:",
+        console.log("Found travel requests array:", actualResults);
+        console.log("Available statuses in your system:",
           actualResults.reduce((acc: Record<string, number>, sv: any) => {
             acc[sv.status] = (acc[sv.status] || 0) + 1;
             return acc;
           }, {} as Record<string, number>)
         );
-        console.log("🧪 Available visit types in your system:",
+        console.log("Available visit types in your system:",
           actualResults.reduce((acc: Record<string, number>, sv: any) => {
             acc[sv.visit_type] = (acc[sv.visit_type] || 0) + 1;
             return acc;
           }, {} as Record<string, number>)
         );
-        console.log("🧪 Sample travel request data structure:", actualResults[0]);
+        console.log("Sample travel request data structure:", actualResults[0]);
       } else {
-        console.log("🧪 Could not find travel requests array. Full data:", allSiteVisitsData);
+        console.log("Could not find travel requests array. Full data:", allSiteVisitsData);
       }
     }
   }, [allSiteVisitsData]);
@@ -124,7 +124,7 @@ export default function SiteVisitsNeedingEvaluation({
 
   // Function to manually refresh evaluations data
   const refreshEvaluations = async () => {
-    console.log("🔄 Manually refreshing evaluations data...");
+    console.log("Manually refreshing evaluations data...");
 
     // Method 1: Invalidate and refetch using query client
     await queryClient.invalidateQueries({
@@ -135,7 +135,7 @@ export default function SiteVisitsNeedingEvaluation({
     // Method 2: Direct refetch
     await refetchEvaluations();
 
-    console.log("✅ Evaluations refresh completed");
+    console.log("Evaluations refresh completed");
   };
 
   // Expose refresh function to parent via callback
@@ -148,7 +148,7 @@ export default function SiteVisitsNeedingEvaluation({
 
   // Log API responses for debugging
   useEffect(() => {
-    console.log("🔍 Travel requests query state:", {
+    console.log("Travel requests query state:", {
       isLoading: isLoadingSiteVisits,
       hasData: !!siteVisitsData,
       hasError: !!siteVisitsError,
@@ -162,7 +162,7 @@ export default function SiteVisitsNeedingEvaluation({
         SiteVisitType.EMERGENCY_SUPPORTIVE_SUPERVISION,
       ];
 
-      console.log("✅ Travel requests loaded:", {
+      console.log("Travel requests loaded:", {
         total: siteVisitsData.results?.length || 0,
         approved: siteVisitsData.results?.filter(sv => sv.status === "APPROVED").length || 0,
         supervisionTypes: siteVisitsData.results?.filter(sv =>
@@ -181,7 +181,7 @@ export default function SiteVisitsNeedingEvaluation({
     }
 
     if (siteVisitsError) {
-      console.error("❌ Travel requests error details:", {
+      console.error("Travel requests error details:", {
         error: siteVisitsError,
         message: siteVisitsError?.message,
         name: siteVisitsError?.name,
@@ -194,22 +194,22 @@ export default function SiteVisitsNeedingEvaluation({
   }, [siteVisitsData, siteVisitsError, isLoadingSiteVisits, searchParams]);
 
   useEffect(() => {
-    console.log("🔍 Evaluations query state:", {
+    console.log("Evaluations query state:", {
       isLoading: isLoadingEvaluations,
       hasData: !!evaluationsData,
       hasError: !!evaluationsError
     });
 
     if (evaluationsData) {
-      console.log("✅ Evaluations loaded:", {
+      console.log("Evaluations loaded:", {
         total: evaluationsData.results?.length || 0,
         rawData: evaluationsData
       });
 
       // Debug evaluation structure and travel request mapping
       if (evaluationsData.results && evaluationsData.results.length > 0) {
-        console.log("🔍 First evaluation structure:", evaluationsData.results[0]);
-        console.log("🔍 All evaluation travel request IDs:", evaluationsData.results.map(e => ({
+        console.log("First evaluation structure:", evaluationsData.results[0]);
+        console.log("All evaluation travel request IDs:", evaluationsData.results.map(e => ({
           id: e.id,
           site_visit_id: e.site_visit_id,
           site_visit: e.site_visit,
@@ -219,7 +219,7 @@ export default function SiteVisitsNeedingEvaluation({
     }
 
     if (evaluationsError) {
-      console.error("❌ Evaluations error details:", {
+      console.error("Evaluations error details:", {
         error: evaluationsError,
         message: evaluationsError?.message,
         name: evaluationsError?.name,
@@ -228,7 +228,7 @@ export default function SiteVisitsNeedingEvaluation({
       });
       const errorMessage = evaluationsError?.message || "Unknown error occurred while loading evaluations";
       // Use warning toast instead of error since travel requests still work
-      toast("⚠️ Warning: Failed to load evaluations data. Travel requests are shown, but duplicates may appear.", {
+      toast("Warning: Failed to load evaluations data. Travel requests are shown, but duplicates may appear.", {
         description: errorMessage
       });
     }
@@ -240,7 +240,7 @@ export default function SiteVisitsNeedingEvaluation({
     const actualResults = (siteVisitsData as any)?.data?.results || siteVisitsData?.results;
 
     if (!actualResults || !Array.isArray(actualResults)) {
-      console.log("🔍 No travel requests found. Data structure:", siteVisitsData);
+      console.log("No travel requests found. Data structure:", siteVisitsData);
       return [];
     }
 
@@ -266,7 +266,7 @@ export default function SiteVisitsNeedingEvaluation({
         const hasApprovedStatus = approvedStatuses.includes(siteVisit.status_display);
         const isSupervisionType = supervisionTypes.includes(siteVisit.visit_type_display);
 
-        console.log(`🔍 Filtering travel request "${siteVisit.title}":`, {
+        console.log(`Filtering travel request "${siteVisit.title}":`, {
           status: siteVisit.status_display,
           type: siteVisit.visit_type_display,
           hasApprovedStatus,
@@ -289,7 +289,7 @@ export default function SiteVisitsNeedingEvaluation({
       });
       // Show all sites - both with and without evaluations
 
-    console.log("🎯 Final filtered travel requests for evaluation:", filtered);
+    console.log("Final filtered travel requests for evaluation:", filtered);
     return filtered;
   }, [siteVisitsData, evaluationsData]);
 

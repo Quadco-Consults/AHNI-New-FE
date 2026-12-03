@@ -37,13 +37,13 @@ export const useGetAllActivityTrackers = ({
           params.work_plan = work_plan__id; // Also try simple name
         }
 
-        console.log("🔍 Activity Tracker API params:", params);
+        console.log("Activity Tracker API params:", params);
 
         const response = await AxiosWithToken.get("/programs/plans/works/trackers/", {
           params,
         });
 
-        console.log("📊 Activity Tracker API response:", {
+        console.log("Activity Tracker API response:", {
           total: response.data?.data?.pagination?.count || response.data?.count,
           results: response.data?.data?.results?.length || response.data?.results?.length
         });

@@ -23,11 +23,11 @@ export async function attemptUnrestrictedConfigFetch(
   endpoint: string,
   configType: string
 ): Promise<BypassedAPIResponse> {
-  console.log(`🚀 Attempting unrestricted fetch for ${configType} from ${endpoint}`);
+  console.log(`Attempting unrestricted fetch for ${configType} from ${endpoint}`);
 
   // Strategy 1: Try with admin context headers
   try {
-    console.log(`1️⃣ Trying admin context headers for ${configType}`);
+    console.log(`1⃣ Trying admin context headers for ${configType}`);
     const adminResponse = await AxiosWithToken.get(endpoint, {
       params: {
         page: 1,
@@ -45,7 +45,7 @@ export async function attemptUnrestrictedConfigFetch(
 
     const resultCount = adminResponse.data?.data?.results?.length || adminResponse.data?.results?.length || 0;
     if (resultCount > 3) {
-      console.log(`✅ Admin headers SUCCESS for ${configType}: ${resultCount} items`);
+      console.log(`Admin headers SUCCESS for ${configType}: ${resultCount} items`);
       return {
         success: true,
         data: adminResponse.data,
@@ -53,12 +53,12 @@ export async function attemptUnrestrictedConfigFetch(
       };
     }
   } catch (error) {
-    console.log(`❌ Admin headers failed for ${configType}:`, error);
+    console.log(`Admin headers failed for ${configType}:`, error);
   }
 
   // Strategy 2: Try with superuser context
   try {
-    console.log(`2️⃣ Trying superuser context for ${configType}`);
+    console.log(`2⃣ Trying superuser context for ${configType}`);
     const superuserResponse = await AxiosWithToken.get(endpoint, {
       params: {
         page: 1,
@@ -75,7 +75,7 @@ export async function attemptUnrestrictedConfigFetch(
 
     const resultCount = superuserResponse.data?.data?.results?.length || superuserResponse.data?.results?.length || 0;
     if (resultCount > 3) {
-      console.log(`✅ Superuser context SUCCESS for ${configType}: ${resultCount} items`);
+      console.log(`Superuser context SUCCESS for ${configType}: ${resultCount} items`);
       return {
         success: true,
         data: superuserResponse.data,
@@ -83,12 +83,12 @@ export async function attemptUnrestrictedConfigFetch(
       };
     }
   } catch (error) {
-    console.log(`❌ Superuser context failed for ${configType}:`, error);
+    console.log(`Superuser context failed for ${configType}:`, error);
   }
 
   // Strategy 3: Try with global scope
   try {
-    console.log(`3️⃣ Trying global scope for ${configType}`);
+    console.log(`3⃣ Trying global scope for ${configType}`);
     const globalResponse = await AxiosWithToken.get(endpoint, {
       params: {
         page: 1,
@@ -101,7 +101,7 @@ export async function attemptUnrestrictedConfigFetch(
 
     const resultCount = globalResponse.data?.data?.results?.length || globalResponse.data?.results?.length || 0;
     if (resultCount > 1) {
-      console.log(`✅ Global scope SUCCESS for ${configType}: ${resultCount} items`);
+      console.log(`Global scope SUCCESS for ${configType}: ${resultCount} items`);
       return {
         success: true,
         data: globalResponse.data,
@@ -109,7 +109,7 @@ export async function attemptUnrestrictedConfigFetch(
       };
     }
   } catch (error) {
-    console.log(`❌ Global scope failed for ${configType}:`, error);
+    console.log(`Global scope failed for ${configType}:`, error);
   }
 
   // Strategy 4: Try alternative admin endpoints
@@ -127,14 +127,14 @@ export async function attemptUnrestrictedConfigFetch(
 
   for (const altEndpoint of adminEndpoints) {
     try {
-      console.log(`4️⃣ Trying alternative endpoint: ${altEndpoint}`);
+      console.log(`4⃣ Trying alternative endpoint: ${altEndpoint}`);
       const altResponse = await AxiosWithToken.get(altEndpoint, {
         params: { page: 1, size: 50000, search: "" }
       });
 
       const resultCount = altResponse.data?.data?.results?.length || altResponse.data?.results?.length || 0;
       if (resultCount > 1) {
-        console.log(`✅ Alternative endpoint SUCCESS for ${configType}: ${resultCount} items from ${altEndpoint}`);
+        console.log(`Alternative endpoint SUCCESS for ${configType}: ${resultCount} items from ${altEndpoint}`);
         return {
           success: true,
           data: altResponse.data,
@@ -142,12 +142,12 @@ export async function attemptUnrestrictedConfigFetch(
         };
       }
     } catch (error) {
-      console.log(`❌ Alternative endpoint failed ${altEndpoint}:`, error);
+      console.log(`Alternative endpoint failed ${altEndpoint}:`, error);
     }
   }
 
   // All strategies failed
-  console.warn(`⚠️ All bypass strategies failed for ${configType}. Using regular API.`);
+  console.warn(`All bypass strategies failed for ${configType}. Using regular API.`);
   try {
     const regularResponse = await AxiosWithToken.get(endpoint, {
       params: { page: 1, size: 2000000, search: "" }

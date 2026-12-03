@@ -31,7 +31,7 @@ export default function ConsultantContractDashboardPage() {
                 }
             }
 
-            console.log("🔄 Title set to:", document.title);
+            console.log("Title set to:", document.title);
         };
 
         // Set immediately and repeatedly
@@ -50,7 +50,7 @@ export default function ConsultantContractDashboardPage() {
             mutations.forEach((mutation) => {
                 if (mutation.type === 'childList' || mutation.type === 'characterData') {
                     if (document.title !== targetTitle) {
-                        console.log("🚨 Title changed from", document.title, "to", targetTitle);
+                        console.log("Title changed from", document.title, "to", targetTitle);
                         setTitle();
                     }
                 }
@@ -73,7 +73,7 @@ export default function ConsultantContractDashboardPage() {
         // Interval to keep checking and fixing title
         const titleCheck = setInterval(() => {
             if (document.title !== targetTitle) {
-                console.log("📝 Title check - fixing from", document.title, "to", targetTitle);
+                console.log("Title check - fixing from", document.title, "to", targetTitle);
                 setTitle();
             }
         }, 1000);

@@ -34,7 +34,7 @@ export default function VendorPortalLayout({ children }: VendorPortalLayoutProps
       toast.error("Your session has expired due to inactivity. Please log in again.");
     },
     onTokenRefreshed: () => {
-      console.log("🔄 Vendor session extended due to activity");
+      console.log("Vendor session extended due to activity");
     },
   });
 
@@ -52,10 +52,10 @@ export default function VendorPortalLayout({ children }: VendorPortalLayoutProps
     const checkAuth = () => {
       setTimeout(() => {
         if (!VendorAuthUtils.isVendorAuthenticated()) {
-          console.log('🔒 Layout: No vendor token found, redirecting to login');
+          console.log('Layout: No vendor token found, redirecting to login');
           router.push("/vendor-portal/login");
         } else {
-          console.log('✅ Layout: Vendor authenticated, allowing access');
+          console.log('Layout: Vendor authenticated, allowing access');
           setIsAuthLoading(false);
         }
       }, 150); // Small delay to allow login success callback to store token
@@ -86,7 +86,7 @@ export default function VendorPortalLayout({ children }: VendorPortalLayoutProps
       {/* Sidebar */}
       <div
         className={cn(
-          "hidden lg:block transition-all duration-300",
+          "hidden lg:block transition-all duration-300 print:hidden",
           sidebarWidth ? "w-16" : "w-64"
         )}
       >
@@ -102,18 +102,18 @@ export default function VendorPortalLayout({ children }: VendorPortalLayoutProps
         sidebarWidth ? "lg:ml-0" : "lg:ml-0"
       )}>
         {/* Header */}
-        <VendorHeader sidebarWidth={sidebarWidth} />
+        <div className="print:hidden"><VendorHeader sidebarWidth={sidebarWidth} /></div>
 
         {/* Page Content */}
-        <main className="pt-16">
-          <div className="p-6">
-            <TemporaryPasswordBanner />
+        <main className="pt-16 print:pt-0">
+          <div className="p-6 print:p-0">
+            <div className="print:hidden"><TemporaryPasswordBanner /></div>
             {children}
           </div>
         </main>
 
         {/* Footer */}
-        <Footer />
+        <div className="print:hidden"><Footer /></div>
       </div>
 
       {/* Mobile sidebar overlay */}

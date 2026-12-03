@@ -51,9 +51,9 @@ export default function TravelExpenseDetailsPage() {
   // Debug: Log the data we receive from the API
   useEffect(() => {
     if (data?.data) {
-      console.log('📊 TER DETAILS PAGE DATA:', data.data);
-      console.log('🔍 DETAILED TER BREAKDOWN:');
-      console.log('  📋 Basic Info:', {
+      console.log('TER DETAILS PAGE DATA:', data.data);
+      console.log('DETAILED TER BREAKDOWN:');
+      console.log('  Basic Info:', {
         id: data.data.id,
         user: data.data.user,
         staff_id: data.data.staff_id,
@@ -62,15 +62,15 @@ export default function TravelExpenseDetailsPage() {
         created_datetime: data.data.created_datetime,
         updated_datetime: data.data.updated_datetime,
       });
-      console.log('  📄 Document:', data.data.document || 'NO DOCUMENT');
-      console.log('  👥 Approvals:', data.data.approvals?.map(approval => ({
+      console.log('  Document:', data.data.document || 'NO DOCUMENT');
+      console.log('  Approvals:', data.data.approvals?.map(approval => ({
         level: approval.approval_level,
         user: approval.user.full_name,
         is_executed: approval.is_executed,
         comments: approval.comments,
       })));
-      console.log('  🏃 Activities Count:', data.data.activities?.length || 0);
-      console.log('  🏃 Activities Details:', data.data.activities?.map((activity, index) => ({
+      console.log('  Activities Count:', data.data.activities?.length || 0);
+      console.log('  Activities Details:', data.data.activities?.map((activity, index) => ({
         [`Day ${index + 1}`]: {
           id: activity.id,
           date: activity.date,

@@ -76,16 +76,16 @@ export default function EditItemStoreStockDialog({
 
   // Get consumable subcategories
   const consumableCategories = useMemo(() => {
-    console.log("📦 CATEGORY DEBUG - Raw categories data:", categoriesData);
-    console.log("📦 CATEGORY DEBUG - Dialog open:", open);
+    console.log("CATEGORY DEBUG - Raw categories data:", categoriesData);
+    console.log("CATEGORY DEBUG - Dialog open:", open);
 
     // Handle different possible response structures
     // API returns: { status: true, message: "...", data: { results: [...], pagination: {...} } }
     const categories = categoriesData?.data?.results || categoriesData?.results || [];
 
     if (categories.length === 0) {
-      console.log("⚠️ No categories found in results");
-      console.log("📦 Checking categoriesData structure:", {
+      console.log("No categories found in results");
+      console.log("Checking categoriesData structure:", {
         hasData: !!categoriesData?.data,
         hasResults: !!categoriesData?.results,
         dataResults: categoriesData?.data?.results,
@@ -93,28 +93,28 @@ export default function EditItemStoreStockDialog({
       return [];
     }
 
-    console.log("📦 CATEGORY DEBUG - All categories count:", categories.length);
-    console.log("📦 CATEGORY DEBUG - All categories:", categories);
+    console.log("CATEGORY DEBUG - All categories count:", categories.length);
+    console.log("CATEGORY DEBUG - All categories:", categories);
 
     // Find the "Consumables" parent category
     const consumablesParent = categories.find(
       (cat: any) => {
         const isConsumables = cat.name?.toLowerCase() === "consumables";
         const hasNoParent = !cat.parent || cat.parent === null;
-        console.log(`📦 Checking category: "${cat.name}", id: ${cat.id}, isConsumables: ${isConsumables}, hasNoParent: ${hasNoParent}, parent: ${cat.parent}`);
+        console.log(`Checking category: "${cat.name}", id: ${cat.id}, isConsumables: ${isConsumables}, hasNoParent: ${hasNoParent}, parent: ${cat.parent}`);
         return isConsumables && hasNoParent;
       }
     );
 
-    console.log("📦 CATEGORY DEBUG - Consumables parent found:", consumablesParent);
+    console.log("CATEGORY DEBUG - Consumables parent found:", consumablesParent);
 
     if (!consumablesParent) {
-      console.log("⚠️ Consumables parent category not found. Available categories:",
+      console.log("Consumables parent category not found. Available categories:",
         categories.map((c: any) => ({ name: c.name, parent: c.parent }))
       );
       // Fallback: return all categories without parent (top-level ones)
       const topLevelCategories = categories.filter((cat: any) => !cat.parent || cat.parent === null);
-      console.log("📦 Returning all top-level categories as fallback:", topLevelCategories);
+      console.log("Returning all top-level categories as fallback:", topLevelCategories);
       return topLevelCategories.map((cat: any) => ({
         label: cat.name,
         value: cat.id,
@@ -126,14 +126,14 @@ export default function EditItemStoreStockDialog({
       (cat: any) => cat.parent === consumablesParent.id
     );
 
-    console.log("📦 CATEGORY DEBUG - Subcategories of Consumables found:", subcategories);
+    console.log("CATEGORY DEBUG - Subcategories of Consumables found:", subcategories);
 
     const options = subcategories.map((cat: any) => ({
       label: cat.name,
       value: cat.id,
     }));
 
-    console.log("📦 CATEGORY DEBUG - Final options:", options);
+    console.log("CATEGORY DEBUG - Final options:", options);
 
     return options;
   }, [categoriesData, open]);

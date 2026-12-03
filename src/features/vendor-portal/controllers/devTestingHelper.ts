@@ -7,8 +7,8 @@ export class DevTestingHelper {
     if (typeof window !== 'undefined') {
       localStorage.setItem('VENDOR_MOCK_MODE', 'true');
       localStorage.setItem('VENDOR_AUTH_TOKEN', JSON.stringify(mockVendorAuth));
-      console.log('🧪 Mock mode enabled for vendor portal testing');
-      console.log('📝 Mock vendor credentials:', {
+      console.log('Mock mode enabled for vendor portal testing');
+      console.log('Mock vendor credentials:', {
         email: mockVendorAuth.email,
         company: mockVendorAuth.company_name
       });
@@ -20,7 +20,7 @@ export class DevTestingHelper {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('VENDOR_MOCK_MODE');
       localStorage.removeItem('VENDOR_AUTH_TOKEN');
-      console.log('✅ Mock mode disabled');
+      console.log('Mock mode disabled');
     }
   }
 
@@ -54,7 +54,7 @@ export class DevTestingHelper {
   // Console helper for developers
   static logTestingInstructions() {
     console.log(`
-🧪 VENDOR PORTAL TESTING HELPER
+VENDOR PORTAL TESTING HELPER
 ================================
 
 To test the vendor PO & GRN features, run these commands in the browser console:
@@ -74,21 +74,21 @@ To test the vendor PO & GRN features, run these commands in the browser console:
 5. Get mock data:
    DevTestingHelper.getMockData()
 
-📍 Testing URLs:
+Testing URLs:
 - Login: /vendor-portal/login
 - Dashboard: /vendor-portal/dashboard
 - Orders: /vendor-portal/orders
 - GRNs: /vendor-portal/grn
 - Notifications: /vendor-portal/notifications
 
-🔍 Features to test:
-✅ Dashboard statistics and widgets
-✅ Purchase order listing and filtering
-✅ PO acknowledgment and delivery updates
-✅ GRN listing and status tracking
-✅ GRN response and dispute system
-✅ File uploads and document management
-✅ Navigation and user experience
+Features to test:
+Dashboard statistics and widgets
+Purchase order listing and filtering
+PO acknowledgment and delivery updates
+GRN listing and status tracking
+GRN response and dispute system
+File uploads and document management
+Navigation and user experience
     `);
   }
 }

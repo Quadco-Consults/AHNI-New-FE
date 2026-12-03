@@ -36,7 +36,7 @@ export const useLogin = () => {
         password: String(details.password || '')
       };
 
-      console.log('🔍 LOGIN SAFETY CHECK:', {
+      console.log('LOGIN SAFETY CHECK:', {
         original: details,
         sanitized: sanitizedDetails,
         types: {
@@ -68,7 +68,7 @@ export const useLogin = () => {
             roles: response.data.roles || response.data.user?.roles || []
           };
 
-          console.log('💾 STORING USER DATA:', {
+          console.log('STORING USER DATA:', {
             userId: completeUserData.id,
             permissionsCount: completeUserData.permissions?.length || 0,
             rolesCount: completeUserData.roles?.length || 0,
@@ -81,8 +81,8 @@ export const useLogin = () => {
 
       // IMPORTANT: Dispatch to Redux store
       if (response.data) {
-        console.log('🚀 RAW LOGIN RESPONSE:', JSON.stringify(response.data, null, 2));
-        console.log('🔍 PERMISSIONS CHECK:', {
+        console.log('RAW LOGIN RESPONSE:', JSON.stringify(response.data, null, 2));
+        console.log('PERMISSIONS CHECK:', {
           hasPermissions: !!response.data.permissions,
           permissionsType: typeof response.data.permissions,
           permissionsLength: response.data.permissions?.length || 0,

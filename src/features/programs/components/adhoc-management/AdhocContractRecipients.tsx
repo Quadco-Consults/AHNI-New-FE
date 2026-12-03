@@ -31,7 +31,7 @@ export default function AdhocContractRecipients() {
     // Filter to show ONLY adhoc applicants who have been issued contracts
     const allApplicants = data?.data?.results || [];
 
-    console.log("🔍 Contract Recipients Debug:");
+    console.log("Contract Recipients Debug:");
     console.log("- Total applicants fetched:", allApplicants.length);
     console.log("- All statuses:", allApplicants.map((a: any) => a.status));
 
@@ -44,7 +44,7 @@ export default function AdhocContractRecipients() {
                                   applicant.status === "HIRED";
 
         if (hasContractIssued) {
-            console.log("✅ Contract recipient found:", {
+            console.log("Contract recipient found:", {
                 name: applicant.name || `${applicant.sur_name} ${applicant.other_names}`,
                 status: applicant.status,
                 id: applicant.id

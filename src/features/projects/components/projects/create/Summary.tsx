@@ -199,7 +199,7 @@ export default function ProjectSummaryPage() {
         // eslint-disable-next-line no-unsafe-optional-chaining
       } = project?.data;
 
-      console.log("📊 Loading project data for editing:", {
+      console.log("Loading project data for editing:", {
         projectId: project?.data?.id,
         hasPartners: !!partners,
         partnersCount: partners?.length || 0,
@@ -227,7 +227,7 @@ export default function ProjectSummaryPage() {
       setLoadedLocations(locations);
       setLoadedInterventionAreas(interventionAreaIds);
 
-      console.log("🔄 Mapped IDs:", {
+      console.log("Mapped IDs:", {
         projectManagers,
         fundingSources,
         beneficiariesArr,
@@ -235,7 +235,7 @@ export default function ProjectSummaryPage() {
         interventionAreaIds,
       });
 
-      console.log("📋 Available options:", {
+      console.log("Available options:", {
         userOptionsCount: userOptions?.length || 0,
         fundingSourceOptionsCount: fundingSource?.data?.results?.length || 0,
         beneficiaryOptionsCount: beneficiary?.data?.results?.length || 0,
@@ -262,7 +262,7 @@ export default function ProjectSummaryPage() {
         prime_recipient_organization: prime_recipient_organization || "",
       });
 
-      console.log("✅ Form reset with values:", {
+      console.log("Form reset with values:", {
         project_managers: projectManagers,
         funding_sources: fundingSources,
         location: locations,
@@ -276,12 +276,12 @@ export default function ProjectSummaryPage() {
       });
 
       // Load partners into Redux state - CRITICAL for edit functionality
-      console.log("👥 Loading partners into Redux:", partners);
+      console.log("Loading partners into Redux:", partners);
       if (partners && partners.length > 0) {
         dispatch(addPartner(partners));
-        console.log("✅ Partners loaded successfully:", partners.length);
+        console.log("Partners loaded successfully:", partners.length);
       } else {
-        console.warn("⚠️ No partners found in project data!");
+        console.warn("No partners found in project data!");
       }
     }
   }, [project, partner, dispatch, reset, isFundingSourceLoading, isUserLoading]);
@@ -336,12 +336,12 @@ export default function ProjectSummaryPage() {
   );
 
   // Debug form values and validation state
-  console.log("📋 Current form values:", form.getValues());
-  console.log("❌ Form errors:", form.formState.errors);
-  console.log("✅ Form is valid:", form.formState.isValid);
+  console.log("Current form values:", form.getValues());
+  console.log("Form errors:", form.formState.errors);
+  console.log("Form is valid:", form.formState.isValid);
 
   const onSubmit: SubmitHandler<TProjectFormValues> = async (data) => {
-    console.log("🔥 FORM SUBMITTED! Data received:", data);
+    console.log("FORM SUBMITTED! Data received:", data);
 
     const {
       title,
@@ -371,7 +371,7 @@ export default function ProjectSummaryPage() {
     // This prevents sending an empty partners array which causes backend validation error
     let finalPartners = partnersId;
     if (projectId && partnersId.length === 0 && project?.data?.partners) {
-      console.log("⚠️ Partners array is empty but project has partners. Using existing partners.");
+      console.log("Partners array is empty but project has partners. Using existing partners.");
       finalPartners = project.data.partners.map((partner) => partner.id);
     }
 
@@ -402,33 +402,33 @@ export default function ProjectSummaryPage() {
       ...(form.getValues("fco_number") ? { fco_number: form.getValues("fco_number") } : {}),
     };
 
-    console.log("🚀 FORM SUBMISSION - Complete Data Being Sent to Backend:");
-    console.log("📍 Location:", location, "| Type:", typeof location, "| Is Array:", Array.isArray(location), "| Length:", location?.length);
-    console.log("🎨 Intervention Areas:", intervention_areas, "| Type:", typeof intervention_areas, "| Is Array:", Array.isArray(intervention_areas), "| Length:", intervention_areas?.length);
-    console.log("👥 Partners:", finalPartners, "| Length:", finalPartners?.length);
-    console.log("💰 Budget:", budget, "| Currency:", currency);
-    console.log("📦 Full Form Data:", formData);
+    console.log("FORM SUBMISSION - Complete Data Being Sent to Backend:");
+    console.log("Location:", location, "| Type:", typeof location, "| Is Array:", Array.isArray(location), "| Length:", location?.length);
+    console.log("Intervention Areas:", intervention_areas, "| Type:", typeof intervention_areas, "| Is Array:", Array.isArray(intervention_areas), "| Length:", intervention_areas?.length);
+    console.log("Partners:", finalPartners, "| Length:", finalPartners?.length);
+    console.log("Budget:", budget, "| Currency:", currency);
+    console.log("Full Form Data:", formData);
 
     try {
       let id;
 
       if (projectId) {
-        console.log("📝 Updating existing project:", projectId);
+        console.log("Updating existing project:", projectId);
         const updateResponse = await updateProject(formData);
-        console.log("✅ UPDATE RESPONSE:", updateResponse);
+        console.log("UPDATE RESPONSE:", updateResponse);
         if (updateResponse?.data) {
-          console.log("📍 Response Location:", updateResponse.data.location);
-          console.log("🎨 Response Intervention Areas:", updateResponse.data.intervention_areas);
+          console.log("Response Location:", updateResponse.data.location);
+          console.log("Response Intervention Areas:", updateResponse.data.intervention_areas);
         }
         toast.success("Project Updated Successfully. Continue to define targets.");
         id = projectId;
       } else {
-        console.log("✨ Creating new project...");
+        console.log("Creating new project...");
         const res = await addProject(formData as any);
-        console.log("✅ CREATE RESPONSE:", res);
+        console.log("CREATE RESPONSE:", res);
         if (res?.data) {
-          console.log("📍 Response Location:", res.data.location);
-          console.log("🎨 Response Intervention Areas:", res.data.intervention_areas);
+          console.log("Response Location:", res.data.location);
+          console.log("Response Intervention Areas:", res.data.intervention_areas);
         }
         toast.success("Project Created Successfully. Next: Define performance targets.");
         id = res?.data?.id;
@@ -437,7 +437,7 @@ export default function ProjectSummaryPage() {
 
       // Navigate to Step 2: Define Targets
       const targetsPath = `/dashboard/projects/create/targets?id=${id}`;
-      console.log("🔄 Navigating to Step 2 (Targets):", targetsPath);
+      console.log("Navigating to Step 2 (Targets):", targetsPath);
       router.push(targetsPath);
 
       // Only clear state when creating a new project, not when updating
@@ -446,8 +446,8 @@ export default function ProjectSummaryPage() {
         dispatch(clearPartners());
       }
     } catch (error: any) {
-      console.error("❌ PROJECT CREATION ERROR:", error);
-      console.log("📄 Error details:", error);
+      console.error("PROJECT CREATION ERROR:", error);
+      console.log("Error details:", error);
       toast.error("Failed to save project. Please try again.");
     }
   };
@@ -819,14 +819,14 @@ export default function ProjectSummaryPage() {
                   type='submit'
                   size='lg'
                   onClick={async (e) => {
-                    console.log("🔘 Next button clicked!");
-                    console.log("🔍 Form valid?", form.formState.isValid);
-                    console.log("🔍 Form errors:", form.formState.errors);
+                    console.log("Next button clicked!");
+                    console.log("Form valid?", form.formState.isValid);
+                    console.log("Form errors:", form.formState.errors);
 
                     // Force form submission regardless of validation status
                     e.preventDefault();
                     const formData = form.getValues();
-                    console.log("🚀 Forcing submission with data:", formData);
+                    console.log("Forcing submission with data:", formData);
                     await onSubmit(formData);
                   }}
                 >

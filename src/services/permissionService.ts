@@ -66,7 +66,7 @@ export class PermissionService {
 
     // Debug logging (only in development)
     if (process.env.NODE_ENV === 'development') {
-      console.log('🔍 PermissionService - Normalized permissions:', {
+      console.log('PermissionService - Normalized permissions:', {
         userId: normalized.userId,
         userEmail: user?.email,
         userPosition: user?.position?.name || user?.position?.title,

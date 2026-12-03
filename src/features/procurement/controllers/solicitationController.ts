@@ -121,8 +121,8 @@ export const useCreateSolicitation = () => {
     details: TSolicitationQuotationFormData
   ) => {
     try {
-      console.log("🌐 API Controller - Sending solicitation data:", details);
-      console.log("🔍 API Controller - Selected vendors field check:", {
+      console.log("API Controller - Sending solicitation data:", details);
+      console.log("API Controller - Selected vendors field check:", {
         selected_vendors: details.selected_vendors,
         tender_type: details.tender_type,
         vendorCount: details.selected_vendors?.length || 0,
@@ -132,8 +132,8 @@ export const useCreateSolicitation = () => {
 
       const res = await callApi(details);
 
-      console.log("📥 API Response received:", res);
-      console.log("🔍 API Response - Selected vendors in response:", {
+      console.log("API Response received:", res);
+      console.log("API Response - Selected vendors in response:", {
         selected_vendors: (res as any)?.data?.selected_vendors,
         selected_vendors_details: (res as any)?.data?.selected_vendors_details,
         vendorCount: (res as any)?.data?.selected_vendors?.length || 0,
@@ -164,12 +164,12 @@ export const useUpdateSolicitation = (id: string) => {
 
   const updateSolicitation = async (details: TSolicitationQuotationFormData) => {
     try {
-      console.log("🔄 Updating Solicitation:", id, details);
+      console.log("Updating Solicitation:", id, details);
       const res = await callApi(details);
-      console.log("✅ Solicitation Updated:", res);
+      console.log("Solicitation Updated:", res);
       return res;
     } catch (error) {
-      console.error("❌ Solicitation update error:", error);
+      console.error("Solicitation update error:", error);
       throw error;
     }
   };
@@ -192,12 +192,12 @@ export const useModifySolicitation = (id: string) => {
 
   const modifySolicitation = async (details: Partial<TSolicitationQuotationFormData>) => {
     try {
-      console.log("🔧 Modifying Solicitation:", id, details);
+      console.log("Modifying Solicitation:", id, details);
       const res = await callApi(details);
-      console.log("✅ Solicitation Modified:", res);
+      console.log("Solicitation Modified:", res);
       return res;
     } catch (error) {
-      console.error("❌ Solicitation modify error:", error);
+      console.error("Solicitation modify error:", error);
       throw error;
     }
   };
@@ -220,12 +220,12 @@ export const useCloseSolicitation = (id: string) => {
 
   const closeSolicitation = async () => {
     try {
-      console.log("🔒 Closing Solicitation:", id);
+      console.log("Closing Solicitation:", id);
       const res = await callApi({ action: "close" });
-      console.log("✅ Solicitation Closed:", res);
+      console.log("Solicitation Closed:", res);
       return res;
     } catch (error) {
-      console.error("❌ Solicitation close error:", error);
+      console.error("Solicitation close error:", error);
       throw error;
     }
   };
@@ -248,11 +248,11 @@ export const useDeleteSolicitation = (id: string) => {
 
   const deleteSolicitation = async () => {
     try {
-      console.log("🗑️ Deleting Solicitation:", id);
+      console.log("Deleting Solicitation:", id);
       await callApi({} as Record<string, never>);
-      console.log("✅ Solicitation Deleted");
+      console.log("Solicitation Deleted");
     } catch (error) {
-      console.error("❌ Solicitation delete error:", error);
+      console.error("Solicitation delete error:", error);
       throw error;
     }
   };

@@ -108,7 +108,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
 
         // TODO: Implement automatic store assignment for newly created items
         // This would require additional API calls to assign items to the selected store
-        console.log(`🏪 Auto-assigning ${resultData.created} items to store: ${selectedStore}`);
+        console.log(`Auto-assigning ${resultData.created} items to store: ${selectedStore}`);
 
         // For now, we'll show a message about manual assignment
         toast.info(`Items uploaded successfully! Remember to assign them to ${storesData?.data?.results?.find(s => s.id === selectedStore)?.name || 'the selected store'} using the "Assign to Store" button.`);
@@ -490,7 +490,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
               <Store className="text-green-600 mt-1" size={20} />
               <div className="flex-1 space-y-4">
                 <div>
-                  <h4 className="font-semibold text-sm text-green-900 mb-1">🚀 Streamlined Store Assignment</h4>
+                  <h4 className="font-semibold text-sm text-green-900 mb-1">Streamlined Store Assignment</h4>
                   <p className="text-sm text-green-700 mb-3">
                     Optionally select a store to automatically prepare your uploaded consumables for assignment. This eliminates the need for separate "Assign to Store" steps.
                   </p>
@@ -536,7 +536,7 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
                     </Select>
                     {selectedStore && (
                       <p className="text-xs text-green-600 bg-green-100 p-2 rounded">
-                        ✅ Items will be prepared for assignment to: <strong>{storesData?.data?.results?.find((s: any) => s.id === selectedStore)?.name}</strong>
+                        Items will be prepared for assignment to: <strong>{storesData?.data?.results?.find((s: any) => s.id === selectedStore)?.name}</strong>
                       </p>
                     )}
                   </div>
@@ -705,14 +705,14 @@ export default function BulkUploadDialog({ open, onOpenChange }: BulkUploadDialo
           <div className="border rounded-lg p-4 bg-gray-50">
             <h4 className="font-semibold text-sm mb-2">Important Instructions:</h4>
             <ul className="text-xs text-gray-700 space-y-1 list-disc list-inside">
-              <li><strong className="text-blue-600">🎯 Universal Template:</strong> This single template works for ALL consumable types (Medical, Office, IT, Cleaning, Lab, etc.)</li>
+              <li><strong className="text-blue-600">Universal Template:</strong> This single template works for ALL consumable types (Medical, Office, IT, Cleaning, Lab, etc.)</li>
               <li><strong>Required fields:</strong> Category, Name, Description, UOM - must be filled for every consumable</li>
               <li><strong>Optional fields:</strong> Leave EMPTY if not applicable to your consumable type (no need to delete columns)</li>
-              <li><strong className="text-purple-600">💊 Medical consumables:</strong> Use expiry_date for shelf life, grn_tracking_number for batch tracking, STOCK_LEVEL for strict inventory control</li>
-              <li><strong className="text-purple-600">📄 Office consumables:</strong> Bulk quantities common, expiry_date often not needed (leave empty), standard reorder levels</li>
-              <li><strong className="text-purple-600">💻 IT consumables:</strong> JUST_IN_TIME ordering often used, warranty periods tracked via expiry_date, lower buffer stock</li>
-              <li><strong className="text-purple-600">🧪 Lab consumables:</strong> Critical batch tracking, strict expiry dates, STOCK_LEVEL for careful monitoring</li>
-              <li><strong className="text-green-600">✨ 5 Example Types:</strong> Template includes Medical, Office, IT, Cleaning, and Lab consumables - showing different tracking approaches</li>
+              <li><strong className="text-purple-600">Medical consumables:</strong> Use expiry_date for shelf life, grn_tracking_number for batch tracking, STOCK_LEVEL for strict inventory control</li>
+              <li><strong className="text-purple-600">Office consumables:</strong> Bulk quantities common, expiry_date often not needed (leave empty), standard reorder levels</li>
+              <li><strong className="text-purple-600">IT consumables:</strong> JUST_IN_TIME ordering often used, warranty periods tracked via expiry_date, lower buffer stock</li>
+              <li><strong className="text-purple-600">Lab consumables:</strong> Critical batch tracking, strict expiry dates, STOCK_LEVEL for careful monitoring</li>
+              <li><strong className="text-green-600">5 Example Types:</strong> Template includes Medical, Office, IT, Cleaning, and Lab consumables - showing different tracking approaches</li>
               <li><strong>Column headers:</strong> Helper text in parentheses (e.g., "Name (Required)") is automatically removed by the system</li>
               <li><strong>Comment lines:</strong> Lines starting with # are automatically ignored - educational comments included in template</li>
               <li><strong>Category:</strong> Must match an existing category name exactly (e.g., 'Medical Consumables', 'Office Supplies')</li>

@@ -746,7 +746,7 @@ const VendorBidAnalysis = () => {
         await evaluateCba(evaluationPayload);
       } catch (evalError) {
         if (process.env.NODE_ENV === 'development') {
-          console.warn("⚠️ Could not save evaluation data (endpoint may not exist):", evalError);
+          console.warn("Could not save evaluation data (endpoint may not exist):", evalError);
         }
         // Don't fail the whole submission if evaluation endpoint doesn't work
       }
@@ -762,7 +762,7 @@ const VendorBidAnalysis = () => {
         router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
       }, 1500);
     } catch (error) {
-      console.error("❌ CBA Analysis submission error:", error);
+      console.error("CBA Analysis submission error:", error);
       toast.error("Failed to submit analysis. Please try again.");
     }
   };

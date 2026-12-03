@@ -90,7 +90,25 @@ export const useVendorPurchaseOrders = (status?: POStatus) => {
 
       const params = status ? { status } : {};
       const response = await VendorAxiosWithToken.get(PO_GRN_ENDPOINTS.VENDOR_POS, { params });
-      return response.data.data || response.data;
+      const raw = response.data.data || response.data;
+      const list = Array.isArray(raw) ? raw : raw?.results || [];
+      // The server sends purchase_order_number / items_preview; the portal pages read po_number,
+      // items and line_items (ordered and delivered quantities)
+      return list.map((po: any) => {
+        const items = po.items || po.line_items || po.items_preview || [];
+        return {
+          ...po,
+          po_number: po.po_number ?? po.purchase_order_number,
+          created_date: po.created_date ?? po.purchase_date ?? po.created_datetime,
+          total_amount: Number(po.total_amount ?? 0),
+          items,
+          line_items: po.line_items ?? items.map((i: any) => ({
+            ...i,
+            quantity_ordered: Number(i.quantity_ordered ?? i.quantity ?? 0),
+            quantity_delivered: Number(i.quantity_delivered ?? 0),
+          })),
+        };
+      });
     },
     staleTime: 1000 * 60 * 2, // 2 minutes
   });
@@ -453,8 +471,9 @@ export const POGRNUtils = {
 
   // Calculate PO completion percentage
   calculateCompletionPercentage: (po: PurchaseOrder) => {
-    const totalQuantity = po.line_items.reduce((sum, item) => sum + item.quantity_ordered, 0);
-    const deliveredQuantity = po.line_items.reduce((sum, item) => sum + item.quantity_delivered, 0);
+    const lines = po.line_items || [];
+    const totalQuantity = lines.reduce((sum, item) => sum + Number(item.quantity_ordered || 0), 0);
+    const deliveredQuantity = lines.reduce((sum, item) => sum + Number(item.quantity_delivered || 0), 0);
     return totalQuantity > 0 ? Math.round((deliveredQuantity / totalQuantity) * 100) : 0;
   },
 

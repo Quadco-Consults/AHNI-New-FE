@@ -4,17 +4,17 @@
  */
 
 export const debugTokenStatus = () => {
-  console.log('🔍 === TOKEN DEBUG STATUS ===');
+  console.log('=== TOKEN DEBUG STATUS ===');
 
   // Check token existence
   const token = localStorage.getItem('token');
   const refreshToken = localStorage.getItem('refresh_token');
   const user = localStorage.getItem('user');
 
-  console.log('📊 Token Status:');
-  console.log('  - Access Token:', token ? '✅ Present' : '❌ Missing');
-  console.log('  - Refresh Token:', refreshToken ? '✅ Present' : '❌ Missing');
-  console.log('  - User Data:', user ? '✅ Present' : '❌ Missing');
+  console.log('Token Status:');
+  console.log('  - Access Token:', token ? 'Present' : 'Missing');
+  console.log('  - Refresh Token:', refreshToken ? 'Present' : 'Missing');
+  console.log('  - User Data:', user ? 'Present' : 'Missing');
 
   // Try to decode JWT tokens
   if (token) {
@@ -24,17 +24,17 @@ export const debugTokenStatus = () => {
       const now = new Date();
       const isExpired = now >= exp;
 
-      console.log('🔑 Access Token Details:');
+      console.log('Access Token Details:');
       console.log('  - Expires at:', exp.toLocaleString());
       console.log('  - Current time:', now.toLocaleString());
-      console.log('  - Status:', isExpired ? '🔴 EXPIRED' : '🟢 VALID');
+      console.log('  - Status:', isExpired ? 'EXPIRED' : 'VALID');
       console.log('  - Time remaining:', isExpired ? 'Expired' : Math.round((exp.getTime() - now.getTime()) / 1000 / 60) + ' minutes');
 
       if (payload.user_id) {
         console.log('  - User ID:', payload.user_id);
       }
     } catch (e) {
-      console.log('⚠️ Access token is not a valid JWT or corrupted');
+      console.log('Access token is not a valid JWT or corrupted');
     }
   }
 
@@ -45,12 +45,12 @@ export const debugTokenStatus = () => {
       const now = new Date();
       const isExpired = now >= exp;
 
-      console.log('🔄 Refresh Token Details:');
+      console.log('Refresh Token Details:');
       console.log('  - Expires at:', exp.toLocaleString());
-      console.log('  - Status:', isExpired ? '🔴 EXPIRED' : '🟢 VALID');
+      console.log('  - Status:', isExpired ? 'EXPIRED' : 'VALID');
       console.log('  - Time remaining:', isExpired ? 'Expired' : Math.round((exp.getTime() - now.getTime()) / 1000 / 60 / 60) + ' hours');
     } catch (e) {
-      console.log('⚠️ Refresh token is not a valid JWT or corrupted');
+      console.log('Refresh token is not a valid JWT or corrupted');
     }
   }
 
@@ -58,27 +58,27 @@ export const debugTokenStatus = () => {
   if (user) {
     try {
       const userData = JSON.parse(user);
-      console.log('👤 User Data:');
+      console.log('User Data:');
       console.log('  - Email:', userData.email || 'N/A');
       console.log('  - Name:', userData.name || userData.first_name + ' ' + userData.last_name || 'N/A');
       console.log('  - Role:', userData.role || 'N/A');
     } catch (e) {
-      console.log('⚠️ User data is corrupted');
+      console.log('User data is corrupted');
     }
   }
 
-  console.log('🔍 === END TOKEN DEBUG ===');
+  console.log('=== END TOKEN DEBUG ===');
 };
 
 /**
  * Test token refresh manually
  */
 export const testTokenRefresh = async () => {
-  console.log('🧪 Testing token refresh...');
+  console.log('Testing token refresh...');
 
   const refreshToken = localStorage.getItem('refresh_token');
   if (!refreshToken) {
-    console.error('❌ No refresh token available for testing');
+    console.error('No refresh token available for testing');
     return;
   }
 
@@ -98,28 +98,28 @@ export const testTokenRefresh = async () => {
 
     if (response.ok) {
       const data = await response.json();
-      console.log('✅ Token refresh successful!');
-      console.log('📊 Response:', data);
+      console.log('Token refresh successful!');
+      console.log('Response:', data);
 
       // Update tokens
       if (data.data?.access) {
         localStorage.setItem('token', data.data.access);
-        console.log('✅ Updated access token');
+        console.log('Updated access token');
       }
 
       if (data.data?.refresh) {
         localStorage.setItem('refresh_token', data.data.refresh);
-        console.log('✅ Updated refresh token');
+        console.log('Updated refresh token');
       }
 
       return true;
     } else {
       const errorData = await response.json();
-      console.error('❌ Token refresh failed:', response.status, errorData);
+      console.error('Token refresh failed:', response.status, errorData);
       return false;
     }
   } catch (error) {
-    console.error('❌ Token refresh error:', error);
+    console.error('Token refresh error:', error);
     return false;
   }
 };
@@ -128,9 +128,9 @@ export const testTokenRefresh = async () => {
  * Clear all tokens and user data
  */
 export const clearAllTokens = () => {
-  console.log('🗑️ Clearing all tokens and user data...');
+  console.log('Clearing all tokens and user data...');
   localStorage.removeItem('token');
   localStorage.removeItem('refresh_token');
   localStorage.removeItem('user');
-  console.log('✅ All tokens cleared');
+  console.log('All tokens cleared');
 };

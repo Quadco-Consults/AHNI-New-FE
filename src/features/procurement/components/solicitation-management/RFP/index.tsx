@@ -41,7 +41,7 @@ const RFP = () => {
   });
 
   // Enhanced Debug logging
-  console.log("🔍 RFP Listing Debug:", {
+  console.log("RFP Listing Debug:", {
     isLoading,
     filteredData: data,
     filteredResults: data?.data?.results,
@@ -141,7 +141,7 @@ const RFP = () => {
             {allData?.data?.results && allData.data.results.length > 0 && (
               <div className='mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-left'>
                 <p className='text-yellow-800 text-sm font-medium mb-2'>
-                  🔧 Debug Info: Found {allData.data.results.length} total solicitations
+                  Debug Info: Found {allData.data.results.length} total solicitations
                 </p>
                 <div className='text-xs text-yellow-700 space-y-1'>
                   <div><strong>Available request types:</strong></div>

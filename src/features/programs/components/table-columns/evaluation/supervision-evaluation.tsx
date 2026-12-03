@@ -281,7 +281,7 @@ export const createSupervisionEvaluationColumns = ({
       const evaluation = row.original;
 
       // Debug: Log the evaluation data for follow-up investigation
-      console.log(`🔍 Follow-up Debug for evaluation ${evaluation.id}:`, {
+      console.log(`Follow-up Debug for evaluation ${evaluation.id}:`, {
         evaluation,
         follow_up_required: evaluation.follow_up_required,
         follow_up_date: evaluation.follow_up_date,

@@ -71,7 +71,7 @@ const SummaryOfTechnicalPrequalification = ({
       setEvaluationData(evaluationArray);
       setHasLocalStorageData(evaluationArray.length > 0);
 
-      console.log("📊 Evaluation Tab - Loaded Data:", {
+      console.log("Evaluation Tab - Loaded Data:", {
         solicitationEvaluations,
         evaluationArray,
         hasData: evaluationArray.length > 0

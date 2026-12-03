@@ -118,9 +118,9 @@ function resolveToUUID(value: string | undefined | null, lookupMap: Map<string, 
   const uuid = lookupMap.get(trimmedValue) || lookupMap.get(trimmedValue.toLowerCase());
 
   if (uuid) {
-    console.log(`✅ Resolved ${fieldName || 'field'}: "${trimmedValue}" → ${uuid}`);
+    console.log(`Resolved ${fieldName || 'field'}: "${trimmedValue}" → ${uuid}`);
   } else {
-    console.warn(`⚠️ Could not resolve ${fieldName || 'field'}: "${trimmedValue}" (map size: ${lookupMap.size})`);
+    console.warn(`Could not resolve ${fieldName || 'field'}: "${trimmedValue}" (map size: ${lookupMap.size})`);
   }
 
   // Return UUID if found, otherwise return original value (will cause validation error on backend)
@@ -229,12 +229,12 @@ export async function preprocessAssetCSV(file: File, lookups: AssetUploadLookups
 
         const headers = lines[headerIndex].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
 
-        console.log('📋 Found headers at line', headerIndex + 1, ':', headers.slice(0, 5).join(', '), '...');
+        console.log('Found headers at line', headerIndex + 1, ':', headers.slice(0, 5).join(', '), '...');
 
         // Clean headers - remove helper text in parentheses (e.g., "name (Required)" -> "name")
         const cleanedHeaders = headers.map(h => h.replace(/\s*\(.*?\)\s*/g, '').trim());
 
-        console.log('📋 Cleaned headers:', cleanedHeaders.slice(0, 5).join(', '), '...');
+        console.log('Cleaned headers:', cleanedHeaders.slice(0, 5).join(', '), '...');
 
         // Find column indices for fields that need UUID conversion
         const assetTypeIdx = cleanedHeaders.indexOf('asset_type');

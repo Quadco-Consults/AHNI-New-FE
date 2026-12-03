@@ -427,8 +427,8 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
             </Button>
           </form>
           <p className="text-xs text-muted-foreground mt-2 text-center">
-            {isConnected ? '🟢 Real-time updates enabled' :
-             process.env.NEXT_PUBLIC_USE_MOCK_CHAT === 'true' ? '🤖 AI Assistant Mode' : '🟡 Reconnecting...'}
+            {isConnected ? 'Real-time updates enabled' :
+             process.env.NEXT_PUBLIC_USE_MOCK_CHAT === 'true' ? 'AI Assistant Mode' : 'Reconnecting...'}
           </p>
         </div>
       </Card>

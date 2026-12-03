@@ -26,8 +26,8 @@ export default function ConsultantPortalLayout({ children }: ConsultantPortalLay
     // CRITICAL: Ensure we're on a consultant portal route
     // This prevents consultants from accessing staff routes
     if (typeof window !== 'undefined' && !pathname?.startsWith('/consultant-portal')) {
-      console.error('🚫 CRITICAL: Attempted to access non-consultant route from consultant portal!');
-      console.log('🚀 Force redirecting to consultant portal login');
+      console.error('CRITICAL: Attempted to access non-consultant route from consultant portal!');
+      console.log('Force redirecting to consultant portal login');
       window.location.href = "/consultant-portal/login";
       return;
     }
@@ -42,10 +42,10 @@ export default function ConsultantPortalLayout({ children }: ConsultantPortalLay
     const checkAuth = () => {
       setTimeout(() => {
         if (!ConsultantAuthUtils.isConsultantAuthenticated()) {
-          console.log('🔒 Layout: No consultant token found, redirecting to login');
+          console.log('Layout: No consultant token found, redirecting to login');
           router.push("/consultant-portal/login");
         } else {
-          console.log('✅ Layout: Consultant authenticated, allowing access');
+          console.log('Layout: Consultant authenticated, allowing access');
           setIsAuthLoading(false);
         }
       }, 150); // Small delay to allow login success callback to store token

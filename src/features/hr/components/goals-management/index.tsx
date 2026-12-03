@@ -58,7 +58,7 @@ const GoalsManagement: React.FC = () => {
                           ));
 
       setIsAdmin(isAdminUser);
-      console.log("🔍 Goals List - Admin Detection:", {
+      console.log("Goals List - Admin Detection:", {
         userId,
         isAdminUser,
         email,

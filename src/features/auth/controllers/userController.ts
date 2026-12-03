@@ -144,15 +144,15 @@ export const useUpdateUser = (id: string) => {
   const updateUser = async (details: TUpdateUserFormValues | FormData) => {
     try {
       // Log the data being sent for debugging
-      console.log("🔍 UpdateUser - Data being sent:", {
+      console.log("UpdateUser - Data being sent:", {
         dataType: details instanceof FormData ? 'FormData' : 'JSON',
         data: details instanceof FormData ? 'FormData (cannot stringify)' : JSON.stringify(details, null, 2)
       });
 
       // Use appropriate API manager based on data type
       if (details instanceof FormData) {
-        console.log("🔍 UpdateUser - Using FormData API for file upload");
-        console.log("🔍 FormData API state:", {
+        console.log("UpdateUser - Using FormData API for file upload");
+        console.log("FormData API state:", {
           isLoading: formDataApi.isLoading,
           isSuccess: formDataApi.isSuccess,
           error: formDataApi.error
@@ -160,7 +160,7 @@ export const useUpdateUser = (id: string) => {
 
         // Reset the mutation state if it's in error state
         if (formDataApi.error) {
-          console.log("🔄 Resetting FormData API error state before new call");
+          console.log("Resetting FormData API error state before new call");
           formDataApi.mutation.reset();
         }
 
@@ -171,22 +171,22 @@ export const useUpdateUser = (id: string) => {
         if (!jsonString || jsonString.trim() === '' || jsonString === 'null' || jsonString === 'undefined') {
           throw new Error('Invalid data: Cannot send empty or malformed JSON');
         }
-        console.log("🔍 UpdateUser - Using JSON API for profile update");
-        console.log("🔍 JSON API state:", {
+        console.log("UpdateUser - Using JSON API for profile update");
+        console.log("JSON API state:", {
           isLoading: jsonApi.isLoading,
           isSuccess: jsonApi.isSuccess,
           error: jsonApi.error
         });
-        console.log("🔍 About to call jsonApi.callApi with:", details);
+        console.log("About to call jsonApi.callApi with:", details);
 
         // Reset the mutation state if it's in error state
         if (jsonApi.error) {
-          console.log("🔄 Resetting JSON API error state before new call");
+          console.log("Resetting JSON API error state before new call");
           jsonApi.mutation.reset();
         }
 
         await jsonApi.callApi(details);
-        console.log("🔍 JSON API call completed");
+        console.log("JSON API call completed");
       }
     } catch (error) {
       console.error("User update error:", error);

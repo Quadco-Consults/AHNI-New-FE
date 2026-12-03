@@ -89,8 +89,8 @@ const InterviewForm = () => {
   const { updateJobApplicationToInterviewed, isLoading: patchLoading } = useUpdateJobApplicationToInterviewed(params?.appID as string);
 
   // Debug the application ID
-  console.log("🎯 InterviewForm Application ID:", params?.appID);
-  console.log("📋 Current application data:", data?.data);
+  console.log("InterviewForm Application ID:", params?.appID);
+  console.log("Current application data:", data?.data);
 
   const form = useForm();
 
@@ -128,24 +128,24 @@ const InterviewForm = () => {
     };
     try {
       if (interview?.id) {
-        console.log("🔥 Starting interview completion process...");
+        console.log("Starting interview completion process...");
 
         // Update existing interview with evaluation data
-        console.log("📝 Updating interview with payload:", payload);
+        console.log("Updating interview with payload:", payload);
         await updateInterview(payload);
-        console.log("✅ Interview updated successfully");
+        console.log("Interview updated successfully");
 
         // Update application status to "INTERVIEWED" after completing the interview
-        console.log("🔄 Starting automatic status update after interview completion");
-        console.log("📋 Application ID:", params?.appID);
-        console.log("🚀 Calling updateJobApplicationToInterviewed");
+        console.log("Starting automatic status update after interview completion");
+        console.log("Application ID:", params?.appID);
+        console.log("Calling updateJobApplicationToInterviewed");
 
         const statusUpdateResult = await updateJobApplicationToInterviewed();
 
-        console.log("✅ Application status updated successfully");
-        console.log("📊 Status update API response:", statusUpdateResult);
-        console.log("📊 Updated status in response:", statusUpdateResult?.status);
-        console.log("📊 Full status update response:", JSON.stringify(statusUpdateResult, null, 2));
+        console.log("Application status updated successfully");
+        console.log("Status update API response:", statusUpdateResult);
+        console.log("Updated status in response:", statusUpdateResult?.status);
+        console.log("Full status update response:", JSON.stringify(statusUpdateResult, null, 2));
 
         toast.success("Interview evaluation submitted successfully");
         router.back();
@@ -154,7 +154,7 @@ const InterviewForm = () => {
         toast.error("No interview scheduled for this application. Please schedule an interview first.");
       }
     } catch (error) {
-      console.error("❌ Error during interview completion:", error);
+      console.error("Error during interview completion:", error);
       toast.error(`Something went wrong: ${(error as any)?.message || 'Unknown error'}`);
     }
   };

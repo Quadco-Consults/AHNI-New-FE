@@ -76,7 +76,7 @@ export default function AgreementView() {
     if (agreement?.agreement_documents && Array.isArray(agreement.agreement_documents) && agreement.agreement_documents.length > 0) {
         documents = agreement.agreement_documents;
         documentsSource = 'agreement_documents';
-        console.log('✅ Using embedded agreement documents:', documents.length, 'documents');
+        console.log('Using embedded agreement documents:', documents.length, 'documents');
     }
     // Priority 2: Check documents API response
     else if (documentsData?.data) {
@@ -96,25 +96,25 @@ export default function AgreementView() {
             // Handle {status: 'success', data: {documents: [...]}} structure
             documents = apiData.documents;
             documentsSource = 'documents_api_documents_field';
-            console.log('✅ Using API documents field:', documents.length, 'documents');
+            console.log('Using API documents field:', documents.length, 'documents');
         } else if (apiData && typeof apiData === 'object') {
             // Try to find any array property in the data object
             try {
                 const dataKeys = Object.keys(apiData);
-                console.log('🔍 Searching API data keys for arrays:', dataKeys);
+                console.log('Searching API data keys for arrays:', dataKeys);
 
                 for (const key of dataKeys) {
                     const value = apiData[key];
                     if (Array.isArray(value)) {
                         documents = value;
                         documentsSource = `documents_api_${key}_field`;
-                        console.log(`✅ Found documents in API response[${key}]:`, value.length, 'documents');
+                        console.log(`Found documents in API response[${key}]:`, value.length, 'documents');
                         break;
                     }
                 }
 
                 if (documents.length === 0) {
-                    console.log('❌ No arrays found in API response data:', apiData);
+                    console.log('No arrays found in API response data:', apiData);
                 }
             } catch (error) {
                 console.error('Error parsing documents data:', error);
@@ -125,7 +125,7 @@ export default function AgreementView() {
     }
 
     // Debug documents source
-    console.log('📄 Documents Source Debug:', {
+    console.log('Documents Source Debug:', {
         agreementId,
         agreementDocuments: agreement?.agreement_documents,
         agreementDocumentsLength: agreement?.agreement_documents?.length || 0,
@@ -152,7 +152,7 @@ export default function AgreementView() {
 
     // Additional debugging for API response structure
     if (documentsData?.data && typeof documentsData.data === 'object') {
-        console.log('🔍 DETAILED API RESPONSE STRUCTURE:', {
+        console.log('DETAILED API RESPONSE STRUCTURE:', {
             fullResponse: documentsData,
             dataObject: documentsData.data,
             dataKeys: Object.keys(documentsData.data),
@@ -168,7 +168,7 @@ export default function AgreementView() {
 
     // Debug logging
     useEffect(() => {
-        console.log('📋 Agreement View Debug:', {
+        console.log('Agreement View Debug:', {
             agreementId,
             agreementLoaded: !!agreement,
             agreementStatus: agreement?.status,
@@ -192,21 +192,21 @@ export default function AgreementView() {
 
         // Force refetch documents if not loaded
         if (agreementId && !documentsLoading && !documentsData && refetchDocuments) {
-            console.log('🔄 Force refetching documents for agreement:', agreementId);
+            console.log('Force refetching documents for agreement:', agreementId);
             refetchDocuments();
         }
 
         // Manual test of documents API if refetch doesn't work
         if (agreementId && !documentsLoading && (!documentsData || documents.length === 0)) {
-            console.log('🔍 Manual Documents API Test for agreement:', agreementId);
+            console.log('Manual Documents API Test for agreement:', agreementId);
             // Import AxiosWithToken and test the endpoint manually
             import('@/constants/api_management/MyHttpHelperWithToken').then(({ default: AxiosWithToken }) => {
                 AxiosWithToken.get(`/contract-grants/agreements/${agreementId}/documents/`, {
                     params: { include_inactive: true }
                 })
                 .then(response => {
-                    console.log('🎯 Manual Documents API Success:', response.data);
-                    console.log('🎯 Manual API Response Structure:', {
+                    console.log('Manual Documents API Success:', response.data);
+                    console.log('Manual API Response Structure:', {
                         hasData: !!response.data?.data,
                         dataType: typeof response.data?.data,
                         dataIsArray: Array.isArray(response.data?.data),
@@ -215,7 +215,7 @@ export default function AgreementView() {
                     });
                 })
                 .catch(error => {
-                    console.error('❌ Manual Documents API Error:', error.response?.data || error.message);
+                    console.error('Manual Documents API Error:', error.response?.data || error.message);
                 });
             });
         }
@@ -334,7 +334,7 @@ export default function AgreementView() {
             formData.append('remarks', uploadRemarks);
         }
 
-        console.log('📤 Upload FormData:', {
+        console.log('Upload FormData:', {
             file: uploadFile.name,
             document_type: uploadDocumentType,
             title: uploadTitle,
@@ -440,7 +440,7 @@ export default function AgreementView() {
         const approvalStage = agreement?.approval_stage;
         const approvalStatus = agreement?.approval_status;
 
-        console.log('🔍 Approval Stage Debug:', {
+        console.log('Approval Stage Debug:', {
             status,
             approvalStage,
             approvalStatus,

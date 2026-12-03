@@ -124,7 +124,7 @@ export default function VehicleRequestDetails() {
         const suitableForGroup = passengerCapacity >= numberOfTravelers;
 
         return {
-          label: `${item.name} (${passengerCapacity} seats)${suitableForGroup ? ' ✓' : ' ⚠️'}`,
+          label: `${item.name} (${passengerCapacity} seats)${suitableForGroup ? ' ✓' : ''}`,
           value: item.id,
           passengerCapacity,
           suitableForGroup,
@@ -730,7 +730,7 @@ export default function VehicleRequestDetails() {
                     {suggestedVehicles.length > 0 && (
                       <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
                         <h3 className="text-lg font-bold text-blue-800 mb-3">
-                          🚗 Smart Vehicle Suggestions ({numberOfTravelers} travelers)
+                          Smart Vehicle Suggestions ({numberOfTravelers} travelers)
                         </h3>
                         {suggestedVehicles.length === 1 ? (
                           <div className="p-3 bg-white border border-blue-300 rounded-lg">
@@ -772,7 +772,7 @@ export default function VehicleRequestDetails() {
                         {(data?.data?.vehicle_assignments?.length ?? 0) > 0 && (
                           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
                             <p className="text-sm text-blue-700 font-medium">
-                              ℹ️ Existing assignments have been loaded. You can modify or add new assignments below.
+                              ℹ Existing assignments have been loaded. You can modify or add new assignments below.
                             </p>
                           </div>
                         )}
@@ -856,7 +856,7 @@ export default function VehicleRequestDetails() {
                           {isRequestProcessed && (
                             <div className="mb-4 p-3 bg-gray-50 border border-gray-300 rounded">
                               <p className="text-sm text-gray-700 font-medium">
-                                ℹ️ This request has already been {data?.data?.status?.toLowerCase()}. No further action can be taken.
+                                ℹ This request has already been {data?.data?.status?.toLowerCase()}. No further action can be taken.
                               </p>
                             </div>
                           )}

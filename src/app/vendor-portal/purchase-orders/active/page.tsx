@@ -271,7 +271,7 @@ export default function ActivePurchaseOrdersPage() {
                     <div className="flex flex-col gap-2 ml-4">
                       <Button
                         size="sm"
-                        onClick={() => router.push(`/vendor-portal/orders/${order.id}`)}
+                        onClick={() => router.push(`/vendor-portal/purchase-orders/${order.id}`)}
                         className="flex items-center gap-1"
                       >
                         <ExternalLink className="h-3 w-3" />

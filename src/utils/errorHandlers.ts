@@ -19,9 +19,9 @@ class LogoutStateManager {
   public setLoggingOut(state: boolean) {
     this.isLoggingOut = state;
     if (state) {
-      console.log('🚪 Logout state: ACTIVE - Suppressing auth toasts');
+      console.log('Logout state: ACTIVE - Suppressing auth toasts');
     } else {
-      console.log('🚪 Logout state: INACTIVE - Auth toasts enabled');
+      console.log('Logout state: INACTIVE - Auth toasts enabled');
     }
   }
 
@@ -134,7 +134,7 @@ export const handleApiError = (error: any, context?: ErrorContext) => {
           duration: 5000,
         });
       } else {
-        console.log('🚪 401 error during logout - toast suppressed');
+        console.log('401 error during logout - toast suppressed');
       }
       // Redirect to login will be handled by axios interceptor
       break;

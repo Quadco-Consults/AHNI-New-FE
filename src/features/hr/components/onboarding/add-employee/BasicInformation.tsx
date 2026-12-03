@@ -155,8 +155,8 @@ const BasicInformation = ({
   const { handleSubmit, reset, getValues } = form;
 
   const onSubmit = async (data: WorkforceFormValues) => {
-    console.log("🚀 Form submission started with data:", data);
-    console.log("📋 Job application info:", info?.data);
+    console.log("Form submission started with data:", data);
+    console.log("Job application info:", info?.data);
 
     // Prevent submission if we're still checking for existing employee
     if (existingEmployeeLoading) {
@@ -205,12 +205,12 @@ const BasicInformation = ({
     }
 
     // Log all FormData entries for debugging
-    console.log("📤 FormData being sent:");
+    console.log("FormData being sent:");
     for (let [key, value] of formData.entries()) {
       console.log(`  ${key}: ${value}`);
     }
 
-    console.log("📝 Update vs Create decision:", {
+    console.log("Update vs Create decision:", {
       isExistingEmployeeData,
       hasExistingEmployee: !!existingEmployee,
       existingEmployeeId: existingEmployee?.id,
@@ -228,7 +228,7 @@ const BasicInformation = ({
 
     const missingFields = requiredFields.filter(field => !formData.get(field));
     if (missingFields.length > 0) {
-      console.error("❌ Missing required fields:", missingFields);
+      console.error("Missing required fields:", missingFields);
       toast.error(`Missing required fields: ${missingFields.join(', ')}`);
       return;
     }
@@ -251,7 +251,7 @@ const BasicInformation = ({
 
     if (existingEmployee) {
       // Update existing employee onboarding
-      console.log("📝 Updating existing employee onboarding");
+      console.log("Updating existing employee onboarding");
       try {
         // @ts-ignore
         await patchEmployeeOnboarding(formData);
@@ -275,9 +275,9 @@ const BasicInformation = ({
         onNext();
         reset();
       } catch (error: any) {
-        console.error("❌ Update error:", error);
-        console.error("❌ Error response:", error?.response?.data);
-        console.error("❌ Error message:", error?.message);
+        console.error("Update error:", error);
+        console.error("Error response:", error?.response?.data);
+        console.error("Error message:", error?.message);
 
         // Try to extract a meaningful error message
         let errorMessage = "Failed to update employee information";
@@ -304,13 +304,13 @@ const BasicInformation = ({
       }
     } else {
       // Create new employee onboarding
-      console.log("✨ Creating new employee onboarding");
-      console.log("📤 Sending FormData to API...");
+      console.log("Creating new employee onboarding");
+      console.log("Sending FormData to API...");
 
       try {
         // @ts-ignore
         const res = await createEmployeeOnboarding(formData);
-        console.log("✅ API Response:", res);
+        console.log("API Response:", res);
 
         dispatch(
           updateStepCompletion({
@@ -330,9 +330,9 @@ const BasicInformation = ({
         onNext();
         reset();
       } catch (error) {
-        console.error("❌ Create error details:", error);
-        console.error("❌ Error message:", error?.message);
-        console.error("❌ Error response:", error?.response?.data);
+        console.error("Create error details:", error);
+        console.error("Error message:", error?.message);
+        console.error("Error response:", error?.response?.data);
 
         // Show more specific error message
         const errorMessage = error?.response?.data?.message || error?.message || "Failed to save employee information";
@@ -488,7 +488,7 @@ const BasicInformation = ({
     if (positions) {
       const positionsArray = positions?.results || positions?.data?.results || [];
 
-      console.log("🎯 DESIGNATION TEST - POSITIONS LOADED:", {
+      console.log("DESIGNATION TEST - POSITIONS LOADED:", {
         positionsCount: positionsArray.length,
         positions: positionsArray?.slice(0, 3).map(p => ({ id: p.id, name: p.name })),
         currentDesignation: form.getValues('designation'),
@@ -506,14 +506,14 @@ const BasicInformation = ({
           // Use setTimeout to ensure UI updates after React renders
           setTimeout(() => {
             form.setValue('designation', String(matchedPosition.id), { shouldValidate: true });
-            console.log("🚀 DESIGNATION AUTO-SELECTED:", {
+            console.log("DESIGNATION AUTO-SELECTED:", {
               id: matchedPosition.id,
               name: matchedPosition.name,
               formValue: form.getValues('designation')
             });
           }, 100);
         } else {
-          console.warn("⚠️ Position not found in dropdown:", {
+          console.warn("Position not found in dropdown:", {
             seeking: position_applied,
             available: positionsArray.map(p => ({ id: p.id, name: p.name }))
           });
@@ -565,7 +565,7 @@ const BasicInformation = ({
       const departmentsArray = departments?.data?.results || [];
       const projectsArray = projects?.results || projects?.data?.results || [];
 
-      console.log("🚀 Starting dropdown field population:", {
+      console.log("Starting dropdown field population:", {
         isExistingEmployee,
         hasPositions: !!positions,
         designation: data?.designation,
@@ -606,7 +606,7 @@ const BasicInformation = ({
 
         // Use advertisement data for location and employment type if available
         if (advertisement?.data) {
-          console.log("🎯 Using advertisement data for auto-selection:", {
+          console.log("Using advertisement data for auto-selection:", {
             advertisementLocations: advertisement.data.locations,
             advertisementJobType: advertisement.data.job_type
           });
@@ -652,7 +652,7 @@ const BasicInformation = ({
       if (projectValue) form.setValue('project', projectValue);
       if (employmentTypeValue) form.setValue('employment_type', employmentTypeValue);
 
-      console.log("🔍 FINAL FORM STATE:", form.getValues());
+      console.log("FINAL FORM STATE:", form.getValues());
     }
   }, [info, positions, departments, locations, projects, form, advertisement]);
 

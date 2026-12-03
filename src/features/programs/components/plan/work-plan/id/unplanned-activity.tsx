@@ -147,7 +147,7 @@ export default function UnplannedActivity({ workPlanId, workPlanData }: PropsTyp
           budgetChart[month as TMonth] = frequency * unitCost;
         });
       } else {
-        console.log('❌ monthly_costs is null/undefined - using empty gantt chart');
+        console.log('monthly_costs is null/undefined - using empty gantt chart');
       }
 
       console.log('Final ganttChart:', ganttChart);

@@ -72,9 +72,9 @@ export default function AssignPurchaseRequestModal({
   }, [allUsers]);
 
   // Debug logging
-  console.log("🔍 All Users Data:", allUsers);
-  console.log("📊 Filtered Procurement Users:", procurementUsers.length);
-  console.log("📊 Users structure:", {
+  console.log("All Users Data:", allUsers);
+  console.log("Filtered Procurement Users:", procurementUsers.length);
+  console.log("Users structure:", {
     hasData: !!allUsers,
     hasDataProp: !!allUsers?.data,
     hasResults: !!allUsers?.data?.results,
@@ -90,7 +90,7 @@ export default function AssignPurchaseRequestModal({
     label: `${el?.first_name} ${el?.last_name} ${el.department?.name ? `(${el.department.name})` : ''}`,
   })) || [];
 
-  console.log("👥 Users options:", usersOption);
+  console.log("Users options:", usersOption);
 
   const handleChangeAssignedUser = (value: string) => {
     setAssignedTo(value);

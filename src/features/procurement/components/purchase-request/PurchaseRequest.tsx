@@ -1247,7 +1247,7 @@ function PurchaseRequest({
                     variant="outline"
                     size="sm"
                   >
-                    🖨️ Print
+                    Print
                   </Button>
                   <Button
                     onClick={() => {
@@ -1257,7 +1257,7 @@ function PurchaseRequest({
                     variant="outline"
                     size="sm"
                   >
-                    💾 Download
+                    Download
                   </Button>
                 </div>
               </div>

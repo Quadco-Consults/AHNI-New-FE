@@ -66,7 +66,7 @@ const SupplierDatabase = () => {
   const pagination = data?.data?.pagination;
 
   // DEBUG: Log data to console
-  console.log('🔍 Supplier Database Debug:', {
+  console.log('Supplier Database Debug:', {
     totalVendors: pagination?.count,
     currentPage: pagination?.page,
     totalPages: pagination?.total_pages,

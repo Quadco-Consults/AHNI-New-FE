@@ -99,7 +99,7 @@ export function EOIDataTable({
             {stats.open}
           </div>
           <div className="text-sm text-muted-foreground flex items-center gap-1">
-            <span className="text-lg">🟢</span> Open
+            <span className="text-lg"></span> Open
           </div>
         </Card>
         <Card
@@ -114,7 +114,7 @@ export function EOIDataTable({
             {stats.inProgress}
           </div>
           <div className="text-sm text-muted-foreground flex items-center gap-1">
-            <span className="text-lg">🟡</span> In Progress
+            <span className="text-lg"></span> In Progress
           </div>
         </Card>
         <Card
@@ -127,7 +127,7 @@ export function EOIDataTable({
             {stats.closed}
           </div>
           <div className="text-sm text-muted-foreground flex items-center gap-1">
-            <span className="text-lg">🔴</span> Closed
+            <span className="text-lg"></span> Closed
           </div>
         </Card>
         <Card className="p-4 space-y-1">
@@ -159,9 +159,9 @@ export function EOIDataTable({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="OPEN">🟢 Open</SelectItem>
-              <SelectItem value="IN_PROGRESS">🟡 In Progress</SelectItem>
-              <SelectItem value="CLOSED">🔴 Closed</SelectItem>
+              <SelectItem value="OPEN">Open</SelectItem>
+              <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+              <SelectItem value="CLOSED">Closed</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -224,7 +224,7 @@ export default function FundRequest() {
 
     // If API failed, use sample data to keep development flowing
     if (isError) {
-      console.log("🔄 API failed, using sample data for development. Backend needs to fix the 500 error.");
+      console.log("API failed, using sample data for development. Backend needs to fix the 500 error.");
       return getSampleFundRequests();
     }
 
@@ -310,10 +310,10 @@ export default function FundRequest() {
                 : 'text-red-800'
             }`}>
               {error?.message?.includes('Authentication required')
-                ? '🔐 Authentication Required'
+                ? 'Authentication Required'
                 : error?.message?.includes('Server error (500)')
-                ? '⚠️ Server Error (Fixed backend, but cached error)'
-                : '❌ API Error'}
+                ? 'Server Error (Fixed backend, but cached error)'
+                : 'API Error'}
             </h3>
             <p className={`text-sm mt-1 ${
               error?.message?.includes('Authentication required')
@@ -332,10 +332,10 @@ export default function FundRequest() {
             {error?.message?.includes('Server error (500)') && (
               <div className="mt-3 flex gap-2">
                 <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs">
-                  📊 Showing sample data temporarily
+                  Showing sample data temporarily
                 </span>
                 <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs">
-                  ✅ Backend is working (cached error)
+                  Backend is working (cached error)
                 </span>
               </div>
             )}

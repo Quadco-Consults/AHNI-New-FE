@@ -122,7 +122,7 @@ export default function NewConsultancyStaffForm({
       const maxSizeInMB = 30; // 30MB limit (to account for base64 encoding overhead + other form data)
       const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
 
-      console.log(`📁 File selected: ${file.name}, Size: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
+      console.log(`File selected: ${file.name}, Size: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
 
       if (file.size > maxSizeInBytes) {
         const fileSizeMB = (file.size / 1024 / 1024).toFixed(2);
@@ -197,12 +197,12 @@ export default function NewConsultancyStaffForm({
 
   // Auto-populate fields from requisition data if available
   useEffect(() => {
-    console.log("🔍 Consultancy Management Data:", consultancyManagementData);
-    console.log("🔍 Requisition Data:", consultancyManagementData?.requisition);
+    console.log("Consultancy Management Data:", consultancyManagementData);
+    console.log("Requisition Data:", consultancyManagementData?.requisition);
 
     const requisition = consultancyManagementData?.requisition;
     if (requisition && !consultancyStaffData) {
-      console.log("✅ Auto-populating form fields from requisition:", requisition);
+      console.log("Auto-populating form fields from requisition:", requisition);
       // Only auto-populate when creating new applicant, not when editing
       form.setValue("position_under_contract", requisition.position_title);
 
@@ -214,7 +214,7 @@ export default function NewConsultancyStaffForm({
         form.setValue("end_duration_date", requisition.end_date);
       }
     } else {
-      console.log("❌ Not auto-populating:", {
+      console.log("Not auto-populating:", {
         hasRequisition: !!requisition,
         isEditing: !!consultancyStaffData
       });
@@ -247,8 +247,8 @@ export default function NewConsultancyStaffForm({
       // Get the type from the advertisement (CONSULTANT, ADHOC, or FACILITATOR)
       const applicantType = consultancyManagementData?.type || "CONSULTANT";
 
-      console.log("🔍 Creating applicant with type:", applicantType);
-      console.log("📋 Advertisement data:", consultancyManagementData);
+      console.log("Creating applicant with type:", applicantType);
+      console.log("Advertisement data:", consultancyManagementData);
 
       if (consultancyStaffData?.id) {
         await updateConsultancyApplicant({ ...data, documents, type: applicantType });

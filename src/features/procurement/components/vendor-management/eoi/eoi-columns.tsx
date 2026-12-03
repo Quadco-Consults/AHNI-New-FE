@@ -131,24 +131,24 @@ export const createEOIColumns = ({
         OPEN: {
           label: "Open",
           className: "bg-green-50 text-green-700 border-green-200",
-          icon: "🟢",
+          icon: "",
         },
         IN_PROGRESS: {
           label: "In Progress",
           className: "bg-yellow-50 text-yellow-700 border-yellow-200",
-          icon: "🟡",
+          icon: "",
         },
         CLOSED: {
           label: "Closed",
           className: "bg-red-50 text-red-700 border-red-200",
-          icon: "🔴",
+          icon: "",
         },
       };
 
       const config = statusConfig[status as keyof typeof statusConfig] || {
         label: status,
         className: "bg-gray-50 text-gray-700 border-gray-200",
-        icon: "⚪",
+        icon: "",
       };
 
       return (

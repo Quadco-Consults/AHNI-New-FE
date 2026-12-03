@@ -77,7 +77,7 @@ export function isLimitedByPermissions(resultCount: number, expectedMinimum: num
  */
 export function mergeFallbackPositions(apiPositions: FallbackPosition[]): FallbackPosition[] {
   if (isLimitedByPermissions(apiPositions.length)) {
-    console.warn(`⚠️ Only ${apiPositions.length} positions from API. Adding fallback positions for adhoc staff requisition.`);
+    console.warn(`Only ${apiPositions.length} positions from API. Adding fallback positions for adhoc staff requisition.`);
 
     // Merge API results with fallback, avoiding duplicates based on name similarity
     const merged = [...apiPositions];
@@ -93,7 +93,7 @@ export function mergeFallbackPositions(apiPositions: FallbackPosition[]): Fallba
       }
     });
 
-    console.log(`✅ Merged positions: ${apiPositions.length} from API + ${merged.length - apiPositions.length} fallback = ${merged.length} total`);
+    console.log(`Merged positions: ${apiPositions.length} from API + ${merged.length - apiPositions.length} fallback = ${merged.length} total`);
     return merged;
   }
 
@@ -105,7 +105,7 @@ export function mergeFallbackPositions(apiPositions: FallbackPosition[]): Fallba
  */
 export function mergeFallbackDepartments(apiDepartments: FallbackDepartment[]): FallbackDepartment[] {
   if (isLimitedByPermissions(apiDepartments.length)) {
-    console.warn(`⚠️ Only ${apiDepartments.length} departments from API. Adding fallback departments for adhoc staff requisition.`);
+    console.warn(`Only ${apiDepartments.length} departments from API. Adding fallback departments for adhoc staff requisition.`);
 
     // Merge API results with fallback, avoiding duplicates based on name similarity
     const merged = [...apiDepartments];
@@ -121,7 +121,7 @@ export function mergeFallbackDepartments(apiDepartments: FallbackDepartment[]): 
       }
     });
 
-    console.log(`✅ Merged departments: ${apiDepartments.length} from API + ${merged.length - apiDepartments.length} fallback = ${merged.length} total`);
+    console.log(`Merged departments: ${apiDepartments.length} from API + ${merged.length - apiDepartments.length} fallback = ${merged.length} total`);
     return merged;
   }
 

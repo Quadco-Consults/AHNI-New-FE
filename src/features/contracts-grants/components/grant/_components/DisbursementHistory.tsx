@@ -151,7 +151,7 @@ const DisbursementHistory: React.FC<any> = ({
 
     // Log errors only when they occur
     if (error) {
-        console.error("❌ Disbursement API Error:", error);
+        console.error("Disbursement API Error:", error);
     }
 
     const dispatch = useAppDispatch();

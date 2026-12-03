@@ -155,9 +155,9 @@ export const useGetSingleConsultantManagement = (
     queryKey: ["consultantManagement", id],
     queryFn: async () => {
       try {
-        console.log(`🔍 Fetching single consultant: ${id}`);
+        console.log(`Fetching single consultant: ${id}`);
         const response = await AxiosWithToken.get(`${BASE_URL}${id}/`);
-        console.log('🔍 Single consultant API response:', {
+        console.log('Single consultant API response:', {
           status: response.status,
           data: response.data,
           locations: response.data?.data?.locations,
@@ -169,7 +169,7 @@ export const useGetSingleConsultantManagement = (
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error(`🔍 Single consultant API error for ${id}:`, error);
+        console.error(`Single consultant API error for ${id}:`, error);
         throw new Error(
           "Sorry: " + (axiosError.response?.data as any)?.message
         );

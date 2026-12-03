@@ -108,7 +108,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
 
   // Debug logging for mapped employees
   // console.log('Leave form - mapped employees:', employees);
-  // console.log('🔍 ALT FORM DEBUGGING - Employee count:', employees.length);
+  // console.log('ALT FORM DEBUGGING - Employee count:', employees.length);
 
   // Filter for AHNi staff only (exclude vendors, consultants, external users)
   const ahniStaffForApprovers = useMemo(
@@ -121,7 +121,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
     const options = getApproverOptions(ahniStaffForApprovers);
 
     // Debug approver data once when data changes
-    console.log('🔍 APPROVER DEBUG - Leave Management:', {
+    console.log('APPROVER DEBUG - Leave Management:', {
       allUsersCount: allUsersData?.data?.results?.length || 0,
       ahniStaffCount: ahniStaffForApprovers.length,
       approverOptionsCount: options.length,
@@ -131,7 +131,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
 
     // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
     if (options.length === 0) {
-      console.warn('⚠️ No users with approve permission found. Showing all AHNi staff as fallback.');
+      console.warn('No users with approve permission found. Showing all AHNi staff as fallback.');
       return ahniStaffForApprovers.map((userData) => ({
         label: userData.full_name ||
                [userData.first_name, userData.last_name]
@@ -162,7 +162,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
     "";
 
   // Debug logging for employee ID - TEMPORARY for testing backend fix
-  console.log('🔍 LEAVE FORM EMPLOYEE ID DEBUG:', {
+  console.log('LEAVE FORM EMPLOYEE ID DEBUG:', {
     userProfile: userProfile?.data,
     employeeId,
     employee_uuid: userProfile?.data?.employee_uuid,
@@ -194,7 +194,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
   const toDate = watch("toDate");
 
   // Debug form state and validation
-  // console.log("📋 Form Debug Info:", {
+  // console.log("Form Debug Info:", {
   //   formState: {
   //     isValid,
   //     errors: Object.keys(errors).length > 0 ? errors : "No errors",
@@ -217,13 +217,13 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
   // Validation now only happens on form submit
 
   const onSubmitError = (errors: any) => {
-    console.log("❌ Form submission blocked by validation errors:", errors);
-    console.log("❌ Error details:", JSON.stringify(errors, null, 2));
+    console.log("Form submission blocked by validation errors:", errors);
+    console.log("Error details:", JSON.stringify(errors, null, 2));
     toast.error("Please fill in all required fields correctly");
   };
 
   const onSubmit = async (data: LeaveFormData) => {
-    console.log("🚀 Form submission started with data:", data);
+    console.log("Form submission started with data:", data);
 
     // Employee ID check removed - backend auto-sets employee from authenticated user
     // if (!employeeId) {
@@ -251,7 +251,7 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
 
     // Create leave request - employee field is auto-set by backend from authenticated user
     const requestData: any = {
-      // employee: employeeId, // ❌ REMOVED - Backend auto-sets this from authenticated user
+      // employee: employeeId, // REMOVED - Backend auto-sets this from authenticated user
       leave_type: data.leaveType,
       from_date: data.fromDate,
       to_date: data.toDate,

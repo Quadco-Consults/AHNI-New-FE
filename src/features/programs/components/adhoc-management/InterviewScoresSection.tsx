@@ -92,7 +92,7 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
       if (interviewScores.length > 0) {
         const firstScore = interviewScores[0];
         const calculatedFromCriteria = CRITERIA_LABELS.reduce((sum, { key }) => sum + (parseInt(firstScore[key]) || 0), 0);
-        console.log('📊 Score check:', {
+        console.log('Score check:', {
           totalScoreFromAPI: firstScore.total_score,
           calculatedFromCriteria,
           criteria: CRITERIA_LABELS.map(({ key }) => ({ [key]: firstScore[key] }))

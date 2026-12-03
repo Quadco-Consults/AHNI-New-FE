@@ -13,7 +13,7 @@ export const mockChatService = {
     // Enhanced navigation and guidance responses
     if (userMessage.includes('where') && (userMessage.includes('employee') || userMessage.includes('hr'))) {
       responseType = 'navigation';
-      response = "📍 **Employee Management Location**\n\nYou can find employee management in:\n**Dashboard → HR Management → Employee Records**\n\n**Available Actions:**\n• View all employees\n• Create new employee\n• Search & filter\n• Export employee data\n• Import bulk data";
+      response = "**Employee Management Location**\n\nYou can find employee management in:\n**Dashboard → HR Management → Employee Records**\n\n**Available Actions:**\n• View all employees\n• Create new employee\n• Search & filter\n• Export employee data\n• Import bulk data";
       structuredData = {
         type: 'navigation',
         target: '/dashboard/hr/employees',
@@ -22,7 +22,7 @@ export const mockChatService = {
       };
     } else if (userMessage.includes('create') && userMessage.includes('employee')) {
       responseType = 'task_guide';
-      response = "👤 **Creating a New Employee - Step by Step**\n\n**Estimated Time:** 10-15 minutes\n**Steps:** 6\n\n**Step 1:** Navigate to HR → Employee Records\n**Step 2:** Click 'Create New Employee'\n**Step 3:** Fill Personal Information (Name, Email, Phone)\n**Step 4:** Set Job Details (Position, Department, Start Date)\n**Step 5:** Configure Access & Permissions\n**Step 6:** Review and Submit\n\n💡 **Tip:** Have the employee's documents ready before starting!";
+      response = "**Creating a New Employee - Step by Step**\n\n**Estimated Time:** 10-15 minutes\n**Steps:** 6\n\n**Step 1:** Navigate to HR → Employee Records\n**Step 2:** Click 'Create New Employee'\n**Step 3:** Fill Personal Information (Name, Email, Phone)\n**Step 4:** Set Job Details (Position, Department, Start Date)\n**Step 5:** Configure Access & Permissions\n**Step 6:** Review and Submit\n\n**Tip:** Have the employee's documents ready before starting!";
       structuredData = {
         type: 'task_guide',
         task: 'create_employee',
@@ -33,7 +33,7 @@ export const mockChatService = {
       };
     } else if (userMessage.includes('leave request') || (userMessage.includes('submit') && userMessage.includes('leave'))) {
       responseType = 'task_guide';
-      response = "🏖️ **Submitting Leave Request - Quick Guide**\n\n**Estimated Time:** 3-5 minutes\n**Steps:** 5\n\n**Step 1:** Go to Dashboard → HR → Leave Management\n**Step 2:** Click 'New Leave Request'\n**Step 3:** Select leave type and dates\n**Step 4:** Add reason and attach documents (if needed)\n**Step 5:** Submit for approval\n\n**⚡ Quick Tips:**\n• Submit at least 7 days in advance\n• Check your leave balance first\n• Emergency leave can be submitted same day";
+      response = "**Submitting Leave Request - Quick Guide**\n\n**Estimated Time:** 3-5 minutes\n**Steps:** 5\n\n**Step 1:** Go to Dashboard → HR → Leave Management\n**Step 2:** Click 'New Leave Request'\n**Step 3:** Select leave type and dates\n**Step 4:** Add reason and attach documents (if needed)\n**Step 5:** Submit for approval\n\n**Quick Tips:**\n• Submit at least 7 days in advance\n• Check your leave balance first\n• Emergency leave can be submitted same day";
       structuredData = {
         type: 'task_guide',
         task: 'submit_leave_request',
@@ -43,7 +43,7 @@ export const mockChatService = {
       };
     } else if (userMessage.includes('purchase order') || userMessage.includes('po')) {
       responseType = 'task_guide';
-      response = "📦 **Creating Purchase Order - Complete Workflow**\n\n**Estimated Time:** 15-20 minutes\n**Steps:** 6\n\n**Step 1:** Navigate to Procurement → Purchase Orders\n**Step 2:** Click 'Create New PO'\n**Step 3:** Select vendor and add items\n**Step 4:** Set delivery details and terms\n**Step 5:** Add approval workflow\n**Step 6:** Submit for review\n\n**📋 Before You Start:**\n• Verify budget availability\n• Ensure vendor is pre-approved\n• Have item specifications ready";
+      response = "**Creating Purchase Order - Complete Workflow**\n\n**Estimated Time:** 15-20 minutes\n**Steps:** 6\n\n**Step 1:** Navigate to Procurement → Purchase Orders\n**Step 2:** Click 'Create New PO'\n**Step 3:** Select vendor and add items\n**Step 4:** Set delivery details and terms\n**Step 5:** Add approval workflow\n**Step 6:** Submit for review\n\n**Before You Start:**\n• Verify budget availability\n• Ensure vendor is pre-approved\n• Have item specifications ready";
       structuredData = {
         type: 'task_guide',  
         task: 'create_purchase_order',
@@ -53,10 +53,10 @@ export const mockChatService = {
       };
     } else if (userMessage.includes('workflow') || userMessage.includes('approval process')) {
       responseType = 'structured';
-      response = "⚡ **Approval Workflows in AHNi**\n\n**🔄 Purchase Order Approval:**\n1. Requester submits PO\n2. Department Head approval (< ₦500K)\n3. Finance approval (> ₦500K)\n4. Executive approval (> ₦2M)\n5. Auto-timeout: 3 business days per stage\n\n**👥 Leave Request Approval:**\n1. Employee submits request\n2. Direct supervisor approval\n3. HR validation\n4. Auto-approval for < 3 days (if balance available)\n\n**⏰ Escalation Rules:**\n• No response in 48hrs → Auto-escalates\n• Emergency requests → Immediate notification\n• Weekend submissions → Monday processing";
+      response = "**Approval Workflows in AHNi**\n\n**Purchase Order Approval:**\n1. Requester submits PO\n2. Department Head approval (< ₦500K)\n3. Finance approval (> ₦500K)\n4. Executive approval (> ₦2M)\n5. Auto-timeout: 3 business days per stage\n\n**Leave Request Approval:**\n1. Employee submits request\n2. Direct supervisor approval\n3. HR validation\n4. Auto-approval for < 3 days (if balance available)\n\n**⏰ Escalation Rules:**\n• No response in 48hrs → Auto-escalates\n• Emergency requests → Immediate notification\n• Weekend submissions → Monday processing";
     } else if (userMessage.includes('what can i do') || userMessage.includes('features')) {
       responseType = 'structured';
-      response = "🚀 **Available Features by Module**\n\n**👥 HR Module:**\n• Employee management & records\n• Leave requests & approvals\n• Payroll processing\n• Performance reviews\n• Workforce analytics\n\n**💰 Finance Module:**\n• Budget tracking & reports\n• Expense management\n• Financial analytics\n• Payment processing\n• Chart of accounts\n\n**📋 Procurement Module:**\n• EOI (Expression of Interest) creation\n• RFP management\n• Vendor evaluation\n• Purchase orders\n• Contract management\n\n**🏗️ Projects Module:**\n• Project creation & tracking\n• Resource allocation\n• Timeline management\n• Progress reporting\n• Budget monitoring";
+      response = "**Available Features by Module**\n\n**HR Module:**\n• Employee management & records\n• Leave requests & approvals\n• Payroll processing\n• Performance reviews\n• Workforce analytics\n\n**Finance Module:**\n• Budget tracking & reports\n• Expense management\n• Financial analytics\n• Payment processing\n• Chart of accounts\n\n**Procurement Module:**\n• EOI (Expression of Interest) creation\n• RFP management\n• Vendor evaluation\n• Purchase orders\n• Contract management\n\n**Projects Module:**\n• Project creation & tracking\n• Resource allocation\n• Timeline management\n• Progress reporting\n• Budget monitoring";
     } else if (userMessage.includes('hello') || userMessage.includes('hi') || userMessage.includes('hey')) {
       response = "Hello! I'm your AHNi assistant. I can help you with procurement, HR, finance, and project management. What would you like to know?";
     } else if (userMessage.includes('procurement') || userMessage.includes('rfp') || userMessage.includes('vendor') || userMessage.includes('contract')) {
@@ -72,7 +72,7 @@ export const mockChatService = {
     } else if (userMessage.includes('create eoi') || userMessage.includes('new eoi')) {
       response = "Great! Let's create a new EOI. Here are the steps:\n\n1. Go to Dashboard → Procurement Management → EOI\n2. Click 'Create New EOI'\n3. Fill in the required details:\n   • Project name\n   • Description\n   • Timeline\n   • Budget range\n   • Required qualifications\n\nWould you like me to help you with any specific section of the EOI creation?";
     } else if (userMessage.includes('help')) {
-      response = "I'm here to help! I can assist you with:\n\n📋 **Procurement:**\n• Create EOI → Dashboard → Procurement → EOI Management\n• Manage RFPs → Dashboard → Procurement → RFP Management\n• Vendor management\n\n👥 **HR:**\n• Employee records\n• Leave management\n• Payroll processing\n\n💰 **Finance:**\n• Budget tracking\n• Expense reports\n• Financial analytics\n\n🏗️ **Projects:**\n• Project status & timelines\n• Resource management\n\nWhat would you like to explore?";
+      response = "I'm here to help! I can assist you with:\n\n**Procurement:**\n• Create EOI → Dashboard → Procurement → EOI Management\n• Manage RFPs → Dashboard → Procurement → RFP Management\n• Vendor management\n\n**HR:**\n• Employee records\n• Leave management\n• Payroll processing\n\n**Finance:**\n• Budget tracking\n• Expense reports\n• Financial analytics\n\n**Projects:**\n• Project status & timelines\n• Resource management\n\nWhat would you like to explore?";
     } else {
       const genericResponses = [
         "That's an interesting question! Let me help you find the information you need in the AHNi system.",

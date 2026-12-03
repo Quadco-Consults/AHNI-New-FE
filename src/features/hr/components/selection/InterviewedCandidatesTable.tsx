@@ -238,59 +238,59 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
     setIsAccepting(true);
 
     try {
-      console.log("🎯 Attempting to accept application");
-      console.log("📋 Current data.status:", data?.status);
-      console.log("📋 Current realStatus:", data?.realStatus);
-      console.log("📋 Has completed interview:", data?.interviewCompleted);
-      console.log("📋 Application ID:", data?.id);
+      console.log("Attempting to accept application");
+      console.log("Current data.status:", data?.status);
+      console.log("Current realStatus:", data?.realStatus);
+      console.log("Has completed interview:", data?.interviewCompleted);
+      console.log("Application ID:", data?.id);
 
       // Check if already accepted
       if (data.status === "ACCEPTED" || data.realStatus === "ACCEPTED") {
-        console.log("✅ Candidate is already accepted");
+        console.log("Candidate is already accepted");
         toast.success("Candidate is already accepted!");
         return;
       }
 
       // Backend requires strict status progression: APPLIED → SHORTLISTED → INTERVIEWED → ACCEPTED
       // Follow the proper workflow based on current status
-      console.log("🚀 Step 1: Following proper status progression workflow");
+      console.log("Step 1: Following proper status progression workflow");
 
       // Step 1: Ensure shortlisted status first (since backend says "must be shortlisted before interviewed")
       // The backend now accepts SHORTLISTED, TEST_PASSED and INTERVIEW_SCHEDULED for
       // "interviewed"; only try re-shortlisting for other statuses.
       if (!["SHORTLISTED", "TEST_PASSED", "INTERVIEW_SCHEDULED", "INTERVIEWED"].includes(data.status)) {
-        console.log("🔄 Step 1a: Ensuring status is SHORTLISTED first");
+        console.log("Step 1a: Ensuring status is SHORTLISTED first");
         try {
           await patchJobApplicationShortlisted({});
-          console.log("✅ Shortlisted status set");
+          console.log("Shortlisted status set");
           await new Promise(resolve => setTimeout(resolve, 2000));
         } catch (shortlistError) {
-          console.error("❌ Failed to set shortlisted status:", shortlistError);
+          console.error("Failed to set shortlisted status:", shortlistError);
           toast.error("Failed to update to shortlisted status.");
           return;
         }
       }
 
       // Step 2: Mark as interviewed
-      console.log("🔄 Step 1b: Marking as INTERVIEWED");
+      console.log("Step 1b: Marking as INTERVIEWED");
       try {
         const interviewResult = await updateJobApplicationToInterviewed();
-        console.log("✅ Interview status set:", interviewResult);
+        console.log("Interview status set:", interviewResult);
         await new Promise(resolve => setTimeout(resolve, 3000));
       } catch (interviewError) {
-        console.error("❌ Failed to set interview status:", interviewError);
+        console.error("Failed to set interview status:", interviewError);
         toast.error("Failed to update to interviewed status.");
         return;
       }
 
       // Step 3: Now accept the candidate
-      console.log("🚀 Step 1c: Accepting candidate");
+      console.log("Step 1c: Accepting candidate");
       try {
         const acceptResult = await patchJobApplicationAccepted({
           status: "ACCEPTED",
         });
 
-        console.log("✅ Accept successful:", acceptResult);
+        console.log("Accept successful:", acceptResult);
         toast.success("Candidate accepted successfully!");
 
         // Update the React Query cache immediately (only after API success)
@@ -299,7 +299,7 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
 
           return oldData.map((candidate: InterviewedCandidate) => {
             if (candidate.id === data.id) {
-              console.log("✅ Updating candidate status to ACCEPTED in cache");
+              console.log("Updating candidate status to ACCEPTED in cache");
               return {
                 ...candidate,
                 realStatus: "ACCEPTED",
@@ -312,23 +312,23 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
 
         // Refresh the data from server to sync with backend
         setTimeout(() => {
-          console.log("🔄 Refreshing table data from server");
+          console.log("Refreshing table data from server");
           refetch();
         }, 3000);
 
         return; // Success, exit early
 
       } catch (acceptError) {
-        console.error("❌ Accept failed even after proper workflow:", acceptError);
+        console.error("Accept failed even after proper workflow:", acceptError);
         toast.error("Failed to accept candidate.");
         return;
       }
 
 
     } catch (error) {
-      console.error("❌ Overall accept process failed:", error);
-      console.error("❌ Error response:", (error as any)?.response?.data);
-      console.error("❌ Error status:", (error as any)?.response?.status);
+      console.error("Overall accept process failed:", error);
+      console.error("Error response:", (error as any)?.response?.data);
+      console.error("Error status:", (error as any)?.response?.status);
 
       const errorMessage = (error as any)?.response?.data?.message ||
                           (error as any)?.response?.data?.error ||
@@ -346,35 +346,35 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
     setIsMarkingPreferred(true);
 
     try {
-      console.log("🎯 Attempting to mark as preferred");
-      console.log("📋 Current data.status:", data?.status);
-      console.log("📋 Application ID:", data?.id);
+      console.log("Attempting to mark as preferred");
+      console.log("Current data.status:", data?.status);
+      console.log("Application ID:", data?.id);
 
       // ALWAYS sync to INTERVIEWED first for interviewed candidates
       if (data?.interviewCompleted) {
-        console.log("🔄 Syncing database status to INTERVIEWED before marking as preferred");
+        console.log("Syncing database status to INTERVIEWED before marking as preferred");
 
         try {
           const updateResult = await updateJobApplicationToInterviewed();
-          console.log("✅ Status sync successful:", updateResult);
+          console.log("Status sync successful:", updateResult);
 
           // Longer delay to ensure backend consistency
           await new Promise(resolve => setTimeout(resolve, 3000));
 
-          console.log("📋 Status synced, now proceeding with preferred");
+          console.log("Status synced, now proceeding with preferred");
         } catch (syncError) {
-          console.error("❌ Failed to sync status to INTERVIEWED:", syncError);
+          console.error("Failed to sync status to INTERVIEWED:", syncError);
           // Continue anyway as the backend might already know the interview is completed
-          console.log("⚠️ Continuing with preferred despite sync error");
+          console.log("Continuing with preferred despite sync error");
         }
       }
 
-      console.log("🚀 Calling patchJobApplicationPreferred");
+      console.log("Calling patchJobApplicationPreferred");
       const preferredResult = await patchJobApplicationPreferred({
         status: "PREFERRED",
       });
 
-      console.log("✅ Mark as preferred successful:", preferredResult);
+      console.log("Mark as preferred successful:", preferredResult);
       toast.success("Candidate marked as preferred successfully");
 
       // Update the React Query cache immediately
@@ -383,7 +383,7 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
 
         return oldData.map((candidate: InterviewedCandidate) => {
           if (candidate.id === data.id) {
-            console.log("✅ Updating candidate status to PREFERRED in cache");
+            console.log("Updating candidate status to PREFERRED in cache");
             return {
               ...candidate,
               realStatus: "PREFERRED",
@@ -400,8 +400,8 @@ const ActionList = ({ data, refetch }: { data: InterviewedCandidate; refetch: ()
       }, 2000);
 
     } catch (error) {
-      console.error("❌ Mark as preferred error:", error);
-      console.error("❌ Error response:", (error as any)?.response?.data);
+      console.error("Mark as preferred error:", error);
+      console.error("Error response:", (error as any)?.response?.data);
 
       const errorMessage = (error as any)?.response?.data?.message ||
                           (error as any)?.response?.data?.error ||

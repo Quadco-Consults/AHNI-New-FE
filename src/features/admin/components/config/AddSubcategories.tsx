@@ -91,19 +91,19 @@ const AddSubcategories = () => {
   }, [selectedParent, allCategories]);
 
   const onSubmit: SubmitHandler<TCategoryFormValues> = async (formData) => {
-    console.log("🔵 Subcategory form submitted with data:", formData);
+    console.log("Subcategory form submitted with data:", formData);
 
     try {
       // Validate that a parent is selected (check for empty string or falsy)
       if (!formData.parent || formData.parent.trim() === "") {
-        console.log("❌ Validation failed: No parent selected");
+        console.log("Validation failed: No parent selected");
         toast.error("Please select a parent category for this subcategory");
         return;
       }
 
       // Get parent category to inherit job_category
       if (!selectedParentData) {
-        console.log("❌ Validation failed: Parent data not found", {
+        console.log("Validation failed: Parent data not found", {
           selectedParent,
           allCategories: allCategories?.data?.results?.length
         });
@@ -120,7 +120,7 @@ const AddSubcategories = () => {
         parent: formData.parent,
       };
 
-      console.log("✅ Sending subcategory payload to backend:", JSON.stringify(subcategoryPayload, null, 2));
+      console.log("Sending subcategory payload to backend:", JSON.stringify(subcategoryPayload, null, 2));
 
       if (dialogProps?.type === "update") {
         await updateCategory({
@@ -128,18 +128,18 @@ const AddSubcategories = () => {
           id: String(dialogProps?.data?.id),
           body: subcategoryPayload,
         });
-        console.log("✅ Subcategory updated successfully");
+        console.log("Subcategory updated successfully");
         toast.success("Subcategory Updated Successfully");
       } else {
         await category(subcategoryPayload);
-        console.log("✅ Subcategory created successfully");
+        console.log("Subcategory created successfully");
         toast.success("Subcategory Created Successfully");
       }
 
       dispatch(closeDialog());
       form.reset();
     } catch (error: any) {
-      console.error("❌ Subcategory submission error:", error);
+      console.error("Subcategory submission error:", error);
       console.error("Error details:", {
         message: error.message,
         response: error.response?.data,
@@ -159,7 +159,7 @@ const AddSubcategories = () => {
           className='flex flex-col gap-y-4 sm:gap-y-7'
         >
           <div className="bg-blue-50 border border-blue-200 rounded-md p-2 sm:p-3 text-xs sm:text-sm text-blue-800">
-            <p className="font-medium">📋 Creating a Subcategory</p>
+            <p className="font-medium">Creating a Subcategory</p>
             <p className="text-[10px] sm:text-xs mt-1">
               Subcategories are assigned to parent categories. For example: "Fixed Assets" under "Assets" or "Medical Equipment" under "Consumables".
             </p>
@@ -206,7 +206,7 @@ const AddSubcategories = () => {
 
             {categoriesError && (
               <div className="text-xs sm:text-sm bg-red-50 border border-red-200 rounded-md p-2 sm:p-3">
-                <p className="font-medium text-red-800">❌ Error Loading Categories</p>
+                <p className="font-medium text-red-800">Error Loading Categories</p>
                 <p className="text-red-700 text-[10px] sm:text-xs mt-1">
                   {categoriesFetchError?.message || "Unable to load categories. Please check your connection and try again."}
                 </p>
@@ -215,7 +215,7 @@ const AddSubcategories = () => {
 
             {!categoriesError && parentCategoryOptions.length === 0 && !categoriesLoading && (
               <div className="text-xs sm:text-sm bg-yellow-50 border border-yellow-200 rounded-md p-2 sm:p-3">
-                <p className="font-medium text-yellow-800">⚠️ No Parent Categories Available</p>
+                <p className="font-medium text-yellow-800">No Parent Categories Available</p>
                 <p className="text-yellow-700 text-[10px] sm:text-xs mt-1">
                   You need to create a parent category first in the "Categories" tab.
                 </p>
@@ -227,7 +227,7 @@ const AddSubcategories = () => {
             <FormButton
               type="submit"
               loading={isLoading || updateCategoryLoading}
-              onClick={() => console.log("🔵 Button clicked!")}
+              onClick={() => console.log("Button clicked!")}
             >
               {dialogProps?.type === "update" ? "Update Subcategory" : "Create Subcategory"}
             </FormButton>

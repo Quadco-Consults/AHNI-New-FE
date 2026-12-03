@@ -7,7 +7,7 @@ import {
 
 const Questionnaire = (data: VendorsResultsData) => {
   console.log({ data });
-  console.log("🔍 Key Clients Data:", {
+  console.log("Key Clients Data:", {
     hasKeyClients: !!data?.key_clients,
     keyClientsLength: data?.key_clients?.length,
     keyClientsData: data?.key_clients,

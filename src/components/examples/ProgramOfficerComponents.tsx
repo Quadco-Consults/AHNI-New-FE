@@ -236,21 +236,21 @@ export const QuickActionsDashboard: React.FC = () => {
       description: 'Start a new program workplan',
       path: '/programs/workplans/create',
       enabled: canCreateWorkplan,
-      icon: '📋'
+      icon: ''
     },
     {
       title: 'Fund Request',
       description: 'Request funding for your project',
       path: '/programs/fund-requests/create',
       enabled: canCreateFundRequest,
-      icon: '💰'
+      icon: ''
     },
     {
       title: 'Leave Request',
       description: 'Apply for time off',
       path: '/hr/leave-requests/create',
       enabled: canCreateLeaveRequest,
-      icon: '📅'
+      icon: ''
     },
     {
       title: 'Timesheet',
@@ -264,28 +264,28 @@ export const QuickActionsDashboard: React.FC = () => {
       description: 'Apply for open positions',
       path: '/hr/job-applications/create',
       enabled: canApplyForJob,
-      icon: '👔'
+      icon: ''
     },
     {
       title: 'Purchase Request',
       description: 'Request procurement items',
       path: '/procurement/purchase-requests/create',
       enabled: canCreatePurchaseRequest,
-      icon: '🛒'
+      icon: ''
     },
     {
       title: 'Expense Authorization',
       description: 'Create expense authorization',
       path: '/administration/expense-authorization/create',
       enabled: canCreateEA,
-      icon: '📄'
+      icon: ''
     },
     {
       title: 'Travel Expense',
       description: 'Submit travel expense report',
       path: '/administration/travel-expense-report/create',
       enabled: canCreateTER,
-      icon: '✈️'
+      icon: ''
     }
   ].filter(action => action.enabled); // Only show actions user can perform
 

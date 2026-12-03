@@ -28,7 +28,7 @@ const EvaluatorDashboard: React.FC = () => {
       setCurrentUserId(userId);
       setCurrentUserEmail(email);
 
-      console.log("📋 Evaluator Dashboard - Current User:", { userId, email });
+      console.log("Evaluator Dashboard - Current User:", { userId, email });
     } catch (error) {
       console.error("Error parsing user data:", error);
     }

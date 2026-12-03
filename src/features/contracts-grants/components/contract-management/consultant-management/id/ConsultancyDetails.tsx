@@ -115,7 +115,7 @@ export default function ConsultancyDetailsPage() {
 
   // Debug logging for details page
   if (process.env.NODE_ENV === 'development') {
-    console.log('📄 ConsultancyDetails Debug:', {
+    console.log('ConsultancyDetails Debug:', {
       type,
       id,
       pathname,

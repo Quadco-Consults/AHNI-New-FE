@@ -29,21 +29,21 @@ export const useGetSolicitationSubmission = (
           `${BASE_URL}?solicitation=${solicitationId}`, // Query parameter approach
         ];
 
-        console.log("🔍 Trying to fetch bid submissions for solicitation:", solicitationId);
+        console.log("Trying to fetch bid submissions for solicitation:", solicitationId);
 
         // Try each endpoint in sequence
         for (let i = 0; i < possibleEndpoints.length; i++) {
           try {
-            console.log(`🔍 Trying endpoint ${i + 1}:`, possibleEndpoints[i]);
+            console.log(`Trying endpoint ${i + 1}:`, possibleEndpoints[i]);
             const response = await AxiosWithToken.get(possibleEndpoints[i]);
-            console.log(`✅ Success! Endpoint ${i + 1} returned data:`, response.data);
+            console.log(`Success! Endpoint ${i + 1} returned data:`, response.data);
 
             // If we get all submissions (endpoint 2), filter by solicitation
             if (i === 1 && response.data?.data?.results) {
               const filteredResults = response.data.data.results.filter(
                 (submission: any) => submission.solicitation?.id === solicitationId
               );
-              console.log(`🔍 Filtered ${filteredResults.length} submissions for solicitation:`, solicitationId);
+              console.log(`Filtered ${filteredResults.length} submissions for solicitation:`, solicitationId);
               return {
                 ...response.data,
                 data: {
@@ -56,7 +56,7 @@ export const useGetSolicitationSubmission = (
             return response.data;
           } catch (error) {
             const axiosError = error as AxiosError;
-            console.log(`⚠️ Endpoint ${i + 1} failed (${axiosError.response?.status}):`, possibleEndpoints[i]);
+            console.log(`Endpoint ${i + 1} failed (${axiosError.response?.status}):`, possibleEndpoints[i]);
             if (i === possibleEndpoints.length - 1) {
               // This is the last endpoint, throw the error
               throw error;
@@ -66,7 +66,7 @@ export const useGetSolicitationSubmission = (
         }
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("🔥 All Solicitation Submission API endpoints failed:", {
+        console.error("All Solicitation Submission API endpoints failed:", {
           solicitationId: solicitationId,
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,

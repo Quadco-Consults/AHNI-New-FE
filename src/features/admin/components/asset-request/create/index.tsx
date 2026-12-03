@@ -47,7 +47,7 @@ export default function CreateAssetRequestDetails() {
 
   const assetOptions = useMemo(
     () => {
-      console.log('🚗 Asset Request - Vehicle Data:', {
+      console.log('Asset Request - Vehicle Data:', {
         hasAsset: !!asset,
         assetData: asset?.data,
         results: asset?.data?.results,

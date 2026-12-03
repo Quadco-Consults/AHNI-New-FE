@@ -89,7 +89,7 @@ const ImprovedEvaluatorForm: React.FC<ImprovedEvaluatorFormProps> = ({
   const goals = assessment?.employee_goals || assessment?.goals || [];
   const competencies = competenciesData?.data?.results || [];
 
-  console.log("🎯 Improved Evaluation Form:");
+  console.log("Improved Evaluation Form:");
   console.log("  Assessment:", assessment);
   console.log("  Goals:", goals);
   console.log("  Competencies:", competencies);
@@ -224,7 +224,7 @@ const ImprovedEvaluatorForm: React.FC<ImprovedEvaluatorFormProps> = ({
         final_rating: overallRating, // Include calculated rating
       };
 
-      console.log("📤 Submitting evaluation:", evaluationData);
+      console.log("Submitting evaluation:", evaluationData);
 
       await submitEvaluation(evaluationData);
 
@@ -237,7 +237,7 @@ const ImprovedEvaluatorForm: React.FC<ImprovedEvaluatorFormProps> = ({
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || error?.message || "Failed to submit evaluation";
       toast.error(errorMessage);
-      console.error("❌ Submission error:", error);
+      console.error("Submission error:", error);
       console.error("Error response:", error?.response?.data);
     }
   };

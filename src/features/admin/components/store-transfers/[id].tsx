@@ -388,7 +388,7 @@ export default function StoreTransferDetail() {
       {/* Source Store */}
       <Card className="bg-blue-50 border-blue-200">
         <div className="p-4 border-b border-blue-300">
-          <h3 className="font-semibold text-blue-900">📦 Source Store (From)</h3>
+          <h3 className="font-semibold text-blue-900">Source Store (From)</h3>
         </div>
         <div className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -433,7 +433,7 @@ export default function StoreTransferDetail() {
       {/* Destination Store */}
       <Card className="bg-green-50 border-green-200">
         <div className="p-4 border-b border-green-300">
-          <h3 className="font-semibold text-green-900">📦 Destination Store (To)</h3>
+          <h3 className="font-semibold text-green-900">Destination Store (To)</h3>
         </div>
         <div className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -540,7 +540,7 @@ export default function StoreTransferDetail() {
             <div className="bg-blue-50 border border-blue-200 rounded p-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="font-medium text-blue-900">🚚 Shipped</p>
+                  <p className="font-medium text-blue-900">Shipped</p>
                   <p className="text-sm text-blue-700">
                     By {details.shipped_by} on{" "}
                     {details.shipped_datetime &&
@@ -561,7 +561,7 @@ export default function StoreTransferDetail() {
             <div className="bg-green-50 border border-green-200 rounded p-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="font-medium text-green-900">📦 Received</p>
+                  <p className="font-medium text-green-900">Received</p>
                   <p className="text-sm text-green-700">
                     By {details.received_by} on{" "}
                     {details.received_datetime &&

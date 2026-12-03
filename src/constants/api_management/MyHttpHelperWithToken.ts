@@ -27,19 +27,19 @@ AxiosWithToken.interceptors.request.use(
 
     // Debug: Log purchase request approval payloads
     if (config.data && config.url?.includes('purchase-request') && config.method?.toLowerCase() === 'patch') {
-      console.log('🔍 Purchase Request PATCH Body:', JSON.stringify(config.data, null, 2));
-      console.log('🔍 Purchase Request PATCH Data Type:', typeof config.data);
-      console.log('🔍 Purchase Request PATCH Data (raw):', config.data);
-      console.log('🔍 Has action field?:', 'action' in (config.data || {}));
-      console.log('🔍 Action value from interceptor:', config.data?.action);
-      console.log('🔍 Request will be sent with Content-Type:', config.headers['Content-Type']);
+      console.log('Purchase Request PATCH Body:', JSON.stringify(config.data, null, 2));
+      console.log('Purchase Request PATCH Data Type:', typeof config.data);
+      console.log('Purchase Request PATCH Data (raw):', config.data);
+      console.log('Has action field?:', 'action' in (config.data || {}));
+      console.log('Action value from interceptor:', config.data?.action);
+      console.log('Request will be sent with Content-Type:', config.headers['Content-Type']);
     }
 
     const token = localStorage.getItem("token");
 
     // Debug profile API calls specifically
     if (config.url === 'users/profile/') {
-      console.log('🎯 PROFILE API CALL DEBUG:', {
+      console.log('PROFILE API CALL DEBUG:', {
         url: config.url,
         method: config.method,
         hasToken: !!token,
@@ -52,7 +52,7 @@ AxiosWithToken.interceptors.request.use(
 
     // Enhanced token debugging for FormData requests
     if (config.data instanceof FormData) {
-      console.log('🔍 TOKEN DEBUG for FormData:', {
+      console.log('TOKEN DEBUG for FormData:', {
         hasToken: !!token,
         tokenLength: token?.length || 0,
         tokenPreview: token ? `${token.substring(0, 20)}...` : 'NO TOKEN',
@@ -78,21 +78,21 @@ AxiosWithToken.interceptors.request.use(
 
       // Confirm auth header was set for FormData
       if (config.data instanceof FormData) {
-        console.log('✅ Authorization header set for FormData request');
+        console.log('Authorization header set for FormData request');
       }
     } else {
-      console.warn('⚠️ No token found - request will be unauthenticated');
+      console.warn('No token found - request will be unauthenticated');
     }
 
-    // ✅ FIX: Set appropriate Content-Type based on request data
+    // FIX: Set appropriate Content-Type based on request data
     if (config.data instanceof FormData) {
-      console.log('🚨 INTERCEPTOR: PROCESSING FORMDATA REQUEST');
+      console.log('INTERCEPTOR: PROCESSING FORMDATA REQUEST');
 
       // For FormData, let browser set multipart/form-data with boundary
       delete config.headers['Content-Type'];
 
       // === COMPREHENSIVE FORMDATA REQUEST ANALYSIS ===
-      console.log('📤 COMPLETE REQUEST ANALYSIS:', {
+      console.log('COMPLETE REQUEST ANALYSIS:', {
         timestamp: new Date().toISOString(),
         url: `${config.baseURL || ''}${config.url || ''}`,
         method: config.method?.toUpperCase(),
@@ -103,12 +103,12 @@ AxiosWithToken.interceptors.request.use(
       });
 
       // Detailed FormData analysis
-      console.log('📋 FORMDATA ENTRIES BEING SENT:');
+      console.log('FORMDATA ENTRIES BEING SENT:');
       let totalFormDataSize = 0;
       Array.from(config.data.entries()).forEach(([key, value]) => {
         if (value instanceof File) {
           totalFormDataSize += value.size;
-          console.log(`  📁 ${key}:`, {
+          console.log(`  ${key}:`, {
             fileName: value.name,
             fileSize: value.size,
             fileType: value.type,
@@ -117,7 +117,7 @@ AxiosWithToken.interceptors.request.use(
           });
         } else {
           totalFormDataSize += String(value).length;
-          console.log(`  📝 ${key}:`, {
+          console.log(`  ${key}:`, {
             value: value,
             type: typeof value,
             length: String(value).length,
@@ -126,14 +126,14 @@ AxiosWithToken.interceptors.request.use(
         }
       });
 
-      console.log('📊 FORMDATA SUMMARY:', {
+      console.log('FORMDATA SUMMARY:', {
         totalEntries: Array.from(config.data.entries()).length,
         estimatedSize: totalFormDataSize,
         hasFile: Array.from(config.data.entries()).some(([_, value]) => value instanceof File)
       });
 
       // Headers analysis
-      console.log('📤 REQUEST HEADERS:', {
+      console.log('REQUEST HEADERS:', {
         authorization: config.headers.Authorization ? 'Present' : 'Missing',
         contentType: config.headers['Content-Type'] || 'Not set (correct for FormData)',
         userAgent: config.headers['User-Agent'] || 'Default',
@@ -150,12 +150,12 @@ AxiosWithToken.interceptors.request.use(
         try {
           const jsonString = JSON.stringify(config.data);
           if (!jsonString || jsonString.trim() === '' || jsonString === 'null' || jsonString === 'undefined') {
-            console.error('🚨 INTERCEPTOR: Empty or invalid JSON data detected:', config.data);
+            console.error('INTERCEPTOR: Empty or invalid JSON data detected:', config.data);
             throw new Error('Invalid JSON format. The request body appears to contain only whitespace or invalid characters.');
           }
-          console.log('✅ JSON validation passed for request to:', config.url);
+          console.log('JSON validation passed for request to:', config.url);
         } catch (error) {
-          console.error('🚨 INTERCEPTOR: JSON serialization failed:', error);
+          console.error('INTERCEPTOR: JSON serialization failed:', error);
           throw error;
         }
       }
@@ -166,7 +166,7 @@ AxiosWithToken.interceptors.request.use(
     retryCount = 0;
 
     if (config.data instanceof FormData) {
-      console.log('🔥 INTERCEPTOR END - FormData request ready:', {
+      console.log('INTERCEPTOR END - FormData request ready:', {
         hasAuth: !!config.headers.Authorization,
         hasContentType: !!config.headers['Content-Type'],
         url: config.url
@@ -182,7 +182,7 @@ AxiosWithToken.interceptors.response.use(
   (response) => {
     // Enhanced logging for FormData responses (successful uploads)
     if (response.config?.data instanceof FormData) {
-      console.log('✅ FORMDATA UPLOAD SUCCESS:', {
+      console.log('FORMDATA UPLOAD SUCCESS:', {
         status: response.status,
         url: response.config.url,
         responseData: response.data
@@ -225,7 +225,7 @@ AxiosWithToken.interceptors.response.use(
 
     // Special debugging for FormData upload errors
     if (isFormDataError) {
-      console.error('❌ FORMDATA UPLOAD ERROR - Detailed Analysis:', {
+      console.error('FORMDATA UPLOAD ERROR - Detailed Analysis:', {
         requestUrl: `${error.config?.baseURL || ''}${error.config?.url || ''}`,
         requestMethod: error.config?.method?.toUpperCase(),
         requestHeaders: { ...error.config?.headers },
@@ -275,9 +275,9 @@ AxiosWithToken.interceptors.response.use(
       const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
       const isPublicRoute = publicRoutes.some(route => currentPath.startsWith(route));
 
-      console.log('🔍 401 Error - Current path:', currentPath);
-      console.log('🔍 401 Error - Is public route:', isPublicRoute);
-      console.log('🔍 401 Error - Public routes:', publicRoutes);
+      console.log('401 Error - Current path:', currentPath);
+      console.log('401 Error - Is public route:', isPublicRoute);
+      console.log('401 Error - Public routes:', publicRoutes);
 
       // Only attempt token refresh for protected routes and if not already retried
       if (!isPublicRoute && !originalRequest._retry) {
@@ -287,7 +287,7 @@ AxiosWithToken.interceptors.response.use(
 
         if (refreshToken) {
           try {
-            console.log('🔄 Attempting token refresh...');
+            console.log('Attempting token refresh...');
 
             // Call the new refresh endpoint
             const refreshResponse = await axios.post(`${baseURL}auth/token/refresh/`, {
@@ -298,7 +298,7 @@ AxiosWithToken.interceptors.response.use(
               }
             });
 
-            console.log('✅ Token refresh successful');
+            console.log('Token refresh successful');
 
             // Update stored tokens
             const newAccessToken = refreshResponse.data.data.access;
@@ -315,7 +315,7 @@ AxiosWithToken.interceptors.response.use(
 
           } catch (refreshError) {
             // Refresh failed - redirect to login
-            console.warn('❌ Token refresh failed, redirecting to login');
+            console.warn('Token refresh failed, redirecting to login');
             console.error('Refresh error:', refreshError);
 
             localStorage.removeItem('token');
@@ -324,32 +324,32 @@ AxiosWithToken.interceptors.response.use(
 
             // Redirect to appropriate login based on current context
             if (currentPath.startsWith('/consultant-portal')) {
-              console.log('👨‍💼 Consultant context detected - redirecting to consultant login');
+              console.log('Consultant context detected - redirecting to consultant login');
               window.location.href = "/consultant-portal/login";
             } else if (currentPath.startsWith('/vendor-portal')) {
-              console.log('🏪 Vendor context detected - redirecting to vendor login');
+              console.log('Vendor context detected - redirecting to vendor login');
               window.location.href = "/vendor-portal/login";
             } else {
-              console.log('🏢 Staff context - redirecting to staff login');
+              console.log('Staff context - redirecting to staff login');
               window.location.href = "/auth/login";
             }
             return Promise.reject(refreshError);
           }
         } else {
           // No refresh token - redirect to login
-          console.warn('❌ No refresh token available, redirecting to login');
+          console.warn('No refresh token available, redirecting to login');
           localStorage.removeItem('token');
           localStorage.removeItem('user');
 
           // Redirect to appropriate login based on current context
           if (currentPath.startsWith('/consultant-portal')) {
-            console.log('👨‍💼 Consultant context detected - redirecting to consultant login');
+            console.log('Consultant context detected - redirecting to consultant login');
             window.location.href = "/consultant-portal/login";
           } else if (currentPath.startsWith('/vendor-portal')) {
-            console.log('🏪 Vendor context detected - redirecting to vendor login');
+            console.log('Vendor context detected - redirecting to vendor login');
             window.location.href = "/vendor-portal/login";
           } else {
-            console.log('🏢 Staff context - redirecting to staff login');
+            console.log('Staff context - redirecting to staff login');
             window.location.href = "/auth/login";
           }
         }

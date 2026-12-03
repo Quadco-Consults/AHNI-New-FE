@@ -25,7 +25,7 @@ export async function createUserAccountFromApplicant(
   defaultRoleId?: string
 ) {
   try {
-    console.log("🔐 Creating user account for applicant:", {
+    console.log("Creating user account for applicant:", {
       name: applicantData.name,
       email: applicantData.email,
       userType
@@ -81,7 +81,7 @@ export async function createUserAccountFromApplicant(
     // Create user via API
     const response = await AxiosWithToken.post("users/", userData);
 
-    console.log("✅ User account created successfully:", response.data);
+    console.log("User account created successfully:", response.data);
 
     return {
       success: true,
@@ -90,13 +90,13 @@ export async function createUserAccountFromApplicant(
     };
 
   } catch (error: any) {
-    console.error("❌ Failed to create user account:", error);
+    console.error("Failed to create user account:", error);
 
     // Check if user already exists
     if (error.response?.status === 400) {
       const errorMessage = error.response?.data?.message || '';
       if (errorMessage.toLowerCase().includes('email') && errorMessage.toLowerCase().includes('exists')) {
-        console.log("ℹ️  User account already exists for this email");
+        console.log("ℹ  User account already exists for this email");
         return {
           success: false,
           error: "User account already exists",
@@ -163,7 +163,7 @@ export async function batchCreateUserAccounts(
     existing: [] as any[],
   };
 
-  console.log(`🔄 Batch creating ${applicants.length} user accounts for ${userType}...`);
+  console.log(`Batch creating ${applicants.length} user accounts for ${userType}...`);
 
   for (const applicant of applicants) {
     try {
@@ -190,7 +190,7 @@ export async function batchCreateUserAccounts(
     }
   }
 
-  console.log("✅ Batch user creation completed:", {
+  console.log("Batch user creation completed:", {
     created: results.created.length,
     existing: results.existing.length,
     failed: results.failed.length,

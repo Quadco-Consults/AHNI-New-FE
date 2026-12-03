@@ -148,7 +148,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
             {isUpdateMode && existingPlan && (
               <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-yellow-700 text-sm">
-                  ⚠️ A procurement plan already exists for this project and financial year.
+                  A procurement plan already exists for this project and financial year.
                   Uploading will <strong>update the existing plan</strong> instead of creating a new one.
                 </p>
                 <p className="text-yellow-600 text-xs mt-1">
@@ -466,7 +466,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
             .split(', ')
             .filter(col => col.trim() !== '');
 
-          toast.error("❌ Missing required Excel columns:", {
+          toast.error("Missing required Excel columns:", {
             duration: 10000,
           });
 
@@ -478,7 +478,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
             }
           });
 
-          toast.info("📥 Please download the template to get the correct Excel format with all required columns", {
+          toast.info("Please download the template to get the correct Excel format with all required columns", {
             duration: 12000,
           });
           return;
@@ -495,7 +495,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
         });
 
         if (allDuplicateErrors) {
-          toast.error("❌ Duplicate Procurement Plans Detected", {
+          toast.error("Duplicate Procurement Plans Detected", {
             duration: 10000,
           });
 
@@ -507,7 +507,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
           );
 
           toast.info(
-            "💡 To update existing records, please delete the old procurement plans first, or contact the administrator to enable bulk updates.",
+            "To update existing records, please delete the old procurement plans first, or contact the administrator to enable bulk updates.",
             {
               duration: 15000,
             }
@@ -581,7 +581,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
           {isUpdateMode && existingPlan && (
             <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
               <p className="text-yellow-700 text-sm">
-                ⚠️ A procurement plan already exists for this project and financial year.
+                A procurement plan already exists for this project and financial year.
                 Uploading will <strong>update the existing plan</strong> instead of creating a new one.
               </p>
               <p className="text-yellow-600 text-xs mt-1">

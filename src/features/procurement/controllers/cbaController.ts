@@ -181,12 +181,12 @@ export const useModifyCba = (id: string) => {
 
   const modifyCba = async (details: any) => {
     try {
-      console.log("📤 PATCH CBA Request:", details);
+      console.log("PATCH CBA Request:", details);
       const result = await callApi(details);
-      console.log("✅ PATCH CBA Response:", result);
+      console.log("PATCH CBA Response:", result);
       return result;
     } catch (error) {
-      console.error("❌ CBA modify error:", error);
+      console.error("CBA modify error:", error);
       throw error;
     }
   };
@@ -338,17 +338,17 @@ export const useGetCbaAnalysisResults = (cbaId: string, enabled: boolean = true)
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(`/procurements/cba-analysis-submission/?cba_id=${cbaId}`);
-        console.log("📊 CBA Analysis Results API Response:", response.data);
+        console.log("CBA Analysis Results API Response:", response.data);
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("❌ CBA Analysis Results API Error:", axiosError);
+        console.error("CBA Analysis Results API Error:", axiosError);
 
         // If it's a 404, 405, or no results, return null instead of throwing
         if (axiosError.response?.status === 404 ||
             axiosError.response?.status === 405 ||
             (axiosError.response?.data as any)?.message?.includes("not found")) {
-          console.log("🔄 CBA Analysis endpoint not ready, returning empty result");
+          console.log("CBA Analysis endpoint not ready, returning empty result");
           return { data: null };
         }
 

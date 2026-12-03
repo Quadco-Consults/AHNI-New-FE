@@ -62,7 +62,7 @@ const SubGrantAwardDetails = (props: ISubGrantSingleData & { parent_project?: an
     // Project data will be null if the referenced project doesn't exist in the database
 
     // Debug: Check what project data we have from the main subgrant API
-    console.log("🔍 SUBGRANT DETAILS DEBUG:", {
+    console.log("SUBGRANT DETAILS DEBUG:", {
       hasParentProject: !!parent_project,
       hasProject: !!project,
       hasGrant: !!grant,

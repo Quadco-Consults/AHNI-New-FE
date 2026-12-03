@@ -136,10 +136,10 @@ const InterviewTable = () => {
   });
 
   // Debug logging (can be removed in production)
-  // console.log("🔍 InterviewTable Debug:");
-  // console.log("📋 All interviews:", allInterviews);
-  // console.log("📋 All applications:", allApplications);
-  // console.log("📊 Total interviews count:", allInterviews.length);
+  // console.log("InterviewTable Debug:");
+  // console.log("All interviews:", allInterviews);
+  // console.log("All applications:", allApplications);
+  // console.log("Total interviews count:", allInterviews.length);
 
   // Create a map of email -> applicationId for quick lookup
   const emailToApplicationId = new Map();
@@ -498,8 +498,8 @@ const InterviewTable = () => {
       <div className="flex justify-between items-center">
         <h4 className="text-lg font-medium">COMPLETED INTERVIEWS - SCORE ANALYSIS</h4>
         <div className="text-sm text-gray-600">
-          <span className="mr-4">📅 Scheduled: {scheduledInterviews.length}</span>
-          <span>✅ Completed: {conductedInterviews.length}</span>
+          <span className="mr-4">Scheduled: {scheduledInterviews.length}</span>
+          <span>Completed: {conductedInterviews.length}</span>
         </div>
       </div>
       {conductedInterviews.length > 0 ? (

@@ -19,7 +19,7 @@ export const useAuthInitialization = () => {
       const user = getCurrentUser();
 
       if (token && user) {
-        console.log('🔄 Initializing auth state from localStorage');
+        console.log('Initializing auth state from localStorage');
 
         // Verify token is not expired
         try {
@@ -38,14 +38,14 @@ export const useAuthInitialization = () => {
               loading: false
             }));
 
-            console.log('✅ Auth state restored from localStorage');
+            console.log('Auth state restored from localStorage');
           } else {
-            console.log('❌ Token expired, clearing stored auth data');
+            console.log('Token expired, clearing stored auth data');
             localStorage.removeItem('token');
             localStorage.removeItem('user');
           }
         } catch (error) {
-          console.error('❌ Token validation failed:', error);
+          console.error('Token validation failed:', error);
           localStorage.removeItem('token');
           localStorage.removeItem('user');
         }

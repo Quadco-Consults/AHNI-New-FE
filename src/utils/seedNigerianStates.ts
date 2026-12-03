@@ -26,23 +26,23 @@ interface SeedResult {
  */
 export const checkExistingStates = async (): Promise<string[]> => {
   try {
-    console.log("🔍 Checking for existing states...");
+    console.log("Checking for existing states...");
     const response = await AxiosWithToken.get("/config/states/", {
       params: { page: 1, size: 50, search: "" }
     });
 
-    console.log("📊 States API response:", response.data);
+    console.log("States API response:", response.data);
 
     if (response.data?.data?.results) {
       const existingStateNames = response.data.data.results.map((state: any) => state.name);
-      console.log("📝 Found existing states:", existingStateNames);
+      console.log("Found existing states:", existingStateNames);
       return existingStateNames;
     }
 
-    console.log("⚠️ No results found in API response");
+    console.log("No results found in API response");
     return [];
   } catch (error: any) {
-    console.error("❌ Error checking existing states:", {
+    console.error("Error checking existing states:", {
       status: error?.response?.status,
       statusText: error?.response?.statusText,
       message: error?.message,
@@ -57,12 +57,12 @@ export const checkExistingStates = async (): Promise<string[]> => {
  */
 const createState = async (stateData: StateFormValues): Promise<{ success: boolean; message?: string }> => {
   try {
-    console.log("🔥 Attempting to create state:", stateData.name);
+    console.log("Attempting to create state:", stateData.name);
     const response = await AxiosWithToken.post("/config/states/", stateData);
-    console.log("✅ Successfully created state:", stateData.name, response.data);
+    console.log("Successfully created state:", stateData.name, response.data);
     return { success: true };
   } catch (error: any) {
-    console.error("❌ Failed to create state:", stateData.name, error);
+    console.error("Failed to create state:", stateData.name, error);
     const errorMessage = error?.response?.data?.message || error?.message || error?.toString() || "Unknown error";
     return {
       success: false,
@@ -78,11 +78,11 @@ export const seedNigerianStates = async (
   onProgress?: (current: number, total: number, stateName: string) => void
 ): Promise<SeedResult> => {
   try {
-    console.log("🌱 Starting Nigerian States seeding process...");
+    console.log("Starting Nigerian States seeding process...");
 
     // Check existing states
     const existingStates = await checkExistingStates();
-    console.log(`📊 Found ${existingStates.length} existing states`);
+    console.log(`Found ${existingStates.length} existing states`);
 
     const results = {
       created: 0,
@@ -112,7 +112,7 @@ export const seedNigerianStates = async (
           status: 'skipped',
           message: 'State already exists'
         });
-        console.log(`⏭️  Skipped ${state.name} (already exists)`);
+        console.log(`⏭  Skipped ${state.name} (already exists)`);
         continue;
       }
 
@@ -125,7 +125,7 @@ export const seedNigerianStates = async (
           stateName: state.name,
           status: 'created'
         });
-        console.log(`✅ Created ${state.name}`);
+        console.log(`Created ${state.name}`);
       } else {
         results.errors++;
         results.details.push({
@@ -133,14 +133,14 @@ export const seedNigerianStates = async (
           status: 'error',
           message: createResult.message
         });
-        console.log(`❌ Failed to create ${state.name}: ${createResult.message}`);
+        console.log(`Failed to create ${state.name}: ${createResult.message}`);
       }
 
       // Small delay to avoid overwhelming the API
       await new Promise(resolve => setTimeout(resolve, 100));
     }
 
-    const summary = `✨ Seeding completed! Created: ${results.created}, Skipped: ${results.skipped}, Errors: ${results.errors}`;
+    const summary = `Seeding completed! Created: ${results.created}, Skipped: ${results.skipped}, Errors: ${results.errors}`;
     console.log(summary);
 
     return {
@@ -150,7 +150,7 @@ export const seedNigerianStates = async (
     };
 
   } catch (error: any) {
-    console.error("❌ Seeding failed:", error);
+    console.error("Seeding failed:", error);
     return {
       success: false,
       message: `Seeding failed: ${error?.message || 'Unknown error'}`

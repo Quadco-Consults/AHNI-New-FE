@@ -30,7 +30,7 @@ export default function ConsultancyStaffDetails() {
     useGetSingleConsultancyApplicant(applicantId);
 
   // Debug logging for applicant details
-  console.log("📄 Individual Applicant Debug:");
+  console.log("Individual Applicant Debug:");
   console.log("- ApplicantId:", applicantId);
   console.log("- Has Data:", !!consultancyStaff);
   console.log("- Has Documents:", !!consultancyStaff?.data?.documents);

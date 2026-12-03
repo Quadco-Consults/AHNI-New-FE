@@ -27,7 +27,7 @@ export default function TravelExpensesReportHomePage() {
     });
 
     // Debug travel expenses data structure
-    console.log("🔍 TRAVEL EXPENSES DEBUG:", {
+    console.log("TRAVEL EXPENSES DEBUG:", {
         isFetching,
         isError,
         error: error?.message,

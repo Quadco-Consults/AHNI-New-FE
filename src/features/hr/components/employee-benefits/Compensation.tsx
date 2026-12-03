@@ -206,7 +206,7 @@ const Compensation: React.FC = () => {
           //   onRowClick={(row) => {
           //     router.push("/c-and-g/grant-details/" + row?.original?.id);
           //   }}
-          data={compensationsData?.data?.results || []} // ✅ Ensure data is always an array
+          data={compensationsData?.data?.results || []} // Ensure data is always an array
           isLoading={isLoadingCompensations}
           pagination={{
             total: (compensationsData as any)?.data?.pagination?.count ?? (compensationsData as any)?.data?.results?.length ?? 0,

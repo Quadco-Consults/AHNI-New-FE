@@ -30,7 +30,7 @@ export default function AdhocApplicantsList({
 
   // Debug: Log raw applicant data
   if (data?.data?.results && process.env.NODE_ENV === 'development') {
-    console.log('📊 AdHoc Applicants Debug:', {
+    console.log('AdHoc Applicants Debug:', {
       advertisementId,
       advertisementStartDate,
       advertisementEndDate,
@@ -66,7 +66,7 @@ export default function AdhocApplicantsList({
       end_duration_date: advertisementEndDate,
     })) || [];
 
-  console.log(`🔍 AdHoc Applicants List:`);
+  console.log(`AdHoc Applicants List:`);
   console.log(`- Advertisement ID:`, advertisementId);
   console.log(`- Start Date:`, advertisementStartDate);
   console.log(`- End Date:`, advertisementEndDate);
@@ -76,7 +76,7 @@ export default function AdhocApplicantsList({
   console.log("- Is Fetching:", isFetching);
 
   if (mappedApplicants.length > 0) {
-    console.log("✅ APPLICANT DATA:");
+    console.log("APPLICANT DATA:");
     mappedApplicants.forEach((applicant, index) => {
       console.log(`  Applicant ${index + 1}:`, {
         name: applicant.name,

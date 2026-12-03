@@ -79,14 +79,14 @@ export const useGetAllSubGrantObligations = ({
 
         // If response is successful but has no results, use mock data
         if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 Using mock obligations for sub-grant: ${subGrantId}`);
+          console.log(`Using mock obligations for sub-grant: ${subGrantId}`);
           return getMockObligationsForSubGrant(subGrantId) as any;
         }
 
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.log(`🎭 Obligations API failed, using mock data for sub-grant: ${subGrantId}`);
+        console.log(`Obligations API failed, using mock data for sub-grant: ${subGrantId}`);
 
         // If API fails, use mock data
         return getMockObligationsForSubGrant(subGrantId) as any;

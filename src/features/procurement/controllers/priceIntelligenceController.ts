@@ -32,7 +32,7 @@ export const useGetAllPriceIntelligence = ({
         // Try item__category parameter (Django ORM lookup pattern)
         if (category) params['item__category'] = category;
 
-        console.log('🔍 Price Intelligence API Request:', {
+        console.log('Price Intelligence API Request:', {
           url: BASE_URL,
           params,
           categoryValue: category,
@@ -43,7 +43,7 @@ export const useGetAllPriceIntelligence = ({
         const response = await AxiosWithToken.get(BASE_URL, { params });
 
         // Debug log in development
-        console.log('🔍 Price Intelligence API Response:', {
+        console.log('Price Intelligence API Response:', {
           status: response.data?.status,
           message: response.data?.message,
           resultsCount: response.data?.data?.results?.length || 0,
@@ -55,7 +55,7 @@ export const useGetAllPriceIntelligence = ({
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error('🔍 Price Intelligence API Error:', {
+        console.error('Price Intelligence API Error:', {
           status: axiosError.response?.status,
           statusText: axiosError.response?.statusText,
           data: axiosError.response?.data,

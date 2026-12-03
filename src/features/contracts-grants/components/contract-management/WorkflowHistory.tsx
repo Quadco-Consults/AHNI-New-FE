@@ -208,7 +208,7 @@ export default function WorkflowHistory({ contractRequest, workflowSteps }: Work
                   {step.status === "current" && step.user && (
                     <div className="mt-2 p-2 bg-blue-50 rounded border border-blue-200">
                       <p className="text-sm text-blue-700">
-                        📋 Action required from {step.user.name}
+                        Action required from {step.user.name}
                       </p>
                     </div>
                   )}

@@ -42,7 +42,7 @@ export default function CreateContractRequest() {
   );
 
   // Debug console.log commented to prevent render loops
-  // console.log('🔍 EDIT CONTRACT REQUEST DATA:', {
+  // console.log('EDIT CONTRACT REQUEST DATA:', {
   //   id,
   //   isEdit: !!id,
   //   existingData: existingContractRequest?.data,
@@ -103,7 +103,7 @@ export default function CreateContractRequest() {
   });
 
   // Debug FCO data loading - commented to prevent render loops
-  // console.log('🔍 FCO DEBUG - Contract Request:', {
+  // console.log('FCO DEBUG - Contract Request:', {
   //   fcoData: fco,
   //   fcoResults: fco?.data?.results,
   //   fcoCount: fco?.data?.results?.length || 0,
@@ -118,7 +118,7 @@ export default function CreateContractRequest() {
       })) || [];
 
       // Debug console.log commented to prevent render loops
-      // console.log('📋 FCO OPTIONS CREATED:', {
+      // console.log('FCO OPTIONS CREATED:', {
       //   optionsCount: options.length,
       //   options: options.slice(0, 3), // Show first 3 options for debugging
       //   allOptions: options
@@ -172,7 +172,7 @@ export default function CreateContractRequest() {
 
       if (selectedUser) {
         // Debug console.logs commented to prevent render loops
-        // console.log('🔄 AUTO-POPULATING Technical Monitor Details:', {
+        // console.log('AUTO-POPULATING Technical Monitor Details:', {
         //   selectedUserId: selectedTechnicalMonitor,
         //   selectedUserName: selectedUser.first_name + ' ' + selectedUser.last_name,
         //   email: selectedUser.email,
@@ -188,14 +188,14 @@ export default function CreateContractRequest() {
         if (selectedUser.email) {
           const currentEmail = form.getValues('email');
           if (currentEmail !== selectedUser.email) {
-            // console.log('📧 Setting email:', selectedUser.email);
+            // console.log('Setting email:', selectedUser.email);
             form.setValue('email', selectedUser.email, { shouldValidate: false });
           }
         }
 
         // Auto-populate mobile number (prioritize mobile_number field, then fallback to other variations)
         const mobileNumber = selectedUser.mobile_number || selectedUser.phone_number || selectedUser.phone || selectedUser.mobile;
-        // console.log('📱 Mobile number analysis:', {
+        // console.log('Mobile number analysis:', {
         //   mobile_number: selectedUser.mobile_number,
         //   phone_number: selectedUser.phone_number,
         //   phone: selectedUser.phone,
@@ -207,11 +207,11 @@ export default function CreateContractRequest() {
           const currentPhoneNumber = form.getValues('phone_number');
           const mobileNumberString = mobileNumber.toString();
           if (currentPhoneNumber !== mobileNumberString) {
-            // console.log('📱 Setting mobile number:', mobileNumber);
+            // console.log('Setting mobile number:', mobileNumber);
             form.setValue('phone_number', mobileNumberString, { shouldValidate: false });
           }
         } else {
-          // console.warn('⚠️ No mobile number found for user');
+          // console.warn('No mobile number found for user');
         }
       }
     }
@@ -223,7 +223,7 @@ export default function CreateContractRequest() {
       const contractData = existingContractRequest.data;
 
       // Debug console.log commented to prevent render loops
-      // console.log('🔄 POPULATING FORM WITH EXISTING DATA:', {
+      // console.log('POPULATING FORM WITH EXISTING DATA:', {
       //   contractData,
       //   context: 'contract_request_edit_populate'
       // });

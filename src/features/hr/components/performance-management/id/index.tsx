@@ -53,7 +53,7 @@ const PerformanceDetails = () => {
   // Debug the actual API response structure
   useEffect(() => {
     if (assessmentData) {
-      console.log("🔍 ASSESSMENT API RESPONSE:");
+      console.log("ASSESSMENT API RESPONSE:");
       console.log("  - Raw assessmentData:", assessmentData);
       console.log("  - assessmentData.data:", assessmentData.data);
       console.log("  - Final rating from API:", (assessmentData.data as any)?.final_rating);
@@ -78,7 +78,7 @@ const PerformanceDetails = () => {
 
   // Calculate final rating from completed evaluations if not provided by API
   const calculateFinalRating = (evaluators: any[]) => {
-    console.log("🧮 Calculating final rating from evaluators:", evaluators);
+    console.log("Calculating final rating from evaluators:", evaluators);
 
     const completedEvaluators = evaluators.filter(ev => {
       const hasCompleted = ev.status === 'completed';
@@ -140,9 +140,9 @@ const PerformanceDetails = () => {
   }), [assessment, employeeGoalsData, calculatedFinalRating]);
 
   // Debug: Log the full assessment data
-  // console.log("📊 Full Assessment Data:", assessmentWithGoals);
-  // console.log("📊 Employee Data:", assessmentWithGoals?.employee);
-  // console.log("📊 Evaluators Data:", assessmentWithGoals?.evaluators);
+  // console.log("Full Assessment Data:", assessmentWithGoals);
+  // console.log("Employee Data:", assessmentWithGoals?.employee);
+  // console.log("Evaluators Data:", assessmentWithGoals?.evaluators);
 
   // Debug logging removed to prevent excessive console spam
   // Uncomment for debugging:
@@ -317,7 +317,7 @@ const PerformanceDetails = () => {
 
   const handleGeneratePDF = async () => {
     try {
-      console.log("📄 PDF Generation Debug:");
+      console.log("PDF Generation Debug:");
       console.log("Assessment:", assessmentWithGoals);
       console.log("Evaluators:", assessmentWithGoals?.evaluators);
       console.log("Employee Goals:", assessmentWithGoals?.employee_goals);
@@ -376,7 +376,7 @@ const PerformanceDetails = () => {
 
   const handleGenerateIndividualPDF = async (evaluator: any) => {
     try {
-      console.log("📄 Starting individual PDF generation...");
+      console.log("Starting individual PDF generation...");
       console.log("  - Evaluator:", evaluator.evaluator_name);
       console.log("  - Evaluator ID:", evaluator.id);
       console.log("  - Assessment ID:", assessmentWithGoals?.id);
@@ -389,10 +389,10 @@ const PerformanceDetails = () => {
         goals: assessmentWithGoals.goals || []
       });
 
-      console.log("✅ Individual PDF generated successfully:", filename);
+      console.log("Individual PDF generated successfully:", filename);
       toast.success(`Individual PDF generated: ${filename}`);
     } catch (error: any) {
-      console.error("❌ Individual PDF generation error:", error);
+      console.error("Individual PDF generation error:", error);
       console.error("Error details:", {
         message: error?.message,
         stack: error?.stack,

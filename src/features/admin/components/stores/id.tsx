@@ -43,22 +43,22 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
   const { data: storeData, isLoading, error: storeError } = useGetSingleStore(storeId);
 
   // Debug store data fetch specifically for store ID 41
-  console.log("🔍 STORE DATA DEBUG - Store ID:", storeId);
-  console.log("🔍 Store Data Response:", storeData);
-  console.log("🔍 Store Data Loading:", isLoading);
-  console.log("🔍 Store Data Error:", storeError);
-  console.log("🔍 Store Data Path Check:", storeData?.data);
-  console.log("🔍 Store Data Success Check:", !!storeData?.data);
+  console.log("STORE DATA DEBUG - Store ID:", storeId);
+  console.log("Store Data Response:", storeData);
+  console.log("Store Data Loading:", isLoading);
+  console.log("Store Data Error:", storeError);
+  console.log("Store Data Path Check:", storeData?.data);
+  console.log("Store Data Success Check:", !!storeData?.data);
 
   // Enhanced debugging for location and store_keeper data
   if (storeData?.data) {
-    console.log("🔍 LOCATION DEBUG:", {
+    console.log("LOCATION DEBUG:", {
       hasLocation: !!storeData.data.location,
       locationData: storeData.data.location,
       locationName: storeData.data.location?.name,
       locationType: typeof storeData.data.location
     });
-    console.log("🔍 STORE_KEEPER DEBUG:", {
+    console.log("STORE_KEEPER DEBUG:", {
       hasStoreKeeper: !!storeData.data.store_keeper,
       storeKeeperData: storeData.data.store_keeper,
       firstName: storeData.data.store_keeper?.first_name,
@@ -66,19 +66,19 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
       email: storeData.data.store_keeper?.email,
       storeKeeperType: typeof storeData.data.store_keeper
     });
-    console.log("🔍 FULL STORE OBJECT KEYS:", Object.keys(storeData.data));
+    console.log("FULL STORE OBJECT KEYS:", Object.keys(storeData.data));
   }
 
   // Enhanced debugging to identify duplicate store issue
   const { data: allItemsData, isLoading: inventoryLoading, error: inventoryError } = useQuery({
     queryKey: ["store-inventory-comprehensive", storeId, page, ITEMS_PER_PAGE],
     queryFn: async () => {
-      console.log("🔍 ENHANCED DUPLICATE STORE DEBUGGING...");
-      console.log("🔍 Current Store ID being viewed:", storeId);
+      console.log("ENHANCED DUPLICATE STORE DEBUGGING...");
+      console.log("Current Store ID being viewed:", storeId);
 
       // STEP 1: Get ALL stores to identify duplicates
       try {
-        console.log("🔍 STEP 1: Analyzing all stores for duplicates...");
+        console.log("STEP 1: Analyzing all stores for duplicates...");
         const storesResponse = await AxiosWithToken.get("admins/inventory/stores/", {
           params: { page: 1, size: 100 }
         });
@@ -90,20 +90,20 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
           store.name?.toLowerCase().includes('main')
         );
 
-        console.log("🔍 ALL STORES IN SYSTEM:", allStores.map((s: any) => ({ id: s.id, name: s.name, code: s.code })));
-        console.log("🔍 HQ/MAIN STORES FOUND:", hqStores.map((s: any) => ({ id: s.id, name: s.name, code: s.code, created: s.created_datetime })));
-        console.log("🔍 DUPLICATE DETECTION - HQ stores count:", hqStores.length);
+        console.log("ALL STORES IN SYSTEM:", allStores.map((s: any) => ({ id: s.id, name: s.name, code: s.code })));
+        console.log("HQ/MAIN STORES FOUND:", hqStores.map((s: any) => ({ id: s.id, name: s.name, code: s.code, created: s.created_datetime })));
+        console.log("DUPLICATE DETECTION - HQ stores count:", hqStores.length);
 
         if (hqStores.length > 1) {
-          console.log("⚠️ DUPLICATE HQ STORES DETECTED!");
+          console.log("DUPLICATE HQ STORES DETECTED!");
         }
       } catch (error: any) {
-        console.log("❌ STORES ANALYSIS FAILED:", error.response?.data || error.message);
+        console.log("STORES ANALYSIS FAILED:", error.response?.data || error.message);
       }
 
       // STEP 2: Get ALL item-store-stocks to see which stores have items
       try {
-        console.log("🔍 STEP 2: Analyzing store-specific item-store-stocks with pagination...");
+        console.log("STEP 2: Analyzing store-specific item-store-stocks with pagination...");
         const globalStockResponse = await AxiosWithToken.get("admins/inventory/item-store-stocks/", {
           params: {
             store: storeId,
@@ -114,10 +114,10 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
         });
 
         const allStocks = globalStockResponse.data?.data?.results || [];
-        console.log("🔍 STORE-SPECIFIC STOCKS FOUND:", allStocks.length);
+        console.log("STORE-SPECIFIC STOCKS FOUND:", allStocks.length);
 
         if (allStocks.length > 0) {
-          console.log("✅ FOUND INVENTORY FOR CURRENT STORE:", allStocks.length, "items");
+          console.log("FOUND INVENTORY FOR CURRENT STORE:", allStocks.length, "items");
           // Transform to items format
           return {
             status: true,
@@ -132,12 +132,12 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
           };
         }
       } catch (error: any) {
-        console.log("❌ GLOBAL STOCK ANALYSIS FAILED:", error.response?.data || error.message);
+        console.log("GLOBAL STOCK ANALYSIS FAILED:", error.response?.data || error.message);
       }
 
       // STEP 3: Test direct endpoint for current store
       try {
-        console.log("🔍 STEP 3: Testing direct endpoint for current store...");
+        console.log("STEP 3: Testing direct endpoint for current store...");
         const storeStockResponse = await AxiosWithToken.get("admins/inventory/item-store-stocks/", {
           params: {
             store: storeId,
@@ -148,7 +148,7 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
         });
 
         if (storeStockResponse.data?.data?.results?.length > 0) {
-          console.log("✅ FOUND STOCKS WITH DIRECT ENDPOINT:", storeStockResponse.data.data.results.length, "items");
+          console.log("FOUND STOCKS WITH DIRECT ENDPOINT:", storeStockResponse.data.data.results.length, "items");
           return {
             ...storeStockResponse.data,
             data: {
@@ -161,11 +161,11 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
           };
         }
       } catch (error: any) {
-        console.log("❌ DIRECT ENDPOINT FAILED:", error.response?.data || error.message);
+        console.log("DIRECT ENDPOINT FAILED:", error.response?.data || error.message);
       }
 
       // STEP 4: Fall back to empty result
-      console.log("🔍 STEP 4: No inventory found for current store");
+      console.log("STEP 4: No inventory found for current store");
       return {
         status: true,
         message: "No inventory found",
@@ -189,7 +189,7 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
     allItems.forEach((item: any) => {
       // Handle transformed data from item-store-stocks endpoint (new format)
       if (item.store_stocks && Array.isArray(item.store_stocks) && item.store_stocks.length > 0) {
-        console.log("🔍 PROCESSING TRANSFORMED ITEM-STORE-STOCKS FORMAT:", item);
+        console.log("PROCESSING TRANSFORMED ITEM-STORE-STOCKS FORMAT:", item);
 
         item.store_stocks.forEach((stock: any) => {
           // For item-store-stocks data, the stock already has the right store filtering
@@ -217,7 +217,7 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
       }
       // Handle original items format (fallback)
       else if (item.store_stocks && Array.isArray(item.store_stocks)) {
-        console.log("🔍 PROCESSING ORIGINAL ITEMS FORMAT:", item);
+        console.log("PROCESSING ORIGINAL ITEMS FORMAT:", item);
 
         // Find stock for this specific store
         const storeStock = item.store_stocks.find((stock: any) => {
@@ -252,12 +252,12 @@ export default function StoreDetailPage({ storeId }: StoreDetailPageProps) {
       }
     });
 
-    console.log("🔍 FINAL INVENTORY PROCESSING DEBUG - Store ID:", storeId);
-    console.log("🔍 FINAL INVENTORY PROCESSING DEBUG - API Response:", allItemsData);
-    console.log("🔍 FINAL INVENTORY PROCESSING DEBUG - All items count:", allItems.length);
-    console.log("🔍 FINAL INVENTORY PROCESSING DEBUG - Items with store_stocks:", allItems.filter((item: any) => item.store_stocks && item.store_stocks.length > 0).length);
-    console.log("🔍 FINAL INVENTORY PROCESSING DEBUG - Store inventory count:", storeInventory.length);
-    console.log("🔍 FINAL INVENTORY PROCESSING DEBUG - Store inventory:", storeInventory);
+    console.log("FINAL INVENTORY PROCESSING DEBUG - Store ID:", storeId);
+    console.log("FINAL INVENTORY PROCESSING DEBUG - API Response:", allItemsData);
+    console.log("FINAL INVENTORY PROCESSING DEBUG - All items count:", allItems.length);
+    console.log("FINAL INVENTORY PROCESSING DEBUG - Items with store_stocks:", allItems.filter((item: any) => item.store_stocks && item.store_stocks.length > 0).length);
+    console.log("FINAL INVENTORY PROCESSING DEBUG - Store inventory count:", storeInventory.length);
+    console.log("FINAL INVENTORY PROCESSING DEBUG - Store inventory:", storeInventory);
 
     return storeInventory;
   }, [allItemsData?.data?.results, storeId]);

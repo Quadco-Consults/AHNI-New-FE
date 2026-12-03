@@ -184,7 +184,7 @@ export const useUpdateFacilitatorApplicantStatus = () => {
       // Backend uses "APPROVED" instead of "SELECTED"
       const backendStatus = action === "SELECTED" ? "APPROVED" : "REJECTED";
 
-      console.log("🔍 Updating facilitator applicant status:", {
+      console.log("Updating facilitator applicant status:", {
         applicantId,
         frontendAction: action,
         backendStatus: backendStatus,
@@ -196,10 +196,10 @@ export const useUpdateFacilitatorApplicantStatus = () => {
         status: backendStatus
       });
 
-      console.log("✅ Status update successful:", response.data);
+      console.log("Status update successful:", response.data);
       return response.data;
     } catch (error: any) {
-      console.error("❌ Facilitator applicant status update error:", error);
+      console.error("Facilitator applicant status update error:", error);
       console.error("Error response:", error.response?.data);
       console.error("Error status:", error.response?.status);
       console.error("Error message:", error.message);

@@ -24,7 +24,7 @@ export default function AllItems() {
   });
 
   // Debug logging
-  console.log("🔍 ITEMS DEBUG:", {
+  console.log("ITEMS DEBUG:", {
     item,
     hasData: !!item,
     hasDataProp: !!item?.data,

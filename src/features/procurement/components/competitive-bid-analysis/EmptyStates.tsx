@@ -240,8 +240,8 @@ export const NoBidDataEmptyState = ({
             <div className="space-y-2">
               <div><strong>Solicitation ID:</strong> {solicitationId}</div>
               <div><strong>CBA ID:</strong> {cbaId}</div>
-              <div><strong>Manual Bid Data:</strong> {manualBidData ? '✅ Available' : '❌ Not Available'}</div>
-              <div><strong>Vendor Submission Data:</strong> {vendorSubmissionData ? '✅ Available' : '❌ Not Available'}</div>
+              <div><strong>Manual Bid Data:</strong> {manualBidData ? 'Available' : 'Not Available'}</div>
+              <div><strong>Vendor Submission Data:</strong> {vendorSubmissionData ? 'Available' : 'Not Available'}</div>
               {(manualError || vendorError) && (
                 <div className="text-red-600 mt-2">
                   <strong>Errors:</strong>

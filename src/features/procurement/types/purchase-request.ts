@@ -40,7 +40,7 @@ export type PurchaseRequestItems = {
   purchase_request: string;
   created_datetime: string;
 
-  // ✅ SERVICE SUPPORT: Personnel/service-specific fields
+  // SERVICE SUPPORT: Personnel/service-specific fields
   is_service?: boolean;
   duration?: number;
   duration_unit?: 'day' | 'week' | 'month' | 'year';

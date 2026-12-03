@@ -31,7 +31,7 @@ export default function AdhocDatabase() {
         applicant.status === "APPROVED" && applicant.offer_accepted === true
     );
 
-    console.log("🔍 Adhoc Database Data:", {
+    console.log("Adhoc Database Data:", {
         total: allResults.length,
         isLoading,
         allApplicants: allApplicants.length,
@@ -41,7 +41,7 @@ export default function AdhocDatabase() {
 
     // Debug: Log first applicant to see available fields
     if (allResults.length > 0) {
-        console.log("📋 Sample Applicant Data:", {
+        console.log("Sample Applicant Data:", {
             fullData: allResults[0],
             email: allResults[0]?.email_address,
             position: allResults[0]?.advertisement,

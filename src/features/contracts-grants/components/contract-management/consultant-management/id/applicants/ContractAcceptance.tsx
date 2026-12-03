@@ -21,7 +21,7 @@ export default function ContractAcceptance() {
   // Detect if this is adhoc management based on URL
   const isAdhoc = !!(pathname && pathname.includes("adhoc-management"));
 
-  console.log("🔍 ContractAcceptance Mode:", {
+  console.log("ContractAcceptance Mode:", {
     pathname,
     isAdhoc,
     applicantId,
@@ -168,7 +168,7 @@ export default function ContractAcceptance() {
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-          <h4 className="font-semibold text-amber-800 mb-2">⚠️ Important Notice</h4>
+          <h4 className="font-semibold text-amber-800 mb-2">Important Notice</h4>
           <p className="text-amber-700 text-sm">
             By accepting this contract, you agree to the terms and conditions outlined
             in the {isAdhoc ? "adhoc employment" : "consultancy"} agreement. Please ensure you have reviewed all terms

@@ -45,7 +45,7 @@ export default function AssetMaintenanceDetailsPage() {
     "review" | "authorize" | "approve" | null
   >(null);
 
-  console.log('🔐 ASSET MAINTENANCE PERMISSIONS:', {
+  console.log('ASSET MAINTENANCE PERMISSIONS:', {
     canManageApprovals,
     ticketId: id,
     context: 'asset_maintenance_detail'

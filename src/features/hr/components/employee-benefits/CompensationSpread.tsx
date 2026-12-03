@@ -259,7 +259,7 @@ const Compensation: React.FC = () => {
           // @ts-ignore
           columns={columns}
           // data={dummyData} // Replace with real data source
-          data={compensationsData?.data?.results || []} // ✅ Ensure data is always an array
+          data={compensationsData?.data?.results || []} // Ensure data is always an array
           isLoading={isLoadingCompensations}
           pagination={{
             total:

@@ -50,9 +50,9 @@ const InterviewAnalysisDetailModal = ({
   const scores = scoresData?.data || [];
 
   // Debug logging for modal data
-  console.log("🔍 Modal Debug - Interview Details:", interviewDetails);
-  console.log("🔍 Modal Debug - Scores Data:", scores);
-  console.log("🔍 Modal Debug - Interview Prop:", interview);
+  console.log("Modal Debug - Interview Details:", interviewDetails);
+  console.log("Modal Debug - Scores Data:", scores);
+  console.log("Modal Debug - Interview Prop:", interview);
 
   // Calculate average scores from all interviewers
   const calculateAverageScores = () => {
@@ -330,7 +330,7 @@ const InterviewAnalysisDetailModal = ({
                           <p className="font-semibold text-lg">Overall Recommendation:</p>
                           {score.preferred_candidate && (
                             <Badge className="bg-purple-500 text-white px-3 py-1">
-                              ⭐ Preferred Candidate
+                              Preferred Candidate
                             </Badge>
                           )}
                         </div>

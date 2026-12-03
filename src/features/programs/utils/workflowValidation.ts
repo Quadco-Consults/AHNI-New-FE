@@ -196,7 +196,7 @@ export const getNextWorkflowStatus = (
 ): string => {
 
   // Log the attempted transition for debugging
-  console.log(`🔄 Workflow transition: ${action} from ${currentStatus}`);
+  console.log(`Workflow transition: ${action} from ${currentStatus}`);
 
   // Now using the complete backend-supported workflow statuses!
   switch (action) {
@@ -204,7 +204,7 @@ export const getNextWorkflowStatus = (
       return "UNDER_REVIEW";
 
     case 'approve_review':
-      // Now backend supports REVIEWED! 🎉
+      // Now backend supports REVIEWED!
       return "REVIEWED";
 
     case 'reject_review':
@@ -214,7 +214,7 @@ export const getNextWorkflowStatus = (
       return "UNDER_AUTHORIZATION";
 
     case 'approve_authorization':
-      // Now backend supports AUTHORIZED! 🎉
+      // Now backend supports AUTHORIZED!
       return "AUTHORIZED";
 
     case 'reject_authorization':
@@ -230,7 +230,7 @@ export const getNextWorkflowStatus = (
       return "AUTHORIZED"; // Back to authorized status
 
     case 'activate':
-      // Backend now supports ACTIVE! 🎉
+      // Backend now supports ACTIVE!
       return "ACTIVE";
 
     default:

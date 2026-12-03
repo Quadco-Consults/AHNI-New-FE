@@ -29,7 +29,7 @@ export default function AcceptedContracts() {
     const paginator = data?.data?.paginator;
 
     // Debug logging
-    console.log("🔍 Adhoc Accepted Contracts Debug:");
+    console.log("Adhoc Accepted Contracts Debug:");
     console.log("- Total Applicants Fetched:", allResults.length);
     console.log("- Accepted Contracts (Filtered):", results.length);
     console.log("- Is Fetching:", isFetching);
@@ -68,7 +68,7 @@ export default function AcceptedContracts() {
             {/* Debug Section */}
             {results.length > 0 && (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <h3 className="font-medium text-green-800 mb-3">✅ Accepted Contracts</h3>
+                    <h3 className="font-medium text-green-800 mb-3">Accepted Contracts</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         {results.map(applicant => (
                             <div key={applicant.id} className="bg-white p-3 rounded border">

@@ -57,7 +57,7 @@ const RFPDetails = () => {
     );
   }
 
-  console.log("🚀 RFP MAIN PAGE DEBUG:", {
+  console.log("RFP MAIN PAGE DEBUG:", {
     solicitationId,
     fullResponse: data,
     responseData: data?.data,

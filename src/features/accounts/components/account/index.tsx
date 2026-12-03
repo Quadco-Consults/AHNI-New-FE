@@ -51,7 +51,7 @@ export default function Account() {
   const { data: profile, refetch: refetchProfile, isLoading: isProfileLoading, error } = useGetUserProfile();
 
   // Enhanced debugging for account data loading
-  console.log('🔍 Account Component - useGetUserProfile state:', {
+  console.log('Account Component - useGetUserProfile state:', {
     profile,
     isLoading: isProfileLoading,
     error,
@@ -64,7 +64,7 @@ export default function Account() {
 
   // Check authentication state
   if (typeof window !== 'undefined') {
-    console.log('🔍 Account Component - Authentication check:', {
+    console.log('Account Component - Authentication check:', {
       hasToken: !!localStorage.getItem('token'),
       tokenPreview: localStorage.getItem('token')?.substring(0, 20) + '...',
       hasAccessToken: !!localStorage.getItem('access_token'),
@@ -75,7 +75,7 @@ export default function Account() {
 
     // If no tokens and we get a 401/403 error, redirect to login
     if (!localStorage.getItem('token') && !localStorage.getItem('access_token')) {
-      console.log('❌ Account Component - No authentication tokens found, may need to login');
+      console.log('Account Component - No authentication tokens found, may need to login');
     }
   }
   const dispatch = useAppDispatch();
@@ -84,7 +84,7 @@ export default function Account() {
 
   // Get user ID with debugging
   const userId = ((profile?.data || profile) as any)?.id;
-  console.log('🔍 Account Component - User ID for updateUser hook:', {
+  console.log('Account Component - User ID for updateUser hook:', {
     userId,
     hasProfile: !!profile,
     profileData: profile?.data,
@@ -170,9 +170,9 @@ export default function Account() {
   }, []);
 
   useEffect(() => {
-    console.log('🔍 Account Component - Profile data:', profile);
-    console.log('🔍 Account Component - Profile loading:', !profile);
-    console.log('🔍 Account Component - Profile structure check:', {
+    console.log('Account Component - Profile data:', profile);
+    console.log('Account Component - Profile loading:', !profile);
+    console.log('Account Component - Profile structure check:', {
       hasProfile: !!profile,
       hasProfileData: !!profile?.data,
       profileKeys: profile ? Object.keys(profile) : [],
@@ -184,13 +184,13 @@ export default function Account() {
     const profileData = (profile?.data || profile) as any;
 
     if (profileData && typeof profileData === 'object' && (profileData as any).id) {
-      console.log('📋 Raw profile data structure:', JSON.stringify(profileData, null, 2));
-      console.log('🔄 Form reset triggered - About to populate form with profile data');
+      console.log('Raw profile data structure:', JSON.stringify(profileData, null, 2));
+      console.log('Form reset triggered - About to populate form with profile data');
 
       const roles = profileData.roles || [];
       const roleValues = roles.map((role: any) => role.id || role);
 
-      console.log('🔄 Form reset - Processed role values:', roleValues);
+      console.log('Form reset - Processed role values:', roleValues);
 
       const formData = {
         first_name: profileData.first_name || "",
@@ -215,13 +215,13 @@ export default function Account() {
         user_type: profileData.user_type || "",
       };
 
-      console.log('🔄 Form reset - Data about to be set:', formData);
+      console.log('Form reset - Data about to be set:', formData);
 
       Profileform.reset(formData);
 
-      console.log('✅ Form reset completed');
+      console.log('Form reset completed');
     } else {
-      console.log('❌ No profile data available for form reset');
+      console.log('No profile data available for form reset');
     }
   }, [profile]); // Removed Profileform to prevent infinite loop
 
@@ -237,30 +237,30 @@ export default function Account() {
   };
 
   const onSubmitProfile = async (data: TFormValues) => {
-    console.log('🚨 FORM SUBMISSION STARTED!');
-    console.log('🔍 Form data received:', data);
-    console.log('🔍 Current file state:', file);
+    console.log('FORM SUBMISSION STARTED!');
+    console.log('Form data received:', data);
+    console.log('Current file state:', file);
 
     // Dispatch update profile action or API call
 
     try {
       const actualUserId = ((profile?.data || profile) as any)?.id;
-      console.log('🔍 Extracted user ID:', actualUserId);
+      console.log('Extracted user ID:', actualUserId);
 
       if (!actualUserId) {
-        console.log('❌ No user ID found');
+        console.log('No user ID found');
         toast.error("User ID is missing. Please refresh the page.");
         return;
       }
 
-      console.log('🔍 Form submission - Using user ID:', actualUserId);
-      console.log('🔍 Form submission - Hook was initialized with:', userId);
+      console.log('Form submission - Using user ID:', actualUserId);
+      console.log('Form submission - Hook was initialized with:', userId);
 
       // Use FormData ONLY when uploading a file, otherwise use JSON like the manager profile
       let result; // Declare result in the correct scope
 
       if (file) {
-        console.log('📁 Profile picture detected - using FormData for file upload');
+        console.log('Profile picture detected - using FormData for file upload');
         const formData = new FormData();
 
         formData.append("first_name", data.first_name);
@@ -271,10 +271,10 @@ export default function Account() {
         data.role.forEach((role) => formData.append("roles", role));
         formData.append("profile_picture", file);
 
-        console.log('📤 Submitting FormData via updateUser hook...');
+        console.log('Submitting FormData via updateUser hook...');
         result = await updateUser(formData);
       } else {
-        console.log('📝 No profile picture - using JSON like manager profile');
+        console.log('No profile picture - using JSON like manager profile');
         const jsonData = {
           first_name: data.first_name,
           last_name: data.last_name,
@@ -284,10 +284,10 @@ export default function Account() {
           roles: data.role, // Note: roles not role for JSON
         };
 
-        console.log('📤 Submitting JSON data via updateUser hook...');
+        console.log('Submitting JSON data via updateUser hook...');
         result = await updateUser(jsonData);
       }
-      console.log('✅ Form submission completed:', result);
+      console.log('Form submission completed:', result);
 
       // Manually invalidate and refetch the user profile to update the header avatar
       await queryClient.invalidateQueries({ queryKey: ["user-profile"] });
@@ -297,10 +297,10 @@ export default function Account() {
       setFile(undefined);
 
       toast.success("User Updated");
-      console.log('🎉 Profile update successful!');
+      console.log('Profile update successful!');
     } catch (error: any) {
-      console.error("❌ Profile update error:", error);
-      console.error("❌ Error details:", {
+      console.error("Profile update error:", error);
+      console.error("Error details:", {
         message: error?.message,
         data: error?.data,
         response: error?.response,

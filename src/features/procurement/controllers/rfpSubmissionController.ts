@@ -86,12 +86,12 @@ export const useCreateVendorSubmission = () => {
 
   const createSubmission = async (details: Partial<IRFPVendorSubmission>) => {
     try {
-      console.log("🌐 Creating Vendor Submission:", details);
+      console.log("Creating Vendor Submission:", details);
       const res = await callApi(details);
-      console.log("✅ Submission Created:", res);
+      console.log("Submission Created:", res);
       return res;
     } catch (error) {
-      console.error("❌ Submission create error:", error);
+      console.error("Submission create error:", error);
       throw error;
     }
   };
@@ -114,12 +114,12 @@ export const useUpdateVendorSubmission = (id: string) => {
 
   const updateSubmission = async (details: Partial<IRFPVendorSubmission>) => {
     try {
-      console.log("🔄 Updating Submission:", id, details);
+      console.log("Updating Submission:", id, details);
       const res = await callApi(details);
-      console.log("✅ Submission Updated:", res);
+      console.log("Submission Updated:", res);
       return res;
     } catch (error) {
-      console.error("❌ Submission update error:", error);
+      console.error("Submission update error:", error);
       throw error;
     }
   };
@@ -142,12 +142,12 @@ export const useModifyVendorSubmission = (id: string) => {
 
   const modifySubmission = async (details: Partial<IRFPVendorSubmission>) => {
     try {
-      console.log("🔧 Modifying Submission:", id, details);
+      console.log("Modifying Submission:", id, details);
       const res = await callApi(details);
-      console.log("✅ Submission Modified:", res);
+      console.log("Submission Modified:", res);
       return res;
     } catch (error) {
-      console.error("❌ Submission modify error:", error);
+      console.error("Submission modify error:", error);
       throw error;
     }
   };
@@ -170,12 +170,12 @@ export const useSubmitVendorSubmission = (id: string) => {
 
   const submitSubmission = async () => {
     try {
-      console.log("📤 Submitting Vendor Submission:", id);
+      console.log("Submitting Vendor Submission:", id);
       const res = await callApi({} as Record<string, never>);
-      console.log("✅ Submission Submitted:", res);
+      console.log("Submission Submitted:", res);
       return res;
     } catch (error) {
-      console.error("❌ Submission submit error:", error);
+      console.error("Submission submit error:", error);
       throw error;
     }
   };
@@ -198,12 +198,12 @@ export const useAcceptVendorSubmission = (id: string) => {
 
   const acceptSubmission = async () => {
     try {
-      console.log("✅ Accepting Submission:", id);
+      console.log("Accepting Submission:", id);
       const res = await callApi({ action: "accept" });
-      console.log("✅ Submission Accepted:", res);
+      console.log("Submission Accepted:", res);
       return res;
     } catch (error) {
-      console.error("❌ Submission accept error:", error);
+      console.error("Submission accept error:", error);
       throw error;
     }
   };
@@ -226,12 +226,12 @@ export const useRejectVendorSubmission = (id: string) => {
 
   const rejectSubmission = async () => {
     try {
-      console.log("❌ Rejecting Submission:", id);
+      console.log("Rejecting Submission:", id);
       const res = await callApi({ action: "reject" });
-      console.log("✅ Submission Rejected:", res);
+      console.log("Submission Rejected:", res);
       return res;
     } catch (error) {
-      console.error("❌ Submission reject error:", error);
+      console.error("Submission reject error:", error);
       throw error;
     }
   };
@@ -254,11 +254,11 @@ export const useDeleteVendorSubmission = (id: string) => {
 
   const deleteSubmission = async () => {
     try {
-      console.log("🗑️ Deleting Submission:", id);
+      console.log("Deleting Submission:", id);
       await callApi({} as Record<string, never>);
-      console.log("✅ Submission Deleted");
+      console.log("Submission Deleted");
     } catch (error) {
-      console.error("❌ Submission delete error:", error);
+      console.error("Submission delete error:", error);
       throw error;
     }
   };

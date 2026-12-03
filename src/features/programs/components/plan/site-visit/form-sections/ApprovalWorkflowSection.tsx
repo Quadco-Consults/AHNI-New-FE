@@ -79,7 +79,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
     }
 
     // Optional: Enable for debugging
-    // console.log('📋 Filtered Reviewers:', { apiCount: apiReviewers.length, finalCount: result.length });
+    // console.log('Filtered Reviewers:', { apiCount: apiReviewers.length, finalCount: result.length });
     return result;
   }, [reviewersData, allStaff]);
 
@@ -100,7 +100,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
     }
 
     // Optional: Enable for debugging
-    // console.log('🔒 Filtered Authorizers:', { apiCount: apiAuthorizers.length, finalCount: result.length });
+    // console.log('Filtered Authorizers:', { apiCount: apiAuthorizers.length, finalCount: result.length });
     return result;
   }, [authorizersData, allStaff]);
 
@@ -121,7 +121,7 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
     }
 
     // Optional: Enable for debugging
-    // console.log('✅ Filtered Approvers:', { apiCount: apiApprovers.length, finalCount: result.length });
+    // console.log('Filtered Approvers:', { apiCount: apiApprovers.length, finalCount: result.length });
     return result;
   }, [approversData, allStaff]);
 

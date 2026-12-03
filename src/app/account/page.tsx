@@ -20,7 +20,7 @@ export default function AccountPage() {
     useEffect(() => {
         const token = getAccessToken();
 
-        console.log('🔍 Account Page - Comprehensive authentication debug:', {
+        console.log('Account Page - Comprehensive authentication debug:', {
             getAccessTokenResult: token,
             tokenExists: !!token,
             tokenLength: token?.length || 0,
@@ -31,10 +31,10 @@ export default function AccountPage() {
         });
 
         if (!token) {
-            console.log('❌ Account Page - No token found, redirecting to login');
+            console.log('Account Page - No token found, redirecting to login');
             redirect("/auth/login");
         } else {
-            console.log('✅ Account Page - Token found, loading account page');
+            console.log('Account Page - Token found, loading account page');
         }
     }, []);
 

@@ -106,14 +106,14 @@ export default function CreateConsumablePage() {
         (cat.name.toLowerCase().includes('consumable') || cat.code === 'CON')
     );
 
-    console.log("🔍 Consumables Parent Category:", consumablesParent);
+    console.log("Consumables Parent Category:", consumablesParent);
 
     if (!consumablesParent) {
       // If no parent found, return all GOODS subcategories
       const goodsSubcategories = category.results.filter(
         (cat: any) => cat.job_category === 'GOODS' && cat.parent
       );
-      console.log("⚠️ No Consumables parent found, using GOODS subcategories:", goodsSubcategories.length);
+      console.log("No Consumables parent found, using GOODS subcategories:", goodsSubcategories.length);
       return buildCategoryOptions(goodsSubcategories as any);
     }
 
@@ -127,8 +127,8 @@ export default function CreateConsumablePage() {
       return false;
     });
 
-    console.log("📂 Consumable Subcategories Found:", subcategories.length);
-    console.log("✅ Consumable Type Options:", buildCategoryOptions(subcategories));
+    console.log("Consumable Subcategories Found:", subcategories.length);
+    console.log("Consumable Type Options:", buildCategoryOptions(subcategories));
 
     return buildCategoryOptions(subcategories);
   }, [category]);
@@ -155,16 +155,16 @@ export default function CreateConsumablePage() {
       const itemData = item.data as any; // Type assertion to access all properties
 
       // Debug: Check category structure
-      console.log("🔍 EDIT MODE - Item Data:", itemData);
-      console.log("📂 Category Structure:", itemData.category);
-      console.log("🔑 Category ID:", itemData.category?.id);
+      console.log("EDIT MODE - Item Data:", itemData);
+      console.log("Category Structure:", itemData.category);
+      console.log("Category ID:", itemData.category?.id);
 
       // Handle category - it could be an object with id or just a string id
       const categoryId = typeof itemData.category === 'object'
         ? itemData.category?.id
         : itemData.category;
 
-      console.log("✅ Final Category ID to use:", categoryId);
+      console.log("Final Category ID to use:", categoryId);
 
       // Only populate master data fields in edit mode
       form.reset({
@@ -204,20 +204,20 @@ export default function CreateConsumablePage() {
     };
 
     // Debug logging to see what data is being sent
-    console.log("🔍 Form Data Received:", data);
-    console.log("📂 Category ID being used:", data?.category);
+    console.log("Form Data Received:", data);
+    console.log("Category ID being used:", data?.category);
 
     try {
       if (consumableId) {
-        console.log("📝 Editing consumable (master data only):", editConsumableData);
-        console.log("🔑 Category in edit payload:", editConsumableData.category);
+        console.log("Editing consumable (master data only):", editConsumableData);
+        console.log("Category in edit payload:", editConsumableData.category);
         await editItem(editConsumableData);
         toast.success("Consumable Updated");
       } else {
-        console.log("🚀 Creating consumable with data:", createConsumableData);
+        console.log("Creating consumable with data:", createConsumableData);
         await createItem(createConsumableData);
         toast.success("Consumable Created");
-        console.log("✅ Consumable created successfully");
+        console.log("Consumable created successfully");
       }
       router.push(AdminRoutes.INDEX_CONSUMABLE);
     } catch (error: any) {

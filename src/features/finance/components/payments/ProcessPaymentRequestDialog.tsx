@@ -410,7 +410,7 @@ export default function ProcessPaymentRequestDialog({
                       <p className="text-xs text-muted-foreground">{paymentRequest.project.title}</p>
                     </div>
                   ) : (
-                    <p className="text-sm text-orange-600">⚠ Not assigned</p>
+                    <p className="text-sm text-orange-600">Not assigned</p>
                   )}
                 </div>
                 <div>
@@ -418,7 +418,7 @@ export default function ProcessPaymentRequestDialog({
                   {paymentRequest.fund_source ? (
                     <Badge variant="secondary">{paymentRequest.fund_source}</Badge>
                   ) : (
-                    <p className="text-sm text-orange-600">⚠ Not assigned</p>
+                    <p className="text-sm text-orange-600">Not assigned</p>
                   )}
                 </div>
               </div>
@@ -430,7 +430,7 @@ export default function ProcessPaymentRequestDialog({
                     <p className="text-xs text-muted-foreground">{paymentRequest.budget_line.name}</p>
                   </div>
                 ) : (
-                  <p className="text-sm text-orange-600">⚠ Not assigned</p>
+                  <p className="text-sm text-orange-600">Not assigned</p>
                 )}
               </div>
             </CardContent>

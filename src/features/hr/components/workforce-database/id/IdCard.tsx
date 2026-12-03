@@ -28,7 +28,7 @@ const IdCard = ({ info }: { info: EmployeeOnboarding }) => {
   const passportUrl = cleanImageUrl(data?.passport_file || data?.passport_url);
   const signatureUrl = cleanImageUrl(data?.signature_file || data?.signature_url);
 
-  console.log("🔍 IdCard Debug:");
+  console.log("IdCard Debug:");
   console.log("  Raw info prop:", info);
   console.log("  Extracted data:", data);
   console.log("  Position access attempts:");

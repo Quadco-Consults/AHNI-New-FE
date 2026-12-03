@@ -37,7 +37,7 @@ const ReportingLine = () => {
 
   const isLoading = employeeLoading || userLoading;
 
-  console.log("🔍 ReportingLine Debug:");
+  console.log("ReportingLine Debug:");
   console.log("  Employee Data:", employeeData);
   console.log("  User ID:", userId);
   console.log("  User Data:", userData);

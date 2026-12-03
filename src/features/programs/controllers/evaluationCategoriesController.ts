@@ -26,7 +26,7 @@ export const useGetEvaluationCategories = (enabled: boolean = true) => {
             search: ""
           }
         });
-        console.log("📊 Categories API Response:", response.data);
+        console.log("Categories API Response:", response.data);
 
         // Handle the API response structure: {status, message, data: {results: [...], count: ...}}
         // The actual categories array is in response.data.data.results
@@ -34,32 +34,32 @@ export const useGetEvaluationCategories = (enabled: boolean = true) => {
 
         // Check for nested data.results structure (most common)
         if (responseData?.data?.results && Array.isArray(responseData.data.results)) {
-          console.log("✅ Found categories in data.results:", responseData.data.results.length);
+          console.log("Found categories in data.results:", responseData.data.results.length);
           return responseData.data.results;
         }
 
         // Check for direct results in data object
         if (responseData?.results && Array.isArray(responseData.results)) {
-          console.log("✅ Found categories in results:", responseData.results.length);
+          console.log("Found categories in results:", responseData.results.length);
           return responseData.results;
         }
 
         // Check if data itself is an array
         if (responseData?.data && Array.isArray(responseData.data)) {
-          console.log("✅ Found categories in data array:", responseData.data.length);
+          console.log("Found categories in data array:", responseData.data.length);
           return responseData.data;
         }
 
         // Check if response is directly an array
         if (Array.isArray(responseData)) {
-          console.log("✅ Found categories as direct array:", responseData.length);
+          console.log("Found categories as direct array:", responseData.length);
           return responseData;
         }
 
-        console.warn("⚠️ Unexpected categories response structure:", responseData);
-        console.warn("⚠️ Available keys:", responseData ? Object.keys(responseData) : 'no data');
+        console.warn("Unexpected categories response structure:", responseData);
+        console.warn("Available keys:", responseData ? Object.keys(responseData) : 'no data');
         if (responseData?.data) {
-          console.warn("⚠️ Data keys:", Object.keys(responseData.data));
+          console.warn("Data keys:", Object.keys(responseData.data));
         }
         return [];
       } catch (error) {
@@ -80,7 +80,7 @@ export const useGetEvaluationCategory = (id: string, enabled: boolean = true) =>
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(`${BASE_URL}${id}/`);
-        console.log("📊 Single Category API Response:", response.data);
+        console.log("Single Category API Response:", response.data);
 
         // Handle different possible response structures
         if (response.data?.data) {
@@ -114,7 +114,7 @@ export const useGetEvaluationCategoryCriteria = (id: string, enabled: boolean = 
             evaluation_category: id  // Use evaluation_category as shown in network logs
           }
         });
-        console.log(`📊 Criteria API Response for category ${id}:`, response.data);
+        console.log(`Criteria API Response for category ${id}:`, response.data);
 
         // Handle different possible response structures
         if (response.data?.data?.results) {

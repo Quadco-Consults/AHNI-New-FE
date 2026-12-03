@@ -307,10 +307,10 @@ const ApplicationDetail = () => {
                           )}
                           <div className="flex flex-col gap-1 mt-2">
                             {ref.email && (
-                              <p className="text-sm text-gray-500">✉️ {ref.email}</p>
+                              <p className="text-sm text-gray-500">{ref.email}</p>
                             )}
                             {ref.phone && (
-                              <p className="text-sm text-gray-500">📞 {ref.phone}</p>
+                              <p className="text-sm text-gray-500">{ref.phone}</p>
                             )}
                           </div>
                         </div>

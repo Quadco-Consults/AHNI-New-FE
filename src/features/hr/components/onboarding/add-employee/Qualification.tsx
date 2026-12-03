@@ -57,7 +57,7 @@ const Qualification = ({
   const { handleSubmit } = form;
 
   const onSubmit = async (data: WorkforceQualificationFormValues) => {
-    console.log("🚀 Qualifications form submission started:", data);
+    console.log("Qualifications form submission started:", data);
 
     const formData = new FormData();
     formData.append("certificate_name", data.certificate_name);
@@ -66,7 +66,7 @@ const Qualification = ({
     formData.append("employee", id as string);
 
     // Handle certificate file upload properly
-    console.log("📎 Certificate file data:", {
+    console.log("Certificate file data:", {
       certificate_file: data.certificate_file,
       certificate_file_type: typeof data.certificate_file,
       is_file_list: data.certificate_file instanceof FileList,
@@ -79,28 +79,28 @@ const Qualification = ({
       if (data.certificate_file instanceof FileList && data.certificate_file.length > 0) {
         // From file input - FileList
         formData.append("certificate_file", data.certificate_file[0]);
-        console.log("📎 Added file from FileList:", data.certificate_file[0].name);
+        console.log("Added file from FileList:", data.certificate_file[0].name);
       } else if (data.certificate_file instanceof File) {
         // Direct File object
         formData.append("certificate_file", data.certificate_file);
-        console.log("📎 Added direct File:", data.certificate_file.name);
+        console.log("Added direct File:", data.certificate_file.name);
       } else if (typeof data.certificate_file === 'string' && file) {
         // Existing file scenario - use stored file
         formData.append("certificate_file", file);
-        console.log("📎 Added stored file:", file);
+        console.log("Added stored file:", file);
       } else {
-        console.warn("⚠️ Invalid certificate file format:", data.certificate_file);
+        console.warn("Invalid certificate file format:", data.certificate_file);
         toast.error("Please select a valid certificate file");
         return;
       }
     } else {
-      console.warn("⚠️ No certificate file provided");
+      console.warn("No certificate file provided");
       toast.error("Certificate file is required");
       return;
     }
 
     // Log FormData contents
-    console.log("📤 FormData being sent:");
+    console.log("FormData being sent:");
     for (let [key, value] of formData.entries()) {
       if (value instanceof File) {
         console.log(`  ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`);
@@ -127,24 +127,24 @@ const Qualification = ({
 
         form.reset();
       } catch (error: any) {
-        console.error("❌ Update qualification error:", error);
+        console.error("Update qualification error:", error);
         if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }
     } else {
       try {
         // Direct Axios call for file upload instead of useApiManager
-        console.log("📡 Making direct Axios call for file upload...");
+        console.log("Making direct Axios call for file upload...");
 
         const response = await AxiosWithToken.post("hr/employees/qualifications/", formData, {
           headers: {
@@ -152,7 +152,7 @@ const Qualification = ({
           },
         });
 
-        console.log("✅ Direct Axios call success:", response.data);
+        console.log("Direct Axios call success:", response.data);
         dispatch(
           openDialog({
             type: DialogType.HrSuccessModal,
@@ -163,13 +163,13 @@ const Qualification = ({
         );
         form.reset();
       } catch (error: any) {
-        console.error("❌ Qualification submission error:", error);
+        console.error("Qualification submission error:", error);
 
         // Check if this is the known employee_id field error but data was actually saved
         const isFieldNameError = error?.response?.data?.message?.includes('employee_id does not exist');
 
         if (isFieldNameError) {
-          console.warn("⚠️ Known backend field naming issue - data likely saved successfully");
+          console.warn("Known backend field naming issue - data likely saved successfully");
           // Show success since the data was probably saved despite the error
           dispatch(
             openDialog({
@@ -182,15 +182,15 @@ const Qualification = ({
           toast.success("Qualification information saved successfully");
           form.reset();
         } else if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }

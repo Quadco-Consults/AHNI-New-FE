@@ -94,9 +94,9 @@ const NewVehicleRequest = () => {
   });
 
   const activityOptions = useMemo(() => {
-    console.log("🔍 Activity Query Data:", activity);
-    console.log("🔍 Selected Project:", selectedProject);
-    console.log("🔍 Activity Results:", activity?.data?.results);
+    console.log("Activity Query Data:", activity);
+    console.log("Selected Project:", selectedProject);
+    console.log("Activity Results:", activity?.data?.results);
 
     // Ensure we always return an array and filter out null/undefined entries
     const results = activity?.data?.results || [];
@@ -107,7 +107,7 @@ const NewVehicleRequest = () => {
         value: id,
       }));
 
-    console.log("🔍 Activity Options Generated:", options);
+    console.log("Activity Options Generated:", options);
     return options;
   }, [activity, selectedProject]);
 
@@ -119,7 +119,7 @@ const NewVehicleRequest = () => {
   });
 
   // Debug logging moved to useEffect to prevent render loops
-  // console.log("👤 Users Query Debug:", {
+  // console.log("Users Query Debug:", {
   //   user,
   //   isLoading: isUsersLoading,
   //   error: usersError,
@@ -133,7 +133,7 @@ const NewVehicleRequest = () => {
   // Fetch current user profile for auto-populating location
   const { data: currentUserProfile, isLoading: isProfileLoading } = useGetUserProfile();
 
-  // console.log("🔍 Vehicle Request - Current User Profile:", {
+  // console.log("Vehicle Request - Current User Profile:", {
   //   currentUserProfile,
   //   isProfileLoading,
   //   location: currentUserProfile?.data?.location,
@@ -145,7 +145,7 @@ const NewVehicleRequest = () => {
     () => {
       const allUsers = (user as any)?.data?.results || user?.results || [];
       // Debug console.log moved to prevent render loops
-      // console.log("👤 Supervisor Filter Debug:", {
+      // console.log("Supervisor Filter Debug:", {
       //   totalUsers: allUsers.length,
       //   sampleUserTypes: allUsers.slice(0, 5).map((u: any) => ({ name: `${u.first_name} ${u.last_name}`, user_type: u.user_type }))
       // });
@@ -154,7 +154,7 @@ const NewVehicleRequest = () => {
       const ahniUsers = filterAhniStaffOnly(allUsers);
 
       // Debug console.log moved to prevent render loops
-      // console.log("👤 After filtering:", {
+      // console.log("After filtering:", {
       //   filteredCount: ahniUsers.length,
       //   sampleFiltered: ahniUsers.slice(0, 3).map((u: any) => ({ name: `${u.first_name} ${u.last_name}`, user_type: u.user_type }))
       // });
@@ -195,7 +195,7 @@ const NewVehicleRequest = () => {
   });
 
   // Debug the vehicles query
-  // console.log("🚗 VEHICLE ASSETS QUERY DEBUG (DIRECT CATEGORY):", {
+  // console.log("VEHICLE ASSETS QUERY DEBUG (DIRECT CATEGORY):", {
   //   categoryId: "b0983944-f926-4141-8e28-093960d75246",
   //   searchTerm: "none - showing all vehicles",
   //   isLoading: isAssetsLoading,
@@ -222,7 +222,7 @@ const NewVehicleRequest = () => {
         const allVehicles = asset?.data?.results || [];
 
         // Debug console.log moved to prevent render loops
-        // console.log("🚗 Vehicle Assets Debug (Server-Filtered):", {
+        // console.log("Vehicle Assets Debug (Server-Filtered):", {
         //   totalVehicles: allVehicles.length,
         //   selectedLocation,
         //   sampleVehicle: allVehicles[0],
@@ -239,7 +239,7 @@ const NewVehicleRequest = () => {
           : allVehicles; // Show all vehicles if no location is selected
 
         // Debug console.log moved to prevent render loops
-        // console.log("✅ Location-filtered vehicles:", filteredVehicles.length);
+        // console.log("Location-filtered vehicles:", filteredVehicles.length);
 
         const options = filteredVehicles.map(({ name, id, code, plate_number }: any) => ({
           label: `${name}${plate_number ? ` (${plate_number})` : ''}${code ? ` - ${code}` : ''}`,
@@ -247,7 +247,7 @@ const NewVehicleRequest = () => {
         }));
 
         // Debug console.log moved to prevent render loops
-        // console.log("🚙 Vehicle dropdown options:", options.length, "vehicles");
+        // console.log("Vehicle dropdown options:", options.length, "vehicles");
         // options.forEach((opt, idx) => {
         //   console.log(`  ${idx + 1}. ${opt.label} (ID: ${opt.value})`);
         // });
@@ -285,19 +285,19 @@ const NewVehicleRequest = () => {
     useEditVehicleRequestMutation(id);
 
   const onSubmit: SubmitHandler<TVehicleRequestFormValues> = async (data) => {
-    console.log("📝 Form submission data:", data);
-    console.log("👥 Team members from store:", teamMembers);
-    console.log("👥 Team member FULL objects:", JSON.stringify(teamMembers, null, 2));
-    console.log("👥 Team member IDs being sent:", data.travel_team_members);
+    console.log("Form submission data:", data);
+    console.log("Team members from store:", teamMembers);
+    console.log("Team member FULL objects:", JSON.stringify(teamMembers, null, 2));
+    console.log("Team member IDs being sent:", data.travel_team_members);
 
     // Check each team member ID against available users
     const allUsers = (user as any)?.data?.results || user?.results || [];
-    console.log("👤 Total users available:", allUsers.length);
-    console.log("👤 Sample users:", allUsers.slice(0, 3).map((u: any) => ({ id: u.id, name: `${u.first_name} ${u.last_name}`, user_type: u.user_type })));
+    console.log("Total users available:", allUsers.length);
+    console.log("Sample users:", allUsers.slice(0, 3).map((u: any) => ({ id: u.id, name: `${u.first_name} ${u.last_name}`, user_type: u.user_type })));
 
     data.travel_team_members.forEach((memberId, idx) => {
       const userExists = allUsers.find((u: any) => u.id === memberId);
-      console.log(`👤 Team member ${idx + 1} (ID: ${memberId}):`, userExists ? `✅ Found - ${userExists.first_name} ${userExists.last_name}` : '❌ NOT FOUND IN DATABASE');
+      console.log(`Team member ${idx + 1} (ID: ${memberId}):`, userExists ? `Found - ${userExists.first_name} ${userExists.last_name}` : 'NOT FOUND IN DATABASE');
     });
 
     try {
@@ -311,7 +311,7 @@ const NewVehicleRequest = () => {
 
       router.push(AdminRoutes.INDEX_VEHICLE_REQUEST);
     } catch (error: any) {
-      console.error("❌ Submission error:", error);
+      console.error("Submission error:", error);
       console.error("Error details:", error?.response?.data || error?.data);
       toast.error(error?.data?.message ?? error?.response?.data?.message ?? "Something went wrong");
     }
@@ -348,7 +348,7 @@ const NewVehicleRequest = () => {
   useEffect(() => {
     const currentLocation = form.getValues("location");
 
-    // console.log("🔍 Location Auto-fill Check:", {
+    // console.log("Location Auto-fill Check:", {
     //   hasProfile: !!currentUserProfile?.data,
     //   location: currentUserProfile?.data?.location,
     //   locationOptions: locationOptions,
@@ -373,7 +373,7 @@ const NewVehicleRequest = () => {
       );
 
       if (matchingLocation) {
-        // console.log("✅ Auto-populating location with ID:", matchingLocation.value, "Label:", matchingLocation.label);
+        // console.log("Auto-populating location with ID:", matchingLocation.value, "Label:", matchingLocation.label);
         // Use a timeout to ensure form is fully initialized
         setTimeout(() => {
           form.setValue("location", matchingLocation.value, {
@@ -383,7 +383,7 @@ const NewVehicleRequest = () => {
           });
         }, 100);
       } else {
-        // console.warn("⚠️ Could not find matching location option for:", locationValue);
+        // console.warn("Could not find matching location option for:", locationValue);
         // console.log("Available location options:", locationOptions);
       }
     }

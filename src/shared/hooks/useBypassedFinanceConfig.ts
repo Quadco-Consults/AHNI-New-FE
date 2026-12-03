@@ -40,7 +40,7 @@ export function useBypassedFinanceConfig(): UseBypassedFinanceConfigResult {
   useEffect(() => {
     const fetchAllConfigs = async () => {
       setIsLoading(true);
-      console.log("🚀 Starting comprehensive finance config bypass fetch...");
+      console.log("Starting comprehensive finance config bypass fetch...");
 
       const configEndpoints = [
         { key: 'budgetLines', endpoint: '/finance/budget-lines/', name: 'Budget Lines' },
@@ -65,7 +65,7 @@ export function useBypassedFinanceConfig(): UseBypassedFinanceConfigResult {
 
       for (const config of configEndpoints) {
         try {
-          console.log(`🔍 Fetching ${config.name}...`);
+          console.log(`Fetching ${config.name}...`);
           const result: BypassedAPIResponse = await attemptUnrestrictedConfigFetch(
             config.endpoint,
             config.name
@@ -76,17 +76,17 @@ export function useBypassedFinanceConfig(): UseBypassedFinanceConfigResult {
             const results = result.data?.data?.results || result.data?.results || [];
             newData[config.key as keyof FinanceConfigData] = results;
             newSources[config.key] = result.source;
-            console.log(`✅ ${config.name}: ${results.length} items from ${result.source}`);
+            console.log(`${config.name}: ${results.length} items from ${result.source}`);
           } else {
             // Even if bypass failed, use whatever data we got
             const results = result.data?.data?.results || result.data?.results || [];
             newData[config.key as keyof FinanceConfigData] = results;
             newSources[config.key] = result.source || 'failed';
             newErrors[config.key] = result.error;
-            console.warn(`⚠️ ${config.name}: Only ${results.length} items (permission filtered)`);
+            console.warn(`${config.name}: Only ${results.length} items (permission filtered)`);
           }
         } catch (error) {
-          console.error(`❌ Failed to fetch ${config.name}:`, error);
+          console.error(`Failed to fetch ${config.name}:`, error);
           newErrors[config.key] = error;
           newSources[config.key] = 'error';
         }
@@ -97,7 +97,7 @@ export function useBypassedFinanceConfig(): UseBypassedFinanceConfigResult {
       setSources(newSources);
       setIsLoading(false);
 
-      console.log("🎯 Comprehensive finance config fetch complete:");
+      console.log("Comprehensive finance config fetch complete:");
       console.log("Data:", newData);
       console.log("Sources:", newSources);
       console.log("Errors:", newErrors);

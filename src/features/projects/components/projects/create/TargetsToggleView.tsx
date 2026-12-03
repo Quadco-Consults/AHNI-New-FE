@@ -135,7 +135,7 @@ export default function TargetsToggleView({ isEditable = true, onTargetsChange, 
         {projectTargets.length > 0 && (
           <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
             <div className="flex items-start gap-2">
-              <span className="text-yellow-600">⚠️</span>
+              <span className="text-yellow-600"></span>
               <div className="text-xs text-yellow-800">
                 <strong>Note:</strong> You're defining TARGETS (what you plan to achieve).
                 ACHIEVEMENTS will be recorded during project execution, not now during creation.

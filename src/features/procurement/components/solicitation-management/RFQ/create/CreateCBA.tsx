@@ -73,9 +73,9 @@ const CreateCBA = () => {
   const cbaId = searchParams?.get("cba_id");
   const isEditMode = searchParams?.get("edit") === "true";
 
-  console.log("🔍 URL PARAMS:", { rfqId, eoiId, solicitationId, cbaId, isEditMode });
-  console.log("🔍 FULL URL:", window.location.href);
-  console.log("🔍 SEARCH PARAMS:", searchParams?.toString());
+  console.log("URL PARAMS:", { rfqId, eoiId, solicitationId, cbaId, isEditMode });
+  console.log("FULL URL:", window.location.href);
+  console.log("SEARCH PARAMS:", searchParams?.toString());
 
   const { data: rfqData, isLoading } = useGetAllSolicitations({
     // page,
@@ -86,19 +86,19 @@ const CreateCBA = () => {
   });
 
   // Debug: Log all RFQ data to see what's available
-  console.log("🔍 DEBUG: All RFQ Data:", rfqData);
-  console.log("🔍 DEBUG: RFQ Results:", rfqData?.data?.results);
-  console.log("🔍 DEBUG: Looking for RFQ ID:", rfqId || solicitationId);
-  console.log("🔍 DEBUG: RFQ Results Count:", rfqData?.data?.results?.length);
+  console.log("DEBUG: All RFQ Data:", rfqData);
+  console.log("DEBUG: RFQ Results:", rfqData?.data?.results);
+  console.log("DEBUG: Looking for RFQ ID:", rfqId || solicitationId);
+  console.log("DEBUG: RFQ Results Count:", rfqData?.data?.results?.length);
 
   // Debug: Check if our specific RFQ exists
   const targetId = rfqId || solicitationId;
   const foundRFQ = rfqData?.data?.results?.find(rfq => rfq.id === targetId);
-  console.log("🔍 DEBUG: Found Target RFQ:", foundRFQ);
+  console.log("DEBUG: Found Target RFQ:", foundRFQ);
 
   // Debug: List all available RFQ IDs
   const allIds = rfqData?.data?.results?.map(rfq => ({ id: rfq.id, rfq_id: rfq.rfq_id, title: rfq.title }));
-  console.log("🔍 DEBUG: All Available RFQ IDs:", allIds);
+  console.log("DEBUG: All Available RFQ IDs:", allIds);
 
   // const query = useQuery();
   // const rfqId = query.get("id");
@@ -123,8 +123,8 @@ const CreateCBA = () => {
     isEditMode && !!cbaId
   );
 
-  console.log("🔍 EDIT MODE STATUS:", { isEditMode, cbaId, cbaDataLoading });
-  console.log("🔍 EXISTING CBA DATA:", existingCbaData);
+  console.log("EDIT MODE STATUS:", { isEditMode, cbaId, cbaDataLoading });
+  console.log("EXISTING CBA DATA:", existingCbaData);
 
   // Update CBA hook for edit mode
   const { updateCba, isLoading: updateCbaIsLoading } = useUpdateCba(cbaId || "");
@@ -179,7 +179,7 @@ const CreateCBA = () => {
   useEffect(() => {
     if (isEditMode && existingCbaData?.data) {
       const cbaData = existingCbaData.data;
-      console.log("🔧 RAW CBA DATA FROM API:", cbaData);
+      console.log("RAW CBA DATA FROM API:", cbaData);
 
       // Prepare the form data
       const formData: any = {
@@ -199,19 +199,19 @@ const CreateCBA = () => {
         formData.solicitation = typeof cbaData.solicitation === 'string'
           ? cbaData.solicitation
           : cbaData.solicitation?.id || "";
-        console.log("🔧 SOLICITATION:", formData.solicitation);
+        console.log("SOLICITATION:", formData.solicitation);
       }
 
       // Extract CBA type
       if (cbaData.cba_type) {
         formData.cba_type = cbaData.cba_type;
-        console.log("🔧 CBA TYPE:", formData.cba_type);
+        console.log("CBA TYPE:", formData.cba_type);
       }
 
       // Extract CBA date
       if (cbaData.cba_date) {
         formData.cba_date = cbaData.cba_date;
-        console.log("🔧 CBA DATE:", formData.cba_date);
+        console.log("CBA DATE:", formData.cba_date);
       }
 
       // Extract assignee (it's an object with user_id and name)
@@ -219,7 +219,7 @@ const CreateCBA = () => {
         formData.assignee = typeof cbaData.assignee === 'string'
           ? cbaData.assignee
           : cbaData.assignee?.user_id || cbaData.assignee?.id || "";
-        console.log("🔧 ASSIGNEE:", formData.assignee, "from", cbaData.assignee);
+        console.log("ASSIGNEE:", formData.assignee, "from", cbaData.assignee);
       }
 
       // Extract lot
@@ -227,7 +227,7 @@ const CreateCBA = () => {
         formData.lot = typeof cbaData.lot === 'string'
           ? cbaData.lot
           : cbaData.lot?.id || "";
-        console.log("🔧 LOT:", formData.lot);
+        console.log("LOT:", formData.lot);
       }
 
       // Extract committee member IDs
@@ -235,7 +235,7 @@ const CreateCBA = () => {
         formData.committee_members = cbaData.committee_members.map((member: any) =>
           typeof member === 'string' ? member : member?.id
         ).filter(Boolean);
-        console.log("🔧 COMMITTEE MEMBERS:", formData.committee_members, "from", cbaData.committee_members);
+        console.log("COMMITTEE MEMBERS:", formData.committee_members, "from", cbaData.committee_members);
       }
 
       // Extract approval workflow (arrays of user IDs)
@@ -257,13 +257,13 @@ const CreateCBA = () => {
         ).filter(Boolean);
       }
 
-      console.log("🔧 EXTRACTED APPROVAL WORKFLOW:", {
+      console.log("EXTRACTED APPROVAL WORKFLOW:", {
         reviewers: formData.reviewers,
         authorisers: formData.authorisers,
         approvers: formData.approvers
       });
 
-      console.log("🔧 FINAL FORM DATA TO RESET:", formData);
+      console.log("FINAL FORM DATA TO RESET:", formData);
       // Use reset to update all fields at once
       reset(formData);
     }
@@ -272,7 +272,7 @@ const CreateCBA = () => {
   // Set solicitation from URL params (only in create mode)
   useEffect(() => {
     if (!isEditMode && rfqId) {
-      console.log("🔧 Setting solicitation from URL:", rfqId);
+      console.log("Setting solicitation from URL:", rfqId);
       form.setValue("solicitation", rfqId);
     }
   }, [isEditMode, rfqId]);
@@ -288,12 +288,12 @@ const CreateCBA = () => {
   useEffect(() => {
     if (!isEditMode && purchaseRequestData?.data?.assigned_to) {
       const assignedOfficer = purchaseRequestData.data.assigned_to;
-      console.log("🔧 Auto-populating assignee from purchase request:", assignedOfficer);
+      console.log("Auto-populating assignee from purchase request:", assignedOfficer);
 
       // Find the officer's name for logging
       const officerDetails = procurementOfficers?.find(u => u.id === assignedOfficer);
       if (officerDetails) {
-        console.log("✅ Officer found:", officerDetails.first_name, officerDetails.last_name);
+        console.log("Officer found:", officerDetails.first_name, officerDetails.last_name);
       }
 
       form.setValue("assignee", assignedOfficer);
@@ -360,21 +360,21 @@ const CreateCBA = () => {
       ...(data?.approvers && data.approvers.length > 0 && { approvers: data.approvers }),
     };
 
-    console.log("🔍 DEBUG: CBA Payload being sent:", payload);
-    console.log("🔍 DEBUG: Items in payload:", payload.items?.length || 0);
-    console.log("🔍 DEBUG: Is Edit Mode:", isEditMode);
+    console.log("DEBUG: CBA Payload being sent:", payload);
+    console.log("DEBUG: Items in payload:", payload.items?.length || 0);
+    console.log("DEBUG: Is Edit Mode:", isEditMode);
 
     try {
       let response;
       if (isEditMode && cbaId) {
         // Update existing CBA
         response = await updateCba(payload);
-        console.log("🔍 DEBUG: CBA Update Response:", response);
+        console.log("DEBUG: CBA Update Response:", response);
         toast.success("Successfully updated CBA.");
       } else {
         // Create new CBA
         response = await createCba(payload);
-        console.log("🔍 DEBUG: CBA Create Response:", response);
+        console.log("DEBUG: CBA Create Response:", response);
         toast.success("Successfully created CBA.");
       }
 
@@ -555,7 +555,7 @@ const CreateCBA = () => {
                 <div className="p-2 text-gray-500">No RFQs available</div>
               )}
               {rfqData?.data?.results?.map((rfq) => {
-                console.log("🔍 DEBUG: Rendering RFQ in dropdown:", { id: rfq.id, rfq_id: rfq.rfq_id, title: rfq.title });
+                console.log("DEBUG: Rendering RFQ in dropdown:", { id: rfq.id, rfq_id: rfq.rfq_id, title: rfq.title });
                 return (
                   <SelectItem key={rfq?.id} value={rfq?.id}>
                     {rfq?.rfq_id} - {rfq?.title}

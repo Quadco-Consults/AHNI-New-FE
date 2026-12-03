@@ -41,7 +41,7 @@ const TPS = () => {
   const { data: submissionData, isLoading: isSubmissionLoading } = useGetSolicitationSubmission(appID as string, !!appID);
 
   // Debug the submission data structure
-  console.log("🔍 Debug Submission Data Structure:", {
+  console.log("Debug Submission Data Structure:", {
     fullSubmissionData: submissionData,
     dataPath1: submissionData?.data?.data?.results,
     dataPath2: submissionData?.data?.results,
@@ -60,12 +60,12 @@ const TPS = () => {
     vendorSubmissions = (submissionData as any).results;
   }
 
-  console.log("🔍 All Vendor Submissions:", vendorSubmissions);
+  console.log("All Vendor Submissions:", vendorSubmissions);
 
   // Find the specific vendor submission being evaluated
   const vendorSubmission = vendorSubmissions.find((submission: any) => submission.id === id);
 
-  console.log("🔍 Found Vendor Submission:", {
+  console.log("Found Vendor Submission:", {
     vendorSubmission,
     submissionId: id,
     foundMatch: !!vendorSubmission
@@ -77,7 +77,7 @@ const TPS = () => {
   // Get current user conducting the evaluation
   const currentUser = getCurrentUser();
 
-  console.log("📋 Vendor Prequalification Data:", {
+  console.log("Vendor Prequalification Data:", {
     vendorSubmissionId: id,
     solicitationId: appID,
     vendorSubmission: vendorSubmission,
@@ -111,7 +111,7 @@ const TPS = () => {
     );
 
     if (existingEvaluation) {
-      console.log("📋 Found existing technical evaluation:", existingEvaluation);
+      console.log("Found existing technical evaluation:", existingEvaluation);
       setEvaluationResults(existingEvaluation.criteria_results || []);
     }
   }, [id, appID]);
@@ -136,7 +136,7 @@ const TPS = () => {
           stage: "TECHNICAL"
         });
 
-        console.log(`📊 Criteria: ${criteria.criteria} - ${criteria.status}`);
+        console.log(`Criteria: ${criteria.criteria} - ${criteria.status}`);
 
         if (!passed) {
           failedCount++;
@@ -154,7 +154,7 @@ const TPS = () => {
         evaluation_date: new Date().toISOString(),
       };
 
-      console.log("💾 Saving Vendor Prequalification:", prequalificationData);
+      console.log("Saving Vendor Prequalification:", prequalificationData);
 
       // Create comprehensive evaluation record with enhanced persistence
       const evaluationRecord = {
@@ -194,12 +194,12 @@ const TPS = () => {
       updatedEvaluations.push(evaluationRecord);
       localStorage.setItem('vendor_evaluations', JSON.stringify(updatedEvaluations));
 
-      console.log("💾 Vendor Technical Evaluation Saved:", evaluationRecord);
+      console.log("Vendor Technical Evaluation Saved:", evaluationRecord);
 
       if (failedCount === 0) {
-        toast.success("✅ Technical prequalification passed! Proceeding to financial evaluation.");
+        toast.success("Technical prequalification passed! Proceeding to financial evaluation.");
       } else {
-        toast.warning(`⚠️ ${failedCount} criteria failed. Review required.`);
+        toast.warning(`${failedCount} criteria failed. Review required.`);
       }
 
       // Navigate to financial evaluation stage
@@ -213,12 +213,12 @@ const TPS = () => {
       });
 
       const fullUrl = `${financialUrl}?${params.toString()}`;
-      console.log('🔗 Navigating to Financial Evaluation:', fullUrl);
+      console.log('Navigating to Financial Evaluation:', fullUrl);
 
       router.push(fullUrl);
 
     } catch (error) {
-      console.error("❌ Error submitting vendor prequalification:", error);
+      console.error("Error submitting vendor prequalification:", error);
       toast.error("Failed to save evaluation. Please try again.");
     }
   };
@@ -299,7 +299,7 @@ const TPS = () => {
                     </>
                   ) : (
                     <div className="text-red-600">
-                      <p className="font-medium">⚠️ Vendor data not found</p>
+                      <p className="font-medium">Vendor data not found</p>
                       <p className="text-sm">Submission ID: {id}</p>
                       <p className="text-sm">Solicitation ID: {appID}</p>
                       <p className="text-sm">Check console for debug info</p>

@@ -105,12 +105,12 @@ export const useVendorLogin = () => {
       }
     },
     onSuccess: (data: any) => {
-      console.log('🎉 Vendor Login Success - Raw Data:', data);
+      console.log('Vendor Login Success - Raw Data:', data);
 
       // Handle new API response format
       const responseData = data.status === 'success' ? data.data : data;
 
-      console.log('🔧 Processing vendor auth data:', {
+      console.log('Processing vendor auth data:', {
         hasAccessToken: !!responseData.access_token,
         hasVendorData: !!responseData.user?.vendor,
         vendorData: responseData.user?.vendor,
@@ -119,21 +119,21 @@ export const useVendorLogin = () => {
 
       // Store token
       VendorAuthUtils.setVendorToken(responseData.access_token);
-      console.log('✅ Vendor token stored:', !!VendorAuthUtils.getVendorToken());
+      console.log('Vendor token stored:', !!VendorAuthUtils.getVendorToken());
 
       // Store vendor user info from the nested structure
       if (responseData.user?.vendor) {
         VendorAuthUtils.setVendorUser(responseData.user.vendor as VendorPortalUser);
-        console.log('✅ Vendor user data stored:', VendorAuthUtils.getVendorUser());
+        console.log('Vendor user data stored:', VendorAuthUtils.getVendorUser());
       } else {
-        console.log('⚠️ No vendor data found in response');
+        console.log('No vendor data found in response');
       }
 
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['vendor-profile'] });
       queryClient.invalidateQueries({ queryKey: ['vendor-rfqs'] });
 
-      console.log('🚀 Vendor login setup complete - ready for redirect to /vendor-portal/dashboard');
+      console.log('Vendor login setup complete - ready for redirect to /vendor-portal/dashboard');
     },
     onError: (error: any) => {
       console.error('Vendor login error:', error);
@@ -152,7 +152,7 @@ export const useVendorProfile = () => {
         throw new Error('No vendor token found');
       }
 
-      console.log('🔍 Vendor Profile Debug:', {
+      console.log('Vendor Profile Debug:', {
         tokenExists: !!token,
         tokenPrefix: token?.substring(0, 20) + '...',
         nodeEnv: process.env.NODE_ENV
@@ -160,7 +160,7 @@ export const useVendorProfile = () => {
 
       // Development mode: return mock data for mock token
       if (process.env.NODE_ENV === 'development' && token.startsWith('mock_access_token_')) {
-        console.log('✅ Using mock vendor profile for demo account');
+        console.log('Using mock vendor profile for demo account');
         const mockProfile: VendorPortalUser = {
           id: 'mock_vendor_id',
           company_name: 'Test Vendor Company',
@@ -196,10 +196,10 @@ export const useVendorProfile = () => {
       }
 
       try {
-        console.log('🌐 Calling real backend for vendor profile...');
+        console.log('Calling real backend for vendor profile...');
         const response = await VendorAxiosWithToken.get(VENDOR_AUTH_ENDPOINTS.PROFILE);
 
-        console.log('📡 Profile API Response:', response.data);
+        console.log('Profile API Response:', response.data);
 
         // Handle new API response format
         const responseData = response.data;
@@ -211,22 +211,22 @@ export const useVendorProfile = () => {
         }
 
         VendorAuthUtils.setVendorUser(vendorUser);
-        console.log('✅ Vendor profile loaded successfully:', vendorUser);
+        console.log('Vendor profile loaded successfully:', vendorUser);
         return vendorUser;
       } catch (error: any) {
-        console.error('❌ Vendor profile API error:', error);
+        console.error('Vendor profile API error:', error);
 
         const status = error?.response?.status;
         const errorData = error?.response?.data;
 
         // Handle 403 permission errors - create fallback profile from login data
         if (status === 403) {
-          console.warn('🔒 Profile API permission denied - using fallback profile from login data');
+          console.warn('Profile API permission denied - using fallback profile from login data');
 
           // Get user data from login response if available
           const storedUser = VendorAuthUtils.getVendorUser();
           if (storedUser) {
-            console.log('✅ Using stored vendor profile as fallback for 403 error');
+            console.log('Using stored vendor profile as fallback for 403 error');
             return storedUser;
           }
 
@@ -254,7 +254,7 @@ export const useVendorProfile = () => {
             }
           };
 
-          console.log('⚠️ Using minimal fallback profile due to permission error');
+          console.log('Using minimal fallback profile due to permission error');
           VendorAuthUtils.setVendorUser(fallbackProfile);
           return fallbackProfile;
         }
@@ -262,7 +262,7 @@ export const useVendorProfile = () => {
         // For other errors, try stored user data
         const storedUser = VendorAuthUtils.getVendorUser();
         if (storedUser && status !== 401) {
-          console.log('🔄 Using stored vendor profile as fallback');
+          console.log('Using stored vendor profile as fallback');
           return storedUser;
         }
 

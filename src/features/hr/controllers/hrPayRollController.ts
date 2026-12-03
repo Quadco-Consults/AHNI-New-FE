@@ -155,7 +155,7 @@ export const useGeneratePayroll = () => {
       // Request Body: { month: string, year: number, employees: string[] }
       // Response: { status: boolean, message: string, data: { id, month, year, total_employees, total_gross_payment, total_deductions, total_net_payment, employees: [...] } }
 
-      console.log("🔧 MOCK: Generating payroll with data:", details);
+      console.log("MOCK: Generating payroll with data:", details);
 
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 1500));
@@ -176,13 +176,13 @@ export const useGeneratePayroll = () => {
       setData(mockPayrollData);
       setIsSuccess(true);
 
-      console.log("✅ MOCK: Payroll generated successfully:", mockPayrollData);
+      console.log("MOCK: Payroll generated successfully:", mockPayrollData);
 
       return mockPayrollData;
     } catch (err: any) {
       const errorObj = new Error(err?.message || "Failed to generate payroll");
       setError(errorObj);
-      console.error("❌ MOCK: Payroll generation failed:", err);
+      console.error("MOCK: Payroll generation failed:", err);
       throw errorObj;
     } finally {
       setIsLoading(false);
@@ -206,7 +206,7 @@ export const useCalculatePayrollPreview = () => {
       // Request Body: { month: string, year: number, employees: string[] }
       // Response: { status: boolean, message: string, data: { total_employees, total_gross_payment, total_deductions, total_net_payment } }
 
-      console.log("🔧 MOCK: Calculating payroll preview with data:", details);
+      console.log("MOCK: Calculating payroll preview with data:", details);
 
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -219,11 +219,11 @@ export const useCalculatePayrollPreview = () => {
         total_net_payment: details.employees.length * 200000, // Mock: 200k net per employee
       };
 
-      console.log("✅ MOCK: Preview calculated successfully:", mockPreviewData);
+      console.log("MOCK: Preview calculated successfully:", mockPreviewData);
 
       return mockPreviewData;
     } catch (error) {
-      console.error("❌ MOCK: Preview calculation failed:", error);
+      console.error("MOCK: Preview calculation failed:", error);
       throw new Error("Failed to calculate preview");
     } finally {
       setIsLoading(false);

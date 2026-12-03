@@ -46,7 +46,7 @@ export const useGetAllProcurementTrackers = ({
           },
         });
 
-        console.log('🔍 Procurement Tracker API Response:', {
+        console.log('Procurement Tracker API Response:', {
           resultsCount: response.data?.data?.results?.length || 0,
           totalCount: response.data?.data?.pagination?.count || 0,
           search: search,

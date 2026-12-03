@@ -49,7 +49,7 @@ export default function TeamMemberSelection({
   // If we include employees, their IDs won't be found in the user table
   // and will cause "Invalid pk - object does not exist" errors
 
-  console.log("🔍 Raw user data:", {
+  console.log("Raw user data:", {
     user,
     hasData: !!user?.data,
     hasResults: !!user?.data?.results,
@@ -76,7 +76,7 @@ export default function TeamMemberSelection({
 
   const ahniStaffUsers = uniqueStaff;
 
-  console.log("👥 Team Member Selection Debug:", {
+  console.log("Team Member Selection Debug:", {
     totalUsers: userResults.length,
     filteredAhniStaff: ahniStaffUsers.length,
     employeesIgnored: employeeData?.data?.results?.length || 0,

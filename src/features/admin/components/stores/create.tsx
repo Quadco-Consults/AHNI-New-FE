@@ -72,7 +72,7 @@ export default function CreateStorePage() {
   // Debug: Log when users data actually loads
   useEffect(() => {
     if (usersData) {
-      console.log("✅ Users data loaded:", usersData);
+      console.log("Users data loaded:", usersData);
     }
   }, [usersData]);
 

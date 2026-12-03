@@ -394,7 +394,7 @@ const SiteVisitDetail = () => {
               ) : (
               <div className="space-y-4">
                 {siteVisit.team_members.map((member, index) => {
-                  console.log(`🔍 Team Member ${index}:`, member);
+                  console.log(`Team Member ${index}:`, member);
 
                   // Extract user info from various possible structures
                   const firstName = member.user?.first_name || member.first_name || member.user_name?.split(' ')[0] || '';

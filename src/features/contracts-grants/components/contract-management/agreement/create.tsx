@@ -84,17 +84,17 @@ export default function CreateAgreement() {
     const fetchConsultants = async () => {
         setIsLoadingEntities(true);
         try {
-            console.log('🔍 Fetching consultants from dropdown endpoint...');
+            console.log('Fetching consultants from dropdown endpoint...');
 
-            // ✅ Use dropdown endpoint instead of applicants
+            // Use dropdown endpoint instead of applicants
             const response = await AxiosWithToken.get('/contract-grants/agreements/consultants_dropdown/');
 
-            console.log('📊 Consultants API Response:', response.data);
+            console.log('Consultants API Response:', response.data);
 
-            // ✅ Response is direct array
+            // Response is direct array
             const consultants = Array.isArray(response.data) ? response.data : [];
 
-            console.log(`✅ Found ${consultants.length} consultants from dropdown`);
+            console.log(`Found ${consultants.length} consultants from dropdown`);
 
             // Backend returns: { value, label, name, position, email }
             if (consultants.length > 0) {
@@ -106,7 +106,7 @@ export default function CreateAgreement() {
                     email: item.email
                 })));
             } else {
-                console.log('❌ No approved consultants found');
+                console.log('No approved consultants found');
                 setEntityOptions([{
                     label: 'No approved consultants available. Please add and approve consultants first.',
                     value: ""
@@ -126,15 +126,15 @@ export default function CreateAgreement() {
     const fetchFacilitators = async () => {
         setIsLoadingEntities(true);
         try {
-            console.log('🔍 Fetching facilitators from dropdown endpoint...');
+            console.log('Fetching facilitators from dropdown endpoint...');
 
             const response = await AxiosWithToken.get('/contract-grants/agreements/facilitators_dropdown/');
 
-            console.log('📊 Facilitators API Response:', response.data);
+            console.log('Facilitators API Response:', response.data);
 
             const facilitators = Array.isArray(response.data) ? response.data : [];
 
-            console.log(`✅ Found ${facilitators.length} facilitators from dropdown`);
+            console.log(`Found ${facilitators.length} facilitators from dropdown`);
 
             if (facilitators.length > 0) {
                 setEntityOptions(facilitators.map((item: any) => ({
@@ -145,7 +145,7 @@ export default function CreateAgreement() {
                     email: item.email
                 })));
             } else {
-                console.log('❌ No facilitators found');
+                console.log('No facilitators found');
                 setEntityOptions([{
                     label: 'No facilitators available. Please add facilitators first.',
                     value: ""
@@ -165,19 +165,19 @@ export default function CreateAgreement() {
     const fetchAdhocStaff = async () => {
         setIsLoadingEntities(true);
         try {
-            console.log('🔍 Fetching adhoc staff from dropdown endpoint...');
+            console.log('Fetching adhoc staff from dropdown endpoint...');
 
-            // ✅ Use correct dropdown endpoint
+            // Use correct dropdown endpoint
             const response = await AxiosWithToken.get('/contract-grants/agreements/adhoc_staff_dropdown/');
 
-            console.log('📊 Adhoc Staff API Response:', response.data);
+            console.log('Adhoc Staff API Response:', response.data);
 
-            // ✅ Response is direct array, not paginated
+            // Response is direct array, not paginated
             const adhocStaff = Array.isArray(response.data) ? response.data : [];
 
-            console.log(`✅ Found ${adhocStaff.length} adhoc staff from dropdown`);
+            console.log(`Found ${adhocStaff.length} adhoc staff from dropdown`);
 
-            // ✅ Backend already formats data correctly with value/label
+            // Backend already formats data correctly with value/label
             if (adhocStaff.length > 0) {
                 setEntityOptions(adhocStaff.map((item: any) => ({
                     label: item.label,      // Already formatted: "Full Name - Designation"
@@ -189,7 +189,7 @@ export default function CreateAgreement() {
                     email: item.email
                 })));
             } else {
-                console.log('❌ No adhoc staff found');
+                console.log('No adhoc staff found');
                 setEntityOptions([{
                     label: 'No adhoc staff available. Please add adhoc staff first.',
                     value: ""
@@ -209,7 +209,7 @@ export default function CreateAgreement() {
     const fetchVendors = async (agreementType?: string) => {
         setIsLoadingEntities(true);
         try {
-            console.log('🔍 Fetching vendors from procurement vendors endpoint...');
+            console.log('Fetching vendors from procurement vendors endpoint...');
             console.log('- Agreement Type:', agreementType);
 
             // Fetch vendors from procurement endpoint with approved status
@@ -221,17 +221,17 @@ export default function CreateAgreement() {
                 }
             });
 
-            console.log('📊 Vendors API Response:', response.data);
+            console.log('Vendors API Response:', response.data);
 
             // Handle paginated response
             const vendors = response.data?.data?.results || response.data?.results || [];
 
-            console.log(`✅ Found ${vendors.length} approved vendors`);
+            console.log(`Found ${vendors.length} approved vendors`);
 
             if (vendors.length > 0) {
                 // Show ALL approved vendors (no category filtering)
                 // Most vendors do multiple things, so let user select from all options
-                console.log(`📊 Showing all ${vendors.length} approved vendors`);
+                console.log(`Showing all ${vendors.length} approved vendors`);
 
                 setEntityOptions(vendors.map((vendor: any) => ({
                     label: `${vendor.company_name}${vendor.area_of_specialization ? ` - ${vendor.area_of_specialization}` : ''}`,
@@ -242,7 +242,7 @@ export default function CreateAgreement() {
                     approved_categories: vendor.approved_categories || []
                 })));
             } else {
-                console.log('❌ No approved vendors found in system');
+                console.log('No approved vendors found in system');
                 setEntityOptions([{
                     label: 'No approved vendors available. Please register and approve vendors first.',
                     value: ""
@@ -250,7 +250,7 @@ export default function CreateAgreement() {
             }
 
         } catch (error: any) {
-            console.error('❌ Failed to fetch vendors:', error);
+            console.error('Failed to fetch vendors:', error);
             console.error('Error details:', {
                 message: error?.message,
                 response: error?.response?.data,
@@ -286,7 +286,7 @@ export default function CreateAgreement() {
             setSelectedAgreementType(agreementType);
             
             // Clear previous entity selections (but log what we're clearing)
-            console.log('🔍 Clearing previous selections...');
+            console.log('Clearing previous selections...');
             console.log('- Before clearing - Consultant ID:', form.getValues('consultant_id'));
             console.log('- Before clearing - Facilitator ID:', form.getValues('facilitator_id'));
             console.log('- Before clearing - Adhoc Staff ID:', form.getValues('adhoc_staff_id'));
@@ -301,12 +301,12 @@ export default function CreateAgreement() {
             // Clear service fields if switching to staff contracts
             const staffContractTypes = ['CONSULTANT', 'FACILITATOR', 'ADHOC_STAFF'];
             if (staffContractTypes.includes(agreementType)) {
-                console.log('🔄 Switching to staff contract - clearing service fields');
+                console.log('Switching to staff contract - clearing service fields');
                 form.setValue('service', undefined);
                 form.setValue('service_type', undefined);
             }
 
-            console.log('✅ Previous selections cleared');
+            console.log('Previous selections cleared');
 
             // Load appropriate dropdown based on type
             switch(agreementType) {
@@ -366,7 +366,7 @@ export default function CreateAgreement() {
     const serviceOptions = useMemo(() => {
         if (!categories?.data) return [];
 
-        console.log('🔍 Categories API Response:', categories);
+        console.log('Categories API Response:', categories);
 
         // Handle different possible response structures
         let categoryData = [];
@@ -378,17 +378,17 @@ export default function CreateAgreement() {
         } else if (categories.data?.data && Array.isArray(categories.data.data)) {
             categoryData = categories.data.data;
         } else {
-            console.log('⚠️ Unexpected categories data structure:', categories.data);
+            console.log('Unexpected categories data structure:', categories.data);
             return [];
         }
 
-        console.log('📊 Processed category data (total):', categoryData.length);
+        console.log('Processed category data (total):', categoryData.length);
 
         // CASCADE FILTER: Filter categories by job_category field AND parent = null (only parent categories)
         if (!selectedJobCategory) {
             // Show only parent categories (no parent)
             const parentCategories = categoryData.filter((category: any) => !category.parent);
-            console.log('📊 Showing all parent categories:', parentCategories.length);
+            console.log('Showing all parent categories:', parentCategories.length);
             return parentCategories.map((category: any) => ({
                 label: category.name,
                 value: category.id,
@@ -406,7 +406,7 @@ export default function CreateAgreement() {
             return hasNoParent && matchesJobCategory;
         });
 
-        console.log(`📊 Filtered ${filteredCategories.length} parent categories for job category ID: ${selectedJobCategory}`);
+        console.log(`Filtered ${filteredCategories.length} parent categories for job category ID: ${selectedJobCategory}`);
 
         return filteredCategories.map((category: any) => ({
             label: category.name,
@@ -418,7 +418,7 @@ export default function CreateAgreement() {
     const serviceTypeOptions = useMemo(() => {
         if (!jobCategories?.data) return [];
 
-        console.log('🔍 Job Categories API Response (First Dropdown):', jobCategories);
+        console.log('Job Categories API Response (First Dropdown):', jobCategories);
 
         // Show all job categories - this is the FIRST selection in cascade
         return jobCategories.data.map(category => ({
@@ -431,7 +431,7 @@ export default function CreateAgreement() {
     const subcategoryOptions = useMemo(() => {
         if (!categories?.data || !selectedService) return [];
 
-        console.log('🔍 Filtering subcategories for parent category:', selectedService);
+        console.log('Filtering subcategories for parent category:', selectedService);
 
         // Handle different possible response structures
         let categoryData = [];
@@ -460,7 +460,7 @@ export default function CreateAgreement() {
             return matches;
         });
 
-        console.log(`📊 Found ${subcategories.length} subcategories for parent category`);
+        console.log(`Found ${subcategories.length} subcategories for parent category`);
 
         return subcategories.map((category: any) => ({
             label: category.name,
@@ -472,12 +472,12 @@ export default function CreateAgreement() {
     // CASCADE EFFECT 1: When job category changes, reset downstream selections
     useEffect(() => {
         if (selectedJobCategory) {
-            console.log('🔄 Job Category changed to:', selectedJobCategory);
+            console.log('Job Category changed to:', selectedJobCategory);
             const currentService = form.getValues('service');
 
             // If current service is not in the new filtered list, clear it
             if (currentService && !serviceOptions.find(opt => opt.value === currentService)) {
-                console.log('🔄 Clearing service category and downstream fields');
+                console.log('Clearing service category and downstream fields');
                 form.setValue('service', undefined);
                 form.setValue('subcategory', undefined);
                 form.setValue('type', '');
@@ -489,12 +489,12 @@ export default function CreateAgreement() {
     // CASCADE EFFECT 2: When service category changes, reset subcategory and agreement type
     useEffect(() => {
         if (selectedService) {
-            console.log('🔄 Service Category changed to:', selectedService);
+            console.log('Service Category changed to:', selectedService);
             const currentSubcategory = form.getValues('subcategory');
 
             // If current subcategory is not in the new filtered list, clear it
             if (currentSubcategory && !subcategoryOptions.find(opt => opt.value === currentSubcategory)) {
-                console.log('🔄 Clearing subcategory and agreement type');
+                console.log('Clearing subcategory and agreement type');
                 form.setValue('subcategory', undefined);
                 form.setValue('type', '');
 
@@ -520,11 +520,11 @@ export default function CreateAgreement() {
         if (selectedSubcategory) {
             const subcatData = subcategoryOptions.find(opt => opt.value === selectedSubcategory);
             categoryName = subcatData?.label?.toLowerCase() || '';
-            console.log('🔍 Filtering agreement types for subcategory:', categoryName);
+            console.log('Filtering agreement types for subcategory:', categoryName);
         } else {
             const serviceData = serviceOptions.find(opt => opt.value === selectedService);
             categoryName = serviceData?.label?.toLowerCase() || '';
-            console.log('🔍 Filtering agreement types for service category:', categoryName);
+            console.log('Filtering agreement types for service category:', categoryName);
         }
 
         // Filter agreement types based on category name
@@ -564,12 +564,12 @@ export default function CreateAgreement() {
             return category === 'Service Agreements';
         });
 
-        console.log(`📊 Filtered ${filtered.length} agreement types for category "${categoryName}"`);
+        console.log(`Filtered ${filtered.length} agreement types for category "${categoryName}"`);
         return filtered;
     }, [selectedService, selectedSubcategory, serviceOptions, subcategoryOptions]);
 
     // Debug: Log all form values in real-time
-    console.log('🔍 Real-time Form Values:');
+    console.log('Real-time Form Values:');
     console.log('- Job Category (service_type):', selectedJobCategory);
     console.log('- Service Category (service):', selectedService);
     console.log('- Subcategory:', selectedSubcategory);
@@ -590,7 +590,7 @@ export default function CreateAgreement() {
 
     // Debug payload validator based on your analysis
     const debugContractPayload = (payload: any) => {
-        console.group("🔍 Contract Payload Debug");
+        console.group("Contract Payload Debug");
 
         // Check entity associations (API uses field names without _id suffix)
         const entities = {
@@ -600,10 +600,10 @@ export default function CreateAgreement() {
             adhoc_staff: payload.adhoc_staff
         };
 
-        console.log("📋 Entity Association Check:");
+        console.log("Entity Association Check:");
         Object.entries(entities).forEach(([key, value]) => {
             const hasValue = value && value !== '' && value !== null && value !== undefined;
-            console.log(`- ${key}: ${hasValue ? `✅ ${value}` : '❌ Not set'}`);
+            console.log(`- ${key}: ${hasValue ? `${value}` : 'Not set'}`);
         });
 
         // Count how many entities are set
@@ -611,21 +611,21 @@ export default function CreateAgreement() {
             value && value !== '' && value !== null && value !== undefined
         );
 
-        console.log(`\n🎯 Entity Count: ${setEntities.length}/1 required`);
+        console.log(`\nEntity Count: ${setEntities.length}/1 required`);
 
         if (setEntities.length === 0) {
-            console.error("❌ CRITICAL: No entity association found!");
-            console.log("💡 Fix: Ensure exactly ONE entity field is set based on agreement type");
+            console.error("CRITICAL: No entity association found!");
+            console.log("Fix: Ensure exactly ONE entity field is set based on agreement type");
         } else if (setEntities.length > 1) {
-            console.warn("⚠️ WARNING: Multiple entities set - only one should be active");
+            console.warn("WARNING: Multiple entities set - only one should be active");
             setEntities.forEach(([key, value]) => console.log(`  - ${key}: ${value}`));
         } else {
-            console.log("✅ VALID: Exactly one entity association found");
+            console.log("VALID: Exactly one entity association found");
             console.log(`  - Active entity: ${setEntities[0][0]} = ${setEntities[0][1]}`);
         }
 
         // Agreement type validation
-        console.log(`\n📝 Agreement Details:`);
+        console.log(`\nAgreement Details:`);
         console.log(`- Type: ${payload.type}`);
         console.log(`- Service: ${payload.service}`);
         console.log(`- Status: ${payload.status || 'DRAFT (default)'}`);
@@ -669,7 +669,7 @@ export default function CreateAgreement() {
                 transformedData.vendor = data.vendor_id;
             }
 
-            console.log('🔍 Agreement Form Submission Data:');
+            console.log('Agreement Form Submission Data:');
             console.log('- Is Staff Contract:', isStaffContract);
             console.log('- Original Service:', data.service);
             console.log('- Transformed Service:', transformedData.service);
@@ -690,7 +690,7 @@ export default function CreateAgreement() {
             let selectedEntityId = '';
             let selectedEntityType = '';
 
-            console.log('🔍 Entity Validation Debug:');
+            console.log('Entity Validation Debug:');
             console.log('- Agreement Type:', type);
             console.log('- Consultant Field:', transformedData.consultant);
             console.log('- Facilitator Field:', transformedData.facilitator);
@@ -754,7 +754,7 @@ export default function CreateAgreement() {
     const { data, isLoading: isLoadingAgreement } = useGetSingleAgreement(id || "", !!id);
 
     // Debug logging
-    console.log('📍 Edit Mode Debug:', {
+    console.log('Edit Mode Debug:', {
         hasId: !!id,
         id,
         hasData: !!data,
@@ -763,11 +763,11 @@ export default function CreateAgreement() {
     });
 
     useEffect(() => {
-        console.log('🔍 useEffect triggered:', { hasData: !!data, hasDataData: !!(data?.data) });
+        console.log('useEffect triggered:', { hasData: !!data, hasDataData: !!(data?.data) });
 
         if (data && data.data) {
             const agreement = data.data;
-            console.log('📥 Raw agreement from backend:', agreement);
+            console.log('Raw agreement from backend:', agreement);
 
             // Transform backend field names to form field names
             const formData: any = {
@@ -803,15 +803,15 @@ export default function CreateAgreement() {
                 payment_frequency: agreement.payment_frequency || undefined,
             };
 
-            console.log('🔄 Transformed formData for form:', formData);
+            console.log('Transformed formData for form:', formData);
             form.reset(formData);
-            console.log('✅ Form reset complete');
+            console.log('Form reset complete');
 
             // Set the selected agreement type when editing
             setSelectedAgreementType(agreement.type);
-            console.log('✅ Agreement type set to:', agreement.type);
+            console.log('Agreement type set to:', agreement.type);
         } else {
-            console.log('⚠️ No data to load - either still loading or data is undefined');
+            console.log('No data to load - either still loading or data is undefined');
         }
     }, [data]);
 
@@ -831,7 +831,7 @@ export default function CreateAgreement() {
                             </div>
                             <div>
                                 <h4 className="font-semibold text-amber-800 mb-1">
-                                    ⚠️ Editing {data.data.status_display || data.data.status} Agreement
+                                    Editing {data.data.status_display || data.data.status} Agreement
                                 </h4>
                                 <p className="text-amber-700 text-sm">
                                     You are editing an agreement that is not in DRAFT status. Changes will be saved immediately and may affect active contracts. Please review all changes carefully before saving.
@@ -850,7 +850,7 @@ export default function CreateAgreement() {
                             </svg>
                         </div>
                         <div>
-                            <h4 className="font-medium text-green-800 mb-2">✅ Enhanced Agreement Workflow</h4>
+                            <h4 className="font-medium text-green-800 mb-2">Enhanced Agreement Workflow</h4>
                             <p className="text-green-700 text-sm mb-2">
                                 The agreement creation process has been enhanced with automatic entity management:
                             </p>
@@ -875,7 +875,7 @@ export default function CreateAgreement() {
                                     {/* CASCADE STEP 1: Job Category (First Selection) */}
                                     <div className="space-y-2">
                                         <FormSelect
-                                            label="1️⃣ Job Category"
+                                            label="1⃣ Job Category"
                                             name="service_type"
                                             info={contractsGrantsFormHelp.agreementJobCategory}
                                             placeholder={
@@ -891,11 +891,11 @@ export default function CreateAgreement() {
                                         {/* Job categories info */}
                                         <div className="text-xs text-gray-600">
                                             {isLoadingJobCategories ? (
-                                                <span className="text-blue-600">🔄 Loading...</span>
+                                                <span className="text-blue-600">Loading...</span>
                                             ) : serviceTypeOptions.length > 0 ? (
-                                                <span className="text-green-600">✅ {serviceTypeOptions.length} available</span>
+                                                <span className="text-green-600">{serviceTypeOptions.length} available</span>
                                             ) : (
-                                                <span className="text-yellow-600">⚠️ None available</span>
+                                                <span className="text-yellow-600">None available</span>
                                             )}
                                         </div>
                                     </div>
@@ -903,7 +903,7 @@ export default function CreateAgreement() {
                                     {/* CASCADE STEP 2: Service Category (Second - Parent Category) */}
                                     <div className="space-y-2">
                                         <FormSelect
-                                            label="2️⃣ Service Category"
+                                            label="2⃣ Service Category"
                                             name="service"
                                             info={contractsGrantsFormHelp.agreementServiceCategory}
                                             placeholder={
@@ -922,15 +922,15 @@ export default function CreateAgreement() {
 
                                         <div className="text-xs text-gray-600">
                                             {isLoadingCategories ? (
-                                                <span className="text-blue-600">🔄 Loading...</span>
+                                                <span className="text-blue-600">Loading...</span>
                                             ) : selectedJobCategory ? (
                                                 serviceOptions.length > 0 ? (
-                                                    <span className="text-green-600">✅ {serviceOptions.length} filtered by job category</span>
+                                                    <span className="text-green-600">{serviceOptions.length} filtered by job category</span>
                                                 ) : (
-                                                    <span className="text-yellow-600">⚠️ No matches found</span>
+                                                    <span className="text-yellow-600">No matches found</span>
                                                 )
                                             ) : (
-                                                <span className="text-gray-500">📋 Waiting for job category</span>
+                                                <span className="text-gray-500">Waiting for job category</span>
                                             )}
                                         </div>
                                     </div>
@@ -939,7 +939,7 @@ export default function CreateAgreement() {
                                     {selectedService && subcategoryOptions.length > 0 && (
                                         <div className="space-y-2">
                                             <FormSelect
-                                                label="3️⃣ Subcategory (Optional)"
+                                                label="3⃣ Subcategory (Optional)"
                                                 name="subcategory"
                                                 placeholder={`Select from ${subcategoryOptions.length} subcategories`}
                                                 options={subcategoryOptions || []}
@@ -947,7 +947,7 @@ export default function CreateAgreement() {
                                             />
 
                                             <div className="text-xs text-gray-600">
-                                                <span className="text-green-600">✅ {subcategoryOptions.length} subcategories available</span>
+                                                <span className="text-green-600">{subcategoryOptions.length} subcategories available</span>
                                             </div>
                                         </div>
                                     )}
@@ -955,7 +955,7 @@ export default function CreateAgreement() {
                                     {/* CASCADE STEP 4: Agreement Type (Fourth) */}
                                     <div className="space-y-2">
                                         <FormSelect
-                                            label={subcategoryOptions.length > 0 ? "4️⃣ Agreement Type" : "3️⃣ Agreement Type"}
+                                            label={subcategoryOptions.length > 0 ? "4⃣ Agreement Type" : "3⃣ Agreement Type"}
                                             name="type"
                                             info={contractsGrantsFormHelp.agreementType}
                                             placeholder={
@@ -974,13 +974,13 @@ export default function CreateAgreement() {
                                             {selectedService ? (
                                                 filteredAgreementTypeOptions.length > 0 ? (
                                                     <span className="text-green-600">
-                                                        ✅ {filteredAgreementTypeOptions.length} filtered by {selectedSubcategory ? 'subcategory' : 'category'}
+                                                        {filteredAgreementTypeOptions.length} filtered by {selectedSubcategory ? 'subcategory' : 'category'}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-yellow-600">⚠️ No matches</span>
+                                                    <span className="text-yellow-600">No matches</span>
                                                 )
                                             ) : (
-                                                <span className="text-gray-500">📋 Waiting for category selection</span>
+                                                <span className="text-gray-500">Waiting for category selection</span>
                                             )}
                                         </div>
                                     </div>
@@ -996,7 +996,7 @@ export default function CreateAgreement() {
                                                         </svg>
                                                     </div>
                                                     <div>
-                                                        <h4 className="font-medium text-blue-800 mb-2">✅ Cascading Selection Complete</h4>
+                                                        <h4 className="font-medium text-blue-800 mb-2">Cascading Selection Complete</h4>
                                                         <p className="text-blue-700 text-sm">
                                                             You've selected a {selectedAgreementType === 'CONSULTANT' ? 'consultant' :
                                                                 selectedAgreementType === 'FACILITATOR' ? 'facilitator' :
@@ -1043,11 +1043,11 @@ export default function CreateAgreement() {
                                             {/* Status indicator - simple count like other fields */}
                                             <div className="text-xs text-gray-600">
                                                 {isLoadingEntities ? (
-                                                    <span className="text-blue-600">🔄 Loading...</span>
+                                                    <span className="text-blue-600">Loading...</span>
                                                 ) : entityOptions.length > 0 ? (
-                                                    <span className="text-green-600">✅ {entityOptions.length} available</span>
+                                                    <span className="text-green-600">{entityOptions.length} available</span>
                                                 ) : (
-                                                    <span className="text-yellow-600">⚠️ None available</span>
+                                                    <span className="text-yellow-600">None available</span>
                                                 )}
                                             </div>
                                         </div>
@@ -1224,7 +1224,7 @@ export default function CreateAgreement() {
                                                 </svg>
                                             </div>
                                             <div>
-                                                <h4 className="font-medium text-blue-800 mb-2">ℹ️ Workflow Information</h4>
+                                                <h4 className="font-medium text-blue-800 mb-2">ℹ Workflow Information</h4>
                                                 <p className="text-blue-700 text-sm mb-2">
                                                     No {selectedAgreementType === 'CONSULTANT' ? 'consultants' :
                                                         selectedAgreementType === 'FACILITATOR' ? 'facilitators' :
@@ -1274,7 +1274,7 @@ export default function CreateAgreement() {
                                 {/* Form Summary Section */}
                                 {(form.watch('location') || (!['CONSULTANT', 'FACILITATOR', 'ADHOC_STAFF'].includes(selectedAgreementType) && (form.watch('service') || form.watch('service_type')))) && (
                                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                        <h4 className="font-medium text-blue-800 mb-3">📋 Agreement Summary</h4>
+                                        <h4 className="font-medium text-blue-800 mb-3">Agreement Summary</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                                             {/* Only show service fields for service agreements */}
                                             {!['CONSULTANT', 'FACILITATOR', 'ADHOC_STAFF'].includes(selectedAgreementType) && (
@@ -1322,7 +1322,7 @@ export default function CreateAgreement() {
                                         size="sm"
                                         onClick={() => {
                                             const currentValues = form.getValues();
-                                            console.log('🔍 Current Form Values (Debug):', currentValues);
+                                            console.log('Current Form Values (Debug):', currentValues);
                                             toast.info("Current form values logged to the console");
                                         }}
                                     >
@@ -1335,7 +1335,7 @@ export default function CreateAgreement() {
                                         variant="outline"
                                         size="sm"
                                         onClick={async () => {
-                                            console.log('🔍 Running Network Diagnostics...');
+                                            console.log('Running Network Diagnostics...');
 
                                             // Check localStorage token
                                             const token = localStorage.getItem('token');
@@ -1344,10 +1344,10 @@ export default function CreateAgreement() {
                                             // Test API connectivity
                                             try {
                                                 const response = await AxiosWithToken.get('/auth/me/');
-                                                console.log('✅ API Test - Auth Check:', response.status);
+                                                console.log('API Test - Auth Check:', response.status);
                                                 toast.success('Network connectivity: OK');
                                             } catch (error: any) {
-                                                console.log('❌ API Test - Auth Check Failed:', error);
+                                                console.log('API Test - Auth Check Failed:', error);
                                                 if (error?.response?.status === 401) {
                                                     toast.error('Authentication required - please login');
                                                 } else if (error?.message?.includes('Network Error')) {
@@ -1359,7 +1359,7 @@ export default function CreateAgreement() {
 
                                             // Test specific API endpoints used by the form
                                             try {
-                                                console.log('🔍 Testing Agreement API endpoints...');
+                                                console.log('Testing Agreement API endpoints...');
                                                 const endpoints = [
                                                     '/modules/locations/',
                                                     '/modules/job-categories/',
@@ -1369,26 +1369,26 @@ export default function CreateAgreement() {
                                                 for (const endpoint of endpoints) {
                                                     try {
                                                         await AxiosWithToken.get(`${endpoint}?page=1&size=1`);
-                                                        console.log(`✅ Endpoint ${endpoint}: OK`);
+                                                        console.log(`Endpoint ${endpoint}: OK`);
                                                     } catch (endpointError: any) {
-                                                        console.log(`❌ Endpoint ${endpoint}: ${endpointError?.response?.status || endpointError?.message}`);
+                                                        console.log(`Endpoint ${endpoint}: ${endpointError?.response?.status || endpointError?.message}`);
                                                     }
                                                 }
 
                                                 // Discover available applicant statuses
                                                 try {
-                                                    console.log('🔍 Discovering available applicant statuses...');
+                                                    console.log('Discovering available applicant statuses...');
                                                     const applicantsResponse = await AxiosWithToken.get('/contract-grants/consultancy/applicants/?page=1&size=100');
                                                     if (applicantsResponse.data?.data?.results) {
                                                         const allStatuses = [...new Set(applicantsResponse.data.data.results.map((r: any) => r.status))];
-                                                        console.log('✅ Available applicant statuses:', allStatuses);
+                                                        console.log('Available applicant statuses:', allStatuses);
                                                         toast.success(`Found ${allStatuses.length} valid status types: ${allStatuses.join(', ')}`);
                                                     }
                                                 } catch (statusError: any) {
-                                                    console.log('❌ Could not discover applicant statuses:', statusError?.response?.data || statusError?.message);
+                                                    console.log('Could not discover applicant statuses:', statusError?.response?.data || statusError?.message);
                                                 }
                                             } catch (error) {
-                                                console.log('❌ Endpoint testing failed:', error);
+                                                console.log('Endpoint testing failed:', error);
                                             }
                                         }}
                                     >
@@ -1403,7 +1403,7 @@ export default function CreateAgreement() {
                                         className="bg-purple-50 hover:bg-purple-100 border-purple-300 text-purple-700"
                                         onClick={async () => {
                                             try {
-                                                console.log('🚀 Creating Quick Adhoc Contract...');
+                                                console.log('Creating Quick Adhoc Contract...');
                                                 toast.info('Creating quick adhoc contract with default values...');
 
                                                 // Get current date for contract dates
@@ -1420,10 +1420,10 @@ export default function CreateAgreement() {
 
                                                     if (staffResponse.data?.data?.results?.length > 0) {
                                                         adhocStaffId = staffResponse.data.data.results[0].id;
-                                                        console.log('✅ Found adhoc staff:', adhocStaffId);
+                                                        console.log('Found adhoc staff:', adhocStaffId);
                                                     }
                                                 } catch (staffError) {
-                                                    console.log('❌ Could not find hired adhoc staff, will create mock contract');
+                                                    console.log('Could not find hired adhoc staff, will create mock contract');
                                                 }
 
                                                 // Create test contract payload based on your analysis
@@ -1441,7 +1441,7 @@ export default function CreateAgreement() {
                                                     adhoc_staff_id: adhocStaffId || "test-adhoc-staff-123"
                                                 };
 
-                                                console.log('🔍 Quick Contract Payload:', quickContractPayload);
+                                                console.log('Quick Contract Payload:', quickContractPayload);
 
                                                 // Validate the payload
                                                 const isValid = debugContractPayload(quickContractPayload);
@@ -1452,17 +1452,17 @@ export default function CreateAgreement() {
 
                                                 // Try to create the contract
                                                 const response = await AxiosWithToken.post('/contract-grants/agreements/', quickContractPayload);
-                                                console.log('✅ Quick Contract Created:', response.data);
+                                                console.log('Quick Contract Created:', response.data);
                                                 toast.success(`Quick adhoc contract created successfully! ID: ${response.data?.id || 'N/A'}`);
 
                                             } catch (error: any) {
-                                                console.error('❌ Quick Contract Error:', error);
+                                                console.error('Quick Contract Error:', error);
                                                 const errorMsg = error?.response?.data?.message || error?.message || 'Unknown error';
                                                 toast.error(`Quick contract failed: ${errorMsg}`);
                                             }
                                         }}
                                     >
-                                        🚀 Quick Adhoc Contract
+                                        Quick Adhoc Contract
                                     </Button>
 
                                     <Button

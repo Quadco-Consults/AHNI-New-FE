@@ -23,7 +23,7 @@ const CATEGORY_KEYWORDS = {
 
 export async function analyzeConsumables() {
   try {
-    console.log("🔍 Fetching all consumables...");
+    console.log("Fetching all consumables...");
 
     const response = await AxiosWithToken.get("config/items/", {
       params: {
@@ -34,7 +34,7 @@ export async function analyzeConsumables() {
     });
 
     const items = response.data?.data?.results || [];
-    console.log(`📦 Found ${items.length} consumable items`);
+    console.log(`Found ${items.length} consumable items`);
 
     // Categorize items
     const categorized: Record<string, string[]> = {};
@@ -61,19 +61,19 @@ export async function analyzeConsumables() {
     });
 
     // Print results
-    console.log("\n📊 CATEGORIZATION RESULTS:\n");
+    console.log("\nCATEGORIZATION RESULTS:\n");
 
     Object.entries(categorized).forEach(([category, items]) => {
-      console.log(`\n✅ ${category} (${items.length} items):`);
+      console.log(`\n${category} (${items.length} items):`);
       items.forEach(name => console.log(`   - ${name}`));
     });
 
     if (uncategorized.length > 0) {
-      console.log(`\n⚠️ Uncategorized items (${uncategorized.length}):`);
+      console.log(`\nUncategorized items (${uncategorized.length}):`);
       uncategorized.forEach(name => console.log(`   - ${name}`));
     }
 
-    console.log("\n\n📝 SUGGESTED SUBCATEGORIES TO CREATE:\n");
+    console.log("\n\nSUGGESTED SUBCATEGORIES TO CREATE:\n");
     Object.keys(categorized).forEach(category => {
       console.log(`✓ ${category}`);
     });
@@ -84,7 +84,7 @@ export async function analyzeConsumables() {
       suggestedCategories: Object.keys(categorized),
     };
   } catch (error) {
-    console.error("❌ Error analyzing consumables:", error);
+    console.error("Error analyzing consumables:", error);
     throw error;
   }
 }

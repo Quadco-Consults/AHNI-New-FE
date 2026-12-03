@@ -67,7 +67,7 @@ export const useGetAllExpenditures = ({
 
         // If response is successful but has no results, use mock data
         if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 Using mock expenditures for grant: ${grantId}`);
+          console.log(`Using mock expenditures for grant: ${grantId}`);
           return getMockExpendituresForGrant(grantId) as any;
         }
 
@@ -76,7 +76,7 @@ export const useGetAllExpenditures = ({
         const axiosError = error as AxiosError;
         const errorData = axiosError.response?.data as any;
 
-        console.log(`🎭 Expenditures API failed, using mock data for grant: ${grantId}`);
+        console.log(`Expenditures API failed, using mock data for grant: ${grantId}`);
 
         // If API fails, use mock data
         return getMockExpendituresForGrant(grantId) as any;

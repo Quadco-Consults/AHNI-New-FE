@@ -46,7 +46,7 @@ export default function CreateInterview() {
   const params = useParams();
   const consultancyId = params?.id as string;
 
-  console.log('🔍 CreateInterview - Consultancy ID:', consultancyId);
+  console.log('CreateInterview - Consultancy ID:', consultancyId);
 
   const { data } = useGetSingleConsultantManagement(
     consultancyId || "",
@@ -66,7 +66,7 @@ export default function CreateInterview() {
     enabled: !!consultancyId,
   });
 
-  console.log('🔍 CreateInterview - React Query Applicants:', {
+  console.log('CreateInterview - React Query Applicants:', {
     consultancyId,
     loading: isLoadingApplicants,
     error: applicantsError ? String(applicantsError) : null,
@@ -79,7 +79,7 @@ export default function CreateInterview() {
   // Manual fallback fetch when React Query gets stuck
   useEffect(() => {
     if (consultancyId && !applicants && !manualApplicants && !isLoadingApplicants) {
-      console.log('🧪 CreateInterview - Manual API test starting...');
+      console.log('CreateInterview - Manual API test starting...');
       setManualLoading(true);
 
       AxiosWithToken.get('/contract-grants/consultancy/applicants/', {
@@ -92,7 +92,7 @@ export default function CreateInterview() {
         }
       })
       .then(response => {
-        console.log('✅ CreateInterview - Manual fetch SUCCESS:', {
+        console.log('CreateInterview - Manual fetch SUCCESS:', {
           status: response.status,
           data: response.data,
           resultsCount: response.data?.data?.results?.length || 0,
@@ -101,7 +101,7 @@ export default function CreateInterview() {
         setManualLoading(false);
       })
       .catch(error => {
-        console.error('❌ CreateInterview - Manual fetch FAILED:', error);
+        console.error('CreateInterview - Manual fetch FAILED:', error);
         setManualError(error);
         setManualLoading(false);
       });
@@ -113,7 +113,7 @@ export default function CreateInterview() {
   const finalLoading = isLoadingApplicants || manualLoading;
   const finalError = applicantsError || manualError;
 
-  console.log('🎯 CreateInterview - Final state:', {
+  console.log('CreateInterview - Final state:', {
     finalApplicants: !!finalApplicants,
     finalLoading,
     finalError: finalError ? String(finalError) : null,
@@ -134,7 +134,7 @@ export default function CreateInterview() {
   // Extract users results from nested structure
   const usersResults = (users?.data?.results || users?.results || []) as any[];
 
-  console.log('🔍 Raw data sources:', {
+  console.log('Raw data sources:', {
     users: usersResults.length,
     employees: employeeData?.data?.results?.length || 0,
     usersLoading: isUsersLoading,
@@ -180,7 +180,7 @@ export default function CreateInterview() {
 
   const ahniStaffUsers = uniqueStaff;
 
-  console.log('👥 Combined AHNi staff:', {
+  console.log('Combined AHNi staff:', {
     fromUsers: filterAhniStaffOnly(usersResults).length,
     fromEmployees: employeeData?.data?.results?.length || 0,
     combined: allStaff.length,
@@ -231,7 +231,7 @@ export default function CreateInterview() {
       return;
     }
 
-    console.log('📤 CreateInterview - Submitting interview:', {
+    console.log('CreateInterview - Submitting interview:', {
       consultancyId: data?.data.id,
       interviewType: interview_data.interview_type,
       interviewDate: interview_data.interview_date,
@@ -251,26 +251,26 @@ export default function CreateInterview() {
       applicants: shortlistedApplicants.map((applicant: any) => applicant.id),
     };
 
-    console.log('📤 Submitting interview data:', interviewData);
+    console.log('Submitting interview data:', interviewData);
 
     try {
       const response = await createContractInterview(interviewData as any);
-      console.log('✅ Interview creation response:', response);
+      console.log('Interview creation response:', response);
 
       // NOTE: Do NOT update status to INTERVIEWED here
       // Status should only change to INTERVIEWED after scoring is completed
       // Applicants remain SHORTLISTED until interview scores are submitted
 
       // Verify the interviews were created correctly
-      console.log('🔍 Verifying created interviews...');
+      console.log('Verifying created interviews...');
       try {
         const verifyResponse = await AxiosWithToken.get(
           `/contract-grants/consultancy/applicant-interviews/`,
           { params: { consultancy: consultancyId } }
         );
-        console.log('✅ Verification response:', verifyResponse.data);
+        console.log('Verification response:', verifyResponse.data);
         const createdInterviews = verifyResponse.data?.data?.results || verifyResponse.data?.results || [];
-        console.log(`✅ Total interviews scheduled: ${createdInterviews.length}`);
+        console.log(`Total interviews scheduled: ${createdInterviews.length}`);
         createdInterviews.forEach((interview: any, index: number) => {
           console.log(`  Interview ${index + 1}:`, {
             id: interview.id,
@@ -280,14 +280,14 @@ export default function CreateInterview() {
           });
         });
       } catch (verifyError) {
-        console.error('❌ Failed to verify interviews:', verifyError);
+        console.error('Failed to verify interviews:', verifyError);
       }
 
       toast.success(`Successfully scheduled interview for ${shortlistedApplicants.length} applicant(s). Committee members can now score the applicants.`);
       router.back();
     } catch (error) {
       toast.error("Something went wrong");
-      console.error('❌ CreateInterview - Submit error:', error);
+      console.error('CreateInterview - Submit error:', error);
     }
   };
 

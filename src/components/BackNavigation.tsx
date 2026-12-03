@@ -24,7 +24,7 @@ const BackNavigation: FC<PagepProps> = ({ extraText, customBackPath }) => {
     const pathSegments = pathname.split('/').filter(Boolean);
 
     // Debug logging
-    console.log("🔍 BackNavigation Debug:", {
+    console.log("BackNavigation Debug:", {
       currentPath: pathname,
       pathSegments,
       hasSubmission: pathSegments.includes('submission'),
@@ -38,7 +38,7 @@ const BackNavigation: FC<PagepProps> = ({ extraText, customBackPath }) => {
       // Remove assessment and assessmentId segments to go back to submission
       const submissionIndex = pathSegments.indexOf('submission');
       const backPath = '/' + pathSegments.slice(0, submissionIndex + 2).join('/');
-      console.log("🎯 Assessment back navigation:", {
+      console.log("Assessment back navigation:", {
         submissionIndex,
         backPath,
         pathSegmentsSlice: pathSegments.slice(0, submissionIndex + 2)
@@ -69,7 +69,7 @@ const BackNavigation: FC<PagepProps> = ({ extraText, customBackPath }) => {
       if (submissionIndex >= 0 && submissionIndex === pathSegments.length - 2) {
         // Go back to the submissions list (up to 'submission' level, without the ID)
         const backPath = '/' + pathSegments.slice(0, submissionIndex + 1).join('/');
-        console.log("🎯 Submission back navigation:", {
+        console.log("Submission back navigation:", {
           submissionIndex,
           pathLength: pathSegments.length,
           condition: submissionIndex === pathSegments.length - 2,

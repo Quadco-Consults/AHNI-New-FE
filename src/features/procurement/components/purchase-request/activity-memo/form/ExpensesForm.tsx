@@ -377,12 +377,12 @@ const ExpensesForm = ({
                       )}
                       {expenseType === 'SERVICE' && serviceItemsOptions.length === 0 && !servicesLoading && (
                         <p className="text-amber-600 text-xs mt-1">
-                          💡 Create service items in Config → Items with Item Type = "SERVICE"
+                          Create service items in Config → Items with Item Type = "SERVICE"
                         </p>
                       )}
                       {expenseType === 'WORK' && workItemsOptions.length === 0 && !workLoading && (
                         <p className="text-amber-600 text-xs mt-1">
-                          💡 Create work items in Config → Items with Item Type = "WORK"
+                          Create work items in Config → Items with Item Type = "WORK"
                         </p>
                       )}
                     </FormItem>
@@ -493,8 +493,8 @@ const ExpensesForm = ({
             {/* Calculation Info */}
             <div className='mt-2 text-xs text-gray-600 italic'>
               {expenseType === 'SERVICE'
-                ? '💡 Calculation: Quantity × # of days × # of Facilities × # Frequency × Unit Cost'
-                : '💡 Calculation: Quantity × Unit Cost'}
+                ? 'Calculation: Quantity × # of days × # of Facilities × # Frequency × Unit Cost'
+                : 'Calculation: Quantity × Unit Cost'}
             </div>
           </div>
         );

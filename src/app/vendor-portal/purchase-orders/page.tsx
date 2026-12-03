@@ -125,7 +125,7 @@ export default function VendorPurchaseOrdersPage() {
                 className={`hover:shadow-md transition-shadow cursor-pointer ${
                   isOverdue ? 'border-red-200 bg-red-50' : ''
                 }`}
-                onClick={() => router.push(`/vendor-portal/orders/${order.id}`)}
+                onClick={() => router.push(`/vendor-portal/purchase-orders/${order.id}`)}
               >
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
@@ -153,7 +153,7 @@ export default function VendorPurchaseOrdersPage() {
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <Calendar className="h-4 w-4" />
-                          <span>Delivery: {formatDate(order.delivery_date)}</span>
+                          <span>Delivery: {order.delivery_date ? formatDate(order.delivery_date) : ((order as any).delivery_lead_time || "To be agreed")}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <FileText className="h-4 w-4" />
@@ -191,7 +191,7 @@ export default function VendorPurchaseOrdersPage() {
                       <Button
                         onClick={(e) => {
                           e.stopPropagation();
-                          router.push(`/vendor-portal/orders/${order.id}`);
+                          router.push(`/vendor-portal/purchase-orders/${order.id}`);
                         }}
                         size="sm"
                       >

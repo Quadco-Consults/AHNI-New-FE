@@ -38,7 +38,7 @@ const Pension = () => {
   const { data: pension, isLoading: pensionLoading } =
     useGetEmployeeOnboardingPension({ employee: id });
 
-  console.log("🏦 Pension Data Debug:", {
+  console.log("Pension Data Debug:", {
     pension,
     firstResult: pension?.data?.results?.[0],
     hasResults: pension?.data?.results?.length > 0
@@ -89,17 +89,17 @@ const Pension = () => {
         );
         // Keep form data after successful save - don't reset
       } catch (error: any) {
-        console.error("❌ Update pension error:", error);
+        console.error("Update pension error:", error);
         if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }
@@ -122,13 +122,13 @@ const Pension = () => {
         );
         // Keep form data after successful save - don't reset
       } catch (error: any) {
-        console.error("❌ Create pension error:", error);
+        console.error("Create pension error:", error);
 
         // Check if this is the known employee_id field error but data was actually saved
         const isFieldNameError = error?.response?.data?.message?.includes('employee_id does not exist');
 
         if (isFieldNameError) {
-          console.warn("⚠️ Known backend field naming issue - data likely saved successfully");
+          console.warn("Known backend field naming issue - data likely saved successfully");
           // Show success since the data was probably saved despite the error
           dispatch(
             updateStepCompletion({
@@ -146,15 +146,15 @@ const Pension = () => {
           toast.success("Pension information saved successfully");
           // Keep form data after successful save - don't reset
         } else if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }

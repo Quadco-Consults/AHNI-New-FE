@@ -27,7 +27,7 @@ export class SubGrantScheduler {
       this.stopScheduler();
     }
 
-    console.log("🕐 Starting Sub-Grant submission scheduler...");
+    console.log("Starting Sub-Grant submission scheduler...");
     this.intervalId = setInterval(() => {
       this.checkScheduledActions();
     }, this.CHECK_INTERVAL);
@@ -40,13 +40,13 @@ export class SubGrantScheduler {
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
-      console.log("⏹️ Sub-Grant submission scheduler stopped");
+      console.log("⏹ Sub-Grant submission scheduler stopped");
     }
   }
 
   private async checkScheduledActions() {
     try {
-      console.log("🔍 Checking for scheduled submission actions...");
+      console.log("Checking for scheduled submission actions...");
 
       // Get all published sub-grants
       const response = await AxiosWithToken.get("/contract-grants/sub-grants/", {
@@ -71,7 +71,7 @@ export class SubGrantScheduler {
       }
 
     } catch (error) {
-      console.error("❌ Error in submission scheduler:", error);
+      console.error("Error in submission scheduler:", error);
     }
   }
 
@@ -87,7 +87,7 @@ export class SubGrantScheduler {
         now >= submissionStartDate &&
         now < submissionEndDate
       ) {
-        console.log(`📂 Opening submissions for: ${subGrant.title}`);
+        console.log(`Opening submissions for: ${subGrant.title}`);
         await this.openSubmissions(subGrant.id);
       }
 
@@ -96,20 +96,20 @@ export class SubGrantScheduler {
         subGrant.status === "SUBMISSION_OPEN" &&
         now >= submissionEndDate
       ) {
-        console.log(`🔒 Closing submissions for: ${subGrant.title}`);
+        console.log(`Closing submissions for: ${subGrant.title}`);
         await this.closeSubmissions(subGrant.id);
       }
     } catch (error) {
-      console.error(`❌ Error processing schedule for ${subGrant.title}:`, error);
+      console.error(`Error processing schedule for ${subGrant.title}:`, error);
     }
   }
 
   private async openSubmissions(subGrantId: string) {
     try {
       await AxiosWithToken.post(`/contract-grants/sub-grants/workflow/${subGrantId}/open-submissions/`);
-      console.log(`✅ Successfully opened submissions for sub-grant: ${subGrantId}`);
+      console.log(`Successfully opened submissions for sub-grant: ${subGrantId}`);
     } catch (error) {
-      console.error(`❌ Failed to open submissions for sub-grant: ${subGrantId}`, error);
+      console.error(`Failed to open submissions for sub-grant: ${subGrantId}`, error);
       throw error;
     }
   }
@@ -117,21 +117,21 @@ export class SubGrantScheduler {
   private async closeSubmissions(subGrantId: string) {
     try {
       await AxiosWithToken.post(`/contract-grants/sub-grants/workflow/${subGrantId}/close-submissions/`);
-      console.log(`✅ Successfully closed submissions for sub-grant: ${subGrantId}`);
+      console.log(`Successfully closed submissions for sub-grant: ${subGrantId}`);
     } catch (error) {
-      console.error(`❌ Failed to close submissions for sub-grant: ${subGrantId}`, error);
+      console.error(`Failed to close submissions for sub-grant: ${subGrantId}`, error);
       throw error;
     }
   }
 
   // Manual methods for immediate actions
   public async manualOpenSubmissions(subGrantId: string): Promise<void> {
-    console.log(`🔧 Manually opening submissions for: ${subGrantId}`);
+    console.log(`Manually opening submissions for: ${subGrantId}`);
     await this.openSubmissions(subGrantId);
   }
 
   public async manualCloseSubmissions(subGrantId: string): Promise<void> {
-    console.log(`🔧 Manually closing submissions for: ${subGrantId}`);
+    console.log(`Manually closing submissions for: ${subGrantId}`);
     await this.closeSubmissions(subGrantId);
   }
 

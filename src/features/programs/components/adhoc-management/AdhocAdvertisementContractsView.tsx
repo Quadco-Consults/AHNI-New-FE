@@ -40,7 +40,7 @@ export default function AdhocAdvertisementContractsView() {
   const advertisement = advertisementData?.data;
   const allApplicantsRaw = applicantsData?.data?.results || [];
 
-  console.log("🔍 Advertisement Contracts View Debug:");
+  console.log("Advertisement Contracts View Debug:");
   console.log("- Advertisement ID:", advertisementId);
   console.log("- Advertisement Data:", advertisement);
   console.log("- Loading Ad:", isLoadingAd);

@@ -352,7 +352,7 @@ export default function PurchaseOrderHistoryPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => router.push(`/vendor-portal/orders/${order.id}`)}
+                      onClick={() => router.push(`/vendor-portal/purchase-orders/${order.id}`)}
                       className="flex items-center gap-1"
                     >
                       <ExternalLink className="h-3 w-3" />

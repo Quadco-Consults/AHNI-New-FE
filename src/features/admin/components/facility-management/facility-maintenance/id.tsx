@@ -32,7 +32,7 @@ export default function ViewFacilityMaintenance() {
     "review" | "authorize" | "approve" | null
   >(null);
 
-  console.log('🔐 FACILITY MAINTENANCE PERMISSIONS:', {
+  console.log('FACILITY MAINTENANCE PERMISSIONS:', {
     canManageApprovals,
     userId: id,
     context: 'facility_maintenance_detail'
@@ -875,7 +875,7 @@ export default function ViewFacilityMaintenance() {
                 <div className='mt-6 space-y-4'>
                   <div className='p-4 bg-green-50 border border-green-200 rounded-lg'>
                     <p className='text-green-700 font-medium'>
-                      ✅ This maintenance ticket has been fully approved and can
+                      This maintenance ticket has been fully approved and can
                       proceed to execution.
                     </p>
                   </div>

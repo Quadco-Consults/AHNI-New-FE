@@ -42,7 +42,7 @@ const WorkforceDetail = () => {
   // Only show error if both APIs fail
   const error = employeeError && userError ? userError : null;
 
-  console.log("🔍 WorkforceDetail Debug:");
+  console.log("WorkforceDetail Debug:");
   console.log("  ID from params:", id);
   console.log("  Employee data:", employeeData);
   console.log("  Employee data structure:", JSON.stringify(employeeData, null, 2));
@@ -55,10 +55,10 @@ const WorkforceDetail = () => {
   console.log("  Combined data structure:", JSON.stringify(data, null, 2));
 
   if (employeeError) {
-    console.error("❌ Employee onboarding API error:", employeeError);
+    console.error("Employee onboarding API error:", employeeError);
   }
   if (userError) {
-    console.error("❌ User API error:", userError);
+    console.error("User API error:", userError);
   }
 
   const TABS = [

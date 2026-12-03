@@ -118,7 +118,7 @@ const PurchaseOrderWorkflowStatus: React.FC<PurchaseOrderWorkflowStatusProps> = 
     },
   ];
 
-  console.log("🔍 Workflow State:", {
+  console.log("Workflow State:", {
     currentStatus,
     canReview,
     canAuthorize,
@@ -146,13 +146,13 @@ const PurchaseOrderWorkflowStatus: React.FC<PurchaseOrderWorkflowStatusProps> = 
         comments: formData?.comments || ""
       };
 
-      console.log("🔍 Workflow Action - Payload:", payload);
-      console.log("🔍 Workflow Action - PO ID:", purchaseOrderId);
-      console.log("🔍 Workflow Action - Current Status:", currentStatus);
+      console.log("Workflow Action - Payload:", payload);
+      console.log("Workflow Action - PO ID:", purchaseOrderId);
+      console.log("Workflow Action - Current Status:", currentStatus);
 
       const response = await modifyPurchaseOrder(payload);
-      console.log("🔍 Workflow Action - Response Data:", response);
-      console.log("🔍 Workflow Action - Full Response Data Object:", JSON.stringify(response, null, 2));
+      console.log("Workflow Action - Response Data:", response);
+      console.log("Workflow Action - Full Response Data Object:", JSON.stringify(response, null, 2));
 
       // Invalidate all purchase order queries to force refetch
       await queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
@@ -174,9 +174,9 @@ const PurchaseOrderWorkflowStatus: React.FC<PurchaseOrderWorkflowStatusProps> = 
         onSuccess();
       }
     } catch (error: any) {
-      console.error("🔍 Workflow Action Error:", error);
-      console.error("🔍 Error response data:", error?.response?.data);
-      console.error("🔍 Error data:", error?.data);
+      console.error("Workflow Action Error:", error);
+      console.error("Error response data:", error?.response?.data);
+      console.error("Error data:", error?.data);
 
       // Extract error message from various possible error structures
       const errorMessage =
@@ -187,7 +187,7 @@ const PurchaseOrderWorkflowStatus: React.FC<PurchaseOrderWorkflowStatusProps> = 
         error?.message ||
         "Something went wrong";
 
-      console.error("🔍 Final error message to display:", errorMessage);
+      console.error("Final error message to display:", errorMessage);
       toast.error(errorMessage);
 
       // Force refetch to get latest status after error

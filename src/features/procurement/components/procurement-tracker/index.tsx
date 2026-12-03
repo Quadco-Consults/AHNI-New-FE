@@ -102,7 +102,7 @@ function ProcurementTracker() {
   });
 
   // Debug logging
-  console.log("🔍 Procurement Tracker Debug:", {
+  console.log("Procurement Tracker Debug:", {
     data,
     isLoading,
     error,

@@ -140,7 +140,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
   // Format master config API data
   const fcoOptions = React.useMemo(() => {
     if (!fco || fco.length === 0) {
-      console.log('💰 FCO Numbers: Empty or loading...', { hasData: !!fco, count: fco?.length || 0 });
+      console.log('FCO Numbers: Empty or loading...', { hasData: !!fco, count: fco?.length || 0 });
       return [];
     }
     return fco.map((item: any) => ({
@@ -151,7 +151,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const budgetLinesOptions = React.useMemo(() => {
     if (!budgetLines || budgetLines.length === 0) {
-      console.log('💰 Budget Lines: Empty or loading...', { hasData: !!budgetLines, count: budgetLines?.length || 0 });
+      console.log('Budget Lines: Empty or loading...', { hasData: !!budgetLines, count: budgetLines?.length || 0 });
       return [];
     }
     return budgetLines.map((item: any) => ({
@@ -162,7 +162,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const costCategoriesOptions = React.useMemo(() => {
     if (!costCategories || costCategories.length === 0) {
-      console.log('💰 Cost Categories: Empty or loading...', { hasData: !!costCategories, count: costCategories?.length || 0 });
+      console.log('Cost Categories: Empty or loading...', { hasData: !!costCategories, count: costCategories?.length || 0 });
       return [];
     }
     return costCategories.map((item: any) => ({
@@ -173,7 +173,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const costGroupingsOptions = React.useMemo(() => {
     if (!costGroupings || costGroupings.length === 0) {
-      console.log('💰 Cost Groupings: Empty or loading...', { hasData: !!costGroupings, count: costGroupings?.length || 0 });
+      console.log('Cost Groupings: Empty or loading...', { hasData: !!costGroupings, count: costGroupings?.length || 0 });
       return [];
     }
     return costGroupings.map((item: any) => ({
@@ -184,7 +184,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const costInputOptions = React.useMemo(() => {
     if (!costInput || costInput.length === 0) {
-      console.log('💰 Cost Inputs: Empty or loading...', { hasData: !!costInput, count: costInput?.length || 0 });
+      console.log('Cost Inputs: Empty or loading...', { hasData: !!costInput, count: costInput?.length || 0 });
       return [];
     }
     return costInput.map((item: any) => ({
@@ -195,7 +195,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const fundingSourceOptions = React.useMemo(() => {
     if (!fundingSource || fundingSource.length === 0) {
-      console.log('💰 Funding Sources: Empty or loading...', { hasData: !!fundingSource, count: fundingSource?.length || 0 });
+      console.log('Funding Sources: Empty or loading...', { hasData: !!fundingSource, count: fundingSource?.length || 0 });
       return [];
     }
     return fundingSource.map((item: any) => ({
@@ -206,7 +206,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
   const interventionsOptions = React.useMemo(() => {
     if (!interventions || interventions.length === 0) {
-      console.log('💰 Intervention Areas: Empty or loading...', { hasData: !!interventions, count: interventions?.length || 0 });
+      console.log('Intervention Areas: Empty or loading...', { hasData: !!interventions, count: interventions?.length || 0 });
       return [];
     }
     return interventions.map((item: any) => ({
@@ -232,7 +232,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
   React.useEffect(() => {
     if (!modulesLoading && modulesData) {
       const rawResults = (modulesData as any)?.results || (modulesData as any)?.data?.results || [];
-      console.log('🔵 MODULES: Loaded', rawResults.length, 'modules:', rawResults.map((m: any) => m.name).join(", "));
+      console.log('MODULES: Loaded', rawResults.length, 'modules:', rawResults.map((m: any) => m.name).join(", "));
     }
   }, [modulesData, modulesLoading]);
 
@@ -419,7 +419,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
       if (validIds.length !== currentCostCategories.length) {
         const invalidIds = currentCostCategories.filter((id: string) => !validIds.includes(id));
-        console.warn(`🧹 Cleaning up ${invalidIds.length} invalid cost_category IDs:`, invalidIds);
+        console.warn(`Cleaning up ${invalidIds.length} invalid cost_category IDs:`, invalidIds);
         setValue('cost_categories', validIds);
       }
     }
@@ -588,7 +588,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
         // Check if this ID exists in the current costCategoriesOptions
         const exists = costCategoriesOptions.some((option: any) => option.id === id);
         if (!exists) {
-          console.warn(`⚠️ Filtering out invalid cost_category ID: ${id}`);
+          console.warn(`Filtering out invalid cost_category ID: ${id}`);
         }
         return exists;
       });
@@ -864,7 +864,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                   )}
                   {!isModulesError && modulesOptions.length === 0 && !modulesLoading && (
                     <p className="text-amber-600 text-xs mt-1">
-                      💡 No modules found. Create modules in Dashboard → Programs → Modules.
+                      No modules found. Create modules in Dashboard → Programs → Modules.
                     </p>
                   )}
                 </div>

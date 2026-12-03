@@ -94,12 +94,12 @@ export const useConsultantLogin = () => {
       }
     },
     onSuccess: (data: any) => {
-      console.log('🎉 Consultant Login Success - Raw Data:', data);
+      console.log('Consultant Login Success - Raw Data:', data);
 
       // Handle API response format
       const responseData = data.status ? data.data : data;
 
-      console.log('🔧 Processing consultant auth data:', {
+      console.log('Processing consultant auth data:', {
         hasAccessToken: !!responseData.access_token,
         hasConsultantData: !!responseData.consultant,
         consultantData: responseData.consultant,
@@ -109,14 +109,14 @@ export const useConsultantLogin = () => {
       // Store tokens
       ConsultantAuthUtils.setConsultantToken(responseData.access_token);
       ConsultantAuthUtils.setConsultantRefreshToken(responseData.refresh_token);
-      console.log('✅ Consultant tokens stored');
+      console.log('Consultant tokens stored');
 
       // Store consultant user info
       if (responseData.consultant) {
         ConsultantAuthUtils.setConsultantUser(responseData.consultant as ConsultantPortalUser);
-        console.log('✅ Consultant user data stored:', ConsultantAuthUtils.getConsultantUser());
+        console.log('Consultant user data stored:', ConsultantAuthUtils.getConsultantUser());
       } else {
-        console.log('⚠️ No consultant data found in response');
+        console.log('No consultant data found in response');
       }
 
       // Invalidate queries to refresh data
@@ -124,7 +124,7 @@ export const useConsultantLogin = () => {
       queryClient.invalidateQueries({ queryKey: ['consultant-dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['consultant-payment-requests'] });
 
-      console.log('🚀 Consultant login setup complete - ready for redirect to /consultant-portal/dashboard');
+      console.log('Consultant login setup complete - ready for redirect to /consultant-portal/dashboard');
     },
     onError: (error: any) => {
       console.error('Consultant login error:', error);
@@ -143,17 +143,17 @@ export const useConsultantProfile = () => {
         throw new Error('No consultant token found');
       }
 
-      console.log('🔍 Consultant Profile Debug:', {
+      console.log('Consultant Profile Debug:', {
         tokenExists: !!token,
         tokenPrefix: token?.substring(0, 20) + '...',
         nodeEnv: process.env.NODE_ENV
       });
 
       try {
-        console.log('🌐 Calling backend for consultant profile...');
+        console.log('Calling backend for consultant profile...');
         const response = await ConsultantAxiosWithToken.get(CONSULTANT_AUTH_ENDPOINTS.PROFILE);
 
-        console.log('📡 Profile API Response:', response.data);
+        console.log('Profile API Response:', response.data);
 
         // Handle API response format
         const responseData = response.data;
@@ -164,21 +164,21 @@ export const useConsultantProfile = () => {
         }
 
         ConsultantAuthUtils.setConsultantUser(consultantUser);
-        console.log('✅ Consultant profile loaded successfully:', consultantUser);
+        console.log('Consultant profile loaded successfully:', consultantUser);
         return consultantUser;
       } catch (error: any) {
-        console.error('❌ Consultant profile API error:', error);
+        console.error('Consultant profile API error:', error);
 
         const status = error?.response?.status;
         const errorData = error?.response?.data;
 
         // Handle 403 permission errors - use stored profile if available
         if (status === 403) {
-          console.warn('🔒 Profile API permission denied - using stored profile');
+          console.warn('Profile API permission denied - using stored profile');
 
           const storedUser = ConsultantAuthUtils.getConsultantUser();
           if (storedUser) {
-            console.log('✅ Using stored consultant profile as fallback for 403 error');
+            console.log('Using stored consultant profile as fallback for 403 error');
             return storedUser;
           }
         }
@@ -186,7 +186,7 @@ export const useConsultantProfile = () => {
         // For other errors, try stored user data
         const storedUser = ConsultantAuthUtils.getConsultantUser();
         if (storedUser && status !== 401) {
-          console.log('🔄 Using stored consultant profile as fallback');
+          console.log('Using stored consultant profile as fallback');
           return storedUser;
         }
 

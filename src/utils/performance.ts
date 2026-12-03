@@ -45,7 +45,7 @@ export const usePerformanceMonitor = (componentName: string) => {
 
     if (process.env.NODE_ENV === 'development' && renderTime > 16) {
       console.warn(
-        `🐌 Slow render: ${componentName} took ${renderTime.toFixed(2)}ms (render #${renderCount.current})`
+        `Slow render: ${componentName} took ${renderTime.toFixed(2)}ms (render #${renderCount.current})`
       );
     }
 

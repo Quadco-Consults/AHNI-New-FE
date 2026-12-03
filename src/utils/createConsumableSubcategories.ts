@@ -43,7 +43,7 @@ const CONSUMABLE_SUBCATEGORIES = [
 ];
 
 export async function createConsumableSubcategories() {
-  console.log("🚀 Starting to create consumable subcategories...");
+  console.log("Starting to create consumable subcategories...");
 
   const results = {
     created: [] as string[],
@@ -52,7 +52,7 @@ export async function createConsumableSubcategories() {
 
   for (const subcategory of CONSUMABLE_SUBCATEGORIES) {
     try {
-      console.log(`📝 Creating: ${subcategory.name}...`);
+      console.log(`Creating: ${subcategory.name}...`);
 
       const response = await AxiosWithToken.post("config/category/", {
         name: subcategory.name,
@@ -60,29 +60,29 @@ export async function createConsumableSubcategories() {
         parent: CONSUMABLES_CATEGORY_UUID,
       });
 
-      console.log(`✅ Created: ${subcategory.name}`);
+      console.log(`Created: ${subcategory.name}`);
       results.created.push(subcategory.name);
     } catch (error: any) {
-      console.error(`❌ Failed to create ${subcategory.name}:`, error.response?.data || error.message);
+      console.error(`Failed to create ${subcategory.name}:`, error.response?.data || error.message);
       results.failed.push(subcategory.name);
     }
   }
 
-  console.log("\n📊 Summary:");
-  console.log(`✅ Successfully created: ${results.created.length}`);
-  console.log(`❌ Failed: ${results.failed.length}`);
+  console.log("\nSummary:");
+  console.log(`Successfully created: ${results.created.length}`);
+  console.log(`Failed: ${results.failed.length}`);
 
   if (results.created.length > 0) {
-    console.log("\n✅ Created subcategories:");
+    console.log("\nCreated subcategories:");
     results.created.forEach((name) => console.log(`  - ${name}`));
   }
 
   if (results.failed.length > 0) {
-    console.log("\n❌ Failed subcategories:");
+    console.log("\nFailed subcategories:");
     results.failed.forEach((name) => console.log(`  - ${name}`));
   }
 
-  console.log("\n🎉 Done! You can now edit your consumable items to assign them to these subcategories.");
+  console.log("\nDone! You can now edit your consumable items to assign them to these subcategories.");
 
   return results;
 }

@@ -23,7 +23,7 @@ export default function AdhocAdvertisementsList() {
 
   // Debug logging (can be removed in production)
   if (process.env.NODE_ENV === 'development') {
-    console.log('🔍 Adhoc Advertisements Page:', {
+    console.log('Adhoc Advertisements Page:', {
       isFetching,
       error: error?.message,
       resultsCount: data?.data?.results?.length,

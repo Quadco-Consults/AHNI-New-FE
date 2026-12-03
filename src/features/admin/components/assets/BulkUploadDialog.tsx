@@ -10,7 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { fetchAssetUploadLookups, preprocessAssetCSV, type AssetUploadLookups } from "@/features/admin/utils/assetBulkUploadHelper";
 
 // Version marker to verify code is loading
-console.log('🚀🚀🚀 BulkUploadDialog V3 LOADED - 2025-01-09-18:00 🚀🚀🚀');
+console.log('BulkUploadDialog V3 LOADED - 2025-01-09-18:00');
 
 interface BulkUploadDialogProps {
   open: boolean;
@@ -40,11 +40,11 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
   // Fetch lookup data when dialog opens
   useEffect(() => {
     if (open && !lookups) {
-      console.log('🔄 Dialog opened, fetching lookup data...');
+      console.log('Dialog opened, fetching lookup data...');
       setIsLoadingLookups(true);
       fetchAssetUploadLookups()
         .then((data) => {
-          console.log('✅ Lookup data fetched successfully:', {
+          console.log('Lookup data fetched successfully:', {
             assetTypes: data.assetTypes.size,
             projects: data.projects.size,
             donors: data.donors.size,
@@ -58,7 +58,7 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
           setIsLoadingLookups(false);
         })
         .catch((error) => {
-          console.error("❌ Error loading lookup data:", error);
+          console.error("Error loading lookup data:", error);
           toast.error("Failed to load reference data. Some name lookups may not work.");
           setIsLoadingLookups(false);
         });
@@ -87,7 +87,7 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
 
   const handleUpload = async () => {
     // VERSION: 2025-01-09-17:45 - Name to UUID preprocessing active
-    console.log('🚀 NEW CODE V2 - handleUpload called at', new Date().toISOString());
+    console.log('NEW CODE V2 - handleUpload called at', new Date().toISOString());
 
     if (!selectedFile) {
       toast.error("Please select a file first");
@@ -110,8 +110,8 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
       }, 200);
 
       // Preprocess CSV to convert names to UUIDs
-      console.log('🔄 Starting preprocessing for file:', selectedFile.name, selectedFile.type, selectedFile.size);
-      console.log('📊 Lookups available:', {
+      console.log('Starting preprocessing for file:', selectedFile.name, selectedFile.type, selectedFile.size);
+      console.log('Lookups available:', {
         assetTypes: lookups.assetTypes.size,
         projects: lookups.projects.size,
         donors: lookups.donors.size,
@@ -126,10 +126,10 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
       let processedFile;
       try {
         processedFile = await preprocessAssetCSV(selectedFile, lookups);
-        console.log('✅ Preprocessing completed successfully');
-        console.log('📄 Processed file:', processedFile.name, processedFile.type, processedFile.size);
+        console.log('Preprocessing completed successfully');
+        console.log('Processed file:', processedFile.name, processedFile.type, processedFile.size);
       } catch (preprocessError) {
-        console.error('❌ Preprocessing failed:', preprocessError);
+        console.error('Preprocessing failed:', preprocessError);
         clearInterval(progressInterval);
         throw new Error(`Failed to preprocess file: ${preprocessError instanceof Error ? preprocessError.message : 'Unknown error'}`);
       }
@@ -148,7 +148,7 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
         verifyReader.onerror = reject;
         verifyReader.readAsText(processedFile);
       });
-      console.log('📄 ACTUAL FILE CONTENT BEING UPLOADED:');
+      console.log('ACTUAL FILE CONTENT BEING UPLOADED:');
       console.log('First 500 chars:', fileContent.substring(0, 500));
       console.log('Last 200 chars:', fileContent.substring(Math.max(0, fileContent.length - 200)));
       console.log('Total length:', fileContent.length, 'characters');
@@ -161,8 +161,8 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
 
       // Extract result data from the response
       const resultData = result?.data || result;
-      console.log('📊 Upload Result:', JSON.stringify(resultData, null, 2));
-      console.log('📊 Full API Response:', JSON.stringify(result, null, 2));
+      console.log('Upload Result:', JSON.stringify(resultData, null, 2));
+      console.log('Full API Response:', JSON.stringify(result, null, 2));
       setUploadResult(resultData);
 
       if (resultData.failed > 0) {
@@ -171,12 +171,12 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
       } else {
         setUploadStatus("success");
         const successMessage = `Successfully uploaded! Created: ${resultData.created || 0}, Updated: ${resultData.updated || 0}`;
-        console.log('✅ Success:', successMessage);
+        console.log('Success:', successMessage);
         toast.success(successMessage);
 
         // Close dialog and reload after success
         setTimeout(() => {
-          console.log('🔄 Reloading page to show new data...');
+          console.log('Reloading page to show new data...');
           onOpenChange(false);
           setSelectedFile(null);
           setUploadStatus("idle");
@@ -599,7 +599,7 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
               <CheckCircle className="text-green-600" size={18} />
               <div className="flex-1">
                 <p className="text-sm text-green-900">
-                  <span className="font-medium">✨ Smart Name Resolution:</span> Use friendly names for Asset Type, Project, Donor, Location, etc.
+                  <span className="font-medium">Smart Name Resolution:</span> Use friendly names for Asset Type, Project, Donor, Location, etc.
                 </p>
                 <p className="text-xs text-green-700 mt-1">
                   Names will be automatically converted to the correct system IDs. Leave fields empty if not needed.
@@ -637,7 +637,7 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
                   </Button>
                 </div>
                 <p className="text-xs text-blue-600 mt-2">
-                  💡 The pre-filled template includes your actual categories, locations, employees, etc. - making it easier to fill out!
+                  The pre-filled template includes your actual categories, locations, employees, etc. - making it easier to fill out!
                 </p>
               </div>
             </div>
@@ -791,17 +791,17 @@ export default function AssetBulkUploadDialog({ open, onOpenChange }: BulkUpload
           <div className="border rounded-lg p-4 bg-gray-50">
             <h4 className="font-semibold text-sm mb-2">Important Instructions:</h4>
             <ul className="text-xs text-gray-700 space-y-1 list-disc list-inside">
-              <li><strong className="text-blue-600">🎯 Universal Template:</strong> This single template works for ALL asset types (Vehicles, IT Equipment, Furniture, etc.)</li>
-              <li><strong className="text-green-600">💾 Pre-filled Template (Recommended):</strong> The backend template includes your actual system data (categories, employees, locations, etc.) in comment rows for easy reference</li>
+              <li><strong className="text-blue-600">Universal Template:</strong> This single template works for ALL asset types (Vehicles, IT Equipment, Furniture, etc.)</li>
+              <li><strong className="text-green-600">Pre-filled Template (Recommended):</strong> The backend template includes your actual system data (categories, employees, locations, etc.) in comment rows for easy reference</li>
               <li><strong>Required fields:</strong> Category, Name, UOM, Unit - must be filled for every asset</li>
               <li><strong>Optional fields:</strong> Leave EMPTY if not applicable to your asset type</li>
               <li><strong>Column headers:</strong> Do not modify the header row - keep column names exactly as provided</li>
               <li><strong>Comment lines:</strong> Lines starting with # are automatically ignored - you can leave or delete them</li>
               <li><strong>Category:</strong> Must match an existing category name exactly (case-sensitive)</li>
               <li><strong>Date format:</strong> Use YYYY-MM-DD (e.g., 2024-01-15)</li>
-              <li><strong className="text-purple-600">🚗 Vehicle fields:</strong> 18 vehicle-specific fields available (plate, VIN, odometer, insurance, maintenance, etc.) - ONLY fill these for vehicles</li>
-              <li><strong className="text-purple-600">💻 IT/Lab fields:</strong> Serial Number field available - ONLY fill for IT/Lab equipment</li>
-              <li><strong className="text-green-600">✨ Name-based Fields:</strong> Use friendly names for Asset Type, Project, Donor, Location, Classification, Asset Condition - automatically converted to system IDs</li>
+              <li><strong className="text-purple-600">Vehicle fields:</strong> 18 vehicle-specific fields available (plate, VIN, odometer, insurance, maintenance, etc.) - ONLY fill these for vehicles</li>
+              <li><strong className="text-purple-600">IT/Lab fields:</strong> Serial Number field available - ONLY fill for IT/Lab equipment</li>
+              <li><strong className="text-green-600">Name-based Fields:</strong> Use friendly names for Asset Type, Project, Donor, Location, Classification, Asset Condition - automatically converted to system IDs</li>
               <li><strong>Assignee field:</strong> Use email address (e.g., employee@example.com) - will be matched to employee</li>
               <li><strong>Asset codes:</strong> Should be unique if provided</li>
               <li><strong>Mixed upload:</strong> Upload multiple asset types in ONE file (vehicles + laptops + furniture all together!)</li>

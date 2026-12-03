@@ -208,18 +208,18 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
   useEffect(() => {
     if (editMode && existingPlan && !isLoadingFinancialYears && !isLoadingLocations) {
       const values = getDefaultValues();
-      console.log("🔄 Resetting form with values in edit mode:", values);
-      console.log("📋 Existing plan data:", existingPlan);
-      console.log("📋 Existing plan visits:", existingPlan.planned_visits);
+      console.log("Resetting form with values in edit mode:", values);
+      console.log("Existing plan data:", existingPlan);
+      console.log("Existing plan visits:", existingPlan.planned_visits);
       console.log("⏰ Financial years loading:", isLoadingFinancialYears);
       console.log("⏰ Locations loading:", isLoadingLocations);
-      console.log("📊 Financial years available:", financialYears.length);
-      console.log("🗺️ Locations available:", locations.length);
+      console.log("Financial years available:", financialYears.length);
+      console.log("Locations available:", locations.length);
 
       // Debug location mapping and fix mismatched location IDs
       if (existingPlan.planned_visits && existingPlan.planned_visits.length > 0) {
         const updatedVisits = existingPlan.planned_visits.map((visit: any, index: number) => {
-          console.log(`🏢 Visit ${index + 1} location data:`, {
+          console.log(`Visit ${index + 1} location data:`, {
             location_id: visit.location_id,
             location_name: visit.location_name,
             location_code: visit.location_code
@@ -227,15 +227,15 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
 
           // Check if this location_id exists in available locations
           const matchingLocation = locations.find((loc: any) => loc.id === visit.location_id);
-          console.log(`🔍 Matching location found:`, matchingLocation ? matchingLocation.name : "NO MATCH");
+          console.log(`Matching location found:`, matchingLocation ? matchingLocation.name : "NO MATCH");
 
           if (!matchingLocation && visit.location_name) {
             // Try to find by name if ID doesn't match
             const nameMatch = locations.find((loc: any) => loc.name === visit.location_name);
-            console.log(`🔍 Location name match:`, nameMatch ? nameMatch.name : "NO NAME MATCH");
+            console.log(`Location name match:`, nameMatch ? nameMatch.name : "NO NAME MATCH");
 
             if (nameMatch) {
-              console.log(`🔧 Fixing location ID from ${visit.location_id} to ${nameMatch.id} for location: ${visit.location_name}`);
+              console.log(`Fixing location ID from ${visit.location_id} to ${nameMatch.id} for location: ${visit.location_name}`);
               return {
                 ...visit,
                 location_id: nameMatch.id,
@@ -263,19 +263,19 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
           }))
         };
 
-        console.log("🔧 Corrected form values:", correctedValues);
+        console.log("Corrected form values:", correctedValues);
         form.reset(correctedValues);
         return; // Exit early since we've already reset with corrected values
       }
 
-      console.log("🗺️ All available locations:", locations.map((loc: any) => ({ id: loc.id, name: loc.name })));
+      console.log("All available locations:", locations.map((loc: any) => ({ id: loc.id, name: loc.name })));
       form.reset(values);
     }
   }, [editMode, existingPlan, isLoadingFinancialYears, isLoadingLocations]);
 
   // Debug logging (can be removed in production)
-  // console.log("🗺️ Available locations:", locations);
-  // console.log("📊 Financial years:", financialYears);
+  // console.log("Available locations:", locations);
+  // console.log("Financial years:", financialYears);
 
   const handleNext = async () => {
     let fieldsToValidate: string[] = [];
@@ -293,21 +293,21 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
         visit.visit_type
       );
       if (!hasValidVisits) {
-        console.log("❌ Some visits are missing required fields (location_id, location_name, visit_type)");
+        console.log("Some visits are missing required fields (location_id, location_name, visit_type)");
         return;
       }
     }
 
-    console.log(`🔍 Validating step ${currentStep} fields:`, fieldsToValidate);
+    console.log(`Validating step ${currentStep} fields:`, fieldsToValidate);
 
     const isValid = await form.trigger(fieldsToValidate as any);
-    console.log(`✅ Step ${currentStep} validation result:`, isValid);
+    console.log(`Step ${currentStep} validation result:`, isValid);
 
     if (isValid && currentStep < totalSteps) {
-      console.log(`🚀 Moving from step ${currentStep} to step ${currentStep + 1}`);
+      console.log(`Moving from step ${currentStep} to step ${currentStep + 1}`);
       setCurrentStep(currentStep + 1);
     } else {
-      console.log(`❌ Validation failed for step ${currentStep}:`, form.formState.errors);
+      console.log(`Validation failed for step ${currentStep}:`, form.formState.errors);
     }
   };
 
@@ -375,18 +375,18 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
 
   const handleSubmit = async (data: ManualAnnualPlanFormData) => {
     try {
-      console.log(`🚀 Starting ${editMode ? 'update' : 'create'} form submission...`);
-      console.log("📊 Form data:", data);
-      console.log("📋 Planned visits details:", data.planned_visits);
-      console.log("🔧 Edit mode:", editMode);
-      console.log("📝 Existing plan ID:", existingPlan?.id);
+      console.log(`Starting ${editMode ? 'update' : 'create'} form submission...`);
+      console.log("Form data:", data);
+      console.log("Planned visits details:", data.planned_visits);
+      console.log("Edit mode:", editMode);
+      console.log("Existing plan ID:", existingPlan?.id);
 
       let result;
 
       if (editMode && existingPlan?.id) {
         // UPDATE MODE: Use the update mutation with PUT endpoint
-        console.log("🔄 Updating existing plan via PUT endpoint...");
-        console.log(`🔗 Update URL: ${existingPlan.id}/`);
+        console.log("Updating existing plan via PUT endpoint...");
+        console.log(`Update URL: ${existingPlan.id}/`);
 
         const updateData = {
           financial_year_id: data.financial_year_id,
@@ -408,15 +408,15 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
           }))
         };
 
-        console.log("📋 Update request data:", JSON.stringify(updateData, null, 2));
+        console.log("Update request data:", JSON.stringify(updateData, null, 2));
         result = await updateAnnualPlanMutation.mutateAsync(updateData);
-        console.log("✅ Update success:", result);
+        console.log("Update success:", result);
         toast.success("Annual supervision plan updated successfully!");
 
       } else {
         // CREATE MODE: Use the create manual mutation with POST endpoint
         console.log("🆕 Creating new plan via manual endpoint...");
-        console.log("🔗 Create URL: manual/");
+        console.log("Create URL: manual/");
 
         const createData = {
           financial_year_id: data.financial_year_id,
@@ -438,9 +438,9 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
           }))
         };
 
-        console.log("📋 Create request data:", JSON.stringify(createData, null, 2));
+        console.log("Create request data:", JSON.stringify(createData, null, 2));
         result = await createAnnualPlanMutation.mutateAsync(createData);
-        console.log("✅ Create success:", result);
+        console.log("Create success:", result);
         toast.success("Annual supervision plan created successfully!");
       }
 
@@ -449,8 +449,8 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
       }
 
     } catch (error: any) {
-      console.error("❌ Submission error:", error);
-      console.error("📊 Error details:", {
+      console.error("Submission error:", error);
+      console.error("Error details:", {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status,
@@ -470,7 +470,7 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
         errorMessage = error.message;
       }
 
-      console.error("🚨 Final error message:", errorMessage);
+      console.error("Final error message:", errorMessage);
       toast.error(errorMessage);
     }
   };
@@ -513,7 +513,7 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
 
   // Debug: Watch form values (only show on submission)
   // const watchedValues = form.watch();
-  // console.log("📝 Current form values:", watchedValues);
+  // console.log("Current form values:", watchedValues);
 
   const renderStep1 = () => (
     <Card>
@@ -802,7 +802,7 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                           <FormLabel>Location *</FormLabel>
                           <Select
                             onValueChange={(value) => {
-                              console.log(`🔄 Location changed for visit ${index}:`, value);
+                              console.log(`Location changed for visit ${index}:`, value);
                               field.onChange(value);
                               handleLocationChange(value, index);
                             }}

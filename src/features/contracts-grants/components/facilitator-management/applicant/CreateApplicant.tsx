@@ -45,13 +45,13 @@ export default function CreateFacilitatorApplicant() {
         facilitator_id: id as string,
       };
 
-      console.log('📤 Facilitator applicant payload:', payload);
+      console.log('Facilitator applicant payload:', payload);
 
       await createFacilitatorApplicant(payload);
       toast.success("Facilitator applicant registered successfully");
       router.push(`/dashboard/c-and-g/facilitator-management/${id}`);
     } catch (error: any) {
-      console.error('❌ Facilitator applicant error:', error);
+      console.error('Facilitator applicant error:', error);
       toast.error(error?.message || "Something went wrong");
     }
   };

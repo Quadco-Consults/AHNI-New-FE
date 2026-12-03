@@ -250,7 +250,7 @@ const WorkforceNeedAnalysisForm = () => {
               </div>
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h4 className="font-semibold mb-2 text-blue-900">💡 Tip: When to use Location</h4>
+                <h4 className="font-semibold mb-2 text-blue-900">Tip: When to use Location</h4>
                 <ul className="text-sm text-blue-800 space-y-2">
                   <li><strong>Leave empty</strong> for organization-wide positions (e.g., CEO, Managing Director, CFO)</li>
                   <li><strong>Select location</strong> for positions that vary by location (e.g., Nurses, State Coordinators, Branch Managers)</li>

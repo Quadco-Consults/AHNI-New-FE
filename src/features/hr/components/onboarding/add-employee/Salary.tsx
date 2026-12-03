@@ -37,7 +37,7 @@ const Salary = () => {
   const { data: bankData, isLoading: dataLoading } =
     useGetEmployeeOnboardingBankAcct({ employee: id as string });
 
-  console.log("🏦 Bank Data Debug:", {
+  console.log("Bank Data Debug:", {
     bankData,
     firstResult: bankData?.data?.results?.[0],
     hasResults: bankData?.data?.results?.length > 0
@@ -86,17 +86,17 @@ const Salary = () => {
         );
         form.reset();
       } catch (error: any) {
-        console.error("❌ Update bank account error:", error);
+        console.error("Update bank account error:", error);
         if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }
@@ -120,13 +120,13 @@ const Salary = () => {
         );
         form.reset();
       } catch (error: any) {
-        console.error("❌ Create bank account error:", error);
+        console.error("Create bank account error:", error);
 
         // Check if this is the known employee_id field error but data was actually saved
         const isFieldNameError = error?.response?.data?.message?.includes('employee_id does not exist');
 
         if (isFieldNameError) {
-          console.warn("⚠️ Known backend field naming issue - data likely saved successfully");
+          console.warn("Known backend field naming issue - data likely saved successfully");
           // Show success since the data was probably saved despite the error
           dispatch(
             updateStepCompletion({
@@ -144,15 +144,15 @@ const Salary = () => {
           toast.success("Bank account information saved successfully");
           form.reset();
         } else if (error?.response) {
-          console.error("❌ Server response:", error.response.data);
-          console.error("❌ Status code:", error.response.status);
+          console.error("Server response:", error.response.data);
+          console.error("Status code:", error.response.status);
           const errorMessage = error.response.data?.message || error.response.data?.detail || JSON.stringify(error.response.data) || error.response.status;
           toast.error(`Server error: ${errorMessage}`);
         } else if (error?.request) {
-          console.error("❌ No response received:", error.request);
+          console.error("No response received:", error.request);
           toast.error("Network error: No response from server");
         } else {
-          console.error("❌ Error message:", error?.message);
+          console.error("Error message:", error?.message);
           toast.error(`Error: ${error?.message || 'Unknown error'}`);
         }
       }

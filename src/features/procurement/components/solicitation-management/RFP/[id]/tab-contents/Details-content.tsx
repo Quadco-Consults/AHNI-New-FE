@@ -17,19 +17,19 @@ const DetailsContent = (props: ISolicitationRFQData) => {
   } = props;
 
   // Enhanced Debug: Log the items data
-  console.log("🔍 RFP Details - FULL PROPS:", props);
-  console.log("🔍 RFP Details - solicitation_items:", solicitation_items);
-  console.log("🔍 RFP Details - solicitation_items length:", solicitation_items?.length);
-  console.log("🔍 RFP Details - solicitation_items type:", typeof solicitation_items);
+  console.log("RFP Details - FULL PROPS:", props);
+  console.log("RFP Details - solicitation_items:", solicitation_items);
+  console.log("RFP Details - solicitation_items length:", solicitation_items?.length);
+  console.log("RFP Details - solicitation_items type:", typeof solicitation_items);
 
   // Check if items exist in other possible field names
-  console.log("🔍 RFP Details - props.items:", (props as any).items);
-  console.log("🔍 RFP Details - all props keys:", Object.keys(props));
+  console.log("RFP Details - props.items:", (props as any).items);
+  console.log("RFP Details - all props keys:", Object.keys(props));
 
   // Deep inspection of first item
   if (solicitation_items && solicitation_items.length > 0) {
-    console.log("🔍 RFP Details - First item full structure:", JSON.stringify(solicitation_items[0], null, 2));
-    console.log("🔍 RFP Details - First item keys:", Object.keys(solicitation_items[0]));
+    console.log("RFP Details - First item full structure:", JSON.stringify(solicitation_items[0], null, 2));
+    console.log("RFP Details - First item keys:", Object.keys(solicitation_items[0]));
   }
 
   return (

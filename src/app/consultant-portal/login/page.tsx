@@ -50,14 +50,14 @@ export default function ConsultantLoginPage() {
 
     login({ email, password }, {
       onSuccess: () => {
-        console.log('🎯 Frontend: Consultant login successful, initiating redirect...');
+        console.log('Frontend: Consultant login successful, initiating redirect...');
         setTimeout(() => {
-          console.log('🚀 Frontend: Executing redirect to consultant dashboard');
+          console.log('Frontend: Executing redirect to consultant dashboard');
           router.push('/consultant-portal/dashboard');
         }, 100);
       },
       onError: (error: any) => {
-        console.error('❌ Frontend: Consultant login error occurred:', error);
+        console.error('Frontend: Consultant login error occurred:', error);
         const errorMessage = error?.response?.data?.message ||
                            error?.message ||
                            "Login failed. Please check your credentials.";

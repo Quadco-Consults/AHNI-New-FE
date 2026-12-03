@@ -35,7 +35,7 @@ class TaskTemplateService {
 
     // TODO: Load remaining 94+ templates as they're created
     // Future templates will follow the same pattern and structure
-    console.log(`📋 Loaded ${this.templates.size} task templates for AHNi ERP guidance`);
+    console.log(`Loaded ${this.templates.size} task templates for AHNi ERP guidance`);
   }
 
   private loadIntentPatterns() {

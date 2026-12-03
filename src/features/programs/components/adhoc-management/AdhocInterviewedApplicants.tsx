@@ -52,7 +52,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
       }
 
       setLoadingScores(true);
-      console.log('📊 Fetching scores for', interviewedApplicants.length, 'interviewed applicants');
+      console.log('Fetching scores for', interviewedApplicants.length, 'interviewed applicants');
 
       try {
         // Fetch all interviews
@@ -63,7 +63,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
         const scoresResponse = await AxiosWithToken.get('/programs/adhoc/interview-scores/');
         const allScores = scoresResponse.data?.data?.results || scoresResponse.data?.data || [];
 
-        console.log('📊 Fetched', allInterviews.length, 'interviews and', allScores.length, 'scores');
+        console.log('Fetched', allInterviews.length, 'interviews and', allScores.length, 'scores');
 
         // Enrich each applicant with their interview scores
         const enriched = interviewedApplicants.map((applicant: any) => {
@@ -77,7 +77,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
             : null;
 
           if (!interview) {
-            console.log('⚠️ No interview found for applicant:', applicant.id);
+            console.log('No interview found for applicant:', applicant.id);
             return applicant;
           }
 
@@ -89,8 +89,8 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
               })
             : [];
 
-          console.log(`📊 Found ${interviewScores.length} scores for applicant ${applicant.id}`);
-          console.log(`📊 Score details:`, interviewScores.map((s: any) => ({
+          console.log(`Found ${interviewScores.length} scores for applicant ${applicant.id}`);
+          console.log(`Score details:`, interviewScores.map((s: any) => ({
             id: s.id,
             total_score: s.total_score,
             percentage_score: s.percentage_score,
@@ -134,7 +134,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
           const averageScore = totalScores / interviewScores.length;
           const percentage = (averageScore / 50) * 100; // Assuming max score is 50
 
-          console.log(`📊 Calculation for applicant ${applicant.id}:`, {
+          console.log(`Calculation for applicant ${applicant.id}:`, {
             totalScores,
             averageScore,
             percentage,
@@ -153,12 +153,12 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
         });
 
         setApplicantsWithScores(enriched);
-        console.log('✅ Enriched applicants with scores:', enriched);
-        console.log('✅ First applicant average_scores:', enriched[0]?.average_scores);
-        console.log('✅ First applicant completed_evaluations:', enriched[0]?.completed_evaluations);
-        console.log('✅ First applicant total_interviewers:', enriched[0]?.total_interviewers);
+        console.log('Enriched applicants with scores:', enriched);
+        console.log('First applicant average_scores:', enriched[0]?.average_scores);
+        console.log('First applicant completed_evaluations:', enriched[0]?.completed_evaluations);
+        console.log('First applicant total_interviewers:', enriched[0]?.total_interviewers);
       } catch (error) {
-        console.error('❌ Error fetching scores:', error);
+        console.error('Error fetching scores:', error);
         setApplicantsWithScores(interviewedApplicants);
       } finally {
         setLoadingScores(false);
@@ -168,7 +168,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
     fetchScores();
   }, [interviewedApplicants.length, data]); // Re-fetch when applicants change
 
-  console.log('🔍 Interviewed Applicants Debug:', {
+  console.log('Interviewed Applicants Debug:', {
     advertisementId,
     totalApplicants: data?.data?.results?.length || 0,
     interviewedCount: interviewedApplicants.length,

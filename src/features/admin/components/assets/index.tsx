@@ -28,7 +28,7 @@ export default function AssetHomePage() {
   });
 
   // Debug logging
-  console.log('🔍 Assets Page Debug:', {
+  console.log('Assets Page Debug:', {
     page,
     search,
     totalCount: asset?.data?.pagination?.count,

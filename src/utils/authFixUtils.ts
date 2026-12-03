@@ -8,7 +8,7 @@ import { IUser as UserProfileUser } from '@/features/auth/types/user';
 
 // Debug utilities
 export const debugPermissions = (user: any, permissions: any[], userRoles: any[]) => {
-  console.log('🔍 PERMISSION DEBUG:', {
+  console.log('PERMISSION DEBUG:', {
     timestamp: new Date().toISOString(),
     user: {
       id: user?.id,
@@ -49,12 +49,12 @@ export const normalizeUserPermissions = (user: UserProfileUser | IUser | any, ex
   // Method 0: External permissions passed separately (from Redux root state)
   if (externalPermissions && Array.isArray(externalPermissions) && externalPermissions.length > 0) {
     permissions = externalPermissions;
-    console.log('🔍 PERMISSIONS from external source (Redux root):', permissions.length, 'modules', permissions.map(p => p.module));
+    console.log('PERMISSIONS from external source (Redux root):', permissions.length, 'modules', permissions.map(p => p.module));
   }
   // Method 1: Direct permissions array (from auth/login)
   else if (user?.permissions && Array.isArray(user.permissions)) {
     permissions = user.permissions;
-    console.log('🔍 PERMISSIONS from user.permissions:', permissions.length, 'modules', permissions.map(p => p.module));
+    console.log('PERMISSIONS from user.permissions:', permissions.length, 'modules', permissions.map(p => p.module));
   }
 
   // Method 2: User object permissions (from users/profile)
@@ -88,19 +88,19 @@ export const normalizeUserPermissions = (user: UserProfileUser | IUser | any, ex
   // Handle roles
   if (externalRoles && Array.isArray(externalRoles) && externalRoles.length > 0) {
     roles = externalRoles;
-    console.log('🔍 ROLES from external source (Redux root):', roles.length, 'roles');
+    console.log('ROLES from external source (Redux root):', roles.length, 'roles');
   } else if (user?.roles && Array.isArray(user.roles)) {
     roles = user.roles;
-    console.log('🔍 ROLES from user.roles:', roles.length, 'roles');
+    console.log('ROLES from user.roles:', roles.length, 'roles');
   } else if (user?.data?.roles && Array.isArray(user.data.roles)) {
     roles = user.data.roles;
-    console.log('🔍 ROLES from user.data.roles:', roles.length, 'roles');
+    console.log('ROLES from user.data.roles:', roles.length, 'roles');
   } else if (user?.groups && Array.isArray(user.groups)) {
     roles = user.groups.map((group: any) => ({
       id: group.id,
       name: group.name
     }));
-    console.log('🔍 ROLES from user.groups:', roles.length, 'roles');
+    console.log('ROLES from user.groups:', roles.length, 'roles');
   }
 
   // Create enhanced user object
@@ -135,7 +135,7 @@ export const normalizeUserPermissions = (user: UserProfileUser | IUser | any, ex
 
 // Enhanced super admin detection
 export const isEnhancedSuperAdmin = (user: any, permissions: IPermission[], roles: any[]): boolean => {
-  console.log('🔍 SUPER ADMIN CHECK:', {
+  console.log('SUPER ADMIN CHECK:', {
     is_superuser: user?.is_superuser,
     is_staff: user?.is_staff,
     permissionCount: permissions.reduce((sum, p) => sum + (p.permissions?.length || 0), 0),
@@ -144,7 +144,7 @@ export const isEnhancedSuperAdmin = (user: any, permissions: IPermission[], role
 
   // Method 1: Django superuser flag
   if (user?.is_superuser === true) {
-    console.log('✅ Super admin detected via is_superuser flag');
+    console.log('Super admin detected via is_superuser flag');
     return true;
   }
 
@@ -155,7 +155,7 @@ export const isEnhancedSuperAdmin = (user: any, permissions: IPermission[], role
       permissions.some(p => p.module === module)
     );
 
-    console.log('🔍 Staff check:', {
+    console.log('Staff check:', {
       is_staff: user?.is_staff,
       adminModules,
       userModules: permissions.map(p => p.module),
@@ -163,7 +163,7 @@ export const isEnhancedSuperAdmin = (user: any, permissions: IPermission[], role
     });
 
     if (hasAdminPermissions) {
-      console.log('✅ Super admin detected via staff status + admin permissions');
+      console.log('Super admin detected via staff status + admin permissions');
       return true;
     }
   }
@@ -182,20 +182,20 @@ export const isEnhancedSuperAdmin = (user: any, permissions: IPermission[], role
   });
 
   if (hasAdminRole) {
-    console.log('✅ Super admin detected via role patterns');
+    console.log('Super admin detected via role patterns');
     return true;
   }
 
   // Method 4: Permission breadth (high threshold)
   const totalPermissions = permissions.reduce((sum, p) => sum + (p.permissions?.length || 0), 0);
-  console.log('🔍 Permission count check:', { totalPermissions, threshold: 50 });
+  console.log('Permission count check:', { totalPermissions, threshold: 50 });
 
   if (totalPermissions >= 50) {
-    console.log('✅ Super admin detected via high permission count:', totalPermissions);
+    console.log('Super admin detected via high permission count:', totalPermissions);
     return true;
   }
 
-  console.log('❌ Not a super admin');
+  console.log('Not a super admin');
   return false;
 };
 
@@ -208,7 +208,7 @@ export const hasEnhancedPermission = (
 ): boolean => {
   // Super admin bypass
   if (user && userRoles && isEnhancedSuperAdmin(user, userPermissions, userRoles)) {
-    console.log('✅ Permission granted via super admin bypass');
+    console.log('Permission granted via super admin bypass');
     return true;
   }
 

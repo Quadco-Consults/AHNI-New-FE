@@ -42,10 +42,10 @@ export default function VendorDashboardPage() {
     // Small delay to allow token storage after login before checking auth
     const checkAuth = setTimeout(() => {
       if (!VendorAuthUtils.isVendorAuthenticated()) {
-        console.log('🔒 Dashboard: No vendor token found, redirecting to login');
+        console.log('Dashboard: No vendor token found, redirecting to login');
         router.push('/vendor-portal/login');
       } else {
-        console.log('✅ Dashboard: Vendor authenticated, proceeding to load dashboard');
+        console.log('Dashboard: Vendor authenticated, proceeding to load dashboard');
       }
     }, 200);
 

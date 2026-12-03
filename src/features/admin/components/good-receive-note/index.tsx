@@ -24,7 +24,7 @@ export default function GoodReceiveNoteHomePage() {
     const allGRNs = grnData?.data?.results || [];
 
     // Debug logging to verify pagination is working
-    console.log('📄 GRN Pagination Working:', {
+    console.log('GRN Pagination Working:', {
         currentPage: page,
         totalCount: grnData?.data?.pagination?.count,
         pageSize: grnData?.data?.pagination?.page_size,

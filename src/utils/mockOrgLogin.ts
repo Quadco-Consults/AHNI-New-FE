@@ -112,7 +112,7 @@ export const testMockLogin = () => {
   const mockResponse = mockProgramOfficerLogin();
 
   // Simulate what your login controller would do
-  console.log('🧪 MOCK LOGIN RESPONSE:', mockResponse);
+  console.log('MOCK LOGIN RESPONSE:', mockResponse);
 
   // Return formatted for dispatch
   return {

@@ -44,7 +44,7 @@ export interface ActivityMemo {
   status?: 'DRAFT' | 'PENDING' | 'SUBMITTED' | 'REVIEWED' | 'AUTHORISED' | 'APPROVED' | 'REJECTED';
   ref_number?: string;
   budget_line: string[];
-  module?: string[]; // ⚠️ Backend accepts both 'module' and 'modules' for backward compatibility
+  module?: string[]; // Backend accepts both 'module' and 'modules' for backward compatibility
   modules?: string[]; // Preferred field name matching backend model
   cost_categories: string[];
   cost_grouping?: string[]; // Cost Grouping IDs
@@ -236,11 +236,11 @@ export const useCreateActivityMemo = () => {
 
   const createActivityMemo = async (details: Partial<ActivityMemo>) => {
     try {
-      console.log("🔧 Controller: About to call API with details:", details);
+      console.log("Controller: About to call API with details:", details);
       const result = await callApi(details);
-      console.log("🔧 Controller: API call result:", result);
-      console.log("🔧 Controller: Current mutation data:", mutation.data);
-      console.log("🔧 Controller: Current mutation status:", {
+      console.log("Controller: API call result:", result);
+      console.log("Controller: Current mutation data:", mutation.data);
+      console.log("Controller: Current mutation status:", {
         isSuccess: mutation.isSuccess,
         isPending: mutation.isPending,
         isError: mutation.isError
@@ -252,7 +252,7 @@ export const useCreateActivityMemo = () => {
     }
   };
 
-  console.log("🔧 Hook: Current state:", {
+  console.log("Hook: Current state:", {
     data,
     mutationData: mutation.data,
     isLoading,

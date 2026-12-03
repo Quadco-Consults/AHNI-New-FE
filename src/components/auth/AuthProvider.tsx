@@ -25,7 +25,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     // Prevent multiple auth state restorations
     if (hasInitialized.current) {
-      console.log('🚫 Auth restoration already performed, skipping...');
+      console.log('Auth restoration already performed, skipping...');
       return;
     }
 
@@ -34,7 +34,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
       const token = getAccessToken();
       const user = getCurrentUser();
 
-      console.log('🔄 AUTH RESTORE DEBUG:', {
+      console.log('AUTH RESTORE DEBUG:', {
         hasToken: !!token,
         hasUser: !!user,
         userId: user?.id || 'none',
@@ -52,7 +52,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
           const isTokenExpired = tokenPayload.exp * 1000 < Date.now();
 
           if (isTokenExpired) {
-            console.warn('⚠️ Token expired, clearing stale auth data');
+            console.warn('Token expired, clearing stale auth data');
             localStorage.removeItem('token');
             localStorage.removeItem('refresh_token');
             localStorage.removeItem('user');
@@ -61,9 +61,9 @@ export default function AuthProvider({ children }: AuthProviderProps) {
             return;
           }
 
-          console.log('✅ Restoring authentication state from localStorage');
+          console.log('Restoring authentication state from localStorage');
         } catch (error) {
-          console.warn('⚠️ Invalid token format, clearing auth data:', error);
+          console.warn('Invalid token format, clearing auth data:', error);
           localStorage.removeItem('token');
           localStorage.removeItem('refresh_token');
           localStorage.removeItem('user');
@@ -91,9 +91,9 @@ export default function AuthProvider({ children }: AuthProviderProps) {
           roles: user?.roles || []
         }));
       } else {
-        console.log('⚠️ No valid authentication data found in localStorage');
+        console.log('No valid authentication data found in localStorage');
         if (token && !user) {
-          console.log('🔄 Found token but no user data - clearing invalid token');
+          console.log('Found token but no user data - clearing invalid token');
           localStorage.removeItem('token');
         }
       }

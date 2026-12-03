@@ -29,13 +29,13 @@ export const useUpdateConsultantProfile = () => {
       return response.data;
     },
     onSuccess: (data) => {
-      console.log('✅ Profile updated successfully:', data);
+      console.log('Profile updated successfully:', data);
 
       // Invalidate and refetch profile
       queryClient.invalidateQueries({ queryKey: ['consultant-profile'] });
     },
     onError: (error: any) => {
-      console.error('❌ Profile update failed:', error);
+      console.error('Profile update failed:', error);
     }
   });
 };

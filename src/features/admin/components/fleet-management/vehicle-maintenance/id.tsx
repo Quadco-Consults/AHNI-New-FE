@@ -245,7 +245,7 @@ export default function ViewVehicleMaintenance() {
                 {/* Reviewer Section */}
                 {vehicleMaintenance?.data.reviewer && (
                   <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <h4 className="text-md font-bold text-blue-800 mb-3">👤 Reviewer Details</h4>
+                    <h4 className="text-md font-bold text-blue-800 mb-3">Reviewer Details</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm font-semibold text-gray-600">Name</p>
@@ -274,7 +274,7 @@ export default function ViewVehicleMaintenance() {
                 {/* Authorizer Section */}
                 {vehicleMaintenance?.data.authorizer && (
                   <div className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">
-                    <h4 className="text-md font-bold text-purple-800 mb-3">🔐 Authorizer Details</h4>
+                    <h4 className="text-md font-bold text-purple-800 mb-3">Authorizer Details</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm font-semibold text-gray-600">Name</p>
@@ -303,7 +303,7 @@ export default function ViewVehicleMaintenance() {
                 {/* Approver Section */}
                 {vehicleMaintenance?.data.approver && (
                   <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-                    <h4 className="text-md font-bold text-green-800 mb-3">✅ Approver Details</h4>
+                    <h4 className="text-md font-bold text-green-800 mb-3">Approver Details</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-sm font-semibold text-gray-600">Name</p>
@@ -334,7 +334,7 @@ export default function ViewVehicleMaintenance() {
                   vehicleMaintenance.data.approvals.length > 0 && (
                     <div className='mt-6'>
                       <h4 className='text-md font-bold text-gray-800 mb-3'>
-                        📋 Approval History
+                        Approval History
                       </h4>
                       <div className='space-y-4'>
                         {vehicleMaintenance.data.approvals.map((approval) => {
@@ -508,7 +508,7 @@ export default function ViewVehicleMaintenance() {
               {currentStatus === "APPROVED" && (
                 <div className='mt-6 p-4 bg-green-50 border border-green-200 rounded-lg'>
                   <p className='text-green-700 font-medium'>
-                    ✅ This maintenance ticket has been fully approved and can
+                    This maintenance ticket has been fully approved and can
                     proceed to execution.
                   </p>
                 </div>

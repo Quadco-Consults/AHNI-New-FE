@@ -68,7 +68,7 @@ export default function CreateItemRequisition() {
   });
 
   // Debug API calls
-  console.log("🔍 API DEBUG - Enhanced Consumables:", {
+  console.log("API DEBUG - Enhanced Consumables:", {
     data: consumables,
     isLoading: isLoadingConsumables,
     error: enhancedError,
@@ -82,7 +82,7 @@ export default function CreateItemRequisition() {
   });
 
   // Debug API calls
-  console.log("🔍 API DEBUG - Legacy Items:", {
+  console.log("API DEBUG - Legacy Items:", {
     data: items,
     isLoading: isLoadingItems,
     error: itemsError,
@@ -126,14 +126,14 @@ export default function CreateItemRequisition() {
   const consumableOptions = useMemo(() => {
     // Priority: Use store-specific inventory if a store is selected
     if (selectedStore && storeInventoryData?.data?.results) {
-      console.log("🔍 STORE-SPECIFIC - Using store inventory, items count:", storeInventoryData.data.results.length);
+      console.log("STORE-SPECIFIC - Using store inventory, items count:", storeInventoryData.data.results.length);
 
       // Filter out items with zero or negative quantity
       const availableItems = storeInventoryData.data.results.filter(
         (stock: any) => (stock.available_quantity || 0) > 0
       );
 
-      console.log("🔍 STORE-SPECIFIC - Available items count:", availableItems.length);
+      console.log("STORE-SPECIFIC - Available items count:", availableItems.length);
 
       return availableItems.map((stock: any) => {
         const itemName = stock.item_detail?.name || stock.itemName || "Unknown Item";
@@ -149,19 +149,19 @@ export default function CreateItemRequisition() {
 
     // Fallback: Show empty message if store is selected but no inventory
     if (selectedStore) {
-      console.log("🔍 STORE-SPECIFIC - No inventory found for selected store");
+      console.log("STORE-SPECIFIC - No inventory found for selected store");
       return [];
     }
 
     // No store selected yet: Show location-based items
-    console.log("🔍 LOCATION-BASED - No store selected, using location filtering");
+    console.log("LOCATION-BASED - No store selected, using location filtering");
     const enhancedResults = consumables?.results || consumables?.data?.results || consumables?.data?.data?.consumables;
     if (enhancedResults && enhancedResults.length > 0) {
-      console.log("🔍 LOCATION-BASED - Using enhanced consumables data, items count:", enhancedResults.length);
+      console.log("LOCATION-BASED - Using enhanced consumables data, items count:", enhancedResults.length);
 
       // Filter consumables available in user's location
       const userLocation = currentUserProfile?.data?.location?.id;
-      console.log("🔍 USER LOCATION - Location ID:", userLocation);
+      console.log("USER LOCATION - Location ID:", userLocation);
 
       const locationFilteredItems = enhancedResults.filter((item: any) => {
         // If no user location, show all items
@@ -177,7 +177,7 @@ export default function CreateItemRequisition() {
         });
       });
 
-      console.log("🔍 LOCATION FILTER - Filtered items count:", locationFilteredItems.length, "of", enhancedResults.length);
+      console.log("LOCATION FILTER - Filtered items count:", locationFilteredItems.length, "of", enhancedResults.length);
 
       return locationFilteredItems.map((item: any) => {
         const totalAvailable = item.store_stocks?.reduce(
@@ -194,7 +194,7 @@ export default function CreateItemRequisition() {
 
     // Fallback: Use Legacy Items API if available
     if (items?.data?.results && items.data.results.length > 0) {
-      console.log("🔍 LEGACY API - Using legacy items data, items count:", items.data.results.length);
+      console.log("LEGACY API - Using legacy items data, items count:", items.data.results.length);
       return items.data.results.map(({ name, id }) => ({
         label: name,
         value: id,
@@ -202,7 +202,7 @@ export default function CreateItemRequisition() {
     }
 
     // No data available
-    console.log("🔍 FALLBACK - No data available");
+    console.log("FALLBACK - No data available");
     return [];
   }, [selectedStore, storeInventoryData, consumables, items, currentUserProfile]);
 
@@ -217,24 +217,24 @@ export default function CreateItemRequisition() {
 
   // Phase 5: Store options - filtered by user's location
   const storeOptions = useMemo(() => {
-    console.log("🔍 STORE OPTIONS DEBUG - Raw data:", {
+    console.log("STORE OPTIONS DEBUG - Raw data:", {
       storesData: storesData?.data?.results,
       currentUserProfile: currentUserProfile?.data,
       userLocation: currentUserProfile?.data?.location
     });
 
     if (!storesData?.data?.results) {
-      console.log("⚠️ STORE OPTIONS DEBUG - No stores data available");
+      console.log("STORE OPTIONS DEBUG - No stores data available");
       return [];
     }
 
     const userLocation = currentUserProfile?.data?.location;
 
-    console.log("🔍 STORE OPTIONS DEBUG - User location:", userLocation);
+    console.log("STORE OPTIONS DEBUG - User location:", userLocation);
 
     // Filter stores based on user's location
     const filteredStores = storesData.data.results.filter((store: any) => {
-      console.log(`🔍 STORE OPTIONS DEBUG - Checking store:`, {
+      console.log(`STORE OPTIONS DEBUG - Checking store:`, {
         storeName: store.name,
         storeType: store.store_type,
         storeLocation: store.location,
@@ -246,7 +246,7 @@ export default function CreateItemRequisition() {
 
       // Always include CENTRAL stores (available to everyone)
       if (store.store_type === "CENTRAL") {
-        console.log(`✅ Including CENTRAL store: ${store.name}`);
+        console.log(`Including CENTRAL store: ${store.name}`);
         return true;
       }
 
@@ -254,11 +254,11 @@ export default function CreateItemRequisition() {
       if (store.store_type === "LOCATION" && userLocation) {
         // Check if store location matches user location (compare both ID and string)
         const matches = store.location?.id === userLocation || store.location === userLocation;
-        console.log(`${matches ? '✅' : '❌'} LOCATION store ${store.name}: ${matches ? 'INCLUDED' : 'EXCLUDED'}`);
+        console.log(`${matches ? '' : ''} LOCATION store ${store.name}: ${matches ? 'INCLUDED' : 'EXCLUDED'}`);
         return matches;
       }
 
-      console.log(`❌ Excluding store ${store.name}: No location match`);
+      console.log(`Excluding store ${store.name}: No location match`);
       return false;
     });
 
@@ -267,7 +267,7 @@ export default function CreateItemRequisition() {
       value: String(store.id), // Ensure value is always a string
     }));
 
-    console.log("🔍 STORE OPTIONS DEBUG - Final options:", options);
+    console.log("STORE OPTIONS DEBUG - Final options:", options);
 
     return options;
   }, [storesData, currentUserProfile]);
@@ -344,7 +344,7 @@ export default function CreateItemRequisition() {
 
   // Auto-select store based on user's location
   useEffect(() => {
-    console.log("🔍 AUTO-SELECTION EFFECT TRIGGERED:", {
+    console.log("AUTO-SELECTION EFFECT TRIGGERED:", {
       hasId: !!id,
       storeOptionsLength: storeOptions.length,
       hasUserLocation: !!currentUserProfile?.data?.location,
@@ -359,12 +359,12 @@ export default function CreateItemRequisition() {
     if (!id && storeOptions.length > 0 && currentUserProfile?.data?.location) {
       const currentValue = form.getValues("store");
 
-      console.log("🔍 AUTO-SELECTION CONDITIONS MET - Checking form value:", currentValue);
+      console.log("AUTO-SELECTION CONDITIONS MET - Checking form value:", currentValue);
 
       if (!currentValue && storesData?.data?.results) {
         const userLocation = currentUserProfile.data.location;
 
-        console.log("🔍 STORE AUTO-SELECTION DEBUG:", {
+        console.log("STORE AUTO-SELECTION DEBUG:", {
           userLocation,
           storeOptions,
           allStores: storesData.data.results,
@@ -375,7 +375,7 @@ export default function CreateItemRequisition() {
         const userLocationStore = storesData.data.results.find((store: any) => {
           const matches = store.store_type === "LOCATION" &&
                          (store.location?.id === userLocation || store.location === userLocation);
-          console.log(`🔍 Checking store ${store.name} (${store.code}): type=${store.store_type}, location=${store.location?.id || store.location}, matches=${matches}`);
+          console.log(`Checking store ${store.name} (${store.code}): type=${store.store_type}, location=${store.location?.id || store.location}, matches=${matches}`);
           return matches;
         });
 
@@ -386,7 +386,7 @@ export default function CreateItemRequisition() {
 
         const storeToSelect = userLocationStore || centralStore;
 
-        console.log("🔍 STORE SELECTION RESULT:", {
+        console.log("STORE SELECTION RESULT:", {
           userLocationStore,
           centralStore,
           storeToSelect
@@ -400,11 +400,11 @@ export default function CreateItemRequisition() {
               shouldDirty: true,
               shouldTouch: true
             });
-            console.log(`✅ Auto-selected store: ${storeToSelect.name} (${storeToSelect.code})`);
+            console.log(`Auto-selected store: ${storeToSelect.name} (${storeToSelect.code})`);
             toast.info(`Auto-selected: ${storeToSelect.name} (${storeToSelect.code})`);
           }, 100);
         } else {
-          console.log("⚠️ No suitable store found for auto-selection");
+          console.log("No suitable store found for auto-selection");
         }
       }
     }
@@ -461,7 +461,7 @@ export default function CreateItemRequisition() {
 
             {/* Store Selection - Must be first */}
             <div className="space-y-1 bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <h3 className="font-semibold text-gray-900 mb-3">📦 Select Store</h3>
+              <h3 className="font-semibold text-gray-900 mb-3">Select Store</h3>
               <FormSelect
                 label='Store'
                 name='store'
@@ -480,7 +480,7 @@ export default function CreateItemRequisition() {
             {!selectedStore && (
               <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-4">
                 <p className="text-sm text-yellow-800">
-                  ⚠️ Please select a store first. Only consumables available in the selected store will be shown.
+                  Please select a store first. Only consumables available in the selected store will be shown.
                 </p>
               </div>
             )}
@@ -488,14 +488,14 @@ export default function CreateItemRequisition() {
             {selectedStore && consumableOptions.length === 0 && (
               <div className="bg-orange-50 border border-orange-200 rounded p-3 mb-4">
                 <p className="text-sm text-orange-800">
-                  ⚠️ No consumables with available stock found in the selected store. Please contact the store keeper to add inventory.
+                  No consumables with available stock found in the selected store. Please contact the store keeper to add inventory.
                 </p>
               </div>
             )}
 
             {/* Items Section */}
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <h3 className="font-semibold text-gray-900 mb-4">📋 Consumables to Requisition</h3>
+              <h3 className="font-semibold text-gray-900 mb-4">Consumables to Requisition</h3>
 
             {fields.map((field, index) => (
               <div
@@ -545,7 +545,7 @@ export default function CreateItemRequisition() {
 
             {/* Approval Workflow Section */}
             <div className='grid grid-cols-1 gap-5 md:grid-cols-2 bg-gray-50 border border-gray-200 rounded-lg p-4'>
-              <h3 className="font-semibold text-gray-900 mb-2 col-span-2">👥 Approval Workflow</h3>
+              <h3 className="font-semibold text-gray-900 mb-2 col-span-2">Approval Workflow</h3>
 
               <FormSelect
                 label='Reviewer'

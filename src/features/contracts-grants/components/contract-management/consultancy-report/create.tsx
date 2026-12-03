@@ -61,7 +61,7 @@ export default function CreateConsultancyReport() {
             label: title,
             value: id,
         })) || [];
-        console.log('📋 Projects loaded:', {
+        console.log('Projects loaded:', {
             count: options.length,
             isLoading: isProjectsLoading,
             sample: options.slice(0, 3)
@@ -79,7 +79,7 @@ export default function CreateConsultancyReport() {
             label: `${first_name} ${last_name}`,
             value: id,
         })) || [];
-        console.log('📋 Users (Supervisors) loaded:', {
+        console.log('Users (Supervisors) loaded:', {
             count: options.length,
             isLoading: isUsersLoading,
             sample: options.slice(0, 3)
@@ -108,7 +108,7 @@ export default function CreateConsultancyReport() {
             // return applicant.consultants || applicant.consultancy;
         });
 
-        console.log('📋 Consultancy Report - Consultant Options:', {
+        console.log('Consultancy Report - Consultant Options:', {
             totalApplicants: allApplicants.length,
             acceptedConsultants: acceptedConsultants.length,
             sampleConsultants: acceptedConsultants.slice(0, 3).map(c => ({
@@ -151,7 +151,7 @@ export default function CreateConsultancyReport() {
                 (opt) => opt.value === consultantApplicantId
             );
 
-            console.log('📤 Submitting Consultancy Report:', {
+            console.log('Submitting Consultancy Report:', {
                 originalData: data,
                 consultantApplicantId,
                 selectedConsultantOption,
@@ -162,7 +162,7 @@ export default function CreateConsultancyReport() {
             const consultantManagementId = (selectedConsultantOption as any)?.consultantManagementId;
 
             if (!consultantManagementId) {
-                console.error('❌ No consultant management ID found for applicant:', {
+                console.error('No consultant management ID found for applicant:', {
                     consultantApplicantId,
                     selectedConsultantOption,
                 });
@@ -175,7 +175,7 @@ export default function CreateConsultancyReport() {
                 consultant: consultantManagementId,
             };
 
-            console.log('📤 Final submit data:', {
+            console.log('Final submit data:', {
                 ...submitData,
                 mappedFrom: {
                     applicantId: consultantApplicantId,
@@ -194,7 +194,7 @@ export default function CreateConsultancyReport() {
 
             router.push(CG_ROUTES.CONSULTANCY_REPORT);
         } catch (error: any) {
-            console.error('❌ Consultancy Report submission error:', error);
+            console.error('Consultancy Report submission error:', error);
             const errorMessage = error?.data?.message ?? error?.message ?? "Something went wrong";
             toast.error(errorMessage);
         }
@@ -224,7 +224,7 @@ export default function CreateConsultancyReport() {
 
             const consultantApplicantId = matchingConsultantOption?.value || consultantManagementId;
 
-            console.log('📝 Loaded consultancy report for editing:', {
+            console.log('Loaded consultancy report for editing:', {
                 reportId: id,
                 projectId,
                 supervisorId,
@@ -259,7 +259,7 @@ export default function CreateConsultancyReport() {
             // Convert to days (add 1 to include both start and end dates)
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
-            console.log('📅 Duration Calculation:', {
+            console.log('Duration Calculation:', {
                 startDate,
                 endDate,
                 diffDays,
@@ -271,7 +271,7 @@ export default function CreateConsultancyReport() {
                 form.setValue("consultancy_duration", String(diffDays));
             } else {
                 // If end date is before start date, show warning
-                console.warn('⚠️ End date is before start date');
+                console.warn('End date is before start date');
                 form.setValue("consultancy_duration", "0");
             }
         }

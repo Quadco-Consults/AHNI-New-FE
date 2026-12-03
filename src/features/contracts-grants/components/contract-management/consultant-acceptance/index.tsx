@@ -60,18 +60,18 @@ export default function ConsultantContractDashboard() {
     const consultantAdvertisements = rawAdvertisements;
     const allApplicantsRaw = applicantsData?.data?.results || [];
 
-    console.log("📊 All Applicants Raw Data:", allApplicantsRaw);
-    console.log("📊 Total Applicants Fetched:", allApplicantsRaw.length);
-    console.log("📊 Applicants with CONTRACT_ISSUED:", allApplicantsRaw.filter(a => a.status === 'CONTRACT_ISSUED').length);
-    console.log("📊 Applicants with APPROVED:", allApplicantsRaw.filter(a => a.status === 'APPROVED').length);
+    console.log("All Applicants Raw Data:", allApplicantsRaw);
+    console.log("Total Applicants Fetched:", allApplicantsRaw.length);
+    console.log("Applicants with CONTRACT_ISSUED:", allApplicantsRaw.filter(a => a.status === 'CONTRACT_ISSUED').length);
+    console.log("Applicants with APPROVED:", allApplicantsRaw.filter(a => a.status === 'APPROVED').length);
 
     // Log first applicant structure to understand the data
     if (allApplicantsRaw.length > 0) {
-        console.log("📋 Sample Applicant Structure:", allApplicantsRaw[0]);
-        console.log("📋 Sample Applicant Type Field:", allApplicantsRaw[0].type);
-        console.log("📋 Sample Applicant Has Consultants:", (allApplicantsRaw[0] as any).consultants);
-        console.log("📋 Sample Applicant Has Consultancy:", (allApplicantsRaw[0] as any).consultancy);
-        console.log("📋 Sample Applicant Contract Request:", allApplicantsRaw[0].contract_request);
+        console.log("Sample Applicant Structure:", allApplicantsRaw[0]);
+        console.log("Sample Applicant Type Field:", allApplicantsRaw[0].type);
+        console.log("Sample Applicant Has Consultants:", (allApplicantsRaw[0] as any).consultants);
+        console.log("Sample Applicant Has Consultancy:", (allApplicantsRaw[0] as any).consultancy);
+        console.log("Sample Applicant Contract Request:", allApplicantsRaw[0].contract_request);
     }
 
     // Filter applicants by type with backward compatibility
@@ -93,10 +93,10 @@ export default function ConsultantContractDashboard() {
         });
     }, [allApplicantsRaw, applicantType]);
 
-    console.log("🔍 Filtered Applicants (after type filtering):", allApplicants);
-    console.log("🔍 Filtered Applicants Count:", allApplicants.length);
-    console.log("🔍 Applicant Type:", applicantType);
-    console.log("🔍 Applicants by Type:", {
+    console.log("Filtered Applicants (after type filtering):", allApplicants);
+    console.log("Filtered Applicants Count:", allApplicants.length);
+    console.log("Applicant Type:", applicantType);
+    console.log("Applicants by Type:", {
         CONSULTANT: allApplicantsRaw.filter(a => a.type === "CONSULTANT").length,
         ADHOC: allApplicantsRaw.filter(a => a.type === "ADHOC").length,
         FACILITATOR: allApplicantsRaw.filter(a => a.type === "FACILITATOR").length,

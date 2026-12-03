@@ -38,7 +38,7 @@ export default function SingleConsultancyStaffDetails({
     const fetchAllInterviews = async () => {
         try {
             setLoadingInterviews(true);
-            console.log(`🔍 Fetching interviews for applicant ID: ${id}`);
+            console.log(`Fetching interviews for applicant ID: ${id}`);
 
             // Use the correct endpoint for fetching interviews
             const response = await AxiosWithToken.get(
@@ -50,7 +50,7 @@ export default function SingleConsultancyStaffDetails({
                 }
             );
 
-            console.log(`📊 Raw interview response:`, response.data);
+            console.log(`Raw interview response:`, response.data);
 
             // Extract interviews from the response
             let interviews = response.data?.data || response.data?.results || response.data || [];
@@ -58,15 +58,15 @@ export default function SingleConsultancyStaffDetails({
                 interviews = interviews.data || interviews.results || [];
             }
 
-            console.log(`✅ Filtered interviews for applicant ${id}:`, interviews);
-            console.log(`🔢 Total interviews found: ${Array.isArray(interviews) ? interviews.length : 0}`);
+            console.log(`Filtered interviews for applicant ${id}:`, interviews);
+            console.log(`Total interviews found: ${Array.isArray(interviews) ? interviews.length : 0}`);
 
             // Debug: Log the structure of the first interview
             if (Array.isArray(interviews) && interviews.length > 0) {
-                console.log("🔍 First interview structure:", interviews[0]);
-                console.log("🔍 First interview keys:", Object.keys(interviews[0]));
-                console.log("🔍 First interview relevant_experience:", interviews[0].relevant_experience);
-                console.log("🔍 First interview total_score:", interviews[0].total_score);
+                console.log("First interview structure:", interviews[0]);
+                console.log("First interview keys:", Object.keys(interviews[0]));
+                console.log("First interview relevant_experience:", interviews[0].relevant_experience);
+                console.log("First interview total_score:", interviews[0].total_score);
             }
 
             setAllInterviews(Array.isArray(interviews) ? interviews : []);
@@ -114,14 +114,14 @@ export default function SingleConsultancyStaffDetails({
 
     // Calculate average scores from individual interviews
     const calculateAverageScores = () => {
-        console.log("🧮 calculateAverageScores called with:", {
+        console.log("calculateAverageScores called with:", {
             allInterviews: allInterviews,
             allInterviewsLength: allInterviews?.length || 0,
             interview_scores: interview_scores
         });
 
         if (!allInterviews || allInterviews.length === 0) {
-            console.log("📝 No interviews found, using original interview_scores prop");
+            console.log("No interviews found, using original interview_scores prop");
             return interview_scores; // Fallback to original prop if no interviews
         }
 
@@ -135,7 +135,7 @@ export default function SingleConsultancyStaffDetails({
             // Check if interview has a calculated total_score (for committee interviews)
             const hasTotalScore = interview.total_score && interview.total_score > 0;
 
-            console.log(`🔍 Interview ${interview.id || 'unknown'} filtering:`, {
+            console.log(`Interview ${interview.id || 'unknown'} filtering:`, {
                 relevant_experience: interview.relevant_experience,
                 hasRelevantExp: hasRelevantExp,
                 total_score: interview.total_score,
@@ -148,14 +148,14 @@ export default function SingleConsultancyStaffDetails({
             return hasRelevantExp || hasTotalScore;
         });
 
-        console.log(`📊 Completed interviews: ${completedInterviews.length} out of ${allInterviews.length}`);
+        console.log(`Completed interviews: ${completedInterviews.length} out of ${allInterviews.length}`);
 
         if (completedInterviews.length === 0) {
-            console.log("📝 No completed interviews found, using original interview_scores prop");
+            console.log("No completed interviews found, using original interview_scores prop");
             return interview_scores; // Fallback if no completed interviews
         }
 
-        console.log(`🧮 Calculating average from ${completedInterviews.length} completed interviews`);
+        console.log(`Calculating average from ${completedInterviews.length} completed interviews`);
 
         // Calculate averages for each criterion
         const criteriaKeys = [
@@ -185,7 +185,7 @@ export default function SingleConsultancyStaffDetails({
             const totalScoreSum = completedInterviews.reduce((sum, interview) => sum + interview.total_score, 0);
             const averageTotalScore = totalScoreSum / completedInterviews.length;
 
-            console.log(`✅ Using total_score directly. Average: ${averageTotalScore}`);
+            console.log(`Using total_score directly. Average: ${averageTotalScore}`);
 
             // Create a proportional breakdown (assuming equal distribution across criteria)
             const averagePerCriteria = averageTotalScore / criteriaKeys.length;
@@ -222,7 +222,7 @@ export default function SingleConsultancyStaffDetails({
             averageScores.interview_date = sortedInterviews[0].date;
         }
 
-        console.log("✅ Calculated average scores:", averageScores);
+        console.log("Calculated average scores:", averageScores);
         return averageScores;
     };
 
@@ -230,7 +230,7 @@ export default function SingleConsultancyStaffDetails({
     const effectiveInterviewScores = calculateAverageScores();
 
     // Debug logging
-    console.log("📊 Interview Scores Debug:");
+    console.log("Interview Scores Debug:");
     console.log("- Has interview_scores prop:", !!interview_scores);
     console.log("- Original interview_scores:", interview_scores);
     console.log("- All interviews count:", allInterviews.length);
@@ -273,10 +273,10 @@ export default function SingleConsultancyStaffDetails({
                                 <span className="text-3xl font-semibold opacity-80 mb-3">/ 55</span>
                             </div>
                             <div className="text-sm opacity-90">
-                                {effectiveInterviewScores.total_score && effectiveInterviewScores.total_score >= 44 ? '🌟 Excellent Performance' :
-                                 effectiveInterviewScores.total_score && effectiveInterviewScores.total_score >= 33 ? '✨ Good Performance' :
-                                 effectiveInterviewScores.total_score && effectiveInterviewScores.total_score >= 22 ? '👍 Average Performance' :
-                                 '📝 Needs Improvement'}
+                                {effectiveInterviewScores.total_score && effectiveInterviewScores.total_score >= 44 ? 'Excellent Performance' :
+                                 effectiveInterviewScores.total_score && effectiveInterviewScores.total_score >= 33 ? 'Good Performance' :
+                                 effectiveInterviewScores.total_score && effectiveInterviewScores.total_score >= 22 ? 'Average Performance' :
+                                 'Needs Improvement'}
                             </div>
                             {effectiveInterviewScores.interview_date && (
                                 <div className="mt-4 pt-4 border-t border-white/20">

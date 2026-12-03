@@ -477,7 +477,7 @@ const TimesheetManagementFull = () => {
 
     // Function to refresh ActivityPlan cache
     const refreshActivityPlans = useCallback(async () => {
-      console.log('🔄 REFRESHING ActivityPlan Cache...', {
+      console.log('REFRESHING ActivityPlan Cache...', {
         project: selectedProjectId,
         context: 'timesheet_activity_refresh'
       });
@@ -493,16 +493,16 @@ const TimesheetManagementFull = () => {
         await refetchActivities();
 
         toast.success('Activities refreshed successfully');
-        console.log('✅ ActivityPlan cache refreshed');
+        console.log('ActivityPlan cache refreshed');
       } catch (error) {
-        console.error('❌ Failed to refresh ActivityPlan cache:', error);
+        console.error('Failed to refresh ActivityPlan cache:', error);
         toast.error('Failed to refresh activities');
       }
     }, [selectedProjectId, queryClient, refetchActivities]);
 
     // Use useEffect for debug logging to avoid side effects during render
     useEffect(() => {
-      console.log('🔍 ACTIVITYPLAN DROPDOWN DEBUG:', {
+      console.log('ACTIVITYPLAN DROPDOWN DEBUG:', {
         selectedProjectId,
         activityType,
         isLoadingActivities,
@@ -521,7 +521,7 @@ const TimesheetManagementFull = () => {
       if (selectedProjectId && activities.length > 0) {
         const hasStaleActivity = activities.some((a: any) => a.id === "879d94c8-2f03-4ede-b336-ea51f6ffe9cf");
         if (hasStaleActivity) {
-          console.log('🚨 STALE ACTIVITY DETECTED - Auto-refreshing cache...');
+          console.log('STALE ACTIVITY DETECTED - Auto-refreshing cache...');
           const timeoutId = setTimeout(() => {
             refreshActivityPlans();
           }, 1000);
@@ -856,15 +856,15 @@ const TimesheetManagementFull = () => {
           variant="outline"
           onClick={async () => {
             try {
-              console.log('🔄 GLOBAL ActivityPlan Cache Refresh...');
+              console.log('GLOBAL ActivityPlan Cache Refresh...');
               await queryClient.invalidateQueries({
                 queryKey: ['activity-plans'],
                 exact: false
               });
               toast.success('All activity data refreshed');
-              console.log('✅ Global ActivityPlan cache refreshed');
+              console.log('Global ActivityPlan cache refreshed');
             } catch (error) {
-              console.error('❌ Global refresh failed:', error);
+              console.error('Global refresh failed:', error);
               toast.error('Failed to refresh activity data');
             }
           }}

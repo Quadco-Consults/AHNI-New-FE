@@ -29,7 +29,7 @@ const getEntityName = (agreement: IAgreementPaginatedData): string => {
 
     const serviceType = agreement.service_type_display;
     if (serviceType === 'Consultant' || serviceType === 'Adhoc Staff' || serviceType === 'Facilitator') {
-        return `⚠️ ${serviceType} (Name field pending)`;
+        return `${serviceType} (Name field pending)`;
     }
 
     return agreement.service_type_display || '-';

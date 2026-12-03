@@ -31,16 +31,16 @@ interface SelectProps {
 /**
  * Enhanced FormSelect with Smart Search Capabilities
  *
- * 🎯 **Auto-Smart Behavior:**
+ * **Auto-Smart Behavior:**
  * - Small lists (< 10 items): Regular dropdown
  * - Large lists (≥ 10 items): Searchable combobox
  *
- * 🔧 **Manual Override:**
+ * **Manual Override:**
  * - forceSearch={true}: Always searchable
  * - forceSelect={true}: Always regular dropdown
  * - searchThreshold={N}: Custom threshold for auto-search
  *
- * ✅ **100% Backward Compatible** with existing FormSelect usage
+ * **100% Backward Compatible** with existing FormSelect usage
  */
 const FormSelect = forwardRef<HTMLButtonElement, SelectProps>((props, ref) => {
   return <SmartFormSelect {...props} ref={ref} />;

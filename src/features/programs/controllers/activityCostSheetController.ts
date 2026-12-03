@@ -302,7 +302,7 @@ export const useUploadActivityCostSheets = () => {
       formData.append("activity", details.activity);
       formData.append("file", details.file);
 
-      console.log("📤 Uploading cost sheets:", {
+      console.log("Uploading cost sheets:", {
         activity: details.activity,
         fileName: details.file.name,
         fileSize: details.file.size,
@@ -343,7 +343,7 @@ export const useUploadWorkPlanCostSheets = () => {
       formData.append("work_plan", details.work_plan);
       formData.append("file", details.file);
 
-      console.log("📤 Uploading work plan cost sheets:", {
+      console.log("Uploading work plan cost sheets:", {
         work_plan: details.work_plan,
         fileName: details.file.name,
         fileSize: details.file.size,

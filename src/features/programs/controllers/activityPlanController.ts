@@ -219,7 +219,7 @@ export const useUploadActivityPlan = () => {
         formData.append("activity_type", details.activityType);
       }
 
-      console.log("📤 Uploading activity plan with FormData:");
+      console.log("Uploading activity plan with FormData:");
       console.log("- Project:", details.project);
       console.log("- Financial Year:", details.financialYear);  // ← ADD THIS LOG
       console.log("- File:", details.file.name, details.file.size, "bytes");
@@ -237,13 +237,13 @@ export const useUploadActivityPlan = () => {
         }
       );
 
-      console.log("✅ Upload successful:", response.data);
+      console.log("Upload successful:", response.data);
       setData(response.data);
       setIsSuccess(true);
       return response.data;
 
     } catch (error: any) {
-      console.error("❌ Activity plan upload error:", error);
+      console.error("Activity plan upload error:", error);
       console.error("Error details:", {
         status: error.response?.status,
         statusText: error.response?.statusText,

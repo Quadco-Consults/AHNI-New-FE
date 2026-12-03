@@ -130,7 +130,7 @@ const TableMenu = (applicant: any) => {
   // Priority: has_interview flag from parent (most reliable), then schedule_id, then interview_date
   const interviewCreated = has_interview || schedule_id || (interview_scores && interview_scores.interview_date);
 
-  console.log('🔍 Interview Detection & Routing:', {
+  console.log('Interview Detection & Routing:', {
     applicantId: id,
     pathname,
     type,

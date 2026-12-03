@@ -31,14 +31,14 @@ export default function GRNFileUploads() {
     if (storedData) {
       try {
         const parsedData = JSON.parse(storedData);
-        console.log("🔍 Raw localStorage data:", storedData);
-        console.log("🔍 Parsed GRN data:", parsedData);
-        console.log("🔍 items in parsed data:", parsedData?.formData?.items);
-        console.log("🔍 grn_items in parsed data:", parsedData?.formData?.grn_items);
-        console.log("🔍 All formData keys:", Object.keys(parsedData?.formData || {}));
-        console.log("🔍 invoice_number:", parsedData?.formData?.invoice_number);
-        console.log("🔍 waybill_number:", parsedData?.formData?.waybill_number);
-        console.log("🔍 remark:", parsedData?.formData?.remark);
+        console.log("Raw localStorage data:", storedData);
+        console.log("Parsed GRN data:", parsedData);
+        console.log("items in parsed data:", parsedData?.formData?.items);
+        console.log("grn_items in parsed data:", parsedData?.formData?.grn_items);
+        console.log("All formData keys:", Object.keys(parsedData?.formData || {}));
+        console.log("invoice_number:", parsedData?.formData?.invoice_number);
+        console.log("waybill_number:", parsedData?.formData?.waybill_number);
+        console.log("remark:", parsedData?.formData?.remark);
         setGrnData(parsedData);
       } catch (error) {
         console.error("Failed to parse GRN form data:", error);
@@ -80,27 +80,27 @@ export default function GRNFileUploads() {
       // Check for items in different possible locations
       const itemsToProcess = grnData.formData.grn_items || grnData.formData.items || [];
 
-      console.log("🔍 Checking for items...");
-      console.log("🔍 grnData.formData.grn_items:", grnData.formData.grn_items);
-      console.log("🔍 grnData.formData.items:", grnData.formData.items);
-      console.log("🔍 itemsToProcess:", itemsToProcess);
+      console.log("Checking for items...");
+      console.log("grnData.formData.grn_items:", grnData.formData.grn_items);
+      console.log("grnData.formData.items:", grnData.formData.items);
+      console.log("itemsToProcess:", itemsToProcess);
 
       // Validate items exist
       if (!itemsToProcess || itemsToProcess.length === 0) {
-        console.error("❌ No items found in form data!");
-        console.error("❌ Full form data:", grnData.formData);
-        console.error("❌ Available keys:", Object.keys(grnData.formData || {}));
+        console.error("No items found in form data!");
+        console.error("Full form data:", grnData.formData);
+        console.error("Available keys:", Object.keys(grnData.formData || {}));
         toast.error("No items found to process. Please go back and fill in at least one item with quantity received.");
         return;
       }
 
-      console.log("📋 GRN Items being processed:", itemsToProcess);
-      console.log("📋 Has files:", hasFiles);
+      console.log("GRN Items being processed:", itemsToProcess);
+      console.log("Has files:", hasFiles);
 
       // Transform items to match backend expectations (grn_items)
-      console.log("🔍 Raw items to process:", itemsToProcess);
+      console.log("Raw items to process:", itemsToProcess);
       const transformedItems = itemsToProcess.map((item: any, index: number) => {
-        console.log(`🔍 Processing item ${index}:`, item);
+        console.log(`Processing item ${index}:`, item);
 
         // Handle different possible field names
         // IMPORTANT: Check purchase_order_item FIRST (what summary.tsx saves)
@@ -108,7 +108,7 @@ export default function GRNFileUploads() {
         const received_quantity = item.received_quantity || item.quantity_received;
         const remark = item.remark || item.comment || "";
 
-        console.log(`🔍 Item ${index} extracted values:`, {
+        console.log(`Item ${index} extracted values:`, {
           purchase_order_item,
           received_quantity,
           remark,
@@ -117,14 +117,14 @@ export default function GRNFileUploads() {
 
         // Validate required fields
         if (!purchase_order_item) {
-          console.error(`❌ Item ${index} missing purchase_order_item:`, item);
+          console.error(`Item ${index} missing purchase_order_item:`, item);
           throw new Error(`Item #${index + 1}: Missing purchase order item ID. Check console for details.`);
         }
 
         // Validate that item ID is a valid number (purchase_order_items.id is bigint)
         const itemIdStr = String(purchase_order_item);
         if (isNaN(Number(itemIdStr))) {
-          console.error(`❌ Item ${index} has invalid item ID:`, {
+          console.error(`Item ${index} has invalid item ID:`, {
             purchase_order_item: itemIdStr,
             type: typeof purchase_order_item,
             item
@@ -133,7 +133,7 @@ export default function GRNFileUploads() {
         }
 
         if (!received_quantity || parseFloat(String(received_quantity)) < 0) {
-          console.error(`❌ Item ${index} invalid quantity:`, item);
+          console.error(`Item ${index} invalid quantity:`, item);
           throw new Error(`Item #${index + 1}: Invalid received quantity`);
         }
 
@@ -143,7 +143,7 @@ export default function GRNFileUploads() {
           remark: String(remark),
         };
 
-        console.log(`✅ Item ${index} transformed:`, transformed);
+        console.log(`Item ${index} transformed:`, transformed);
         return transformed;
       });
 
@@ -170,12 +170,12 @@ export default function GRNFileUploads() {
       formData.append('waybill_number', grnData.formData.waybill_number.trim());
       formData.append('remark', grnData.formData.remark.trim());
 
-      // ⭐ CRITICAL: Append destination_store field
+      // CRITICAL: Append destination_store field
       if (grnData.formData.destination_store) {
         formData.append('destination_store', grnData.formData.destination_store);
-        console.log('✅ Destination store added:', grnData.formData.destination_store);
+        console.log('Destination store added:', grnData.formData.destination_store);
       } else {
-        console.error('❌ WARNING: No destination_store in form data!');
+        console.error('WARNING: No destination_store in form data!');
         toast.error("Destination store is required. Please go back and select a store.");
         return;
       }
@@ -186,13 +186,13 @@ export default function GRNFileUploads() {
       }
 
       // Send grn_items using bracket notation (same format as payment_items)
-      console.log(`📤 Adding ${transformedItems.length} GRN items to FormData`);
+      console.log(`Adding ${transformedItems.length} GRN items to FormData`);
       transformedItems.forEach((item, index) => {
         formData.append(`grn_items[${index}][purchase_order_item]`, String(item.purchase_order_item));
         formData.append(`grn_items[${index}][received_quantity]`, String(item.received_quantity));
         formData.append(`grn_items[${index}][remark]`, String(item.remark));
 
-        console.log(`📤 Item ${index} appended:`, {
+        console.log(`Item ${index} appended:`, {
           purchase_order_item: item.purchase_order_item,
           received_quantity: item.received_quantity,
           remark: item.remark
@@ -201,17 +201,17 @@ export default function GRNFileUploads() {
 
       // Append files if they exist
       if (hasFiles && files) {
-        console.log(`📤 Adding ${files.length} file(s) to FormData`);
+        console.log(`Adding ${files.length} file(s) to FormData`);
         files.forEach((file, index) => {
           formData.append(`document`, file);
-          console.log(`📤 File ${index + 1}: ${file.name} (${file.size} bytes)`);
+          console.log(`File ${index + 1}: ${file.name} (${file.size} bytes)`);
         });
       } else {
-        console.log(`📤 No files to upload`);
+        console.log(`No files to upload`);
       }
 
       // Log FormData contents for debugging
-      console.log("📤 FormData contents:");
+      console.log("FormData contents:");
       for (const [key, value] of Array.from(formData.entries())) {
         if (value instanceof File) {
           console.log(`  ${key}: [File: ${value.name}]`);

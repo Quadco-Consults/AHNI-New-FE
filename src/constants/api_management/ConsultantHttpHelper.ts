@@ -27,11 +27,11 @@ ConsultantAxiosWithToken.interceptors.request.use(
     // CRITICAL: Warn if staff tokens are present - potential token contamination
     const staffToken = localStorage.getItem("token");
     if (staffToken) {
-      console.warn('⚠️ CRITICAL: Staff token detected while using ConsultantHttpHelper!');
-      console.warn('⚠️ This could indicate portal mixing. Consultant and staff sessions should be separate.');
+      console.warn('CRITICAL: Staff token detected while using ConsultantHttpHelper!');
+      console.warn('This could indicate portal mixing. Consultant and staff sessions should be separate.');
     }
 
-    console.log('👨‍💼 Consultant API Request:', {
+    console.log('Consultant API Request:', {
       url: config.url,
       method: config.method,
       hasConsultantToken: !!consultantToken,
@@ -54,9 +54,9 @@ ConsultantAxiosWithToken.interceptors.request.use(
 
     if (consultantToken) {
       config.headers.Authorization = `Bearer ${consultantToken}`;
-      console.log('✅ Consultant Authorization header set');
+      console.log('Consultant Authorization header set');
     } else {
-      console.warn('⚠️ No consultant token found - request will be unauthenticated');
+      console.warn('No consultant token found - request will be unauthenticated');
     }
 
     // Set appropriate Content-Type based on request data
@@ -76,14 +76,14 @@ ConsultantAxiosWithToken.interceptors.request.use(
 
 ConsultantAxiosWithToken.interceptors.response.use(
   (response) => {
-    console.log('✅ Consultant API Success:', {
+    console.log('Consultant API Success:', {
       status: response.status,
       url: response.config.url
     });
     return response;
   },
   async (error) => {
-    console.error('❌ Consultant API Error:', {
+    console.error('Consultant API Error:', {
       code: error.code,
       message: error.message,
       status: error.response?.status,
@@ -108,16 +108,16 @@ ConsultantAxiosWithToken.interceptors.response.use(
 
     // Handle authentication and permission errors
     if (error.response && [401, 403].includes(error.response.status)) {
-      console.warn(`🔒 Consultant access error (${error.response.status}):`, error.response.data);
+      console.warn(`Consultant access error (${error.response.status}):`, error.response.data);
 
       const originalRequest = error.config;
       const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
-      console.log(`🔍 Consultant ${error.response.status} Error - Current path:`, currentPath);
+      console.log(`Consultant ${error.response.status} Error - Current path:`, currentPath);
 
       // Handle 403 permission errors differently than 401 auth errors
       if (error.response.status === 403) {
-        console.warn('🚫 Permission denied - consultant may need additional authorization or account approval');
+        console.warn('Permission denied - consultant may need additional authorization or account approval');
         // Don't redirect for permission errors, let the component handle it
         return Promise.reject(error);
       }
@@ -130,7 +130,7 @@ ConsultantAxiosWithToken.interceptors.response.use(
 
         if (consultantRefreshToken) {
           try {
-            console.log('🔄 Attempting consultant token refresh...');
+            console.log('Attempting consultant token refresh...');
 
             // Call consultant-specific refresh endpoint
             const refreshResponse = await axios.post(`${baseURL}consultant-portal/auth/token/refresh/`, {
@@ -141,7 +141,7 @@ ConsultantAxiosWithToken.interceptors.response.use(
               }
             });
 
-            console.log('✅ Consultant token refresh successful');
+            console.log('Consultant token refresh successful');
 
             // Update stored consultant tokens
             const newAccessToken = refreshResponse.data.access_token || refreshResponse.data.access;
@@ -159,7 +159,7 @@ ConsultantAxiosWithToken.interceptors.response.use(
             return ConsultantAxiosWithToken(originalRequest);
 
           } catch (refreshError) {
-            console.warn('❌ Consultant token refresh failed, redirecting to consultant login');
+            console.warn('Consultant token refresh failed, redirecting to consultant login');
             console.error('Consultant refresh error:', refreshError);
 
             // Clear consultant tokens
@@ -168,12 +168,12 @@ ConsultantAxiosWithToken.interceptors.response.use(
             localStorage.removeItem('consultant_user');
 
             // CRITICAL: Always redirect to consultant portal login, never to staff login
-            console.log('🚀 Redirecting to consultant portal login from ANY path');
+            console.log('Redirecting to consultant portal login from ANY path');
             window.location.href = "/consultant-portal/login";
             return Promise.reject(refreshError);
           }
         } else {
-          console.warn('❌ No consultant refresh token available, redirecting to consultant login');
+          console.warn('No consultant refresh token available, redirecting to consultant login');
 
           // Clear consultant tokens
           localStorage.removeItem('consultant_access_token');
@@ -181,7 +181,7 @@ ConsultantAxiosWithToken.interceptors.response.use(
           localStorage.removeItem('consultant_user');
 
           // CRITICAL: Always redirect to consultant portal login, never to staff login
-          console.log('🚀 Redirecting to consultant portal login from ANY path');
+          console.log('Redirecting to consultant portal login from ANY path');
           window.location.href = "/consultant-portal/login";
         }
       }

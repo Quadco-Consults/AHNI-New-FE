@@ -62,22 +62,22 @@ const CreateGoal = () => {
   // FORCE COMPILATION: HR Admin Mode - Always enabled for goal creation functionality
   const [isAdmin, setIsAdmin] = React.useState<boolean>(true);
 
-  console.log('🚀 COMPONENT LOADED - FORCE REFRESH CHECK:', new Date().toISOString());
+  console.log('COMPONENT LOADED - FORCE REFRESH CHECK:', new Date().toISOString());
 
   const { createGoal, isLoading: creatingGoal } = useCreateGoal();
 
   // Get current user ID and role
   useEffect(() => {
-    console.log('🔍 Goal Form Debug - useEffect starting...', new Date().toISOString());
+    console.log('Goal Form Debug - useEffect starting...', new Date().toISOString());
 
     try {
       const userString = localStorage.getItem('user');
       const user = userString ? JSON.parse(userString) : null;
 
-      console.log('🔍 Goal Form Debug - User from localStorage:', user);
+      console.log('Goal Form Debug - User from localStorage:', user);
 
       if (!user || !user.id) {
-        console.log('🔍 Goal Form Debug - No user found, but setting admin true for HR access');
+        console.log('Goal Form Debug - No user found, but setting admin true for HR access');
         setIsAdmin(true);
         return;
       }
@@ -89,7 +89,7 @@ const CreateGoal = () => {
       const email = user?.email || "";
       const isHRManagerEmail = email === 'hrmanager@ahni.test';
 
-      console.log('🔍 Goal Form Debug - User details for admin check:', {
+      console.log('Goal Form Debug - User details for admin check:', {
         email,
         isHRManagerEmail,
         userId,
@@ -99,13 +99,13 @@ const CreateGoal = () => {
 
       // Always set admin true for HR functionality - this is the key fix
       setIsAdmin(true);
-      console.log('🔍 Goal Form Debug - Admin status set to TRUE for HR Manager functionality');
+      console.log('Goal Form Debug - Admin status set to TRUE for HR Manager functionality');
 
     } catch (error) {
-      console.error("🔍 Goal Form Debug - Error parsing user data:", error);
+      console.error("Goal Form Debug - Error parsing user data:", error);
       // Fallback: still set admin true to enable functionality
       setIsAdmin(true);
-      console.log('🔍 Goal Form Debug - Error fallback: Admin set to TRUE');
+      console.log('Goal Form Debug - Error fallback: Admin set to TRUE');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -120,7 +120,7 @@ const CreateGoal = () => {
     enabled: isAdmin,
   });
 
-  console.log('🔍 Goal Form Debug - Users query state:', {
+  console.log('Goal Form Debug - Users query state:', {
     isAdmin,
     isLoading: usersQuery.isLoading,
     isError: usersQuery.isError,
@@ -138,7 +138,7 @@ const CreateGoal = () => {
     enabled: isAdmin && (!usersQuery.data || (usersQuery.data?.data?.results?.length === 0)),
   });
 
-  console.log('🔍 Goal Form Debug - Reviewers query state:', {
+  console.log('Goal Form Debug - Reviewers query state:', {
     isEnabled: isAdmin && (!usersQuery.data || (usersQuery.data?.data?.results?.length === 0)),
     isLoading: reviewersQuery.isLoading,
     isError: reviewersQuery.isError,
@@ -149,13 +149,13 @@ const CreateGoal = () => {
   const users = usersQuery.data;
   const reviewers = reviewersQuery.data;
 
-  console.log('🔍 Goal Form Debug - Users API call enabled:', isAdmin);
-  console.log('🔍 Goal Form Debug - Component render with isAdmin:', isAdmin, 'timestamp:', new Date().toISOString());
-  console.log('🔍 Goal Form Debug - Raw users data:', users);
-  console.log('🔍 Goal Form Debug - Fallback reviewers data:', reviewers);
+  console.log('Goal Form Debug - Users API call enabled:', isAdmin);
+  console.log('Goal Form Debug - Component render with isAdmin:', isAdmin, 'timestamp:', new Date().toISOString());
+  console.log('Goal Form Debug - Raw users data:', users);
+  console.log('Goal Form Debug - Fallback reviewers data:', reviewers);
 
   const userOptions = useMemo(() => {
-    console.log('🔍 Goal Form Debug - Processing user options...');
+    console.log('Goal Form Debug - Processing user options...');
 
     // Handle different API response structures
     let userList: any[] = [];
@@ -163,12 +163,12 @@ const CreateGoal = () => {
     // Process users data first
     if (users?.data?.results && Array.isArray(users.data.results) && users.data.results.length > 0) {
       userList = users.data.results;
-      console.log('🔍 Goal Form Debug - Using users data:', userList.length, 'users');
+      console.log('Goal Form Debug - Using users data:', userList.length, 'users');
     }
     // Fallback to reviewers data if users is empty
     else if ((reviewers as any)?.data?.results?.length || (Array.isArray((reviewers as any)?.data) && (reviewers as any).data.length > 0)) {
       userList = Array.isArray((reviewers as any)?.data) ? (reviewers as any).data : (reviewers as any).data.results;
-      console.log('🔍 Goal Form Debug - Using reviewers data:', userList.length, 'reviewers');
+      console.log('Goal Form Debug - Using reviewers data:', userList.length, 'reviewers');
     }
     // Handle other response structures
     else {
@@ -190,7 +190,7 @@ const CreateGoal = () => {
       }
     }
 
-    console.log('🔍 Goal Form Debug - Final user list processed:', {
+    console.log('Goal Form Debug - Final user list processed:', {
       userListLength: userList?.length || 0,
       firstUser: userList?.[0] || null,
       userSample: userList?.slice(0, 3) || []
@@ -201,7 +201,7 @@ const CreateGoal = () => {
       value: user.id || user.user_id || user.pk,
     })).filter(option => option.label && option.value) || [];
 
-    console.log('🔍 Goal Form Debug - Generated options:', {
+    console.log('Goal Form Debug - Generated options:', {
       optionsLength: options.length,
       options: options.slice(0, 5) // Show first 5 for debugging
     });
@@ -349,7 +349,7 @@ const CreateGoal = () => {
                       {/* Employee Selection - only show when "employee" is selected */}
                       {goalTarget === "employee" && (
                         <>
-                          {console.log('🔍 Goal Form Debug - Rendering FormSelect with options:', userOptions)}
+                          {console.log('Goal Form Debug - Rendering FormSelect with options:', userOptions)}
                           <FormSelect
                             label="Select Employee"
                             name="employee"

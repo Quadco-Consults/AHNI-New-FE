@@ -149,22 +149,22 @@ export default function GoodReceiveNoteDetails() {
     const poData = purchaseOrderData?.data;
     const prData = purchaseRequestData?.data;
 
-    console.log("🔍 GRN Data:", grnData);
-    console.log("🔍 GRN created_by:", grnData?.created_by);
-    console.log("🔍 GRN accepted_by (not approved_by):", grnData?.accepted_by);
-    console.log("🔍 GRN accepted_datetime:", grnData?.accepted_datetime);
-    console.log("🔍 GRN received_by:", grnData?.received_by);
-    console.log("🔍 Fetched createdByUser:", createdByUser?.data);
-    console.log("🔍 Fetched acceptedByUser:", acceptedByUser?.data);
-    console.log("🔍 Fetched receivedByUser:", receivedByUser?.data);
-    console.log("🔍 Purchase Order from GRN:", purchaseOrder);
-    console.log("🔍 Full PO Data:", poData);
-    console.log("🔍 PO Items:", poData?.purchase_order_items);
-    console.log("🔍 PR Data:", prData);
-    console.log("🔍 PR Officer (requested_by_detail):", prData?.requested_by_detail);
-    console.log("🔍 PO Items Structure (first item):", poData?.purchase_order_items?.[0]);
-    console.log("🔍 Item Detail Path:", poData?.purchase_order_items?.[0]?.item_detail);
-    console.log("🔍 FCO Detail Path:", poData?.purchase_order_items?.[0]?.fco_number_detail);
+    console.log("GRN Data:", grnData);
+    console.log("GRN created_by:", grnData?.created_by);
+    console.log("GRN accepted_by (not approved_by):", grnData?.accepted_by);
+    console.log("GRN accepted_datetime:", grnData?.accepted_datetime);
+    console.log("GRN received_by:", grnData?.received_by);
+    console.log("Fetched createdByUser:", createdByUser?.data);
+    console.log("Fetched acceptedByUser:", acceptedByUser?.data);
+    console.log("Fetched receivedByUser:", receivedByUser?.data);
+    console.log("Purchase Order from GRN:", purchaseOrder);
+    console.log("Full PO Data:", poData);
+    console.log("PO Items:", poData?.purchase_order_items);
+    console.log("PR Data:", prData);
+    console.log("PR Officer (requested_by_detail):", prData?.requested_by_detail);
+    console.log("PO Items Structure (first item):", poData?.purchase_order_items?.[0]);
+    console.log("Item Detail Path:", poData?.purchase_order_items?.[0]?.item_detail);
+    console.log("FCO Detail Path:", poData?.purchase_order_items?.[0]?.fco_number_detail);
 
     return {
       // GRN specific fields
@@ -424,7 +424,7 @@ export default function GoodReceiveNoteDetails() {
       {details?.destination_store_name && (
         <div className='bg-green-50 border border-green-300 rounded p-4 my-4'>
           <div className='flex justify-between items-center mb-3'>
-            <h3 className='font-semibold text-green-900'>📦 Destination Store</h3>
+            <h3 className='font-semibold text-green-900'>Destination Store</h3>
             <span className={`px-3 py-1 rounded text-xs font-medium ${
               details?.destination_store_type === 'CENTRAL'
                 ? 'bg-green-600 text-white'
@@ -478,7 +478,7 @@ export default function GoodReceiveNoteDetails() {
       {/* Store Stock Verification Section */}
       {destinationStoreId && storeInventoryData && details?.grn_items && details.grn_items.length > 0 && (
         <div className='my-4 bg-blue-50 border border-blue-200 rounded-lg p-4'>
-          <h3 className='font-semibold text-blue-900 mb-3'>📋 Store Stock Verification</h3>
+          <h3 className='font-semibold text-blue-900 mb-3'>Store Stock Verification</h3>
           <p className='text-sm text-blue-700 mb-4'>
             Verify that the received items have been recorded in <strong>{details?.destination_store_name}</strong> inventory.
           </p>
@@ -526,7 +526,7 @@ export default function GoodReceiveNoteDetails() {
                     ) : (
                       <div>
                         <span className='px-3 py-1 rounded text-xs bg-yellow-100 text-yellow-800 font-medium inline-block'>
-                          ⚠ Not Found in Store
+                          Not Found in Store
                         </span>
                         <p className='text-xs text-gray-600 mt-1'>
                           Item may not be stocked yet

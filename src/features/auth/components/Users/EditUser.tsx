@@ -229,7 +229,7 @@ export default function EditUserModal() {
 
     try {
       // Validate form data before processing
-      console.log("🔍 Form submission data:", JSON.stringify(data, null, 2));
+      console.log("Form submission data:", JSON.stringify(data, null, 2));
 
       // Check for empty or invalid data
       if (!data || typeof data !== 'object') {
@@ -271,7 +271,7 @@ export default function EditUserModal() {
     const userType = data.user_type ?? dialogProps?.data?.user_type;
     const userId = dialogProps?.data?.id;
 
-    console.log("🔍 Debug updateUserByType:");
+    console.log("Debug updateUserByType:");
     console.log("  Form data user_type:", data.user_type);
     console.log("  Dialog data user_type:", dialogProps?.data?.user_type);
     console.log("  Final determined userType:", userType);
@@ -282,7 +282,7 @@ export default function EditUserModal() {
     }
 
     // STEP 1: Always update main users table first
-    console.log("🚀 Updating main user table with data:", data);
+    console.log("Updating main user table with data:", data);
 
     // Create a clean copy of the data, removing any undefined values
     // Roles are changed with "Update Role", not here; blank optional fields are left as they are.
@@ -294,41 +294,41 @@ export default function EditUserModal() {
           !(["mobile_number", "gender"].includes(key) && value === "")
       )
     );
-    console.log("🧹 Cleaned data for API:", JSON.stringify(cleanData, null, 2));
+    console.log("Cleaned data for API:", JSON.stringify(cleanData, null, 2));
 
     await updateUser(cleanData as TUpdateUserFormValues);
     
     // STEP 2: Also update specialized table based on user type
-    console.log("🎯 Routing to user type case:", userType);
+    console.log("Routing to user type case:", userType);
     switch (userType) {
       case "ADHOC_STAFF":
-        console.log("📝 Updating ADHOC_STAFF record");
+        console.log("Updating ADHOC_STAFF record");
         // Update adhoc table record linked to this user
         await updateAdhocUserRecord(userId, data);
         break;
       case "FACILITATOR":
-        console.log("📝 Updating FACILITATOR record");
+        console.log("Updating FACILITATOR record");
         // Update facilitator table record linked to this user
         await updateFacilitatorUserRecord(userId, data);
         break;
       case "CONSULTANT":
-        console.log("📝 Updating CONSULTANT record");
+        console.log("Updating CONSULTANT record");
         // Update consultant table record linked to this user
         await updateConsultantUserRecord(userId, data);
         break;
       case "VENDOR":
-        console.log("📝 Updating VENDOR record");
+        console.log("Updating VENDOR record");
         // Update vendor table record linked to this user
         await updateVendorUserRecord(userId, data);
         break;
       case "AHNI_STAFF":
       case "ADMIN":
-        console.log("📝 Updating AHNI_STAFF/ADMIN workforce record");
+        console.log("Updating AHNI_STAFF/ADMIN workforce record");
         // Update workforce record in employee onboarding table
         await updateWorkforceUserRecord(userId, data);
         break;
       default:
-        console.log("📝 No specialized table to update for user type:", userType);
+        console.log("No specialized table to update for user type:", userType);
         // Only exists in main users table - no specialized table to update
         break;
     }
@@ -417,25 +417,25 @@ export default function EditUserModal() {
       phone_number: userData.mobile_number,
       
       // Update basic info with incomplete warnings
-      company_address: "⚠️ UPDATED FROM USER MANAGEMENT - Business address may need completion",
-      state: "⚠️ UPDATED FROM USER MANAGEMENT - State/location may need completion",
+      company_address: "UPDATED FROM USER MANAGEMENT - Business address may need completion",
+      state: "UPDATED FROM USER MANAGEMENT - State/location may need completion",
       
       // Update status to indicate possible incomplete profile
-      status: "⚠️ UPDATED FROM USER MANAGEMENT - May require business registration completion",
+      status: "UPDATED FROM USER MANAGEMENT - May require business registration completion",
       
       // Update key staff information with incomplete warning
       key_staff: [
         {
           name: `${userData.first_name} ${userData.last_name}`,
           phone_number: userData.mobile_number,
-          address: "⚠️ TO BE COMPLETED",
-          qualification: "⚠️ TO BE COMPLETED"
+          address: "TO BE COMPLETED",
+          qualification: "TO BE COMPLETED"
         }
       ],
       
       // Mark as last updated from user management with completion guidance
       last_updated_from: "USER_MANAGEMENT",
-      extra_info: `⚠️ UPDATED FROM USER MANAGEMENT - If business profile is incomplete (missing: RC number, TIN, business address, bank details, shareholders, production capacity, quality control procedures, business documents, client references), complete via vendor registration and prequalification process.`
+      extra_info: `UPDATED FROM USER MANAGEMENT - If business profile is incomplete (missing: RC number, TIN, business address, bank details, shareholders, production capacity, quality control procedures, business documents, client references), complete via vendor registration and prequalification process.`
     };
   };
 
@@ -452,7 +452,7 @@ export default function EditUserModal() {
       grade_level: userData.position || "To be determined",
       
       // Update scope of work description (preserve incomplete warning)
-      description: `⚠️ UPDATED FROM USER MANAGEMENT - Updated adhoc staff position for ${userData.first_name} ${userData.last_name}. If this profile is incomplete, please complete onboarding process to add: education, experience, references, documents, and contract details.`,
+      description: `UPDATED FROM USER MANAGEMENT - Updated adhoc staff position for ${userData.first_name} ${userData.last_name}. If this profile is incomplete, please complete onboarding process to add: education, experience, references, documents, and contract details.`,
       background: `Updated from user management system for adhoc staff member ${userData.first_name} ${userData.last_name}. Profile may be incomplete if originally created from user management.`,
       
       // Mark as updated from user management
@@ -476,20 +476,20 @@ export default function EditUserModal() {
       commencement_date: localISODate(),
       end_date: localISODate(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)),
       facilitator_number: "1", // Fixed typo in schema
-      evaluation_comments: "⚠️ UPDATED FROM USER MANAGEMENT - Professional evaluation and competency assessment may be incomplete",
+      evaluation_comments: "UPDATED FROM USER MANAGEMENT - Professional evaluation and competency assessment may be incomplete",
       advertisement_document: "https://placeholder.com/advertisement",
       supervisor: userData.department || "TBD - Requires supervisor assignment",
       
       // Update text fields with incomplete warnings
-      background: `⚠️ UPDATED FROM USER MANAGEMENT - Updated facilitator position from user management system for ${userData.first_name} ${userData.last_name}. Profile may be incomplete if originally created from user management.`,
+      background: `UPDATED FROM USER MANAGEMENT - Updated facilitator position from user management system for ${userData.first_name} ${userData.last_name}. Profile may be incomplete if originally created from user management.`,
       extra_info: `Updated from USER_MANAGEMENT. If profile is incomplete (missing specialization areas, certification details, facilitation experience, training background), complete via facilitator onboarding process.`,
       
       // Scope of work fields with incomplete warnings
-      description: `⚠️ UPDATED FROM USER MANAGEMENT - Updated facilitator position for ${userData.first_name} ${userData.last_name}. If this profile is incomplete, please complete onboarding process to add: specialization areas, certification details, facilitation experience, training methodologies, and competency assessments.`,
-      objectives: "⚠️ UPDATED - Professional objectives and facilitation specializations may need completion during proper onboarding process",
+      description: `UPDATED FROM USER MANAGEMENT - Updated facilitator position for ${userData.first_name} ${userData.last_name}. If this profile is incomplete, please complete onboarding process to add: specialization areas, certification details, facilitation experience, training methodologies, and competency assessments.`,
+      objectives: "UPDATED - Professional objectives and facilitation specializations may need completion during proper onboarding process",
       deliverables: [
         {
-          deliverable: "⚠️ UPDATED - May need completion during onboarding",
+          deliverable: "UPDATED - May need completion during onboarding",
           number_of_days: "TBD"
         }
       ],
@@ -513,7 +513,7 @@ export default function EditUserModal() {
       grade_level: userData.position || "To be determined",
       
       // Update scope of work description (preserve incomplete warning)
-      description: `⚠️ UPDATED FROM USER MANAGEMENT - Updated consultant position for ${userData.first_name} ${userData.last_name}. If this profile is incomplete, please complete onboarding process to add: education, employment history, language proficiency, special consultant services, references, documents, and contract details.`,
+      description: `UPDATED FROM USER MANAGEMENT - Updated consultant position for ${userData.first_name} ${userData.last_name}. If this profile is incomplete, please complete onboarding process to add: education, employment history, language proficiency, special consultant services, references, documents, and contract details.`,
       background: `Updated from user management system for consultant ${userData.first_name} ${userData.last_name}. Profile may be incomplete if originally created from user management.`,
       
       // Mark as updated from user management
@@ -551,7 +551,7 @@ export default function EditUserModal() {
 
     // Add metadata about the update source (optional fields)
     updateData.last_updated_from = "USER_MANAGEMENT";
-    updateData.extra_info = `⚠️ UPDATED FROM USER MANAGEMENT on ${localISODate()} - Basic employee information updated from user management. Complete HR onboarding process if additional details are needed (date of birth, SSN, marital status, bank account details, PFA information, beneficiaries, emergency contacts, qualifications, passport/signature uploads, system authorizations).`;
+    updateData.extra_info = `UPDATED FROM USER MANAGEMENT on ${localISODate()} - Basic employee information updated from user management. Complete HR onboarding process if additional details are needed (date of birth, SSN, marital status, bank account details, PFA information, beneficiaries, emergency contacts, qualifications, passport/signature uploads, system authorizations).`;
 
     return updateData;
   };

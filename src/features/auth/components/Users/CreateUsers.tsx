@@ -109,14 +109,14 @@ const CreateUsers = () => {
   const onSubmit: SubmitHandler<TCreateUserFormValues> = async (data) => {
     try {
       // Debug logging for role assignment
-      console.log("🔍 CREATE USER - Form data:", data);
-      console.log("🔍 CREATE USER - Roles:", data.roles);
-      console.log("🔍 CREATE USER - Roles type:", typeof data.roles);
-      console.log("🔍 CREATE USER - Roles is array:", Array.isArray(data.roles));
+      console.log("CREATE USER - Form data:", data);
+      console.log("CREATE USER - Roles:", data.roles);
+      console.log("CREATE USER - Roles type:", typeof data.roles);
+      console.log("CREATE USER - Roles is array:", Array.isArray(data.roles));
       if (data.roles) {
-        console.log("🔍 CREATE USER - Roles length:", data.roles.length);
+        console.log("CREATE USER - Roles length:", data.roles.length);
         data.roles.forEach((role, index) => {
-          console.log(`🔍 CREATE USER - Role[${index}]:`, role, "Type:", typeof role);
+          console.log(`CREATE USER - Role[${index}]:`, role, "Type:", typeof role);
         });
       }
 

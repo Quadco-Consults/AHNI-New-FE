@@ -136,12 +136,12 @@ export const formatUrgencyNotification = (urgencyInfo: UrgencyInfo, requestId: s
 
   switch (urgencyLevel) {
     case 'critical':
-      return `🚨 CRITICAL: Purchase Request ${requestId} is ${daysOverdue} days overdue (${daysPending} days pending). Immediate action required.`;
+      return `CRITICAL: Purchase Request ${requestId} is ${daysOverdue} days overdue (${daysPending} days pending). Immediate action required.`;
     case 'urgent':
-      return `⚠️ URGENT: Purchase Request ${requestId} is ${daysOverdue} days overdue (${daysPending} days pending). Please review immediately.`;
+      return `URGENT: Purchase Request ${requestId} is ${daysOverdue} days overdue (${daysPending} days pending). Please review immediately.`;
     case 'attention':
       return `⏰ ATTENTION: Purchase Request ${requestId} requires attention (${daysPending} days pending, ${daysOverdue} days overdue).`;
     default:
-      return `ℹ️ Purchase Request ${requestId} is pending approval (${daysPending} days).`;
+      return `ℹ Purchase Request ${requestId} is pending approval (${daysPending} days).`;
   }
 };

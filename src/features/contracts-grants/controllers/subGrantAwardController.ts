@@ -108,18 +108,18 @@ export const useGetAllAwards = ({
 
         // If response is successful but has no results, use mock data
         if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 Using mock awards data (sub_grant: ${sub_grant || 'all'})`);
+          console.log(`Using mock awards data (sub_grant: ${sub_grant || 'all'})`);
           return sub_grant ? getMockAwardsForSubGrant(sub_grant) : getMockAwardsForSubGrant("") as any;
         }
 
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.log(`🎭 Awards API failed, using mock data (sub_grant: ${sub_grant || 'all'})`);
+        console.log(`Awards API failed, using mock data (sub_grant: ${sub_grant || 'all'})`);
 
         // Enhanced error logging for debugging
         if (axiosError?.response) {
-          console.log('📊 Awards API error details:', {
+          console.log('Awards API error details:', {
             status: axiosError.response.status,
             statusText: axiosError.response.statusText,
             data: axiosError.response.data,
@@ -127,7 +127,7 @@ export const useGetAllAwards = ({
             method: axiosError.config?.method
           });
         } else {
-          console.log('📊 Awards API error (no response):', {
+          console.log('Awards API error (no response):', {
             message: axiosError?.message,
             code: axiosError?.code,
             url: axiosError?.config?.url
@@ -167,7 +167,7 @@ export const useGetSingleAward = (id: string, enabled: boolean = true) => {
 
         // Enhanced error logging for debugging
         if (axiosError?.response) {
-          console.log('📊 Single award error details:', {
+          console.log('Single award error details:', {
             status: axiosError.response.status,
             statusText: axiosError.response.statusText,
             data: axiosError.response.data,
@@ -175,7 +175,7 @@ export const useGetSingleAward = (id: string, enabled: boolean = true) => {
             method: axiosError.config?.method
           });
         } else {
-          console.log('📊 Single award error (no response):', {
+          console.log('Single award error (no response):', {
             message: axiosError?.message,
             code: axiosError?.code,
             url: axiosError?.config?.url
@@ -315,22 +315,22 @@ export const useGetAwardsBySubGrant = (
     queryFn: async () => {
       try {
         // Try the new dedicated awards endpoint first
-        console.log(`🔍 Trying new SubGrant awards endpoint: /contract-grants/sub-grants/${subGrantId}/awards/`);
+        console.log(`Trying new SubGrant awards endpoint: /contract-grants/sub-grants/${subGrantId}/awards/`);
         const response = await AxiosWithToken.get(`/contract-grants/sub-grants/${subGrantId}/awards/`);
 
         if (response.data?.status && response.data?.data) {
-          console.log(`✅ Successfully used new awards endpoint for sub-grant: ${subGrantId}`);
+          console.log(`Successfully used new awards endpoint for sub-grant: ${subGrantId}`);
           return response.data;
         }
 
         throw new Error("No data from new endpoint, falling back");
       } catch (newEndpointError) {
         const axiosError = newEndpointError as AxiosError;
-        console.log(`🔄 New endpoint failed (${axiosError?.response?.status || 'unknown error'}), trying fallback: /contract-grants/sub-grant-awards/`);
+        console.log(`New endpoint failed (${axiosError?.response?.status || 'unknown error'}), trying fallback: /contract-grants/sub-grant-awards/`);
 
         // Enhanced error logging for debugging
         if (axiosError?.response) {
-          console.log('📊 New endpoint error details:', {
+          console.log('New endpoint error details:', {
             status: axiosError.response.status,
             statusText: axiosError.response.statusText,
             data: axiosError.response.data,
@@ -338,7 +338,7 @@ export const useGetAwardsBySubGrant = (
             method: axiosError.config?.method
           });
         } else {
-          console.log('📊 New endpoint error (no response):', {
+          console.log('New endpoint error (no response):', {
             message: axiosError?.message,
             code: axiosError?.code,
             url: axiosError?.config?.url
@@ -352,19 +352,19 @@ export const useGetAwardsBySubGrant = (
 
           // If response is successful but has no results, use mock data
           if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-            console.log(`🎭 Using mock awards for sub-grant: ${subGrantId}`);
+            console.log(`Using mock awards for sub-grant: ${subGrantId}`);
             return getMockAwardsForSubGrant(subGrantId) as any;
           }
 
-          console.log(`✅ Successfully used fallback awards endpoint for sub-grant: ${subGrantId}`);
+          console.log(`Successfully used fallback awards endpoint for sub-grant: ${subGrantId}`);
           return response.data;
         } catch (fallbackError) {
           const fallbackAxiosError = fallbackError as AxiosError;
-          console.log(`🎭 Both awards endpoints failed, using mock data for sub-grant: ${subGrantId}`);
+          console.log(`Both awards endpoints failed, using mock data for sub-grant: ${subGrantId}`);
 
           // Enhanced error logging for fallback error
           if (fallbackAxiosError?.response) {
-            console.log('📊 Fallback endpoint error details:', {
+            console.log('Fallback endpoint error details:', {
               status: fallbackAxiosError.response.status,
               statusText: fallbackAxiosError.response.statusText,
               data: fallbackAxiosError.response.data,
@@ -372,7 +372,7 @@ export const useGetAwardsBySubGrant = (
               method: fallbackAxiosError.config?.method
             });
           } else {
-            console.log('📊 Fallback endpoint error (no response):', {
+            console.log('Fallback endpoint error (no response):', {
               message: fallbackAxiosError?.message,
               code: fallbackAxiosError?.code,
               url: fallbackAxiosError?.config?.url

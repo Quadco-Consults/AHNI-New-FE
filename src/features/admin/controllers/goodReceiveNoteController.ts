@@ -138,7 +138,7 @@ export const useGetSingleGoodReceiveNote = (
 export const useCreateGoodReceiveNote = () => {
   const createGoodReceiveNote = async (details: FormData) => {
     try {
-      console.log("🔍 CREATE GRN - Sending FormData");
+      console.log("CREATE GRN - Sending FormData");
 
       // Let browser set Content-Type with boundary for multipart/form-data
       const response = await AxiosWithToken.post(BASE_URL, details);
@@ -167,7 +167,7 @@ export const useCreateGoodReceiveNote = () => {
 export const useModifyGoodReceiveNote = (id: string) => {
   const modifyGoodReceiveNote = async (details: FormData) => {
     try {
-      console.log("🔍 MODIFY GRN - Sending FormData");
+      console.log("MODIFY GRN - Sending FormData");
 
       // Let browser set Content-Type with boundary for multipart/form-data
       const response = await AxiosWithToken.put(`${BASE_URL}${id}/`, details);

@@ -41,7 +41,7 @@ export const AgreementSchema = z.object({
     const { type } = data;
     const serviceAgreementTypes = ["SLA", "SECURITY", "INSURANCE", "LEASE", "HMO", "TICKETING"];
 
-    console.log('🔍 Validation Debug:', {
+    console.log('Validation Debug:', {
         type,
         service: data.service,
         consultant_id: data.consultant_id,

@@ -61,7 +61,7 @@ export default function ContractRequest() {
   // Use user from permissions hook, fallback to localStorage, but only on client
   const currentUser = isClient ? (user || clientUser) : null;
 
-  console.log('🔍 CONTRACT REQUEST USER FILTERING:', {
+  console.log('CONTRACT REQUEST USER FILTERING:', {
     isClient,
     permissionsUser: user?.id,
     clientUser: clientUser?.id,
@@ -82,7 +82,7 @@ export default function ContractRequest() {
   });
 
   // Debug cache vs fresh data
-  console.log('🔍 API CALL STATUS:', {
+  console.log('API CALL STATUS:', {
     isClient,
     hasUser: !!currentUser?.id,
     enabledCondition: isClient && !!currentUser?.id,
@@ -93,7 +93,7 @@ export default function ContractRequest() {
   });
 
   // Enhanced debug logging for the API response
-  console.log('🔍 CONTRACT REQUEST API RESPONSE DETAILS:', {
+  console.log('CONTRACT REQUEST API RESPONSE DETAILS:', {
     hasData: !!data,
     resultsCount: data?.data?.results?.length || 0,
     totalCount: data?.data?.paginator?.count || 0,
@@ -109,7 +109,7 @@ export default function ContractRequest() {
   });
 
   // Debug the API response to see what user detail fields are returned
-  console.log('🔍 CONTRACT REQUEST API RESPONSE:', {
+  console.log('CONTRACT REQUEST API RESPONSE:', {
     hasData: !!data,
     resultsCount: data?.data?.results?.length || 0,
     sampleRecord: data?.data?.results?.[0] || null,

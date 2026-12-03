@@ -64,13 +64,13 @@ export const useGetAllDisbursements = ({
         };
 
         // Debug only if needed
-        // console.log("🔍 Disbursement API Debug:", endpoint);
+        // console.log("Disbursement API Debug:", endpoint);
 
         const response = await AxiosWithToken.get(endpoint, { params });
 
         // If response is successful but has no results, use mock data
         if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 Using mock disbursements for grant: ${grantId}`);
+          console.log(`Using mock disbursements for grant: ${grantId}`);
           return getMockDisbursementsForGrant(grantId) as any;
         }
 
@@ -79,7 +79,7 @@ export const useGetAllDisbursements = ({
         const axiosError = error as AxiosError;
         const errorData = axiosError.response?.data as any;
 
-        console.log(`🎭 Disbursements API failed, using mock data for grant: ${grantId}`);
+        console.log(`Disbursements API failed, using mock data for grant: ${grantId}`);
 
         // If API fails, use mock data
         return getMockDisbursementsForGrant(grantId) as any;
@@ -252,13 +252,13 @@ export const useGetAllSubGrantDisbursements = ({
           ...(search && { search }),
         };
 
-        console.log(`🔍 SubGrant Disbursement API Call: ${endpoint}`);
+        console.log(`SubGrant Disbursement API Call: ${endpoint}`);
 
         const response = await AxiosWithToken.get(endpoint, { params });
 
         // If response is successful but has no results, use mock data
         if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`🎭 Using mock disbursements for sub-grant: ${subGrantId}`);
+          console.log(`Using mock disbursements for sub-grant: ${subGrantId}`);
           return getMockDisbursementsForGrant(subGrantId) as any;
         }
 
@@ -267,9 +267,9 @@ export const useGetAllSubGrantDisbursements = ({
         const axiosError = error as AxiosError;
         const errorData = axiosError.response?.data as any;
 
-        console.log(`🎭 SubGrant Disbursements API failed, using mock data for sub-grant: ${subGrantId}`);
-        console.log(`📊 Status Code: ${axiosError.response?.status}`);
-        console.log(`📝 Error Message: ${errorData?.message}`);
+        console.log(`SubGrant Disbursements API failed, using mock data for sub-grant: ${subGrantId}`);
+        console.log(`Status Code: ${axiosError.response?.status}`);
+        console.log(`Error Message: ${errorData?.message}`);
 
         // If API fails, use mock data
         return getMockDisbursementsForGrant(subGrantId) as any;

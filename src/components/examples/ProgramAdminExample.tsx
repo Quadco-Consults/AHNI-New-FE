@@ -44,7 +44,7 @@ export const ProgramAdminFundRequests = () => {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-emerald-800">
-              👨‍💼 Program Admin Dashboard
+              Program Admin Dashboard
             </h2>
             <p className="text-emerald-600 mt-1">
               Welcome, {user?.first_name}! You have {adminLevel} level access.
@@ -61,7 +61,7 @@ export const ProgramAdminFundRequests = () => {
 
       {/* Enhanced Fund Request Management */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold mb-4">💰 Fund Request Management</h3>
+        <h3 className="text-lg font-semibold mb-4">Fund Request Management</h3>
 
         {/* Program Admin gets enhanced fund request view using SAME ENDPOINT */}
         <div className="space-y-4">
@@ -110,7 +110,7 @@ export const ProgramAdminFundRequests = () => {
 
       {/* Enhanced Work Plan Management */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold mb-4">📋 Work Plan Oversight</h3>
+        <h3 className="text-lg font-semibold mb-4">Work Plan Oversight</h3>
 
         {/* Program Admin sees all work plans using SAME ENDPOINT with enhanced permissions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -145,7 +145,7 @@ export const ProgramAdminFundRequests = () => {
       {/* Program Admin Analytics */}
       {canApproveHighValue && (
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold mb-4">📊 Program Analytics</h3>
+          <h3 className="text-lg font-semibold mb-4">Program Analytics</h3>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[
@@ -182,7 +182,7 @@ export const ProgramAdminBadge = () => {
       senior: 'bg-emerald-200 text-emerald-900',
       executive: 'bg-yellow-100 text-yellow-800'
     }[adminLevel]}`}>
-      👨‍💼 Program Admin ({adminLevel})
+      Program Admin ({adminLevel})
     </span>
   );
 };

@@ -317,15 +317,15 @@ export const useUpdateJobApplicationToInterviewed = (id: string) => {
     usePatchJobApplicationInterviewed(id);
 
   const updateJobApplicationToInterviewed = async () => {
-    console.log("🎯 Attempting to mark application as interviewed:", `${BASE_URL}${id}/interview/`);
+    console.log("Attempting to mark application as interviewed:", `${BASE_URL}${id}/interview/`);
 
     try {
       // Try with empty payload first (like other status endpoints)
       const result = await patchJobApplicationInterviewed({});
-      console.log("✅ Interview status update successful:", result);
+      console.log("Interview status update successful:", result);
       return result;
     } catch (error) {
-      console.error("❌ Interview status update failed:", error);
+      console.error("Interview status update failed:", error);
       throw error;
     }
   };

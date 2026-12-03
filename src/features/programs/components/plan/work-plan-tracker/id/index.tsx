@@ -80,13 +80,13 @@ export default function ActivityTracker() {
     // Get unplanned activities (activity plans without work_plan_activity)
     const unplannedActivityPlans = activityPlans.filter(plan => !plan.work_plan_activity);
 
-    console.log("🔍 Debug tracker merging:");
-    console.log("📊 Total trackers from API:", trackers.length);
-    console.log("🏗️ Planned activities in this work plan:", activities.length);
-    console.log("🟠 Unplanned activity plans:", unplannedActivityPlans.length);
-    console.log("🔗 Sample tracker:", trackers[0]);
-    console.log("📋 Sample activity:", activities[0]);
-    console.log("🟠 Sample unplanned activity:", unplannedActivityPlans[0]);
+    console.log("Debug tracker merging:");
+    console.log("Total trackers from API:", trackers.length);
+    console.log("Planned activities in this work plan:", activities.length);
+    console.log("Unplanned activity plans:", unplannedActivityPlans.length);
+    console.log("Sample tracker:", trackers[0]);
+    console.log("Sample activity:", activities[0]);
+    console.log("Sample unplanned activity:", unplannedActivityPlans[0]);
 
     // Create a map of activity ID to activity data for faster lookup
     const activitiesMap = new Map();
@@ -96,19 +96,19 @@ export default function ActivityTracker() {
       activityIds.add(activity.id);
     });
 
-    console.log("📋 Activity IDs in this work plan:", Array.from(activityIds));
+    console.log("Activity IDs in this work plan:", Array.from(activityIds));
 
     // Find trackers that are linked to THIS work plan's activities ONLY
     // Filter trackers to only include those whose work_plan_activity matches an activity in the current work plan
     const trackersForThisWorkPlan = trackers.filter(tracker => {
       const belongsToThisWorkPlan = tracker.work_plan_activity && activityIds.has(tracker.work_plan_activity);
       if (!belongsToThisWorkPlan && tracker.work_plan_activity) {
-        console.log(`❌ Tracker ${tracker.id} belongs to different work plan (activity: ${tracker.work_plan_activity})`);
+        console.log(`Tracker ${tracker.id} belongs to different work plan (activity: ${tracker.work_plan_activity})`);
       }
       return belongsToThisWorkPlan;
     });
 
-    console.log("✅ Trackers for this work plan:", trackersForThisWorkPlan.length);
+    console.log("Trackers for this work plan:", trackersForThisWorkPlan.length);
 
     const linkedTrackers = trackersForThisWorkPlan.map(tracker => {
       const activityData = activitiesMap.get(tracker.work_plan_activity);
@@ -170,9 +170,9 @@ export default function ActivityTracker() {
 
     const unlinkedActivities = activities.filter(activity => !linkedActivityIds.has(activity.id));
 
-    console.log("🔗 Linked activities count:", linkedActivityIds.size);
-    console.log("📋 Unlinked activities count:", unlinkedActivities.length);
-    console.log("📋 Unlinked activities:", unlinkedActivities.map(a => a.activity_number));
+    console.log("Linked activities count:", linkedActivityIds.size);
+    console.log("Unlinked activities count:", unlinkedActivities.length);
+    console.log("Unlinked activities:", unlinkedActivities.map(a => a.activity_number));
 
     const defaultTrackersForUnlinkedActivities = unlinkedActivities.map(activity => ({
       id: `default-tracker-${activity.id}`, // Temporary ID for display
@@ -233,16 +233,16 @@ export default function ActivityTracker() {
       isUnplanned: true,
     }));
 
-    console.log("🟠 Unplanned trackers created:", unplannedTrackers.length);
+    console.log("Unplanned trackers created:", unplannedTrackers.length);
 
     // Combine linked trackers with default trackers for unlinked activities AND unplanned activities
     const allTrackers = [...linkedTrackers, ...defaultTrackersForUnlinkedActivities, ...unplannedTrackers];
 
-    console.log("🎯 Final trackers count:", allTrackers.length);
+    console.log("Final trackers count:", allTrackers.length);
     console.log("  - Linked trackers:", linkedTrackers.length);
     console.log("  - Default trackers for unlinked:", defaultTrackersForUnlinkedActivities.length);
     console.log("  - Unplanned trackers:", unplannedTrackers.length);
-    console.log("🎯 Sample final tracker:", allTrackers[0]);
+    console.log("Sample final tracker:", allTrackers[0]);
 
     return allTrackers;
   }, [trackersData, workPlanData, activityPlansData]);

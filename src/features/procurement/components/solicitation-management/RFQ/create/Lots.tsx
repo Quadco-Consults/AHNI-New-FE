@@ -72,7 +72,7 @@ const Lots = () => {
       try {
         const parsed = JSON.parse(storedData);
         setQuotationData(parsed);
-        console.log("📋 Loaded quotation data for lots:", parsed);
+        console.log("Loaded quotation data for lots:", parsed);
 
         // Auto-create lots based on selected categories
         if (parsed.categories && parsed.categories.length > 0 && fields.length === 0) {
@@ -89,7 +89,7 @@ const Lots = () => {
           }));
 
           form.reset({ lots: autoLots });
-          console.log("✅ Auto-created lots from categories:", autoLots);
+          console.log("Auto-created lots from categories:", autoLots);
         }
       } catch (error) {
         console.error("Error parsing quotation data:", error);
@@ -98,7 +98,7 @@ const Lots = () => {
   }, [allCategories, fields.length, form]);
 
   const onSubmit: SubmitHandler<LotsFormData> = (data) => {
-    console.log("📦 Lot Configuration Data:", data);
+    console.log("Lot Configuration Data:", data);
 
     // Save lot configuration to sessionStorage
     sessionStorage.setItem("rfqLotsData", JSON.stringify(data));
@@ -110,7 +110,7 @@ const Lots = () => {
     const basePath = "/dashboard/procurement/solicitation-management/rfq/create/items";
     const finalPath = currentParams ? `${basePath}?${currentParams}` : basePath;
 
-    console.log("🔗 Navigating to Items page:", finalPath);
+    console.log("Navigating to Items page:", finalPath);
     router.push(finalPath);
   };
 

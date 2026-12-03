@@ -39,8 +39,8 @@ export default function PublicOpportunitiesPage() {
   // Handle client-side hydration
   useEffect(() => {
     setIsClient(true);
-    console.log("🔍 EOI Page Component Loading");
-    console.log("🔍 Current URL:", window.location.href);
+    console.log("EOI Page Component Loading");
+    console.log("Current URL:", window.location.href);
   }, []);
 
   // Backend is ready for all 7 opportunity types!
@@ -110,7 +110,7 @@ export default function PublicOpportunitiesPage() {
   const isAuthenticated = isClient ? !!localStorage.getItem("token") : false;
 
   // Debug logging
-  console.log("🔍 EOI Page Debug:");
+  console.log("EOI Page Debug:");
   console.log("Authentication Status:", isAuthenticated ? "Authenticated" : "Not Authenticated");
   console.log("Unified data:", unifiedData);
   console.log("Job opportunities:", jobOpportunities.length);
@@ -299,7 +299,7 @@ export default function PublicOpportunitiesPage() {
             {!isAuthenticated && (
               <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg max-w-2xl mx-auto">
                 <p className="text-sm text-blue-700">
-                  📝 <strong>Note:</strong> You're viewing sample opportunities.
+                  <strong>Note:</strong> You're viewing sample opportunities.
                   <a href="/auth/login" className="text-blue-600 hover:text-blue-800 underline ml-1">
                     Login
                   </a> to see all real job advertisements and apply.
@@ -309,7 +309,7 @@ export default function PublicOpportunitiesPage() {
             {isAuthenticated && (
               <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg max-w-2xl mx-auto">
                 <p className="text-sm text-green-700">
-                  ✅ <strong>Authenticated:</strong> You're seeing real opportunities from our database.
+                  <strong>Authenticated:</strong> You're seeing real opportunities from our database.
                 </p>
               </div>
             )}

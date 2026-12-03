@@ -127,7 +127,7 @@ const SupervisionEvaluationReport = () => {
                          "Not specified";
 
   // Debug logging (after all variables are declared)
-  console.log("🔍 REPORT DEBUG DATA:", {
+  console.log("REPORT DEBUG DATA:", {
     evaluation: {
       id: evaluation?.id,
       site_visit_id: evaluation?.site_visit_id,
@@ -172,7 +172,7 @@ const SupervisionEvaluationReport = () => {
 
   // Additional diagnostic logging
   if (unifiedResponses.length === 0) {
-    console.warn("⚠️ NO UNIFIED RESPONSES AVAILABLE!");
+    console.warn("NO UNIFIED RESPONSES AVAILABLE!");
     console.warn("   - Evaluation responses:", responses.length);
     console.warn("   - Evaluation items:", ((evaluation as any)?.evaluation_items || []).length);
     console.warn("   - Selected categories:", ((evaluation as any)?.selected_categories || []).length);

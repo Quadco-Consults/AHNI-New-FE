@@ -916,7 +916,7 @@ export default function CreatePaymentRequest() {
                     <h3 className='text-lg font-semibold'>Payment Items</h3>
                     {(paymentType === "CONSULTANT" || paymentType === "FACILITATOR" || paymentType === "ADHOC_STAFF" || paymentType === "PURCHASE_ORDER") && (
                       <div className='text-sm text-blue-600 bg-blue-50 px-3 py-1 rounded-md'>
-                        💡 Select {
+                        Select {
                           paymentType === "PURCHASE_ORDER" ? "purchase order" :
                           paymentType === "CONSULTANT" ? "hired consultant" :
                           paymentType === "FACILITATOR" ? "hired facilitator" :
@@ -975,11 +975,11 @@ export default function CreatePaymentRequest() {
                               />
                               {adhocOptions.length === 0 ? (
                                 <p className='text-xs text-amber-600 mt-1'>
-                                  ⚠️ No hired adhoc staff found. Staff must be hired from adhoc applications.
+                                  No hired adhoc staff found. Staff must be hired from adhoc applications.
                                 </p>
                               ) : (
                                 <p className='text-xs text-blue-600 mt-1'>
-                                  💡 Select a staff member to auto-fill their banking and contact details below
+                                  Select a staff member to auto-fill their banking and contact details below
                                 </p>
                               )}
                             </div>

@@ -36,7 +36,7 @@ export default function VendorFuelTrackerExample() {
   const isError = purchasesIsError || vendorIsError;
 
   // Debug fuel purchases data structure
-  console.log("🔍 FUEL PURCHASES DEBUG:", {
+  console.log("FUEL PURCHASES DEBUG:", {
     vendorId,
     purchasesData: vendorPurchases,
     purchasesResults: vendorPurchases?.data?.results,

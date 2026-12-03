@@ -63,7 +63,7 @@ export const contractRequestColumns: ColumnDef<IAgreementPaginatedData>[] = [
 
       // Debug logging for reviewer field
       if (data.title === 'test') { // Only log for the test record you mentioned
-        console.log('🔍 TABLE REVIEWER DEBUG:', {
+        console.log('TABLE REVIEWER DEBUG:', {
           title: data.title,
           reviewer_detail: data.reviewer_detail,
           current_reviewer_detail: data.current_reviewer_detail,

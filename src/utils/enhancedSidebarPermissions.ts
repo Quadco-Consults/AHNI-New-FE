@@ -34,7 +34,7 @@ export function hasPermissionEnhanced(
     // Super admin bypass
     if (isEnhancedSuperAdmin(enhancedUser, permissions, roles)) {
       if (enableDebug) {
-        console.log('✅ SUPER ADMIN ACCESS GRANTED');
+        console.log('SUPER ADMIN ACCESS GRANTED');
       }
       return true;
     }
@@ -44,7 +44,7 @@ export function hasPermissionEnhanced(
       // For items without permission requirements, allow access to any authenticated user
       const isAuthenticated = permissions.length > 0 || enhancedUser?.id || enhancedUser?.email;
       if (enableDebug) {
-        console.log(isAuthenticated ? '✅ NO PERMISSIONS REQUIRED - ACCESS GRANTED (Authenticated)' : '❌ NO PERMISSIONS REQUIRED - ACCESS DENIED (Not Authenticated)');
+        console.log(isAuthenticated ? 'NO PERMISSIONS REQUIRED - ACCESS GRANTED (Authenticated)' : 'NO PERMISSIONS REQUIRED - ACCESS DENIED (Not Authenticated)');
       }
       return isAuthenticated;
     }
@@ -53,7 +53,7 @@ export function hasPermissionEnhanced(
     const hasAccess = hasEnhancedPermission(permissions, requiredPermissions, enhancedUser, roles);
 
     if (enableDebug) {
-      console.log(hasAccess ? '✅ PERMISSION GRANTED' : '❌ PERMISSION DENIED', {
+      console.log(hasAccess ? 'PERMISSION GRANTED' : 'PERMISSION DENIED', {
         required: requiredPermissions.map(r => `${r.module}:${r.codenames.join(',')}`),
         userModules: permissions.map(p => p.module),
         userPermissionsDetail: permissions.map(p => ({
@@ -65,7 +65,7 @@ export function hasPermissionEnhanced(
 
     return hasAccess;
   } catch (error) {
-    console.error('❌ Permission check error:', error);
+    console.error('Permission check error:', error);
     return false;
   }
 }
@@ -81,7 +81,7 @@ export function filterSidebarByPermissionsEnhanced(
   externalRoles?: any[]
 ): SidebarItem[] {
   if (enableDebug) {
-    console.log('🔍 FILTERING SIDEBAR ITEMS:', {
+    console.log('FILTERING SIDEBAR ITEMS:', {
       totalItems: items.length,
       itemNames: items.map(item => item.name),
       externalPermissionsCount: externalPermissions?.length || 0,
@@ -94,7 +94,7 @@ export function filterSidebarByPermissionsEnhanced(
       const hasAccess = hasPermissionEnhanced(rawUserData, item.permissions, enableDebug, externalPermissions, externalRoles);
 
       if (enableDebug) {
-        console.log(`🔍 Item "${item.name}":`, hasAccess ? '✅ VISIBLE' : '❌ HIDDEN', {
+        console.log(`Item "${item.name}":`, hasAccess ? 'VISIBLE' : 'HIDDEN', {
           requiredPerms: item.permissions?.map(p => `${p.module}:${p.codenames.join(',')}`),
           hasRequiredPerms: item.permissions ? item.permissions.length > 0 : false
         });
@@ -155,17 +155,17 @@ export function hasGlobalHubAccessEnhanced(
 
   // Universal Global Hub Access - any authenticated user with permissions can access
   if (permissions && permissions.length > 0) {
-    console.log('✅ GLOBAL HUB ACCESS GRANTED - Universal access for authenticated users');
+    console.log('GLOBAL HUB ACCESS GRANTED - Universal access for authenticated users');
     return true;
   }
 
   // Fallback: Check if user is authenticated via user object
   if (enhancedUser && (enhancedUser.id || enhancedUser.email)) {
-    console.log('✅ GLOBAL HUB ACCESS GRANTED - User is authenticated');
+    console.log('GLOBAL HUB ACCESS GRANTED - User is authenticated');
     return true;
   }
 
-  console.log('❌ GLOBAL HUB ACCESS DENIED - No authentication found');
+  console.log('GLOBAL HUB ACCESS DENIED - No authentication found');
   return false;
 }
 
@@ -194,7 +194,7 @@ export function canAccessPathEnhanced(
   const item = findPath(allSidebarItems);
 
   if (!item) {
-    console.log('❌ Path not found in sidebar:', path);
+    console.log('Path not found in sidebar:', path);
     return false;
   }
 
@@ -205,12 +205,12 @@ export function canAccessPathEnhanced(
  * Debug utility to analyze current user state
  */
 export function debugCurrentUserState(rawUserData: UserProfileUser | IUser | any) {
-  console.log('🚀 === USER STATE DEBUG ===');
+  console.log('=== USER STATE DEBUG ===');
 
   try {
     const { permissions, roles, enhancedUser } = normalizeUserPermissions(rawUserData);
 
-    console.log('📊 User Info:', {
+    console.log('User Info:', {
       id: enhancedUser.id,
       email: enhancedUser.email,
       name: `${enhancedUser.first_name} ${enhancedUser.last_name}`,
@@ -222,23 +222,23 @@ export function debugCurrentUserState(rawUserData: UserProfileUser | IUser | any
       user_type: enhancedUser.user_type
     });
 
-    console.log('🎭 Roles:', {
+    console.log('Roles:', {
       count: roles.length,
       roles: roles.map(r => typeof r === 'string' ? r : r?.name || r?.id)
     });
 
-    console.log('🔐 Permissions by Module:');
+    console.log('Permissions by Module:');
     permissions.forEach(p => {
-      console.log(`  📁 ${p.module}:`, p.permissions?.map((perm: any) => perm.codename) || []);
+      console.log(`  ${p.module}:`, p.permissions?.map((perm: any) => perm.codename) || []);
     });
 
-    console.log('👑 Super Admin Check:',
+    console.log('Super Admin Check:',
       isEnhancedSuperAdmin(enhancedUser, permissions, roles) ? 'YES' : 'NO'
     );
 
   } catch (error) {
-    console.error('❌ Debug error:', error);
+    console.error('Debug error:', error);
   }
 
-  console.log('🚀 === END DEBUG ===');
+  console.log('=== END DEBUG ===');
 }

@@ -289,7 +289,7 @@ const MyInterviews = ({ id }: JobAdvertisement) => {
                   COMPLETED INTERVIEWS - SCORE ANALYSIS
                 </h3>
                 <p className="text-sm text-gray-600">
-                  📅 Scheduled: {myInterviews.length} | ✅ Completed: {completedInterviews.length}
+                  Scheduled: {myInterviews.length} | Completed: {completedInterviews.length}
                 </p>
               </div>
 
