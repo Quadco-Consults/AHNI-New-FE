@@ -246,7 +246,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                 <tr className="bg-gray-100">
                   <th
                     colSpan={33}
-                    className="px-4 py-2 border text-center text-base font-semibold"
+                    className="px-4 py-2 border text-left text-base font-semibold"
                   >
                     {data?.title || `PROCUREMENT PLAN - ${data?.project?.title ?? ""}`}
                   </th>
@@ -256,7 +256,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                 <tr className="bg-gray-50">
                   <th
                     colSpan={33}
-                    className="text-red-500 px-4 py-2 border text-center text-sm font-semibold whitespace-nowrap"
+                    className="text-red-500 px-4 py-2 border text-left text-sm font-semibold whitespace-nowrap"
                   >
                     {fyLabel}
                     {data?.financial_year?.year && fyLabel !== data.financial_year.year && ` (${data.financial_year.year})`}
@@ -272,7 +272,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                 <tr className="bg-amber-50">
                   <th
                     colSpan={33}
-                    className="text-amber-700 px-4 py-2 border text-center text-sm font-bold"
+                    className="text-amber-700 px-4 py-2 border text-left text-sm font-bold"
                   >
                     OPERATIONAL COST ({items.length} {items.length === 1 ? "LINE" : "LINES"})
                   </th>

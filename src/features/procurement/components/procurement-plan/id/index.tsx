@@ -147,13 +147,13 @@ const ProcurementDetails = () => {
       <Tabs defaultValue="procurement_plan">
         <div className="relative pb-2 flex justify-between items-center bg-white p-4 rounded-lg shadow-sm border">
           <TabsList className="bg-gray-100">
-            <TabsTrigger value="procurement_plan" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
+            <TabsTrigger value="procurement_plan" className="data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm">
               Health &amp; Non-Health Products ({productItems.length})
             </TabsTrigger>
-            <TabsTrigger value="operational_cost" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
+            <TabsTrigger value="operational_cost" className="data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm">
               Operational Cost ({operationalItems.length})
             </TabsTrigger>
-            <TabsTrigger value="procurement_summary" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
+            <TabsTrigger value="procurement_summary" className="data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm">
               Summary
             </TabsTrigger>
           </TabsList>

@@ -67,7 +67,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
         //   memoCreatedBy: memo.created_by,
         //   currentUserId: currentUser?.data?.id,
         //   statusMatch: memo.status === 'APPROVED',
-        //   userMatch: memo.created_by === currentUser?.data?.id
+        //   userMatch: (memo.created_by ?? (memo as any).created_by_details?.user_id) === currentUser?.data?.id
         // });
 
         // Check status match first
@@ -75,7 +75,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
 
         // If admin, skip user filtering - show all approved memos
         // If not admin, only show memos created by current user
-        const userMatch = isAdmin || memo.created_by === currentUser?.data?.id;
+        const userMatch = isAdmin || (memo.created_by ?? (memo as any).created_by_details?.user_id) === currentUser?.data?.id;
 
         return statusMatch && userMatch;
       }) // Show APPROVED memos (all for admin, own for regular users)
@@ -87,7 +87,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
         //   memoCreatedBy: memo.created_by,
         //   currentUserId: currentUser?.data?.id,
         //   statusMatch: memo.status === 'DRAFT' || memo.status === 'SUBMITTED',
-        //   userMatch: memo.created_by === currentUser?.data?.id
+        //   userMatch: (memo.created_by ?? (memo as any).created_by_details?.user_id) === currentUser?.data?.id
         // });
 
         // Check status match first - for 'pending' tab, show DRAFT and SUBMITTED memos
@@ -95,7 +95,7 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
 
         // If admin, skip user filtering - show all pending memos
         // If not admin, only show memos created by current user
-        const userMatch = isAdmin || memo.created_by === currentUser?.data?.id;
+        const userMatch = isAdmin || (memo.created_by ?? (memo as any).created_by_details?.user_id) === currentUser?.data?.id;
 
         return statusMatch && userMatch;
       });

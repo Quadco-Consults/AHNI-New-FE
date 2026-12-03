@@ -4,6 +4,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { z } from "zod";
 import FormSelect from "@/components/FormSelect";
+import FormInput from "@/components/FormInput";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAppDispatch } from "@/hooks/useStore";
@@ -17,6 +18,8 @@ import { StandardBulkUpload } from "@/components/uploads";
 const FormSchema = z.object({
   project: z.string().min(1, "This field is required"),
   financial_year: z.string().min(1, "This field is required"),
+  // naira per US$ the plan was budgeted at: USD figures (work plan tracker, procurement plan) use it
+  planning_usd_rate: z.preprocess((v) => (v === undefined || v === null ? "" : String(v)), z.string().optional()),
 });
 
 export type TFormValues = z.infer<typeof FormSchema>;
@@ -89,6 +92,13 @@ const WorkPlanUploadModal = () => {
             options={financialYearOptions}
           />
 
+          <FormInput
+            label='Planning USD Rate (NGN per US$, optional)'
+            name='planning_usd_rate'
+            type='number'
+            placeholder='e.g. 1500 - blank uses the Config exchange rate'
+          />
+
           {/* Show message if form not valid */}
           {!isFormValid && (
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-center">
@@ -110,6 +120,7 @@ const WorkPlanUploadModal = () => {
               additionalData={{
                 project: watchedProject,
                 financial_year: watchedFinancialYear,
+                ...(watch("planning_usd_rate") ? { planning_usd_rate: watch("planning_usd_rate") } : {}),
                 process_sync: true, // Process synchronously to get immediate results
               }}
               onSuccess={(result) => {

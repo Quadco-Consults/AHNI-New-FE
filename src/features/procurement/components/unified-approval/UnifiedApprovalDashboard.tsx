@@ -159,7 +159,7 @@ const UnifiedApprovalDashboard = () => {
     const actions: Array<{ action: string; label: string; color: string }> = [];
     const userId = currentUser?.data?.id;
 
-    if (memo.status === 'DRAFT' && memo.created_by === userId) {
+    if (memo.status === 'DRAFT' && (memo.created_by ?? memo.created_by_details?.user_id) === userId) {
       actions.push({ action: 'submit', label: 'Submit', color: 'blue' });
     }
 
