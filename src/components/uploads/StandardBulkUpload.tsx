@@ -193,14 +193,19 @@ export function StandardBulkUpload({
       });
 
       if (!response.ok) {
-        throw new Error('Failed to download template');
+        let message = 'Failed to download template';
+        try { const body = await response.json(); message = body.error || body.message || message; } catch {}
+        throw new Error(message);
       }
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `template-${Date.now()}.xlsx`;
+      // the server names the file (e.g. Project-Procurement-Plan-FY26-Template.xlsx)
+      const disposition = response.headers.get('Content-Disposition') || '';
+      const named = disposition.match(/filename="?([^";]+)"?/i);
+      a.download = named ? named[1] : `template-${Date.now()}.xlsx`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -208,7 +213,7 @@ export function StandardBulkUpload({
     } catch (error) {
       console.error('Template download error:', error);
       if (onError) {
-        onError('Failed to download template');
+        onError((error as Error)?.message || 'Failed to download template');
       }
     } finally {
       setIsDownloadingTemplate(false);

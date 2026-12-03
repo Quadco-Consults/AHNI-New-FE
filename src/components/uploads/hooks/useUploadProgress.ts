@@ -11,7 +11,7 @@ export interface UploadProgress {
 
 export interface UseUploadProgressReturn {
   progress: UploadProgress;
-  setProgress: (percentage: number) => void;
+  setProgress: (percentage: number | ((previous: number) => number)) => void;
   setStage: (stageName: string) => void;
   startUpload: () => void;
   completeUpload: () => void;
@@ -52,17 +52,21 @@ export function useUploadProgress(): UseUploadProgressReturn {
   /**
    * Update progress percentage and automatically determine stage
    */
-  const setProgress = useCallback((percentage: number) => {
-    const clampedPercentage = Math.max(0, Math.min(100, percentage));
-
-    setProgressState(prev => ({
-      ...prev,
-      percentage: clampedPercentage,
-      stage: UPLOAD_DESIGN.stages.find(
-        s => clampedPercentage >= s.range[0] && clampedPercentage <= s.range[1]
-      ) || prev.stage,
-      isComplete: clampedPercentage >= 100
-    }));
+  // also takes an updater (prev => prev + 3): the upload hook passes one while the file is sent, and
+  // treating it as a number showed "NaN%"
+  const setProgress = useCallback((percentage: number | ((previous: number) => number)) => {
+    setProgressState(prev => {
+      const next = typeof percentage === "function" ? percentage(prev.percentage) : percentage;
+      const clampedPercentage = Math.max(0, Math.min(100, Number.isFinite(next) ? next : prev.percentage));
+      return {
+        ...prev,
+        percentage: clampedPercentage,
+        stage: UPLOAD_DESIGN.stages.find(
+          s => clampedPercentage >= s.range[0] && clampedPercentage <= s.range[1]
+        ) || prev.stage,
+        isComplete: clampedPercentage >= 100
+      };
+    });
   }, []);
 
   /**

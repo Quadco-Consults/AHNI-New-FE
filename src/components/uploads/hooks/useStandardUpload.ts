@@ -19,6 +19,7 @@ export interface UploadResult {
   skipped_count?: number;
   errors: UploadError[];
   created_items?: any[];
+  warnings?: string[]; // e.g. columns the server did not recognise
 }
 
 export interface UseStandardUploadOptions {
@@ -142,7 +143,8 @@ export function useStandardUpload(
         created_count: response.data.created_count || response.data.total_line_items || 0,
         failed_count: response.data.error_count || 0,
         errors: response.data.errors || [],
-        created_items: []
+        created_items: [],
+        warnings: response.warnings || []
       };
     }
 
@@ -269,9 +271,12 @@ export function useStandardUpload(
         console.log('📥 Upload Response:', data); // Debug logging
 
         if (!response.ok) {
-          throw new Error(
+          const failure: any = new Error(
             data.error || data.message || 'Upload failed'
           );
+          // row-by-row problems the server found (row, column, error, value)
+          failure.rowErrors = Array.isArray(data.errors) ? data.errors : (Array.isArray(data.data?.errors) ? data.data.errors : []);
+          throw failure;
         }
 
         // Parse to standardized format
@@ -296,7 +301,8 @@ export function useStandardUpload(
         errorUpload();
 
         const errorMessage = error.message || 'Upload failed';
-        setErrors([{ error: errorMessage }]);
+        const rowErrors = Array.isArray(error.rowErrors) ? error.rowErrors : [];
+        setErrors(rowErrors.length ? rowErrors : [{ error: errorMessage }]);
 
         if (onError) {
           onError(errorMessage);

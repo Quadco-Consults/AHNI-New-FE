@@ -138,7 +138,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
   };
 
   // Get all items
-  const allItems = data?.data?.results || data?.items || data?.line_items || data?.procurement_items || [];
+  const allItems = (data?.data as any)?.results || data?.items || data?.line_items || data?.procurement_items || [];
 
   // Filter for operational cost items based on item_type field
   const items = allItems.filter((item: any) => item?.item_type === 'OPERATIONAL');
@@ -168,22 +168,35 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
       );
     }
 
-    return safeRender(item?.[field]);
+    const v = item?.[field];
+    if (field === "ppm") return v ? "PPM" : "";
+    if (field === "non_ppm") return v ? "Non-PPM" : "";
+    if (field === "approved_budget_amount_ngn" || field === "approved_budget_amount_usd") {
+      const n = parseFloat(v);
+      if (isNaN(n)) return "N/A";
+      return (field.endsWith("ngn") ? "₦" : "$") + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    if (type === "date" && v) {
+      const d = new Date(v);
+      if (!isNaN(d.getTime())) return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    }
+    return safeRender(v);
   };
 
   const totalItems = showItems.length;
+  const fyLabel: string = data?.financial_year?.label || data?.financial_year?.year || "";
+  const sum = (field: string) => items.reduce((t: number, i: any) => t + (parseFloat(i?.[field]) || 0), 0);
 
   return (
     <div className="w-[95%] mx-auto space-y-6">
       <div className="flex justify-between items-center py-5">
         <h3 className="text-primary text-xl font-semibold">
-          Operational Cost Details {!isFiltered && "(Showing All Items - No Operational Items Found)"}
+          Operational Cost
         </h3>
         <div className="flex items-center gap-4">
           {totalItems > 0 && (
             <div className="text-sm font-medium text-gray-600 bg-blue-50 px-4 py-2 rounded-lg">
               Total Items: <span className="text-primary font-bold">{totalItems}</span>
-              {isFiltered && <span className="text-xs text-green-600 ml-2">(Operational Only)</span>}
             </div>
           )}
 
@@ -232,23 +245,24 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                 {/* Row 1: Procurement Plan Title */}
                 <tr className="bg-gray-100">
                   <th
-                    colSpan={31}
+                    colSpan={33}
                     className="px-4 py-2 border text-center text-base font-semibold"
                   >
-                    PROCUREMENT PLAN - <span>{typeof data?.project === 'object' ? data?.project?.title : safeRender(data?.project) || "Project Details"}</span>
+                    {data?.title || `PROCUREMENT PLAN - ${data?.project?.title ?? ""}`}
                   </th>
                 </tr>
 
                 {/* Row 2: Financial Year */}
                 <tr className="bg-gray-50">
                   <th
-                    colSpan={31}
+                    colSpan={33}
                     className="text-red-500 px-4 py-2 border text-center text-sm font-semibold whitespace-nowrap"
                   >
-                    {data?.financial_year?.year || "FY25"}
+                    {fyLabel}
+                    {data?.financial_year?.year && fyLabel !== data.financial_year.year && ` (${data.financial_year.year})`}
                     {data?.financial_year?.start_date && data?.financial_year?.end_date && (
                       <span>
-                        {' '}({new Date(data.financial_year.start_date).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })} to {new Date(data.financial_year.end_date).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })})
+                        {' '}{new Date(data.financial_year.start_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })} - {new Date(data.financial_year.end_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                       </span>
                     )}
                   </th>
@@ -257,10 +271,10 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                 {/* Row 3: Category */}
                 <tr className="bg-amber-50">
                   <th
-                    colSpan={31}
+                    colSpan={33}
                     className="text-amber-700 px-4 py-2 border text-center text-sm font-bold"
                   >
-                    OPERATIONAL COST
+                    OPERATIONAL COST ({items.length} {items.length === 1 ? "LINE" : "LINES"})
                   </th>
                 </tr>
 
@@ -279,6 +293,9 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                   </th>
                   <th className="px-4 py-2 border text-sm font-semibold">
                     Description Of Procurement Activities
+                  </th>
+                  <th className="px-4 py-2 border text-sm font-semibold">
+                    Plan Section
                   </th>
                   <th
                     colSpan={1}
@@ -299,7 +316,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                     NON-PPM
                   </th>
                   <th className="px-4 py-2 border text-sm font-semibold">
-                    FY25 TARGETS
+                    {fyLabel ? `${fyLabel} TARGETS` : "TARGETS"}
                   </th>
                   <th className="px-4 py-2 border text-sm font-semibold">
                     UOM
@@ -367,7 +384,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
 
                 {/* Row 5: Sub-Headers */}
                 <tr className="bg-gray-50">
-                  <th colSpan={6}></th>
+                  <th colSpan={7}></th>
                   <th></th>
                   <th className="px-4 py-2 border text-sm font-semibold bg-blue-300 min-w-[120px] text-center">
                     <span className="text-lg font-bold">₦</span>
@@ -414,7 +431,7 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
               {/* Table Body */}
               <tbody>
                 {showItems.length > 0 ? (
-                  showItems.map((item, index) => {
+                  showItems.map((item: any, index: number) => {
                     const isEditing = editingRowId === item?.id;
                     const currentData = isEditing ? editedData : item;
 
@@ -463,12 +480,24 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'implementation_location', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'workplan_activity_reference', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'description', isEditing)}</td>
-                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'budget_reference', isEditing)}</td>
+                        <td className="px-4 py-2 border text-sm">
+                        {(isEditAllMode || isEditing) ? (
+                          <select
+                            className="h-8 text-sm border rounded px-1"
+                            value={(isEditAllMode ? bulkEditData[item.id]?.item_type : editedData?.item_type) ?? item?.item_type}
+                            onChange={(e) => handleCellChange("item_type", e.target.value, item.id)}
+                          >
+                            <option value="PRODUCT">Health &amp; Non-Health Products</option>
+                            <option value="OPERATIONAL">Operational Cost</option>
+                          </select>
+                        ) : (item?.item_type === "OPERATIONAL" ? "Operational Cost" : "Health & Non-Health Products")}
+                      </td>
+                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'budget_ref_num', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm text-right">{renderEditableCell(item, 'approved_budget_amount_ngn', isEditing, 'number')}</td>
                         <td className="px-4 py-2 border text-sm text-right">{renderEditableCell(item, 'approved_budget_amount_usd', isEditing, 'number')}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'ppm', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'non_ppm', isEditing)}</td>
-                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'targets', isEditing)}</td>
+                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'financial_year_targets', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'uom', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm text-center">{renderEditableCell(item, 'total_quantity', isEditing, 'number')}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'responsible_pr_staff', isEditing)}</td>
@@ -481,22 +510,30 @@ const OperationalCost = (data: ProcurementPlanResultsData) => {
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'rfq_closing_date', isEditing, 'date')}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'evaluation_date', isEditing, 'date')}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'negotiation_date', isEditing, 'date')}</td>
-                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'cba_report_finalized', isEditing, 'date')}</td>
-                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'purchase_order_issued', isEditing, 'date')}</td>
+                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'cba_report_date', isEditing, 'date')}</td>
+                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'po_issue_date', isEditing, 'date')}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'selected_supplier', isEditing)}</td>
-                        <td className="px-4 py-2 border text-sm text-center">{renderEditableCell(item, 'delivery_leadtime', isEditing, 'number')}</td>
+                        <td className="px-4 py-2 border text-sm text-center">{renderEditableCell(item, 'delivery_leadtime', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'expected_delivery_date', isEditing, 'date')}</td>
-                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'delivery_location', isEditing)}</td>
+                        <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'delivery_to', isEditing)}</td>
                         <td className="px-4 py-2 border text-sm">{renderEditableCell(item, 'performance_monitoring_remarks', isEditing)}</td>
-                        <td className="px-4 py-2 border text-sm text-center">{renderEditableCell(item, 'performance_score', isEditing, 'number')}</td>
+                        <td className="px-4 py-2 border text-sm text-center">{renderEditableCell(item, 'performance_socre', isEditing)}</td>
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan={31} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={33} className="px-4 py-8 text-center text-gray-500">
                       No operational cost items found
                     </td>
+                  </tr>
+                )}
+                {items.length > 0 && (
+                  <tr className="bg-amber-100 font-bold border-t-4 border-amber-500">
+                    <td className="px-4 py-3 border text-sm text-center" colSpan={8}>TOTAL</td>
+                    <td className="px-4 py-3 border text-sm text-right">₦{sum("approved_budget_amount_ngn").toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="px-4 py-3 border text-sm text-right">${sum("approved_budget_amount_usd").toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="px-4 py-3 border text-sm text-center" colSpan={23}>-</td>
                   </tr>
                 )}
               </tbody>

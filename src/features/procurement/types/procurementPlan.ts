@@ -89,17 +89,25 @@ export type ProcurementPlanLineItem = {
   key_performance_indicators?: string;
 };
 
+export type ProcurementPlanFinancialYear = {
+  id?: string;
+  year?: string; // 2025/2026
+  label?: string; // FY26
+  start_date?: string; // 1 October
+  end_date?: string; // 30 September
+  is_active?: boolean;
+};
+
 export type ProcurementPlanResultsData = {
   id?: string;
   created_at?: string;
   updated_at?: string;
-  project?: string;
-  financial_year?: string | {
-    id?: string;
-    year?: string;
-    start_date?: string;
-    end_date?: string;
-  };
+  // "AHNi <project> Procurement Plan FY26 - <donor>"
+  title?: string;
+  plan_number?: string;
+  status?: string;
+  project?: any;
+  financial_year?: any;
   budget_line?: string;
   implementer?: string;
   implementation_location?: string;

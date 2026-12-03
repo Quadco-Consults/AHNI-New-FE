@@ -25,23 +25,10 @@ const ProcurementDetails = () => {
     id as string
   );
 
-  console.log("=== RAW API RESPONSE ===");
-  console.log("Full response:", data);
-  console.log("=======================");
 
   // Safety check: ensure data is properly structured
   const rawData = (data?.data as any) || {};
 
-  console.log("=== PROCUREMENT PLAN DATA (NEW STRUCTURE) ===");
-  console.log("Plan Number:", rawData?.plan_number);
-  console.log("Project:", rawData?.project);
-  console.log("Financial Year:", rawData?.financial_year);
-  console.log("Line Items:", rawData?.line_items);
-  console.log("Total USD:", rawData?.total_usd);
-  console.log("Total NGN:", rawData?.total_ngn);
-  console.log("Status:", rawData?.status);
-  console.log("Line Items Count:", rawData?.line_items?.length || 0);
-  console.log("==========================================");
 
   // Use the new structure: line_items are already included in the response
   let mergedData = { ...rawData };
@@ -56,9 +43,6 @@ const ProcurementDetails = () => {
     mergedData.totalCount = 0;
   }
 
-  console.log("=== FINAL MERGED DATA ===");
-  console.log("Items count:", mergedData?.items?.length || 0);
-  console.log("========================");
 
   // Recursively convert objects to safe values for React rendering
   const safeRender = (value: any): any => {
@@ -112,6 +96,9 @@ const ProcurementDetails = () => {
   if (mergedData.items && Array.isArray(mergedData.items)) {
     safeData.items = mergedData.items;
   }
+  // the project and financial year are objects the tabs read fields of (flattening turned the year into "[Object]")
+  safeData.project = rawData?.project;
+  safeData.financial_year = rawData?.financial_year;
 
   // Hook for downloading (disabled by default, triggered manually)
   const { refetch: downloadPlan } = ProcurementPlanAPI.useDownloadSingleProcurementPlan(
@@ -147,12 +134,21 @@ const ProcurementDetails = () => {
 
       <GoBack />
 
+      {rawData?.title && (
+        <div className="bg-white p-4 rounded-lg shadow-sm border">
+          <h2 className="text-lg font-semibold text-primary">{rawData.title}</h2>
+          <p className="text-sm text-gray-600">
+            {rawData.plan_number} · {rawData.financial_year?.label} ({rawData.financial_year?.year}) · {rawData.status}
+          </p>
+        </div>
+      )}
+
       {/* Tabs Section */}
       <Tabs defaultValue="procurement_plan">
         <div className="relative pb-2 flex justify-between items-center bg-white p-4 rounded-lg shadow-sm border">
           <TabsList className="bg-gray-100">
             <TabsTrigger value="procurement_plan" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
-              Procurement Plan ({productItems.length})
+              Health &amp; Non-Health Products ({productItems.length})
             </TabsTrigger>
             <TabsTrigger value="operational_cost" className="data-[state=active]:bg-white data-[state=active]:shadow-sm">
               Operational Cost ({operationalItems.length})

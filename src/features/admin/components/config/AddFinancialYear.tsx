@@ -51,7 +51,7 @@ const AddFinancialYear = () => {
         await financialYear(data);
       }
 
-      toast.success("Financial Year Added Succesfully");
+      toast.success(dialogProps?.type === "update" ? "Financial Year Updated" : "Financial Year Added");
       dispatch(closeDialog());
       form.reset();
     } catch (error: any) {
@@ -71,7 +71,7 @@ const AddFinancialYear = () => {
           <FormInput
             label='Year'
             name='year' info={adminFormHelp.financialYear}
-            placeholder='Enter Year'
+            placeholder='e.g. 2025/2026'
             required
           />
           {/* 

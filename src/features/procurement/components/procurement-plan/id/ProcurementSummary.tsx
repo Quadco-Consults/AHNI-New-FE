@@ -58,8 +58,14 @@ const ProcurementSummary = (data: ProcurementPlanResultsData) => {
     : safeRender(data?.project);
 
   const financialYear = typeof data?.financial_year === 'object' && data?.financial_year?.year
-    ? data.financial_year.year
+    ? [data.financial_year.label, `(${data.financial_year.year})`].filter(Boolean).join(" ")
     : safeRender(data?.financial_year);
+
+  // older uploads saved empty cells as the text "nan"
+  const hasSupplier = (i: any) => {
+    const v = String(i?.selected_supplier ?? "").trim().toLowerCase();
+    return !!v && !["nan", "n/a", "none", "-"].includes(v);
+  };
 
   // Calculate totals from line items
   const totalBudgetNGN = items.reduce((sum: number, item: any) => {
@@ -346,8 +352,8 @@ const ProcurementSummary = (data: ProcurementPlanResultsData) => {
           <div className="bg-white p-4 rounded-lg border shadow-sm">
             <p className="text-xs text-gray-600 mb-2 font-semibold">Items with Suppliers</p>
             <div className="space-y-1 text-sm">
-              <p><span className="font-medium">Selected:</span> {items.filter((i: any) => i?.selected_supplier && i?.selected_supplier !== 'N/A').length}</p>
-              <p><span className="font-medium">Pending:</span> {items.filter((i: any) => !i?.selected_supplier || i?.selected_supplier === 'N/A').length}</p>
+              <p><span className="font-medium">Selected:</span> {items.filter((i: any) => hasSupplier(i)).length}</p>
+              <p><span className="font-medium">Pending:</span> {items.filter((i: any) => !hasSupplier(i)).length}</p>
             </div>
           </div>
 

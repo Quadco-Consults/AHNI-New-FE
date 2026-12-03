@@ -69,8 +69,8 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
   // @ts-ignore
   const financialYearOptions = financialYear?.data.results.map(
     // @ts-ignore
-    ({ year, id }) => ({
-      label: year,
+    ({ year, label, id }) => ({
+      label: label ? `${label} (${year})` : year,
       value: id,
     })
   );
@@ -185,11 +185,11 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
             {isFormValid && (
               <StandardBulkUpload
                 endpoint={`${process.env.NEXT_PUBLIC_API_URL}/procurements/procurement-plans-new/upload/`}
-                templateUrl={`${process.env.NEXT_PUBLIC_API_URL}/procurements/procurement-plans-new/template/`}
+                templateUrl={`${process.env.NEXT_PUBLIC_API_URL}/procurements/procurement-plans-new/template/?project=${watchedProject}&financial_year=${watchedFinancialYear}`}
                 acceptedFormats={['.xlsx', '.xls']}
                 maxFileSizeMB={10}
                 title="Upload Procurement Plan File"
-                description="Download the template, fill it out, then upload your completed Excel file"
+                description="The template is made for the project and year chosen above (its work plan activities, locations and FY targets column). Fill it in and upload it here."
                 additionalData={{
                   project: watchedProject,
                   financial_year: watchedFinancialYear,
@@ -206,6 +206,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
                     : `Procurement Plan created successfully! ${result.created_count} line items created.`;
 
                   toast.success(message);
+                  (result.warnings || []).forEach((w: string) => toast.warning(w, { duration: 10000 }));
 
                   // Let user review results before manually closing
                 }}

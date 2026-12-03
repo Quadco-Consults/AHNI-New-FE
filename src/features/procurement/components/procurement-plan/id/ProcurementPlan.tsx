@@ -172,9 +172,28 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
     return String(value);
   };
 
+  // first value that is filled in, else N/A ("nan" is what older uploads saved for empty cells)
+  const show = (...values: any[]): string => {
+    for (const v of values) {
+      const text = safeRender(v);
+      if (text !== "N/A" && text !== "[Object]") return text;
+    }
+    return "N/A";
+  };
+  const day = (v: any): string => {
+    if (!v || safeRender(v) === "N/A") return "N/A";
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  };
+  const num = (v: any): string => {
+    const n = parseFloat(v);
+    return v === null || v === undefined || v === "" || isNaN(n) ? "N/A" : n.toLocaleString();
+  };
+  const fyLabel: string = data?.financial_year?.label || data?.financial_year?.year || "";
+
   // Get items from data
   // Extract items from actual API response structure based on debugging data
-  const allItems = data?.data?.results || data?.items || data?.line_items || data?.procurement_items || [];
+  const allItems = (data?.data as any)?.results || data?.items || data?.line_items || data?.procurement_items || [];
 
   // Filter for health and non-health products only (excluding operational costs)
   const items = allItems.filter((item: any) => item?.item_type !== 'OPERATIONAL');
@@ -211,7 +230,7 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
     <div className="w-[95%] mx-auto space-y-6">
       <div className="flex justify-between items-center py-5">
         <h3 className="text-primary text-xl font-semibold">
-          Procurement Plan Details
+          Health &amp; Non-Health Products
         </h3>
         <div className="flex items-center gap-4">
           {totalItems > 0 && (
@@ -265,23 +284,24 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                 {/* Row 1: Procurement Plan Title */}
                 <tr className="bg-gray-100">
                   <th
-                    colSpan={31}
+                    colSpan={33}
                     className="px-4 py-2 border text-center text-base font-semibold"
                   >
-                    PROCUREMENT PLAN - <span>{typeof data?.project === 'object' ? data?.project?.title : safeRender(data?.project) || "Project Details"}</span>
+                    {data?.title || `PROCUREMENT PLAN - ${data?.project?.title ?? ""}`}
                   </th>
                 </tr>
 
                 {/* Row 2: Financial Year */}
                 <tr className="bg-gray-50">
                   <th
-                    colSpan={31}
+                    colSpan={33}
                     className="text-red-500 px-4 py-2 border text-center text-sm font-semibold whitespace-nowrap"
                   >
-                    {data?.financial_year?.year || "FY25"}
+                    {fyLabel}
+                    {data?.financial_year?.year && fyLabel !== data.financial_year.year && ` (${data.financial_year.year})`}
                     {data?.financial_year?.start_date && data?.financial_year?.end_date && (
                       <span>
-                        {' '}({new Date(data.financial_year.start_date).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })} to {new Date(data.financial_year.end_date).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })})
+                        {' '}{new Date(data.financial_year.start_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })} - {new Date(data.financial_year.end_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                       </span>
                     )}
                   </th>
@@ -290,10 +310,10 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                 {/* Row 3: Category */}
                 <tr className="bg-blue-50">
                   <th
-                    colSpan={31}
+                    colSpan={33}
                     className="text-blue-700 px-4 py-2 border text-center text-sm font-bold"
                   >
-                    HEALTH AND NON-HEALTH PRODUCTS
+                    HEALTH AND NON-HEALTH PRODUCTS ({items.length} {items.length === 1 ? "LINE" : "LINES"})
                   </th>
                 </tr>
 
@@ -312,6 +332,9 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                   </th>
                   <th className="px-4 py-2 border text-sm font-semibold">
                     Description Of Procurement Activities
+                  </th>
+                  <th className="px-4 py-2 border text-sm font-semibold">
+                    Plan Section
                   </th>
                   <th
                     colSpan={1}
@@ -332,7 +355,7 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                     NON-PPM
                   </th>
                   <th className="px-4 py-2 border text-sm font-semibold">
-                    FY25 TARGETS
+                    {fyLabel ? `${fyLabel} TARGETS` : "TARGETS"}
                   </th>
                   <th className="px-4 py-2 border text-sm font-semibold">
                     UOM
@@ -401,7 +424,7 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
 
                 {/* Row 5: Sub-Headers */}
                 <tr className="bg-gray-50">
-                  <th colSpan={6}></th>
+                  <th colSpan={7}></th>
                   <th></th>
                   <th className="px-4 py-2 border text-sm font-semibold bg-blue-300 min-w-[120px] text-center">
                     <span className="text-lg font-bold">₦</span>
@@ -447,9 +470,9 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
               {/* Table Body */}
               <tbody>
                 {/* Check if items exist, otherwise show single row with main data */}
-                {(data?.items || data?.line_items || data?.procurement_items)?.length ? (
-                  // If items array exists, map through it
-                  (data?.items || data?.line_items || data?.procurement_items)?.map((item, index) => {
+                {items.length ? (
+                  // the Health & Non-Health Products lines (Operational Cost lines are on their own tab)
+                  items.map((item: any, index: number) => {
                     const isEditing = editingRowId === item?.id;
                     const currentData = isEditing ? editedData : item;
 
@@ -499,20 +522,25 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                       <td className="px-4 py-2 border text-sm text-gray-500">
                         {index + 1}
                       </td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">
-                        {safeRender(item?.implementer) || safeRender(item?.implementer_owner) || safeRender(item?.responsible_pr_staff) || safeRender(item?.funding_source) || "N/A"}
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.implementer)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.implementation_location)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.workplan_activity_reference)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.description)}</td>
+                      <td className="px-4 py-2 border text-sm">
+                        {(isEditAllMode || isEditing) ? (
+                          <select
+                            className="h-8 text-sm border rounded px-1"
+                            value={(isEditAllMode ? bulkEditData[item.id]?.item_type : editedData?.item_type) ?? item?.item_type}
+                            onChange={(e) => handleCellChange("item_type", e.target.value, item.id)}
+                          >
+                            <option value="PRODUCT">Health &amp; Non-Health Products</option>
+                            <option value="OPERATIONAL">Operational Cost</option>
+                          </select>
+                        ) : (item?.item_type === "OPERATIONAL" ? "Operational Cost" : "Health & Non-Health Products")}
                       </td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">
-                        {safeRender(item?.implementation_location) || safeRender(item?.location)}
-                      </td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">
-                        {safeRender(item?.workplan_activity_reference) || safeRender(item?.activity_reference) || safeRender(item?.activity)}
-                      </td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">
-                        {safeRender(item?.description) || safeRender(item?.description_of_goods_works_services)}
-                      </td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">
-                        {safeRender(item?.budget_ref_num) || safeRender(item?.budget_line_reference_number) || safeRender(item?.procurement_category) || safeRender(item?.budget_line) || "N/A"}
+                      <td className="px-4 py-2 border text-sm text-gray-500" title={item?.work_plan_activity_details?.activity || ""}>
+                        {show(item?.budget_ref_num)}
+                        {!item?.work_plan_activity && <div className="text-[10px] text-amber-600">Not linked to the work plan</div>}
                       </td>
                       <td className="px-4 py-2 border text-sm text-gray-500 min-w-[120px] text-right">
                         {(isEditAllMode || isEditing) ? (
@@ -546,36 +574,36 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                           <span className="font-mono">${item?.approved_budget_amount_usd ? parseFloat(item?.approved_budget_amount_usd).toLocaleString() : "N/A"}</span>
                         )}
                       </td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{item?.ppm_status || item?.ppm ? "YES" : "NO"}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{item?.non_ppm_status || (!item?.ppm ? "YES" : "NO")}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.financial_year_targets) || safeRender(item?.fy25_targets) || (item?.completion_percentage !== null ? item?.completion_percentage + "%" : "0%")}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.uom) || safeRender(item?.unit_of_measure) || "N/A"}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.total_quantity) || safeRender(item?.quantity) || (item?.unit_cost ? parseFloat(item?.unit_cost).toLocaleString() + " @ ₦" + parseFloat(item?.unit_cost).toLocaleString() : "N/A")}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.responsible_pr_staff) || safeRender(item?.procurement_officer)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.mode_of_procurement) || safeRender(item?.procurement_method)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.procurement_committee_review) || safeRender(item?.committee_review) || (item?.pre_qualification_required ? "Yes" : "No")}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.solicitation_method) || safeRender(item?.procurement_process) || safeRender(item?.procurement_method)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.procurement_start_date_pr_submission) || safeRender(item?.procurement_start_date) || safeRender(item?.advertisement_date) || safeRender(item?.bid_document_finalization_date)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.procurement_method_icb_ncb_etc) || safeRender(item?.procurement_method) || safeRender(item?.mode_of_procurement)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.rfq_start_date) || safeRender(item?.bid_submission_deadline) || safeRender(item?.advertisement_date)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.rfq_closing_date) || safeRender(item?.bid_opening_date) || safeRender(item?.bid_submission_deadline)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.evaluation_date) || safeRender(item?.technical_evaluation_date) || safeRender(item?.financial_evaluation_date)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.negotiation_date)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.cba_report_finalized) || safeRender(item?.cba_report_date) || safeRender(item?.financial_evaluation_date)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.purchase_order_issued) || safeRender(item?.po_issue_date) || safeRender(item?.contract_signing_date)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.selected_supplier) || safeRender(item?.supplier_name)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.delivery_leadtime_days) || safeRender(item?.delivery_leadtime)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.expected_delivery_date) || safeRender(item?.delivery_date) || safeRender(item?.contract_signing_date) || "TBD"}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.delivery_location_pho_offices_etc) || safeRender(item?.delivery_to) || safeRender(item?.delivery_location_details) || "N/A"}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.performance_monitoring_remarks) || safeRender(item?.monitoring_remarks) || safeRender(item?.internal_notes) || safeRender(item?.key_performance_indicators)}</td>
-                      <td className="px-4 py-2 border text-sm text-gray-500">{safeRender(item?.performance_score) || safeRender(item?.performance_socre) || (item?.completion_percentage !== null ? item?.completion_percentage + "%" : "N/A")}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{item?.ppm ? "PPM" : ""}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{item?.non_ppm ? "Non-PPM" : ""}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500 text-right">{num(item?.financial_year_targets)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.uom)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500 text-right">{num(item?.total_quantity)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.responsible_pr_staff)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.mode_of_procurement)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.procurement_committee_review)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.solicitation_method, item?.procurement_process)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.procurement_start_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.procurement_method)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.rfq_start_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.rfq_closing_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.evaluation_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{item?.negotiation_date ? day(item.negotiation_date) : item?.negotiation ? "Yes" : "N/A"}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.cba_report_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.po_issue_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.selected_supplier)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.delivery_leadtime)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{day(item?.expected_delivery_date)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.delivery_to, item?.delivery_location_details)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.performance_monitoring_remarks)}</td>
+                      <td className="px-4 py-2 border text-sm text-gray-500">{show(item?.performance_socre)}</td>
                     </tr>
                   );
                   })
                 ) : (
                   // Fallback: Show message if no items found
                   <tr>
-                    <td colSpan={31} className="px-4 py-6 border text-center">
+                    <td colSpan={33} className="px-4 py-6 border text-center">
                       <div className="text-gray-500">
                         <p className="text-lg font-semibold mb-2">No line items found</p>
                         <p className="text-sm">This procurement plan doesn't have any associated line items yet.</p>
@@ -663,7 +691,7 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                 {items.length > 0 && (
                   <tr className="bg-blue-100 font-bold border-t-4 border-blue-500">
                     <td className="px-4 py-3 border text-sm text-center">-</td>
-                    <td className="px-4 py-3 border text-sm text-center" colSpan={6}>TOTAL</td>
+                    <td className="px-4 py-3 border text-sm text-center" colSpan={7}>TOTAL</td>
                     <td className="px-4 py-3 border text-sm text-right">
                       ₦{items.reduce((sum: number, item: any) => {
                         const amount = parseFloat(item?.approved_budget_amount_ngn || 0);
@@ -683,7 +711,7 @@ const ProcurementPlan = (data: ProcurementPlanResultsData) => {
                         return sum + (isNaN(amount) ? 0 : amount);
                       }, 0).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 border text-sm text-center" colSpan={17}>-</td>
+                    <td className="px-4 py-3 border text-sm text-center" colSpan={18}>-</td>
                   </tr>
                 )}
               </tbody>

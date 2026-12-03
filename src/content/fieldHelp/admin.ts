@@ -749,8 +749,8 @@ export const adminFormHelp = {
     rules: ['0 or more.'],
   },
   financialYear: {
-    text: 'The financial year label.',
-    example: '2024-2025',
+    text: "AHNi's financial year runs 1 October to 30 September and is named after the year it ends in. The short label (FY26) and the period are set from it.",
+    example: '2025/2026 (FY26 = Oct 2025 - Sep 2026)',
   },
   marketPrice: {
     text: 'The current market unit price for the item, in Naira.',

@@ -100,6 +100,9 @@ export default function AllFinancialYear() {
       <div>
         <div className='flex justify-between text-gray-text font-semibold text-sm border-b border-gray-300 pb-4'>
           <h1 className='flex-1'>Year</h1>
+          <h1 className='flex-1'>Label</h1>
+          <h1 className='flex-1'>Period</h1>
+          <h1 className='flex-1'>Current</h1>
           {/* <h1 className="flex-1">Dynamic Order</h1> */}
           {/* <h1 className="flex-1">Current</h1> */}
           <h1 className='flex-1'></h1>
@@ -115,6 +118,13 @@ export default function AllFinancialYear() {
                 className='flex justify-between mt-6 text-gray-text font-normal text-xs'
               >
                 <p className='flex-1'>{item.year}</p>
+                <p className='flex-1'>{item.label ?? "-"}</p>
+                <p className='flex-1'>
+                  {item.start_date && item.end_date
+                    ? `${new Date(item.start_date).toLocaleDateString("en-GB", { month: "short", year: "numeric" })} - ${new Date(item.end_date).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`
+                    : "-"}
+                </p>
+                <p className='flex-1'>{item.is_current ? "Yes" : "No"}</p>
                 {/* <p className="flex-1">{item.dyanmic_order}</p> */}
                 {/* <p className="flex-1">{item.current}</p> */}
                 <div className='flex-1'>
