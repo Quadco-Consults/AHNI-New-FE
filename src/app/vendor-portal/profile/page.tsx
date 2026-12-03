@@ -326,7 +326,9 @@ export default function VendorProfilePage() {
                 <div className="space-y-2">
                   {vendorProfile.active_rfqs.slice(0, 5).map((rfqId, index) => (
                     <div key={index} className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">RFQ #{rfqId}</span>
+                      <span className="text-gray-600">
+                        {String(rfqId).toUpperCase().startsWith('RFQ') ? rfqId : `RFQ #${rfqId}`}
+                      </span>
                       <Button
                         variant="ghost"
                         size="sm"

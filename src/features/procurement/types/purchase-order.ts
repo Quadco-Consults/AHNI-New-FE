@@ -131,6 +131,11 @@ export interface IPurchaseOrderSingleData {
         purchase_order: string;
         item: string;
         fco_number: null;
+        fco_number_detail?: {
+            id: string;
+            name: string;
+            code?: string | null;
+        } | null;
     }[];
     created_datetime: string;
     updated_datetime: string;

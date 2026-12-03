@@ -4,31 +4,39 @@ import { Button } from "@/components/ui/button";
 import PaymentRequestLayout from "./Layout";
 import { toast } from "sonner";
 import { TPaymentRequestFormData } from "@/features/admin/types/payment-request";
-import {
-  useCreatePaymentRequest,
-  useGetSinglePaymentRequest,
-  useGetSinglePaymentRequestQuery,
-  useModifyPaymentRequest,
-} from "@/features/admin/controllers/paymentRequestController";
-import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import React, { useEffect, useState } from "react";
-import Upload from "@/components/Upload";
 import { AdminRoutes } from "@/constants/RouterConstants";
 // import { useLocation, useNavigate, useSearchParams } from ''
 // import DocumentCard from "pages/protectedPages/projects/create/DocumentCard";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import DocumentCard from "@/features/projects/components/projects/create/DocumentCard";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  OnFileForOrder,
+  PaymentRequestDocumentsCard,
+  PendingFilesEditor,
+  PendingFile,
+  apiError,
+  uploadPaymentRequestFiles,
+  useOnFileCount,
+} from "../SupportingDocuments";
 
 export default function FileUploads() {
-  const [file, setFile] = useState<File>();
+  const [pending, setPending] = useState<PendingFile[]>([]);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [poId, setPoId] = useState<string>();
+  const queryClient = useQueryClient();
 
-  const [document, setDocument] = useState("");
-  const [pageNumber] = useState<number>(1);
-
-  function onDocumentLoadSuccess(_: { numPages: number }): void {
-    // Document loaded successfully
-  }
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("paymentRequestFormData") || "{}");
+      if (saved?.payment_type === "PURCHASE_ORDER" && saved?.purchase_order) setPoId(saved.purchase_order);
+    } catch {
+      /* no saved form */
+    }
+  }, []);
+  const onFileCount = useOnFileCount(poId);
 
   //   const { pathname } = useLocation();
 
@@ -47,39 +55,23 @@ export default function FileUploads() {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("File input changed:", e.target.files);
-    if (e.target.files && e.target.files.length > 0) {
-      console.log("Setting file:", e.target.files[0]);
-      setFile(e.target.files[0]);
-    } else {
-      console.log("No files selected or files array is empty");
-    }
-  };
-
-  const { createPaymentRequest, isLoading: isCreateLoading } =
-    useCreatePaymentRequest();
-
-  const { modifyPaymentRequest, isLoading: isModifyLoading } =
-    useModifyPaymentRequest(id || "");
-
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     try {
-      console.log("File state at submit:", file);
-      console.log("Document state at submit:", document);
-
-      if (!file && !document) {
-        setError("Please select a file");
+      if (!id && pending.length === 0 && onFileCount === 0) {
+        setError("Attach the supplier's invoice and the delivery note or job completion certificate.");
         return;
       }
+      setError("");
 
       const {
         payment_type,
         payment_date,
         payment_reason,
         purchase_order,
+        vendor_invoice_number,
+        vendor_invoice_date,
         reviewer,
         authorizer,
         approver,
@@ -89,7 +81,6 @@ export default function FileUploads() {
       ) as TPaymentRequestFormData;
 
       const formData = new FormData();
-      console.log("File being appended to FormData:", file);
 
       // Main payment request fields
       formData.append("payment_type", payment_type || "OTHER");
@@ -99,10 +90,8 @@ export default function FileUploads() {
       formData.append("authorizer", authorizer || "");
       formData.append("approver", approver || "");
 
-      // Only append document if a new file was uploaded
-      if (file && file instanceof File) {
-        formData.append("document", file);
-      }
+      if (vendor_invoice_number) formData.append("vendor_invoice_number", vendor_invoice_number);
+      if (vendor_invoice_date) formData.append("vendor_invoice_date", vendor_invoice_date);
 
       // Optional purchase order for PURCHASE_ORDER type
       if (payment_type === "PURCHASE_ORDER" && purchase_order) {
@@ -182,69 +171,58 @@ export default function FileUploads() {
         });
       }
 
-      if (id) {
-        await modifyPaymentRequest(formData as any);
-      } else {
-        await createPaymentRequest(formData as any);
+      setSaving(true);
+      // Saved directly so a failure is shown and the new request's id is known for the uploads
+      const res = id
+        ? await AxiosWithToken.patch(`/admins/payments/requests/${id}/`, formData, { headers: { "Content-Type": "multipart/form-data" } })
+        : await AxiosWithToken.post("/admins/payments/requests/", formData, { headers: { "Content-Type": "multipart/form-data" } });
+      const requestId = id || res?.data?.data?.id || res?.data?.id;
+      if (requestId && pending.length) {
+        try {
+          await uploadPaymentRequestFiles(requestId, pending);
+        } catch (e) {
+          toast.error(apiError(e, "The payment request was saved, but the files could not be uploaded. Add them on the request."));
+        }
       }
-
-      router.push(AdminRoutes.INDEX_PAYMENT_REQUEST);
+      await queryClient.invalidateQueries({ queryKey: ["paymentRequests"] });
+      toast.success(id ? "Payment request updated." : "Payment request submitted.");
       sessionStorage.removeItem("paymentRequestFormData");
+      router.push(AdminRoutes.INDEX_PAYMENT_REQUEST);
     } catch (error: any) {
-      toast.error(error.data.message ?? "Something went wrong");
+      toast.error(apiError(error, "The payment request could not be saved."));
+    } finally {
+      setSaving(false);
     }
   };
-
-  const { data: paymentRequest } = useGetSinglePaymentRequest(id || "", !!id);
-  console.log({ paymentRequest: paymentRequest?.data?.document });
-
-  useEffect(() => {
-    if (paymentRequest) {
-      setDocument(paymentRequest?.data?.document);
-      // Don't set file to document URL - file should only be set when user uploads a new file
-    }
-  }, [paymentRequest]);
 
   return (
     <PaymentRequestLayout>
       <form onSubmit={onSubmit} className='space-y-3'>
-        <h1 className='text-xl font-bold'>File Uploads</h1>
+        <h1 className='text-xl font-bold'>Supporting documents</h1>
 
-        {document ? (
-          <DocumentCard
-            id={document}
-            title='Payment Request Document'
-            file={document}
-            onLoadSuccess={onDocumentLoadSuccess}
-            pageNumber={pageNumber}
-            uploadedDateTime={paymentRequest?.data.created_datetime ?? ""}
-            onDeleteDocument={() => setDocument("")}
-          />
+        {id ? (
+          <PaymentRequestDocumentsCard requestId={id} />
         ) : (
-          <Upload onChange={handleChange}>
-            <Button
-              className='flex gap-2 py-6 bg-brand-light text-red-500 dark:bg-primary dark:text-white'
-              type='button'
-            >
-              <AddSquareIcon />
-              Upload Document
-            </Button>
-          </Upload>
+          <>
+            <OnFileForOrder purchaseOrderId={poId} />
+            <section className='space-y-2 pt-2'>
+              <h2 className='text-sm font-semibold text-gray-900'>{poId ? "Add more files" : "Upload documents"}</h2>
+              <p className='text-xs text-gray-500'>Invoice, delivery note or waybill, job completion certificate, or anything else that supports the payment.</p>
+              <PendingFilesEditor value={pending} onChange={setPending} />
+            </section>
+          </>
         )}
-
-        {file && <span>{file.name}</span>}
 
         {error && (
           <div className='text-red-500 text-sm font-semibold'>{error}</div>
         )}
 
-        <div className='relative w-full h-48'></div>
         <div className='flex items-center justify-end gap-x-4'>
           <Button variant='outline' type='button' size='lg' onClick={goBack}>
             Back
           </Button>
 
-          <FormButton size='lg' loading={isCreateLoading || isModifyLoading}>
+          <FormButton size='lg' loading={saving}>
             Finish
           </FormButton>
         </div>

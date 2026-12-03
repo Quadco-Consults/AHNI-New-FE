@@ -41,6 +41,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
 import AssignApproversCard from "./AssignApproversCard";
+import { PaymentRequestDocumentsCard } from "./SupportingDocuments";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
 
 export default function PaymentRequestDetails() {
@@ -195,7 +196,7 @@ export default function PaymentRequestDetails() {
         <TabsList>
           <BackNavigation />
           <TabsTrigger value='details'>Details</TabsTrigger>
-          <TabsTrigger value='uploads'>File Uploads</TabsTrigger>
+          <TabsTrigger value='uploads'>Supporting documents</TabsTrigger>
         </TabsList>
 
         <TabsContent value='details' className="space-y-6">
@@ -653,33 +654,11 @@ export default function PaymentRequestDetails() {
         </TabsContent>
 
         <TabsContent value='uploads'>
-          <Card>
-            <CardHeader>
-              <h3 className="text-xl font-semibold text-gray-900">
-                Attached Documents
-              </h3>
-            </CardHeader>
-            <Separator />
-            <CardContent className="pt-6">
-              {isLoading ? (
-                <LoadingSpinner />
-              ) : (
-                data && (
-                  <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
-                    <DocumentCard
-                      id={data?.data.id}
-                      title='Payment Request Document'
-                      file={data?.data.document}
-                      onLoadSuccess={onDocumentLoadSuccess}
-                      pageNumber={pageNumber}
-                      uploadedDateTime={data?.data.created_datetime}
-                      showDeleteIcon={false}
-                    />
-                  </div>
-                )
-              )}
-            </CardContent>
-          </Card>
+          {/* invoice, delivery notes / GRNs and completion certificates from the system, plus uploads */}
+          <PaymentRequestDocumentsCard
+            requestId={id}
+            canAdd={!["PAID", "REJECTED"].includes(String(data?.data?.status || ""))}
+          />
         </TabsContent>
       </Tabs>
     </div>

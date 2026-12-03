@@ -71,9 +71,14 @@ const getStatusVariant = (status: string) => {
 const getUserRole = (user: any) => {
   const designation = user?.designation?.toLowerCase() || '';
   const role = user?.role?.toLowerCase() || '';
-  const email = user?.email?.toLowerCase() || '';
 
-  if (email.includes('admin@') || email === 'admin@mail.com') return 'ADMIN';
+  // Superusers and members of an admin group are admins
+  const groups: string[] = (user?.groups || []).map((g: any) =>
+    (typeof g === 'string' ? g : g?.name || '').toLowerCase()
+  );
+  if (user?.is_superuser || groups.some((g) => g.includes('admin'))) {
+    return 'ADMIN';
+  }
   if (designation.includes('admin') || role.includes('admin') ||
       designation.includes('managing director') || designation.includes('md') ||
       role.includes('managing director') || role.includes('md') ||

@@ -357,6 +357,8 @@ export default function CreatePaymentRequest() {
         payment_date: data.payment_date,
         payment_reason: data.payment_reason,
         purchase_order: data.purchase_order?.id || "",
+        vendor_invoice_number: (data as any).vendor_invoice_number || "",
+        vendor_invoice_date: (data as any).vendor_invoice_date || "",
         // Auto-populate approvers if they exist in the approval workflow
         reviewer: reviewerApproval?.user?.id || "",
         authorizer: authorizerApproval?.user?.id || "",
@@ -884,6 +886,22 @@ export default function CreatePaymentRequest() {
                       Selecting a PO will auto-populate vendor details, banking info, contact details, and payment reason
                     </p>
                   </div>
+                )}
+
+                {paymentType === "PURCHASE_ORDER" && (
+                  <FormInput
+                    label="Supplier's invoice number"
+                    name='vendor_invoice_number'
+                    placeholder='e.g. SMS-INV-2026-0412'
+                  />
+                )}
+
+                {paymentType === "PURCHASE_ORDER" && (
+                  <FormInput
+                    label="Invoice date"
+                    name='vendor_invoice_date'
+                    type='date'
+                  />
                 )}
 
               </div>

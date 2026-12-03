@@ -41,6 +41,8 @@ export const PaymentRequestSchema = z.object({
     payment_date: z.string().min(1, "Please select date"),
     payment_reason: z.string().min(1, "Please enter payment reason"),
     purchase_order: z.string().optional(),
+    vendor_invoice_number: z.string().optional(),
+    vendor_invoice_date: z.string().optional(),
     reviewer: z.string().min(1, "Please select reviewer"),
     authorizer: z.string().min(1, "Please select authorizer"),
     approver: z.string().min(1, "Please select approver"),

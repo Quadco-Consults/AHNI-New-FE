@@ -126,12 +126,24 @@ export default function SubmitBidPage() {
   }, [rfqId, saveRFPDraft]);
 
   const formatDate = (dateString: string) => {
+    // Date-only values (e.g. opening_date "2026-01-15") have no time; new Date()
+    // reads them as UTC midnight, which showed as 01:00 in Nigeria. Show the date
+    // alone for those, and show real datetimes in Nigerian time.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateString || '')) {
+      return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC'
+      });
+    }
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'Africa/Lagos'
     });
   };
 

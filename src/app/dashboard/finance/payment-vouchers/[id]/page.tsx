@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useReactToPrint } from "react-to-print";
 import SharedCostPanel from "@/features/finance/components/payments/SharedCostPanel";
 import VoucherWorkflowPanel from "@/features/finance/components/payments/VoucherWorkflowPanel";
+import { PaymentRequestDocumentsCard } from "@/features/admin/components/payment-request/SupportingDocuments";
 
 import {
   useGetPaymentVoucher,
@@ -216,6 +217,15 @@ export default function PaymentVoucherDetailPage({
       <VoucherWorkflowPanel pv={pv} />
 
       <SharedCostPanel pv={pv} />
+
+      {(pv.payment_request || pv.payment_request_id) && (
+        <div className="print:hidden">
+          <PaymentRequestDocumentsCard
+            requestId={String(pv.payment_request_id || pv.payment_request)}
+            canAdd={pv.status !== "PAID" && pv.status !== "CANCELLED"}
+          />
+        </div>
+      )}
 
       {/* Printable Payment Voucher Template */}
       <div ref={printRef} className="bg-white max-w-5xl mx-auto">

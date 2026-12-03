@@ -288,6 +288,13 @@ export default function CreateGoodReceiveNote() {
                   required
                   options={storeOptions}
                 />
+                {storesData && storeOptions.length === 0 && (
+                  <p className='mt-2 text-sm text-amber-800'>
+                    No active store has been set up yet, so goods can&apos;t be received.{" "}
+                    <a href='/dashboard/admin/inventory-management/stores/create' className='font-medium underline'>Set up a store</a>{" "}
+                    (or ask an inventory administrator) and come back to this note.
+                  </p>
+                )}
               </div>
 
               {singlePurchaseOrder && (
@@ -346,7 +353,9 @@ export default function CreateGoodReceiveNote() {
                         <div>
                           <span className='text-gray-600'>FCO Number:</span>
                           <div className='font-medium text-gray-800'>
-                            {purchaseOrderItem?.fco_number || 'N/A'}
+                            {purchaseOrderItem?.fco_number_detail?.code ||
+                              purchaseOrderItem?.fco_number_detail?.name ||
+                              'N/A'}
                           </div>
                         </div>
                       </div>

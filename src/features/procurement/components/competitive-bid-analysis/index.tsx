@@ -189,10 +189,12 @@ const columns: ColumnDef<CbaResultsData>[] = [
 const getUserRole = (user: any) => {
   const designation = user?.designation?.toLowerCase() || '';
   const role = user?.role?.toLowerCase() || '';
-  const email = user?.email?.toLowerCase() || '';
 
-  // Check for admin email patterns first
-  if (email.includes('admin@') || email === 'admin@mail.com') {
+  // Superusers and members of an admin group are admins
+  const groups: string[] = (user?.groups || []).map((g: any) =>
+    (typeof g === 'string' ? g : g?.name || '').toLowerCase()
+  );
+  if (user?.is_superuser || groups.some((g) => g.includes('admin'))) {
     return 'ADMIN';
   }
 

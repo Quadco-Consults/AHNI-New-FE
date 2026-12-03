@@ -215,7 +215,7 @@ export const RouteEnum = {
   PROCUREMENT_CBA_REPORT:
     "/dashboard/procurement/competitive-bid-analysis/:id/report",
 
-  PROCUREMENT_PAYMENT_REQUEST: "/dashboard/procurement/payment-request",
+  PROCUREMENT_PAYMENT_REQUEST: "/dashboard/admin/payment-request",
 
   //purchase request routes
   PURCHASE_REQUEST: "/dashboard/procurement/purchase-request",

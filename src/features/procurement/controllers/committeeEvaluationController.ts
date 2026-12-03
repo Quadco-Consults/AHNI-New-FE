@@ -37,7 +37,9 @@ export const useCurrentUser = () => {
     name: user?.name || `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || "Unknown User",
     designation: user?.designation || user?.role || "Staff Member",
     email: user?.email || "",
-    role: user?.role || user?.designation || ""
+    role: user?.role || user?.designation || "",
+    is_superuser: !!user?.is_superuser,
+    groups: user?.groups || []
   };
 };
 

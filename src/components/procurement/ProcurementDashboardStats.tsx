@@ -75,7 +75,7 @@ export function ProcurementDashboardStats() {
       icon: Users,
       color: "text-purple-600",
       bgColor: "bg-purple-100",
-      href: "/dashboard/procurement/payment-requests",
+      href: "/dashboard/admin/payment-request",
       breakdown: data.payment_breakdown,
     },
     {

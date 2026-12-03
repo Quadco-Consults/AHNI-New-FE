@@ -134,7 +134,9 @@ export default function VendorRFQDetailsPage() {
         </Button>
         <div className="flex-1">
           <h1 className="text-3xl font-bold text-gray-900">{rfqDetails.title}</h1>
-          <p className="text-gray-600 mt-1">RFQ #{rfqDetails.reference_number}</p>
+          <p className="text-gray-600 mt-1">{String(rfqDetails.reference_number || '').toUpperCase().startsWith('RFQ')
+              ? rfqDetails.reference_number
+              : `RFQ #${rfqDetails.reference_number}`}</p>
         </div>
       </div>
 

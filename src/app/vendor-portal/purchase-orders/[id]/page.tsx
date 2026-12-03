@@ -28,6 +28,7 @@ export default function VendorPurchaseOrderPage() {
   const [notes, setNotes] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [docFiles, setDocFiles] = useState<{ file: File; document_type: string; reference: string }[]>([]);
 
   const { data: po, isLoading, error } = useQuery({
     queryKey: ["vendor-purchase-order", id],
@@ -53,6 +54,27 @@ export default function VendorPurchaseOrderPage() {
     onError: (e: any) => toast.error(e?.response?.data?.error || "The purchase order could not be accepted. Please try again."),
   });
 
+  const uploadDocs = useMutation({
+    mutationFn: async () => {
+      const fd = new FormData();
+      docFiles.forEach((d) => {
+        fd.append("files", d.file);
+        fd.append("document_types", d.document_type);
+        fd.append("titles", d.file.name);
+        fd.append("references", d.reference);
+      });
+      return VendorAxiosWithToken.post(`/procurements/vendor/purchase-orders/${id}/documents/`, fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    },
+    onSuccess: async () => {
+      setDocFiles([]);
+      toast.success("Documents sent to AHNi.");
+      await queryClient.invalidateQueries({ queryKey: ["vendor-purchase-order", id] });
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.error || "The documents could not be uploaded. Please try again."),
+  });
+
   if (isLoading) return <div className="flex justify-center py-20"><LoadingSpinner /></div>;
   if (error || !po)
     return (
@@ -65,6 +87,11 @@ export default function VendorPurchaseOrderPage() {
   const lines: any[] = po.line_items || [];
   const grns: any[] = po.grns || [];
   const payments: any[] = po.payments || [];
+  const documents: any[] = po.documents || [];
+  const DOC_TYPES = [
+    ["INVOICE", "Invoice"], ["DELIVERY_NOTE", "Delivery note / waybill"],
+    ["COMPLETION_CERTIFICATE", "Job completion certificate"], ["RECEIPT", "Receipt"], ["OTHER", "Other"],
+  ];
   const awaitingAcceptance = po.status === "APPROVED";
 
   return (
@@ -148,6 +175,64 @@ export default function VendorPurchaseOrderPage() {
           </table>
         </CardContent>
       </Card>
+
+      {!awaitingAcceptance && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Your documents</CardTitle>
+            <p className="text-sm text-gray-600">
+              Upload your invoice and the delivery note, waybill or job completion certificate. AHNi attaches them to the payment for this order.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {documents.length > 0 && (
+              <ul className="divide-y divide-gray-200 rounded-md border border-gray-200 text-sm">
+                {documents.map((d: any) => (
+                  <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+                    <span>
+                      <span className="font-medium">{d.title}</span>
+                      <span className="text-gray-500"> · {d.document_type_display}{d.reference ? ` ${d.reference}` : ""} · {day(d.uploaded_at)}</span>
+                    </span>
+                    {d.url && <a href={d.url} target="_blank" rel="noreferrer" className="text-xs font-medium text-[#FD4A36] hover:underline">View</a>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {docFiles.map((d, i) => (
+              <div key={`${d.file.name}-${i}`} className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate">{d.file.name}</span>
+                <select aria-label={`Type of ${d.file.name}`} value={d.document_type}
+                  onChange={(e) => setDocFiles(docFiles.map((x, j) => (j === i ? { ...x, document_type: e.target.value } : x)))}
+                  className="rounded-md border border-gray-300 bg-white px-2 py-1">
+                  {DOC_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+                <input aria-label={`Number for ${d.file.name}`} placeholder="Invoice / note number" value={d.reference}
+                  onChange={(e) => setDocFiles(docFiles.map((x, j) => (j === i ? { ...x, reference: e.target.value } : x)))}
+                  className="w-48 rounded-md border border-gray-300 px-2 py-1" />
+                <Button type="button" variant="ghost" size="sm" onClick={() => setDocFiles(docFiles.filter((_, j) => j !== i))}>Remove</Button>
+              </div>
+            ))}
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50">
+                Choose files
+                <input type="file" multiple className="sr-only" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    setDocFiles([...docFiles, ...files.map((f) => ({ file: f, reference: "",
+                      document_type: /inv/i.test(f.name) ? "INVOICE" : /(waybill|delivery)/i.test(f.name) ? "DELIVERY_NOTE" : /(complet|certif)/i.test(f.name) ? "COMPLETION_CERTIFICATE" : "OTHER" }))]);
+                    e.target.value = "";
+                  }} />
+              </label>
+              {docFiles.length > 0 && (
+                <Button onClick={() => uploadDocs.mutate()} disabled={uploadDocs.isPending}>
+                  {uploadDocs.isPending ? "Uploading..." : `Send ${docFiles.length} file${docFiles.length > 1 ? "s" : ""} to AHNi`}
+                </Button>
+              )}
+              <span className="text-xs text-gray-500">PDF, image or Word, up to 10 MB each</span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader><CardTitle className="text-lg">Payments</CardTitle></CardHeader>
