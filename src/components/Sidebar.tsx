@@ -213,6 +213,27 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
   };
 
   // Enhanced menu filtering function with department-based safety layer
+  // every group nested under a department menu (Programs > Stakeholder Management, Plans ...), by department
+  const groupsUnderDepartment = (() => {
+    const map: Record<string, string> = {};
+    const walk = (dept: string, items?: SidebarItem[]) =>
+      (items || []).forEach((it) => {
+        if (it.children && it.children.length) {
+          map[it.name] = dept;
+          walk(dept, it.children);
+        }
+      });
+    departmentalLinks.forEach((top) => walk(top.name, top.children));
+    return map;
+  })();
+  const canAccessDepartment = (dept?: string) =>
+    (dept === 'Programs' && canAccessProgramsFeatures) ||
+    (dept === 'Finance' && canAccessFinanceFeatures) ||
+    (dept === 'HR' && canAccessHRFeatures) ||
+    (dept === 'Admin' && canAccessAdminFeatures) ||
+    (dept === 'C&G' && canAccessContractsGrantsFeatures) ||
+    (dept === 'Procurement Management' && canAccessProcurementFeatures);
+
   const filterMenuItems = (items: SidebarItem[], isChild: boolean = false, parentDepartment?: string): SidebarItem[] => {
     return items.filter(item => {
       // Get user's allowed departments based on their department and role
@@ -370,6 +391,14 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
           if (parentDepartment === 'Procurement Management' && canAccessProcurementFeatures) {
             adjustedPermissionAccess = true;
+          }
+
+          // pages inside a group of the user's own department (Programs > Stakeholder Management >
+          // Stakeholder Register ...): without this every page of such a group was hidden, and the empty
+          // group with them
+          if (canAccessDepartment(groupsUnderDepartment[parentDepartment])) {
+            adjustedPermissionAccess = true;
+            departmentBasedAccess = true;
           }
         }
       }
