@@ -24,6 +24,27 @@ import { RootState } from "@/store/index";
 import { Badge } from "@/components/ui/badge";
 import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 
+
+/**
+ * The documents AHNi's 14-point prequalification checklist looks for. Each row is filed under
+ * the document type the checklist matches on, so the reviewer sees it next to the right point.
+ */
+const DOCUMENT_FIELDS: { doc_type: string; label: string; multiple?: boolean; required?: boolean }[] = [
+  { doc_type: "Cover Page", label: "Cover letter (the categories and lot numbers you are applying for)" },
+  { doc_type: "Company Profile", label: "Company profile: registered address(es), official emails, telephone numbers, contact person and areas of business" },
+  { doc_type: "CAC Registration Certificate", label: "CAC certificate of incorporation or business name registration (required)", required: true },
+  { doc_type: "CAC Form 02", label: "CAC Form CO2 (allotment of shares), if a limited company" },
+  { doc_type: "CAC Form 07", label: "CAC Form CO7 (particulars of directors), if a limited company" },
+  { doc_type: "Tax Clearance Certificate", label: "Current tax clearance certificate (required for large businesses)" },
+  { doc_type: "Tin Slip", label: "TIN slip (required for small businesses instead of a tax clearance certificate)" },
+  { doc_type: "Audited Financial Account", label: "Audited financial accounts for the most recent financial year (not required for small businesses)" },
+  { doc_type: "Bank Reference Letter", label: "Bank reference letter addressed to the AHNi Procurement Committee" },
+  { doc_type: "Job Orders", label: "Job orders or contracts in the areas you are applying for (at least 5)", multiple: true },
+  { doc_type: "Job Delivery Receipt", label: "Proof of delivery: delivery notes or job completion certificates for those orders", multiple: true },
+  { doc_type: "Authorized Dealership", label: "Authorised dealership, distributorship or sole representation certificates, if any", multiple: true },
+  { doc_type: "Reference Letter", label: "Reference letters from clients", multiple: true },
+];
+
 const UploadSchema = z.object({
   files: z
     .array(
@@ -59,7 +80,7 @@ const Upload = () => {
   const form = useForm({
     resolver: zodResolver(UploadSchema),
     defaultValues: {
-      files: Array(8).fill({
+      files: Array(DOCUMENT_FIELDS.length).fill({
         file: null,
         description: "",
         document_type: "",
@@ -255,6 +276,19 @@ const Upload = () => {
 
       console.log("Uploading documents for vendor ID:", vendorId);
 
+      // The non-negotiable documents: CAC registration, and a tax clearance certificate
+      // (large businesses) or a TIN slip (small businesses)
+      const hasDoc = (type: string) =>
+        data.files.some((f: any, i: number) => DOCUMENT_FIELDS[i]?.doc_type === type && f?.file && (!Array.isArray(f.file) || f.file.length));
+      if (!hasDoc("CAC Registration Certificate")) {
+        toast.error("Please upload your CAC registration document. AHNi cannot prequalify a supplier without it.");
+        return;
+      }
+      if (!hasDoc("Tax Clearance Certificate") && !hasDoc("Tin Slip")) {
+        toast.error("Please upload a tax clearance certificate, or a TIN slip if you are a small business.");
+        return;
+      }
+
       // Use the vendor ID from state
       const createdVendorId = String(vendorId);
 
@@ -339,42 +373,7 @@ const Upload = () => {
     }
   };
 
-  const documentFields = [
-    {
-      doc_type: "Cover Letter",
-      label:
-        "Cover Letter (indicating category(s) of interest and related LOT Number(s))",
-    },
-    {
-      doc_type: "Company Profile",
-      label:
-        "Company Profile; registered address(s), official/functional emails, telephone numbers and point of contact for the company",
-    },
-    {
-      doc_type: "CAC Registration Certificate",
-      label:
-        "Evidence of legal registration document of the company (CAC,Memorandum and Article of Association or Business Name Registration Documentation)",
-    },
-    {
-      doc_type: "Tax Clearance Certificate",
-      label: "Latest Tax Clearance Certificate",
-    },
-    {
-      doc_type: "Audited Financial Account",
-      label: "Evidence of Financial Capability (Latest Audited Accounts)",
-    },
-    {
-      doc_type: "Reference Letter",
-      label:
-        "Bank Reference Letter duly addressed to AHNi Procurement Committee",
-    },
-    {
-      doc_type: "Authorized Dealership",
-      label:
-        "Evidence of possession of experience in the line of business(s) you are applying for; prospecting Suppliers must provide at least 5 copies of completed Job Orders and Proof of Deliveries (Delivery Notes or Job Completion Notification in area(s) of business endevour",
-      multiple: true,
-    },
-  ];
+  const documentFields = DOCUMENT_FIELDS;
 
   const renderFileUploadRow = (
     // fileName: any,
@@ -614,7 +613,7 @@ const Upload = () => {
                 Previous
               </Button>
               <Button type='submit' className='bg-primary text-white'>
-                Finish
+                Proceed
               </Button>
             </div>
           </form>

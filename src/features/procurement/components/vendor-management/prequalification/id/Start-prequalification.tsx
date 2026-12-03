@@ -35,10 +35,18 @@ type FormData = {
   passed: boolean;  // Changed from 'score' to 'passed' to match backend
   criteria: string;
   remark: string;
+  not_applicable?: boolean; // reviewer judged the point does not apply (left out of the score)
+  evaluated?: boolean;      // Pass, Fail or N/A chosen (a note alone does not count)
 };
+
+/** Is a checklist point waived for this supplier? (AHNi: small businesses skip tax clearance and
+ * audited accounts and give a TIN slip instead; large businesses skip the TIN slip.) */
+const isWaived = (criteria: any, smallBusiness: boolean) =>
+  (smallBusiness && criteria.exempted_for_small_business) || (!smallBusiness && criteria.required_for_small_business);
 
 const StartPrequalification = () => {
   const [formData, setFormData] = useState<FormData[] | null>([]);
+  const [smallBusiness, setSmallBusiness] = useState(false);
   const [showVendorDetails, setShowVendorDetails] = useState(false);
 
   const { id } = useParams();
@@ -58,6 +66,7 @@ const StartPrequalification = () => {
     const { name, value } = event.target;  // Use 'name' instead of 'id' - name contains the criteria UUID
     // Convert value to boolean if it's a string representation of a boolean
     const booleanValue = value === "true" ? true : false;
+    const notApplicable = value === "na";
 
     setFormData((prevData: FormData[] | null) => {
       // Ensure prevData is an array, fallback to an empty array if null
@@ -74,11 +83,13 @@ const StartPrequalification = () => {
         updatedData[existingIndex] = {
           ...updatedData[existingIndex],
           passed: booleanValue,
+          not_applicable: notApplicable,
+          evaluated: true,
         };
         return updatedData;
       } else {
         // Add a new entry for the criteria
-        return [...dataArray, { passed: booleanValue, criteria: name, remark: "" }];
+        return [...dataArray, { passed: booleanValue, criteria: name, remark: "", not_applicable: notApplicable, evaluated: true }];
       }
     });
   };
@@ -100,7 +111,7 @@ const StartPrequalification = () => {
         return updatedData;
       } else {
         // Create new entry with remark (no passed status yet)
-        return [...dataArray, { passed: false, criteria: criteriaId, remark: remarkText }];
+        return [...dataArray, { passed: false, criteria: criteriaId, remark: remarkText, evaluated: false }];
       }
     });
   };
@@ -122,21 +133,39 @@ const StartPrequalification = () => {
         return;
       }
 
-      // Validate that all criteria have been evaluated
-      if (!formData || formData.length !== vendors.categories?.length) {
-        toast.error("Please evaluate all criteria before submitting");
+      // Every point that applies needs Pass, Fail or N/A (waived points are filled in below)
+      const toScore = (vendors.categories || []).filter((c: any) => !isWaived(c, smallBusiness));
+      const missing = toScore.filter((c: any) => !formData?.find((f) => f.criteria === c.id && f.evaluated));
+      if (missing.length) {
+        toast.error(`Please evaluate every point. Still to do: ${missing.map((c: any) => c.display_order).join(", ")}`);
         return;
       }
+      const results = (vendors.categories || []).map((c: any) => {
+        const entry = formData?.find((f) => f.criteria === c.id);
+        const waived = isWaived(c, smallBusiness);
+        return {
+          criteria: c.id,
+          passed: waived ? false : !!entry?.passed,
+          not_applicable: waived || !!entry?.not_applicable,
+          remark: entry?.remark || (waived ? (smallBusiness ? "Waived: small business" : "Waived: not a small business") : ""),
+        };
+      });
 
       const finalData = {
         vendor: data.vendor,
         financial_year: vendors?.financial_year_id,
-        prequalifications: formData,
+        prequalifications: results,
         approved_categories: data.approved_categories,
+        is_small_business: smallBusiness,
       };
 
-      await createVendorPrequalification(finalData);
-      toast.success("Vendor prequalification completed successfully!");
+      const outcome: any = await createVendorPrequalification(finalData);
+      const body = outcome?.data ?? outcome;
+      if (body?.approved === false) {
+        toast.error(`Prequalification recorded: not approved. ${(body.reasons || []).join(" ")}`, { duration: 10000 });
+      } else {
+        toast.success("Prequalification recorded: the supplier is approved.");
+      }
       router.push(RouteEnum.VENDOR_MANAGEMENT);
     } catch (error: any) {
       console.error("Prequalification submission error:", error);
@@ -614,8 +643,22 @@ const StartPrequalification = () => {
           EOI Vendor Registration - 14-Point Checklist Evaluation
         </h2>
         <p className='text-sm text-blue-700 mt-1'>
-          For each criterion, review what the vendor submitted and evaluate Pass/Fail.
+          For each point, review what the supplier submitted and mark it Pass, Fail or N/A (does not apply to this supplier).
         </p>
+        <p className='text-sm text-blue-700 mt-1'>
+          To be approved, the supplier must pass the non-negotiable points and at least 80% of the points that apply.
+        </p>
+        <label className='mt-3 flex items-start gap-2 text-sm text-gray-800'>
+          <input
+            type='checkbox'
+            className='mt-0.5 h-4 w-4 accent-red-600'
+            checked={smallBusiness}
+            onChange={(e) => setSmallBusiness(e.target.checked)}
+          />
+          <span>
+            <strong>Small business.</strong> Tax clearance and audited accounts are waived; a TIN slip is required instead.
+          </span>
+        </label>
       </div>
 
       {vendors?.categories?.map((criteria: any, index: number) => {
@@ -624,6 +667,12 @@ const StartPrequalification = () => {
         // Helper function to find related documents
         const getRelatedDocuments = (criteriaName: string) => {
           if (!vendors.vendor.vendor_documents) return [];
+          // The checklist says which document types evidence each point
+          if (Array.isArray(criteria.document_types) && criteria.document_types.length) {
+            return vendors.vendor.vendor_documents.filter((doc: any) =>
+              criteria.document_types.includes(doc.document_type)
+            );
+          }
 
           const nameUpper = criteriaName.toUpperCase();
           if (nameUpper.includes('TAX CLEARANCE') || nameUpper.includes('CRITERION 4')) {
@@ -813,6 +862,13 @@ const StartPrequalification = () => {
 
             {/* Evaluation Section */}
             <div className='p-5'>
+              {isWaived(criteria, smallBusiness) ? (
+              <Card className='border-2 border-gray-200 bg-gray-50 p-4 text-sm text-gray-700'>
+                {smallBusiness
+                  ? "Waived for small businesses. This point is left out of the score."
+                  : "Only required for small businesses. This point is left out of the score."}
+              </Card>
+              ) : (
               <Card className='border-2 border-blue-200 bg-blue-50'>
                 <div className='space-y-4'>
                   <div className='flex gap-5 items-center'>
@@ -846,6 +902,21 @@ const StartPrequalification = () => {
                           ✗ Fail
                         </label>
                       </div>
+                      {!criteria.is_mandatory && !criteria.required_for_small_business && (
+                        <div className='flex items-center space-x-2'>
+                          <input
+                            type='radio'
+                            id={`${criteria.id}-na`}
+                            value='na'
+                            name={criteria.id}
+                            className='accent-gray-500 w-5 h-5 cursor-pointer'
+                            onChange={handleInputChange}
+                          />
+                          <label htmlFor={`${criteria.id}-na`} className='text-base font-semibold text-gray-600 cursor-pointer' title='Does not apply to this supplier; left out of the score'>
+                            N/A
+                          </label>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -863,6 +934,7 @@ const StartPrequalification = () => {
                   </div>
                 </div>
               </Card>
+              )}
             </div>
           </div>
         );
