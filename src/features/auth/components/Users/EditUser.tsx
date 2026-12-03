@@ -237,7 +237,7 @@ export default function EditUserModal() {
       }
 
       // Ensure required fields are present
-      const requiredFields = ['first_name', 'last_name', 'email', 'mobile_number'];
+      const requiredFields = ['first_name', 'last_name', 'email'];
       const missingFields = requiredFields.filter(field => !data[field as keyof TUpdateUserFormValues]);
       if (missingFields.length > 0) {
         throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
@@ -285,8 +285,14 @@ export default function EditUserModal() {
     console.log("🚀 Updating main user table with data:", data);
 
     // Create a clean copy of the data, removing any undefined values
+    // Roles are changed with "Update Role", not here; blank optional fields are left as they are.
     const cleanData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== undefined)
+      Object.entries(data).filter(
+        ([key, value]) =>
+          value !== undefined &&
+          key !== "roles" &&
+          !(["mobile_number", "gender"].includes(key) && value === "")
+      )
     );
     console.log("🧹 Cleaned data for API:", JSON.stringify(cleanData, null, 2));
 
@@ -568,7 +574,6 @@ export default function EditUserModal() {
               <FormInput
                 label='Phone Number'
                 name='mobile_number'
-                required
                 type='tel'
               />
 
@@ -576,13 +581,13 @@ export default function EditUserModal() {
                 label='Gender'
                 name='gender'
                 placeholder='Select Gender'
-                required
                 options={genderOptions}
               />
 
               <FormSelect
                 label='Location'
                 name='location'
+                required={form.watch('user_type') === 'AHNI_STAFF'}
                 placeholder={isLocationLoading ? 'Loading locations...' : 'Select Location'}
                 options={locationOptions}
                 disabled={isLocationLoading}
@@ -591,7 +596,7 @@ export default function EditUserModal() {
               <FormSelect
                 label='Department'
                 name='department'
-                required
+                required={form.watch('user_type') === 'AHNI_STAFF'}
                 placeholder={isDepartmentLoading ? 'Loading departments...' : 'Select Department'}
                 options={departmentOptions}
                 disabled={isDepartmentLoading}
@@ -600,19 +605,18 @@ export default function EditUserModal() {
               <FormSelect
                 label='Position'
                 name='position'
-                required
+                required={form.watch('user_type') === 'AHNI_STAFF'}
                 placeholder={isPositionLoading ? 'Loading positions...' : 'Select Position'}
                 options={positionOptions}
                 disabled={isPositionLoading}
               />
 
               <FormMultiSelect
-                label='User Roles'
+                label='User Roles (change with Update Role)'
                 name='roles'
-                required
-                placeholder={isRoleLoading ? 'Loading roles...' : 'Select roles'}
+                placeholder={isRoleLoading ? 'Loading roles...' : 'No roles'}
                 options={roleOptions}
-                disabled={isRoleLoading}
+                disabled
               />
 
               <FormSelect

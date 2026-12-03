@@ -9,7 +9,7 @@ export const CreateUserSchema = z.object({
   mobile_number: z.string().min(1, "Please enter a mobile number"),
   gender: z.enum(["MALE", "FEMALE", "Other"]),
   // password: z.string().min(1, "Please enter a password").optional(),
-  location: z.string().min(1, "Please select location").optional(),
+  location: z.string().min(1, "Please select location"),
   state: z.string().min(1, "Please enter state").optional(),
   address: z.string().min(1, "Please enter address").optional(),
   department: z.string().min(1, "Please select a department"),
@@ -30,8 +30,8 @@ export const UpdateUserSchema = z.object({
   first_name: z.string().min(1, "Please enter a first name"),
   last_name: z.string().min(1, "Please enter a last name"),
   email: z.string().email().min(1, "Please enter an email"),
-  mobile_number: z.string().min(1, "Please enter phone number"),
-  gender: z.string().min(1, "Please select a gender"),
+  mobile_number: z.string().optional(),
+  gender: z.string().optional(),
   location: z.string().optional(),
   department: z.string().optional(),
   position: z.string().optional(),
@@ -50,6 +50,18 @@ export const UpdateUserSchema = z.object({
   // Additional financial fields
   proposed_salary: z.string().optional(),
   payment_frequency: z.string().optional(),
+}).superRefine((data, ctx) => {
+  // AHNi staff need an office, department and position to work: they decide what
+  // records they see, which menus they get, and their roles and approval limits.
+  if ((data.user_type ?? "AHNI_STAFF") !== "AHNI_STAFF") return;
+  const essentials = [
+    ["location", "Please select an office"],
+    ["department", "Please select a department"],
+    ["position", "Please select a position"],
+  ] as const;
+  for (const [field, message] of essentials) {
+    if (!data[field]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
+  }
 });
 
 export type TUpdateUserFormValues = z.infer<typeof UpdateUserSchema>;

@@ -22,7 +22,9 @@ export default function UserTablePage() {
     page,
     size: 10,
     search: debouncedSearchQuery,
-    user_type: tabParams,
+    // "ADMIN" is the Admin tab: system administrators, whatever their user type
+    user_type: tabParams === "ADMIN" ? "" : tabParams,
+    admin: tabParams === "ADMIN",
   });
 
   return (
@@ -114,7 +116,7 @@ export default function UserTablePage() {
                 onClick={() => {
                   setPage(1);
                   setSearchQuery("");
-                  setTabParams("AHNI_STAFF");
+                  setTabParams("ADMIN");
                 }}
               >
                 Admin

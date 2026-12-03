@@ -35,14 +35,16 @@ export const useGetAllUsers = ({
   search = "",
   status = "",
   user_type = "",
+  admin = false,
   enabled = true,
-}: TRequest & { user_type?: string; enabled?: boolean }) => {
+}: TRequest & { user_type?: string; admin?: boolean; enabled?: boolean }) => {
   return useQuery<TPaginatedResponse<IUser>>({
-    queryKey: ["users", page, size, search, status, user_type],
+    queryKey: ["users", page, size, search, status, user_type, admin],
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get("users/", {
-          params: { page, size, search, status, user_type },
+          // admin: system administrators only (superusers and Admin user type)
+          params: { page, size, search, status, user_type, ...(admin ? { admin: true } : {}) },
         });
         return response.data;
       } catch (error) {
