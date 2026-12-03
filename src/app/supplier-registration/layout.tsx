@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import PublicBrandShell from "@/components/PublicBrandShell";
+import { adoptTokenFromUrl } from "@/features/procurement/controllers/publicVendorRegistration";
 
 export default function SupplierRegistrationLayout({ children }: { children: React.ReactNode }) {
+  useEffect(() => adoptTokenFromUrl(), []);
   return (
     <PublicBrandShell
       title="Supplier Registration"

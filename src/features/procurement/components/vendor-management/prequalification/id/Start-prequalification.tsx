@@ -47,6 +47,9 @@ const isWaived = (criteria: any, smallBusiness: boolean) =>
 const StartPrequalification = () => {
   const [formData, setFormData] = useState<FormData[] | null>([]);
   const [smallBusiness, setSmallBusiness] = useState(false);
+  const [decision, setDecision] = useState<"approve" | "return" | "reject" | "">("");
+  const [decisionNote, setDecisionNote] = useState("");
+  const [missingDocs, setMissingDocs] = useState<string[]>([]);
   const [showVendorDetails, setShowVendorDetails] = useState(false);
 
   const { id } = useParams();
@@ -133,10 +136,22 @@ const StartPrequalification = () => {
         return;
       }
 
-      // Every point that applies needs Pass, Fail or N/A (waived points are filled in below)
+      if (!decision) {
+        toast.error("Choose a decision: approve, return for missing documents, or reject.");
+        return;
+      }
+      if (decision === "return" && !missingDocs.length && !decisionNote.trim()) {
+        toast.error("Tick the documents the supplier must provide, or write a note for them.");
+        return;
+      }
+      if (decision === "reject" && !decisionNote.trim()) {
+        toast.error("Please give the reason for rejecting; it is sent to the supplier.");
+        return;
+      }
+      // Every point that applies needs Pass, Fail or N/A before approving (waived points are filled in below)
       const toScore = (vendors.categories || []).filter((c: any) => !isWaived(c, smallBusiness));
       const missing = toScore.filter((c: any) => !formData?.find((f) => f.criteria === c.id && f.evaluated));
-      if (missing.length) {
+      if (decision === "approve" && missing.length) {
         toast.error(`Please evaluate every point. Still to do: ${missing.map((c: any) => c.display_order).join(", ")}`);
         return;
       }
@@ -157,15 +172,19 @@ const StartPrequalification = () => {
         prequalifications: results,
         approved_categories: data.approved_categories,
         is_small_business: smallBusiness,
+        decision,
+        note: decisionNote.trim(),
+        missing_documents: decision === "return" ? missingDocs : [],
       };
 
-      const outcome: any = await createVendorPrequalification(finalData);
-      const body = outcome?.data ?? outcome;
-      if (body?.approved === false) {
-        toast.error(`Prequalification recorded: not approved. ${(body.reasons || []).join(" ")}`, { duration: 10000 });
-      } else {
-        toast.success("Prequalification recorded: the supplier is approved.");
-      }
+      await createVendorPrequalification(finalData);
+      toast.success(
+        decision === "approve"
+          ? "Supplier approved. Their vendor portal login has been emailed to them."
+          : decision === "return"
+          ? "Registration returned. The supplier has been emailed the list of documents to provide."
+          : "Registration rejected. The supplier has been emailed the reason."
+      );
       router.push(RouteEnum.VENDOR_MANAGEMENT);
     } catch (error: any) {
       console.error("Prequalification submission error:", error);
@@ -969,7 +988,8 @@ const StartPrequalification = () => {
                               >
                                 <div className='space-y-2'>
                                   <h2 className='font-semibold'>
-                                    {category.code}
+                                    {(category as any).name || category.code}
+                                    {(category as any).name && <span className='ml-2 text-xs font-normal text-gray-500'>{category.code}</span>}
                                   </h2>
                                   <h6 className='font-light'>
                                     {category.description}
@@ -1006,11 +1026,100 @@ const StartPrequalification = () => {
             </div>
           </div>
 
-          <div className='flex mt-10 justify-end'>
-            <FormButton loading={loading} disabled={loading} type='submit'>
-              Finish
-            </FormButton>
-          </div>
+          {(() => {
+            // Live check of AHNi's rule, so the reviewer sees whether approval is possible
+            const cats: any[] = vendors?.categories || [];
+            let counted = 0, passed = 0;
+            const blocking: string[] = [];
+            cats.forEach((c: any) => {
+              if (isWaived(c, smallBusiness)) return;
+              const e = formData?.find((f) => f.criteria === c.id);
+              const required = c.is_mandatory || (smallBusiness && c.required_for_small_business);
+              if (e?.not_applicable) return;
+              counted += 1;
+              if (e?.evaluated && e.passed) passed += 1;
+              else if (required) blocking.push(`${c.display_order}. ${c.name}`);
+            });
+            const rate = counted ? passed / counted : 0;
+            const meetsRule = !blocking.length && rate >= 0.8;
+            const docTypes: string[] = Array.from(new Set(cats.flatMap((c: any) => c.document_types || [])));
+            const suggested = Array.from(new Set(cats
+              .filter((c: any) => !isWaived(c, smallBusiness))
+              .filter((c: any) => { const e = formData?.find((f) => f.criteria === c.id); return e?.evaluated && !e.passed && !e.not_applicable; })
+              .flatMap((c: any) => c.document_types || [])));
+            return (
+              <div className='mt-10 rounded-lg border border-gray-200 bg-white p-5 space-y-5'>
+                <div>
+                  <h3 className='text-lg font-semibold text-gray-900'>Your decision</h3>
+                  <p className={`mt-1 text-sm ${meetsRule ? "text-green-700" : "text-amber-700"}`}>
+                    {meetsRule
+                      ? `Meets AHNi's rule: ${passed} of ${counted} applicable points met.`
+                      : `Does not yet meet AHNi's rule: ${passed} of ${counted} applicable points met (80% needed)${blocking.length ? `; not met: ${blocking.join("; ")}` : ""}.`}
+                  </p>
+                </div>
+                <div className='grid gap-3 md:grid-cols-3'>
+                  {[
+                    { v: "approve", title: "Approve", text: "Prequalify the supplier. Their vendor portal login is emailed to them.", disabled: !meetsRule },
+                    { v: "return", title: "Return for missing documents", text: "Email the supplier what to provide, with a link to upload it and resubmit." },
+                    { v: "reject", title: "Reject", text: "Close the registration. The supplier is emailed your reason." },
+                  ].map((o) => (
+                    <label
+                      key={o.v}
+                      className={`flex cursor-pointer gap-3 rounded-md border p-3 ${decision === o.v ? "border-red-500 bg-red-50" : "border-gray-200"} ${o.disabled ? "cursor-not-allowed opacity-50" : ""}`}
+                    >
+                      <input
+                        type='radio'
+                        name='decision'
+                        className='mt-1 accent-red-600'
+                        disabled={o.disabled}
+                        checked={decision === o.v}
+                        onChange={() => {
+                          setDecision(o.v as any);
+                          if (o.v === "return" && !missingDocs.length) setMissingDocs(suggested);
+                        }}
+                      />
+                      <span>
+                        <span className='block font-semibold text-gray-900'>{o.title}</span>
+                        <span className='block text-sm text-gray-600'>{o.text}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {decision === "return" && (
+                  <div>
+                    <p className='text-sm font-semibold text-gray-900'>Documents the supplier must provide</p>
+                    <p className='text-xs text-gray-500'>Pre-ticked from the points you marked Fail.</p>
+                    <div className='mt-2 grid gap-2 md:grid-cols-2'>
+                      {docTypes.map((d) => (
+                        <label key={d} className='flex items-center gap-2 text-sm text-gray-800'>
+                          <input
+                            type='checkbox'
+                            className='h-4 w-4 accent-red-600'
+                            checked={missingDocs.includes(d)}
+                            onChange={(e) => setMissingDocs((prev) => e.target.checked ? [...prev, d] : prev.filter((x) => x !== d))}
+                          />
+                          {d}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {decision && (
+                  <div>
+                    <label htmlFor='decision-note' className='text-sm font-semibold text-gray-900'>
+                      {decision === "reject" ? "Reason for rejecting (sent to the supplier)" : decision === "return" ? "Note to the supplier (optional)" : "Note (optional, kept on record)"}
+                    </label>
+                    <Textarea id='decision-note' className='mt-1 min-h-[80px]' value={decisionNote} onChange={(e) => setDecisionNote(e.target.value)} />
+                  </div>
+                )}
+                <div className='flex justify-end'>
+                  <FormButton loading={loading} disabled={loading || !decision} type='submit'>
+                    {decision === "return" ? "Return to supplier" : decision === "reject" ? "Reject registration" : "Approve supplier"}
+                  </FormButton>
+                </div>
+              </div>
+            );
+          })()}
         </form>
       </Form>
     </div>

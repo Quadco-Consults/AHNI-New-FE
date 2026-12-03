@@ -55,7 +55,7 @@ const UploadSchema = z.object({
         title: z.string().optional(), // Optional title
       })
     )
-    .length(8),
+    .length(DOCUMENT_FIELDS.length), // one row per document type in DOCUMENT_FIELDS
   supportingDocument: z
     .object({
       file: z.array(z.instanceof(File)).nullable().optional(), // Optional array of File objects
@@ -74,6 +74,10 @@ const Upload = () => {
   const { createVendorDocument: createVendorDocumentMutation } =
     VendorsDocumentAPI.useCreateVendorDocument();
   const { createVendor: createVendorMutation } = VendorsAPI.useCreateVendor();
+  // the supplier's record (documents already on file; what procurement asked for if returned)
+  const [urlVendorId] = useState(() =>
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("id") || "" : "");
+  const { data: existingVendor } = VendorsAPI.useGetVendor(urlVendorId, !!urlVendorId);
 
   const currentVendor = useSelector((state: RootState) => state.vendors.currentVendor);
 
@@ -278,7 +282,9 @@ const Upload = () => {
 
       // The non-negotiable documents: CAC registration, and a tax clearance certificate
       // (large businesses) or a TIN slip (small businesses)
+      const onFile: string[] = (existingVendor as any)?.data?.uploaded_document_types || [];
       const hasDoc = (type: string) =>
+        onFile.includes(type) ||
         data.files.some((f: any, i: number) => DOCUMENT_FIELDS[i]?.doc_type === type && f?.file && (!Array.isArray(f.file) || f.file.length));
       if (!hasDoc("CAC Registration Certificate")) {
         toast.error("Please upload your CAC registration document. AHNi cannot prequalify a supplier without it.");
@@ -497,6 +503,22 @@ const Upload = () => {
           <form onSubmit={handleSubmit(onSubmit)}>
             <Card className='space-y-6 py-5'>
               <h4 className='text-lg font-semibold'>Uploads</h4>
+              {(existingVendor as any)?.data?.status === "Returned" && (
+                <div role='alert' className='rounded-md border-l-4 border-[#FD4A36] bg-[#fff4f2] p-4 text-sm text-[#0C2957]'>
+                  <p className='font-semibold'>AHNi Procurement has asked for more documents</p>
+                  {((existingVendor as any)?.data?.missing_documents || []).length > 0 && (
+                    <ul className='mt-2 list-disc pl-5'>
+                      {(existingVendor as any).data.missing_documents.map((d: string) => (
+                        <li key={d}>{DOCUMENT_FIELDS.find((f) => f.doc_type === d)?.label || d}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {(existingVendor as any)?.data?.review_note && (
+                    <p className='mt-2 whitespace-pre-line'>{(existingVendor as any).data.review_note}</p>
+                  )}
+                  <p className='mt-2'>Upload them below, then complete the attestation to resubmit. Documents you sent before are kept.</p>
+                </div>
+              )}
               {documentFields.map(({ label, doc_type, multiple }, index) => {
                 return renderFileUploadRow(
                   // fileName,

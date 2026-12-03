@@ -95,7 +95,10 @@ const Attestation = () => {
 
         if (isPublicRegistration()) {
           // supplier's own registration: submit it (stores the attestation, sends the emails)
+          // and go straight to the confirmation page
           await publicVendorRegistration.submit(vendorId, attestationData);
+          router.push(`/supplier-registration/submitted${eoiId ? `?eoi_id=${eoiId}` : ""}`);
+          return;
         } else {
           await updateVendorMutation(updatedVendorData);
         }
@@ -103,9 +106,14 @@ const Attestation = () => {
       }
 
       setShowSubmit(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating vendor with attestation data:", error);
-      setShowSubmit(true); // Allow user to proceed even if update fails
+      if (isPublicRegistration()) {
+        // a supplier must not be told they are done when the submission failed
+        toast.error(error?.message || "Your registration could not be submitted. Please try again.");
+        return;
+      }
+      setShowSubmit(true); // staff can carry on and fix it later
     }
   };
 

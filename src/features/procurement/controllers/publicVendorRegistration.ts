@@ -10,6 +10,13 @@ import AxiosWithoutToken from "@/constants/api_management/MyHttpHelper";
 const BASE = "public/vendor-application/";
 const TOKEN_KEY = "supplier_registration_token";
 
+/** The link in a "documents needed" email carries the registration token (?token=...). */
+export const adoptTokenFromUrl = () => {
+  if (typeof window === "undefined") return;
+  const token = new URLSearchParams(window.location.search).get("token");
+  if (token) sessionStorage.setItem(TOKEN_KEY, token);
+};
+
 export const isPublicRegistration = (): boolean =>
   typeof window !== "undefined" && !localStorage.getItem("token");
 
