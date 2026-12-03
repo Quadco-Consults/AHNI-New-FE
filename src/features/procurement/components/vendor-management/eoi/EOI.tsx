@@ -220,7 +220,7 @@ const EOI = () => {
           status: "OPEN",
           opening_date,
           closing_date,
-          eoi_number: data.eoi_number,
+          ...(data.eoi_number ? { eoi_number: data.eoi_number } : {}),
           type: data.type,
           categories: data.categories,
           ...(data.type === "OPEN_TENDER" && { solicitation: data.solicitation }),
@@ -265,8 +265,8 @@ const EOI = () => {
         formData.append("status", "OPEN");
         formData.append("opening_date", opening_date);
         formData.append("closing_date", closing_date);
-        formData.append("document", file!);
-        formData.append("eoi_number", data.eoi_number);
+        if (file) formData.append("document", file);
+        if (data.eoi_number) formData.append("eoi_number", data.eoi_number);
         formData.append("type", data.type);
         if (data.type === "OPEN_TENDER") {
           formData.append("solicitation", data?.solicitation!);
@@ -440,7 +440,7 @@ const EOI = () => {
                     >
                       <div className="grid grid-cols-1 gap-5 items-center md:grid-cols-2">
                         <FormInput name="name" label="Title" />
-                        <FormInput name="eoi_number" label="EOI" />
+                        <FormInput name="eoi_number" label="EOI Number" placeholder="Leave blank to number automatically" />
                       </div>
                       <FormTextArea
                         name="description"

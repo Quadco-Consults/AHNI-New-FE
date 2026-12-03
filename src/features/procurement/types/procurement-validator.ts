@@ -6,7 +6,7 @@ export const EOISchema = z.object({
   // status: z.string(),
   financial_year: z.string().min(1, "Field is required"),
   categories: z.array(z.string()),
-  eoi_number: z.string().min(1, "Field is required"),
+  eoi_number: z.string().optional(), // blank: the server numbers it (EOI-AHNI-{year}-001)
   type: z.enum(['NEW_VENDOR', 'OPEN_TENDER', 'PROCUREMENT_WITH_REGISTRATION'], {
     required_error: "EOI type is required",
   }),

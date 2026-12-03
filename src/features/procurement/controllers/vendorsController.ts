@@ -2,6 +2,7 @@ import useApiManager from "@/constants/mainController";
 import { useQuery } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
+import { isPublicRegistration, publicVendorRegistration } from "./publicVendorRegistration";
 import { VendorsResponse, VendorsResultsData } from "../types/vendors";
 
 // API Response interfaces
@@ -110,6 +111,7 @@ export const useGetVendor = (id: string, enabled: boolean = true) => {
     queryKey: ["vendor", id],
     queryFn: async () => {
       try {
+        if (isPublicRegistration()) return await publicVendorRegistration.get(id);
         const response = await AxiosWithToken.get(`${BASE_URL}${id}/`);
         return response.data;
       } catch (error) {
@@ -156,6 +158,7 @@ export const useCreateVendor = () => {
 
   const createVendor = async (details: any) => {
     try {
+      if (isPublicRegistration()) return await publicVendorRegistration.create(details);
       const result = await callApi(details);
       return result;
     } catch (error) {
@@ -182,6 +185,7 @@ export const useUpdateVendor = (id: string) => {
 
   const updateVendor = async (details: any) => {
     try {
+      if (isPublicRegistration()) return await publicVendorRegistration.update(id, details);
       const result = await callApi(details);
       return result;
     } catch (error) {

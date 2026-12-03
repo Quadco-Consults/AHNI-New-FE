@@ -3,7 +3,6 @@
 export const dynamic = "force-dynamic";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import Registration from "@/features/procurement/components/vendor-management/vendor-registration/Registration";
 import EoiAPI, { useGetPublicEoi } from "@/features/procurement/controllers/eoiController";
 import { useGetPublicOpportunity } from "@/features/procurement/controllers/solicitationController";
 import { LoadingSpinner } from "@/components/Loading";
@@ -416,9 +415,26 @@ export default function PublicEOIPage() {
                 </Button>
               )}
             </CardHeader>
+            <CardContent>
+              <ol className="mb-6 grid gap-2 text-sm text-gray-600 sm:grid-cols-5">
+                {["Company details", "Branch offices", "References", "Documents", "Attestation"].map((step, i) => (
+                  <li key={step} className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <a href={`/supplier-registration/start?eoi_id=${id}`}>Register as a supplier</a>
+              </Button>
+              <p className="mt-3 text-xs text-gray-500">
+                Already registered with AHNi?{" "}
+                <a href="/vendor-portal/login" className="text-primary hover:underline">Log in to the vendor portal</a>.
+              </p>
+            </CardContent>
           </UICard>
-
-          <Registration />
         </div>
       </div>
     </>

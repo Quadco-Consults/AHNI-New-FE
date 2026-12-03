@@ -10,6 +10,7 @@ import {
 import { RouteEnum } from "@/constants/RouterConstants";
 import { Icon } from "@iconify/react";
 import { FC, ReactNode } from "react";
+import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 
 type IPageProps = {
   children: ReactNode;
@@ -53,7 +54,7 @@ const VendorRegistationLayout: FC<IPageProps> = ({ children }) => {
       <StepperHeading
         steps={vendorSteps}
         storageKey="vendorRegistrationCompletedSteps"
-        breadcrumbs={breadcrumbs}
+        breadcrumbs={isPublicRegistration() ? undefined : breadcrumbs}
         showGoBack={true}
         variant="vertical"
         width="full"

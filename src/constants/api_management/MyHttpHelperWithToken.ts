@@ -258,6 +258,7 @@ AxiosWithToken.interceptors.response.use(
       // Check if we're on a public route or vendor portal - don't redirect these to staff login
       const publicRoutes = [
         '/eoi',
+        '/supplier-registration',
         '/rfq',
         '/rfp',
         '/vendor-portal',

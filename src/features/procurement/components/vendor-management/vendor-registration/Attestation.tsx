@@ -19,6 +19,7 @@ import { VendorAttestationSchema } from "@/features/procurement/types/procuremen
 import { zodResolver } from "@hookform/resolvers/zod";
 import VendorsAPI from "@/features/procurement/controllers/vendorsController";
 import { toast } from "sonner";
+import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 
 const Attestation = () => {
   const [showSubmit, setShowSubmit] = useState(false);
@@ -113,7 +114,10 @@ const Attestation = () => {
     // Navigate back to the EOI vendor submission tab if registering from an EOI,
     // otherwise go to the general vendor management/prequalification page
     setTimeout(() => {
-      if (eoiId) {
+      if (isPublicRegistration()) {
+        // a supplier registering themselves: confirmation page, not the staff screens
+        router.push(`/supplier-registration/submitted${eoiId ? `?eoi_id=${eoiId}` : ""}`);
+      } else if (eoiId) {
         router.push(`/dashboard/procurement/vendor-management/eoi/${eoiId}`);
       } else {
         router.push("/dashboard/procurement/vendor-management");

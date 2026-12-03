@@ -27,7 +27,6 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import CategoryAPI from "@/features/modules/controllers/config/categoryController";
 import logoPng from "@/assets/imgs/logo.png";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@iconify/react";
@@ -46,7 +45,9 @@ import useQuery from "@/hooks/useQuery";
 import VendorsAPI from "@/features/procurement/controllers/vendorsController";
 import EoiAPI from "@/features/procurement/controllers/eoiController";
 import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery as useTanstackQuery } from "@tanstack/react-query";
+import AxiosWithoutToken from "@/constants/api_management/MyHttpHelper";
+import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 // import { skipToken } from "@reduxjs/toolkit/query";
 
 const Registration = () => {
@@ -57,7 +58,7 @@ const Registration = () => {
   const queryClient = useQueryClient();
 
   // Fetch EOI data if registering through an EOI
-  const { data: eoiData } = EoiAPI.useGetEoi(eoiId as string, !!eoiId);
+  const { data: eoiData } = EoiAPI.useGetEoi(eoiId as string, !!eoiId && !isPublicRegistration());
 
   // Use the hook correctly
   const {
@@ -83,10 +84,15 @@ const Registration = () => {
 
   const [categorySearchParams, setCategorySearchParams] = useState("");
 
-  const categoryQueryResult = CategoryAPI.useGetAllCategories({
-    page: 1,
-    size: 1000,
-    search: categorySearchParams,
+  // Suppliers fill this form before they have an account, so the category list is
+  // fetched with the public client (no login needed).
+  const categoryQueryResult = useTanstackQuery({
+    queryKey: ["public-categories", categorySearchParams],
+    queryFn: async () =>
+      (await AxiosWithoutToken.get("config/category/", {
+        params: { page: 1, size: 1000, search: categorySearchParams },
+      })).data,
+    staleTime: 5 * 60 * 1000,
   });
   // @ts-ignore
   const categories = categoryQueryResult?.data?.data?.results;
@@ -494,7 +500,7 @@ const Registration = () => {
                     <DialogContent className='max-w-6xl max-h-[700px] overflow-auto'>
                       <DialogHeader className='mt-10 space-y-5 text-center'>
                         <img
-                          src={logoPng}
+                          src={(typeof logoPng === "string" ? logoPng : logoPng.src)}
                           alt='logo'
                           className='mx-auto'
                           width={150}

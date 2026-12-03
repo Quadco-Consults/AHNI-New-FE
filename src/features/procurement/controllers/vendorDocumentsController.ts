@@ -2,6 +2,7 @@ import useApiManager from "@/constants/mainController";
 import { useQuery } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
+import { isPublicRegistration, publicVendorRegistration } from "./publicVendorRegistration";
 import {
   VendorsDocumentData,
   VendorsDocumentResponse,
@@ -72,9 +73,11 @@ export const useCreateVendorDocument = () => {
 
   const createVendorDocument = async (details: any) => {
     try {
-      await callApi(details);
+      if (isPublicRegistration()) return await publicVendorRegistration.uploadDocument(details);
+      return await callApi(details);
     } catch (error) {
       console.error("Vendor document create error:", error);
+      throw error; // let the form tell the user the upload failed
     }
   };
 

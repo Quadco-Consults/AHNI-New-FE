@@ -22,6 +22,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store/index";
 
 import { Badge } from "@/components/ui/badge";
+import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 
 const UploadSchema = z.object({
   files: z
@@ -199,7 +200,7 @@ const Upload = () => {
       toast.error("No vendor ID found. Please start registration from the beginning.");
       // Redirect to registration page after 2 seconds
       setTimeout(() => {
-        router.push("/dashboard/procurement/vendor-management/vendor-registration");
+        router.push(isPublicRegistration() ? "/eoi" : "/dashboard/procurement/vendor-management/vendor-registration");
       }, 2000);
     }
   }, [router]);

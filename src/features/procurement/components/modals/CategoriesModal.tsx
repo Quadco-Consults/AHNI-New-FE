@@ -83,7 +83,7 @@ const CategoriesModal = () => {
       <ScrollArea className="h-[90%]">
         <div className="flex flex-col items-center justify-between">
           <div>
-            <img src={logoPng} alt="logo" width={200} />
+            <img src={(typeof logoPng === "string" ? logoPng : logoPng.src)} alt="logo" width={200} />
           </div>
           <h4 className="mt-8 text-lg font-bold">Select your Category</h4>
           <p className="mt-5 text-muted-foreground">

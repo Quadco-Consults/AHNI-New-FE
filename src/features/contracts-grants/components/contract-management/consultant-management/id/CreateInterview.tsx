@@ -405,7 +405,7 @@ export default function CreateInterview() {
                     <DialogContent className='max-w-6xl max-h-[700px] overflow-auto'>
                       <DialogHeader className='mt-10 space-y-5 text-center'>
                         {/* <img
-                        src={logoPng}
+                        src={(typeof logoPng === "string" ? logoPng : logoPng.src)}
                         alt='logo'
                         className='mx-auto'
                         width={150}

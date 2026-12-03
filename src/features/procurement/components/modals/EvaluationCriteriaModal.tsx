@@ -110,7 +110,7 @@ export default function EvaluationCriteriaModal() {
         <ScrollArea className='h-[90%]'>
           <div className='flex flex-col items-center justify-between'>
             <div>
-              <img src={logoPng} alt='logo' width={150} />
+              <img src={(typeof logoPng === "string" ? logoPng : logoPng.src)} alt='logo' width={150} />
             </div>
             <h4 className='mt-8 text-lg font-bold'>Evaluation Criteria</h4>
             <p className='mt-5 text-muted-foreground'>

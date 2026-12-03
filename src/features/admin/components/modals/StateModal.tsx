@@ -42,7 +42,7 @@ const StateModal = ({ onSubmit, onClose, initialSelection = [] }: StateModalProp
       <ScrollArea className="h-[90%] space-y-5">
         <div className="flex flex-col items-center justify-between">
           <div>
-            <img src={logoPng} alt="logo" width={150} />
+            <img src={(typeof logoPng === "string" ? logoPng : logoPng.src)} alt="logo" width={150} />
           </div>
           <h4 className="mt-8 text-lg font-bold">
             State Offices Involved
