@@ -30,7 +30,7 @@ export type ProjectTargetDefinition = z.infer<typeof ProjectTargetDefinitionSche
 export const ProjectSchema = z.object({
   title: z.string().min(1, "Please enter title"),
   project_id: z.string().min(1, "Please enter project id"),
-  location: z.array(z.string().min(1, "Please select project location")),
+  location: z.array(z.string().min(1)).min(1, "Please select project location"),
   intervention_areas: z.array(z.string()).optional(), // Changed from singular to plural array
   goal: z.string().min(1, "Please enter goal"),
   narrative: z.string().min(1, "Please enter narrative"),
@@ -53,6 +53,10 @@ export const ProjectSchema = z.object({
   // NEW: AHNi's role fields
   ahni_role: z.enum(['PRIME_RECIPIENT', 'SUBRECIPIENT']).optional().default('PRIME_RECIPIENT'),
   prime_recipient_organization: z.string().optional(),
+  // the award as the donor gave it (obligations are capped at it) and the project's charge code (FCO);
+  // with no FCO chosen the system creates FCO-<project ID>
+  award_amount: z.string().optional(),
+  fco_number: z.string().optional(),
 });
 
 export type TProjectFormValues = z.infer<typeof ProjectSchema>;

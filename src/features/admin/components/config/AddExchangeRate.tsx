@@ -66,7 +66,9 @@ const AddExchangeRate = () => {
     { label: "External API", value: "API" },
   ];
 
-  const onSubmit: SubmitHandler<ExchangeRateFormValues> = async (formData) => {
+  const onSubmit: SubmitHandler<ExchangeRateFormValues> = async (values) => {
+    // an empty optional date is "no expiry" (null); "" was refused by the server as a bad date
+    const formData = { ...values, expiry_date: values.expiry_date || null } as any;
     try {
       if (dialogProps?.type === "update") {
         await updateExchangeRate(formData);

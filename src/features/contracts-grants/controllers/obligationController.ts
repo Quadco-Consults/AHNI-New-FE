@@ -1,5 +1,5 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import {
@@ -76,6 +76,8 @@ export const useGetAllObligations = ({
 
 // Create Obligation for a specific grant
 export const useCreateObligation = (grantId: string) => {
+  // the grant's totals (obligated / disbursed / balance cards) come from its own query
+  const queryClient = useQueryClient();
   const { callApi, isLoading, isSuccess, error, data } = useApiManager<
     IObligationSingleData,
     Error,
@@ -90,6 +92,8 @@ export const useCreateObligation = (grantId: string) => {
   const createObligation = async (details: TObligationFormData) => {
     try {
       await callApi(details);
+      queryClient.invalidateQueries({ queryKey: ["grant"] });
+      queryClient.invalidateQueries({ queryKey: ["obligations"] });
     } catch (error) {
       console.error("Obligation create error:", error);
     }

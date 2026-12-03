@@ -1,5 +1,5 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import {
@@ -116,6 +116,8 @@ export const useGetSingleDisbursement = (
 
 // Create Disbursement for a specific grant
 export const useCreateDisbursement = (grantId: string) => {
+  // the grant's totals (obligated / disbursed / balance cards) come from its own query
+  const queryClient = useQueryClient();
   const { callApi, isLoading, isSuccess, error, data } = useApiManager<
     IDisbursementPaginatedData,
     Error,
@@ -131,6 +133,8 @@ export const useCreateDisbursement = (grantId: string) => {
     try {
       console.log("Creating disbursement for project:", details.project, details);
       const res = await callApi(details);
+      queryClient.invalidateQueries({ queryKey: ["grant"] });
+      queryClient.invalidateQueries({ queryKey: ["disbursements"] });
       return res;
     } catch (error) {
       const axiosError = error as AxiosError;

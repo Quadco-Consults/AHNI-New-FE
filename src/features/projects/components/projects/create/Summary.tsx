@@ -36,6 +36,7 @@ import {
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { X } from "lucide-react";
 import FormSelect from "@/components/FormSelect";
+import { useGetFCONumbers } from "@/features/finance/controllers/classificationsController";
 import { useGetAllBeneficiaries } from "@/features/modules/controllers/project/beneficiaryController";
 import { useGetAllFundingSources } from "@/features/modules/controllers/project/fundingSourceController";
 import { useGetAllPartners } from "@/features/modules/controllers/project/partnerController";
@@ -298,6 +299,13 @@ export default function ProjectSummaryPage() {
   //     [nigerianStates]
   // );
 
+  const { data: fcoData } = useGetFCONumbers();
+  const fcoOptions = useMemo(() => {
+    const d: any = fcoData as any;
+    const rows: any[] = d?.data?.results ?? d?.results ?? d?.data?.data?.results ?? (Array.isArray(d?.data) ? d.data : []);
+    return rows.map((f: any) => ({ label: f.code ? `${f.code} - ${f.name}` : f.name, value: f.id }));
+  }, [fcoData]);
+
   const { data: location } = useGetAllLocations({
     page: 1,
     size: 2000000,
@@ -367,11 +375,7 @@ export default function ProjectSummaryPage() {
       finalPartners = project.data.partners.map((partner) => partner.id);
     }
 
-    // Validate that we have partners before submission
-    if (finalPartners.length === 0) {
-      toast.error("Please select at least one consortium partner before saving.");
-      return;
-    }
+    // partners are optional: an award AHNi implements directly has none
 
     const formData = {
       title: title,
@@ -394,6 +398,8 @@ export default function ProjectSummaryPage() {
       intervention_areas,
       ahni_role: ahni_role || "PRIME_RECIPIENT",
       prime_recipient_organization: prime_recipient_organization || null,
+      ...(form.getValues("award_amount") ? { award_amount: form.getValues("award_amount") } : {}),
+      ...(form.getValues("fco_number") ? { fco_number: form.getValues("fco_number") } : {}),
     };
 
     console.log("🚀 FORM SUBMISSION - Complete Data Being Sent to Backend:");
@@ -575,6 +581,20 @@ export default function ProjectSummaryPage() {
                     name='budget'
                     placeholder='Enter Budget'
                     required
+                  />
+
+                  <FormInput
+                    type='text'
+                    label='Award Amount (as awarded by the donor)'
+                    name='award_amount'
+                    placeholder='Defaults to the budget'
+                  />
+
+                  <FormSelect
+                    label='FCO (Charge Code)'
+                    name='fco_number'
+                    placeholder='Leave empty to create FCO-<Project ID>'
+                    options={fcoOptions}
                   />
 
                   <div>

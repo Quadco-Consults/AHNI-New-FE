@@ -51,8 +51,8 @@ export default function ConsortiumPartners() {
       </div>
 
       {consortiumPartners.length === 0 && (
-        <span className='text-sm text-red-500 font-medium'>
-          Please select partners
+        <span className='text-sm text-gray-500'>
+          None selected - leave empty for an award AHNi implements directly
         </span>
       )}
     </div>
