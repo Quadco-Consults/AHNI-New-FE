@@ -41,6 +41,7 @@ import {
   filterUsersWithApprovePermission
 } from "@/utils/approvalFilters";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
+import { extractApprovalUsers } from "@/features/auth/controllers/useApprovalPeople";
 import { useMemo, useEffect, useState } from "react";
 import {
   generateFundRequestIdentifierAuto,
@@ -174,7 +175,7 @@ const CreateFundRequest = () => {
   // Reviewer options (API-first with role-based fallback)
   const reviewerOptions = useMemo(() => {
     // Primary: Use API endpoint (check both .results and .data.results structure)
-    let reviewersList = reviewers?.results || reviewers?.data?.results || [];
+    let reviewersList: any[] = extractApprovalUsers(reviewers);
     if (reviewersList.length > 0) {
       // SECURITY FIX: Filter out vendors and non-AHNI staff
       reviewersList = filterAhniStaffOnly(reviewersList);
@@ -199,7 +200,7 @@ const CreateFundRequest = () => {
   // Authorizer options (API-first with role-based fallback)
   const authorizerOptions = useMemo(() => {
     // Primary: Use API endpoint (check both .results and .data.results structure)
-    let authorizersList = authorizers?.results || authorizers?.data?.results || [];
+    let authorizersList: any[] = extractApprovalUsers(authorizers);
     if (authorizersList.length > 0) {
       // SECURITY FIX: Filter out vendors and non-AHNI staff
       authorizersList = filterAhniStaffOnly(authorizersList);
@@ -224,7 +225,7 @@ const CreateFundRequest = () => {
   // Approver options (API-first with role-based fallback)
   const approverOptions = useMemo(() => {
     // Primary: Use API endpoint (check both .results and .data.results structure)
-    let approversList = approvers?.results || approvers?.data?.results || [];
+    let approversList: any[] = extractApprovalUsers(approvers);
     if (approversList.length > 0) {
       // SECURITY FIX: Filter out vendors and non-AHNI staff
       approversList = filterAhniStaffOnly(approversList);
@@ -248,9 +249,9 @@ const CreateFundRequest = () => {
 
   // Determine which filtering method is being used
   const filteringNotice = useMemo(() => {
-    const hasApiData = (reviewers?.results?.length || reviewers?.data?.results?.length || 0) > 0 ||
-                      (authorizers?.results?.length || authorizers?.data?.results?.length || 0) > 0 ||
-                      (approvers?.results?.length || approvers?.data?.results?.length || 0) > 0;
+    const hasApiData = extractApprovalUsers(reviewers).length > 0 ||
+                      extractApprovalUsers(authorizers).length > 0 ||
+                      extractApprovalUsers(approvers).length > 0;
     return {
       hasApiData,
       method: hasApiData ? 'API-based' : 'Role-based',

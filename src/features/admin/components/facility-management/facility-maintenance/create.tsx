@@ -31,11 +31,7 @@ import {
   useGetSingleFacilityMaintenanceQuery,
   useModifyFacilityMaintenanceMutation,
 } from "@/features/admin/controllers";
-import {
-  getReviewerOptions,
-  getAuthorizerOptions,
-  getApproverOptions
-} from "@/utils/approvalFilters";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { usePermissions } from "@/hooks/usePermissions";
 
@@ -104,34 +100,9 @@ export default function CreateFacilityManagementTicket() {
     [ahniStaff]
   );
 
-  // Filtered options for approval workflow - only users with appropriate permissions
-  // Fallback to all AHNi staff if no specific approvers are configured
-  const reviewerOptions = useMemo(() => {
-    const options = getReviewerOptions(ahniStaff);
-    // If no reviewers found with permissions, use all AHNi staff as fallback
-    if (options.length === 0) {
-      return userOptions;
-    }
-    return options;
-  }, [ahniStaff, userOptions]);
-
-  const authorizerOptions = useMemo(() => {
-    const options = getAuthorizerOptions(ahniStaff);
-    // If no authorizers found with permissions, use all AHNi staff as fallback
-    if (options.length === 0) {
-      return userOptions;
-    }
-    return options;
-  }, [ahniStaff, userOptions]);
-
-  const approverOptions = useMemo(() => {
-    const options = getApproverOptions(ahniStaff);
-    // If no approvers found with permissions, use all AHNi staff as fallback
-    if (options.length === 0) {
-      return userOptions;
-    }
-    return options;
-  }, [ahniStaff, userOptions]);
+  // Approval pickers: only users holding the matching approval authority
+  // (backend endpoints users/reviewers|authorizers|approvers/).
+  const { reviewerOptions, authorizerOptions, approverOptions } = useApprovalPeople();
 
   // Get all facilities first to see what's available
   const { data: facility, isLoading: facilityLoading, error: facilityError } = useGetAllFacilityQuery({

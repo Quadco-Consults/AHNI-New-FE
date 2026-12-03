@@ -26,13 +26,9 @@ import { useGetAllFCONumbers } from "@/features/modules/controllers/finance/fcoN
 import { toast } from "sonner";
 import { CG_ROUTES } from "@/constants/RouterConstants";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
-import {
-  getReviewerOptions,
-  getAuthorizerOptions,
-  getApproverOptions
-} from "@/utils/approvalFilters";
 
 import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 export default function CreateContractRequest() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -158,66 +154,13 @@ export default function CreateContractRequest() {
     [ahniStaff]
   );
 
-  // Filtered options for approval workflow - only users with appropriate permissions
-  const reviewerOptions = useMemo(() => {
-    const filtered = getReviewerOptions(ahniStaff);
-
-    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
-    if (filtered.length === 0) {
-      // Debug console.warn commented to prevent render loops
-      // console.warn('⚠️ No users with review permission found. Showing all AHNi staff as fallback.');
-      return ahniStaff.map((userData) => ({
-        label: userData.full_name ||
-               [userData.first_name, userData.last_name]
-                 .filter(name => name && name.trim())
-                 .join(" ") ||
-               userData.email || "User",
-        value: userData.id,
-      }));
-    }
-
-    return filtered;
-  }, [ahniStaff]);
-
-  const authorizerOptions = useMemo(() => {
-    const filtered = getAuthorizerOptions(ahniStaff);
-
-    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
-    if (filtered.length === 0) {
-      // Debug console.warn commented to prevent render loops
-      // console.warn('⚠️ No users with authorize permission found. Showing all AHNi staff as fallback.');
-      return ahniStaff.map((userData) => ({
-        label: userData.full_name ||
-               [userData.first_name, userData.last_name]
-                 .filter(name => name && name.trim())
-                 .join(" ") ||
-               userData.email || "User",
-        value: userData.id,
-      }));
-    }
-
-    return filtered;
-  }, [ahniStaff]);
-
-  const approverOptions = useMemo(() => {
-    const filtered = getApproverOptions(ahniStaff);
-
-    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
-    if (filtered.length === 0) {
-      // Debug console.warn commented to prevent render loops
-      // console.warn('⚠️ No users with approve permission found. Showing all AHNi staff as fallback.');
-      return ahniStaff.map((userData) => ({
-        label: userData.full_name ||
-               [userData.first_name, userData.last_name]
-                 .filter(name => name && name.trim())
-                 .join(" ") ||
-               userData.email || "User",
-        value: userData.id,
-      }));
-    }
-
-    return filtered;
-  }, [ahniStaff]);
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("current_reviewer")], userOptions);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer")], userOptions);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions);
 
   // Watch technical_monitor field for auto-population
   const selectedTechnicalMonitor = form.watch('technical_monitor');

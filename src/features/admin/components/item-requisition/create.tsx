@@ -36,13 +36,9 @@ import { useGetAllItemsQuery } from "@/features/modules/controllers/config/itemC
 import { useGetAllStores } from "@/features/admin/controllers/storeController";
 import { useGetAllEnhancedConsumables } from "@/features/admin/controllers/consumableController";
 import { useGetStoreInventory } from "@/features/admin/controllers/itemStoreStockController";
-import {
-  getReviewerOptions,
-  getAuthorizerOptions,
-  getApproverOptions
-} from "@/utils/approvalFilters";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 export default function CreateItemRequisition() {
   // Get current user's profile to detect their location
@@ -123,44 +119,6 @@ export default function CreateItemRequisition() {
       })),
     [ahniStaff]
   );
-
-  // Filtered options for approval workflow - only users with appropriate permissions
-  // Fallback to all AHNi staff if no specific approvers are configured
-  const reviewerOptions = useMemo(() => {
-    const options = getReviewerOptions(ahniStaff);
-    console.log("Reviewer options from permissions:", options);
-
-    // If no reviewers found with permissions, use all AHNi staff as fallback
-    if (options.length === 0) {
-      console.log("No reviewers with permissions found, using all AHNi staff as fallback");
-      return userOptions;
-    }
-    return options;
-  }, [ahniStaff, userOptions]);
-
-  const authorizerOptions = useMemo(() => {
-    const options = getAuthorizerOptions(ahniStaff);
-    console.log("Authorizer options from permissions:", options);
-
-    // If no authorizers found with permissions, use all AHNi staff as fallback
-    if (options.length === 0) {
-      console.log("No authorizers with permissions found, using all AHNi staff as fallback");
-      return userOptions;
-    }
-    return options;
-  }, [ahniStaff, userOptions]);
-
-  const approverOptions = useMemo(() => {
-    const options = getApproverOptions(ahniStaff);
-    console.log("Approver options from permissions:", options);
-
-    // If no approvers found with permissions, use all AHNi staff as fallback
-    if (options.length === 0) {
-      console.log("No approvers with permissions found, using all AHNi staff as fallback");
-      return userOptions;
-    }
-    return options;
-  }, [ahniStaff, userOptions]);
 
   const { createItemRequisition, isLoading: isCreateLoading } =
     useCreateItemRequisitionMutation();
@@ -338,6 +296,14 @@ export default function CreateItemRequisition() {
       consummables: [{ consummable: "", quantity: "0" }],
     },
   });
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("reviewer")], userOptions);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer")], userOptions);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,

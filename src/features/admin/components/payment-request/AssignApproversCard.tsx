@@ -5,7 +5,7 @@
  * approver ("an admin will assign approvers"). Until now no screen could assign them, so those
  * requests could never be reviewed. Shown on a pending request that has no approval steps yet.
  */
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -14,9 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import FormSelect from "@/components/FormSelect";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
-import { useGetAllUsersQuery } from "@/features/auth/controllers/userController";
-import { filterAhniStaffOnly } from "@/utils/userFilters";
-import { getApproverOptions, getAuthorizerOptions, getReviewerOptions } from "@/utils/approvalFilters";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 type Values = { reviewer: string; authorizer: string; approver: string };
 
@@ -36,11 +34,8 @@ export default function AssignApproversCard({
   const form = useForm<Values>({ defaultValues: { reviewer: "", authorizer: "", approver: "" } });
   const [saving, setSaving] = useState(false);
 
-  const { data: users } = useGetAllUsersQuery({ page: 1, size: 2000000, search: "" });
-  const staff = useMemo(() => filterAhniStaffOnly((users as any)?.data?.results || []), [users]);
-  const reviewerOptions = useMemo(() => getReviewerOptions(staff as any), [staff]);
-  const authorizerOptions = useMemo(() => getAuthorizerOptions(staff as any), [staff]);
-  const approverOptions = useMemo(() => getApproverOptions(staff as any), [staff]);
+  // Only users holding the matching approval authority (backend-filtered).
+  const { reviewerOptions, authorizerOptions, approverOptions } = useApprovalPeople();
 
   const submit = form.handleSubmit(async (v) => {
     const missing = fields.filter((f) => !v[f]);

@@ -47,6 +47,7 @@ import { useCreateAnnualPlanManual, useUpdateAnnualPlan } from "@/features/progr
 import { useGetAllLocationsManager } from "@/features/modules/controllers/config/locationController";
 import { useGetAllFacilitiesManager } from "@/features/modules/controllers/program/facilityController";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 // Validation Schema
 const PlannedVisitSchema = z.object({
@@ -189,6 +190,19 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
   const locations = locationsData?.data?.results || [];
   const facilities = facilitiesData?.data?.results || [];
   const users = usersData?.data?.results || [];
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value (edit mode)
+  // is kept in the list so it still displays.
+  const approvalPeople = useApprovalPeople();
+  const withSavedUser = (list: any[], savedId?: string) => {
+    if (!savedId || savedId === "none" || list.some((u: any) => u.id === savedId)) return list;
+    const saved = users.find((u: any) => u.id === savedId);
+    return saved ? [...list, saved] : list;
+  };
+  const reviewerUsers = withSavedUser(approvalPeople.reviewers, form.watch("reviewer_id"));
+  const authorizerUsers = withSavedUser(approvalPeople.authorizers, form.watch("authorizer_id"));
+  const approverUsers = withSavedUser(approvalPeople.approvers, form.watch("approver_id"));
 
   // Update form values when existing plan changes (edit mode)
   useEffect(() => {
@@ -618,12 +632,12 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="none">No reviewer assigned</SelectItem>
-                        {isLoadingUsers ? (
+                        {approvalPeople.isLoadingReviewers ? (
                           <SelectItem value="loading" disabled>
                             Loading users...
                           </SelectItem>
-                        ) : users.length > 0 ? (
-                          users.map((user: any) => (
+                        ) : reviewerUsers.length > 0 ? (
+                          reviewerUsers.map((user: any) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.full_name || `${user.first_name} ${user.last_name}`}
                               {user.designation && (
@@ -663,12 +677,12 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="none">No authorizer assigned</SelectItem>
-                        {isLoadingUsers ? (
+                        {approvalPeople.isLoadingAuthorizers ? (
                           <SelectItem value="loading" disabled>
                             Loading users...
                           </SelectItem>
-                        ) : users.length > 0 ? (
-                          users.map((user: any) => (
+                        ) : authorizerUsers.length > 0 ? (
+                          authorizerUsers.map((user: any) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.full_name || `${user.first_name} ${user.last_name}`}
                               {user.designation && (
@@ -708,12 +722,12 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="none">No approver assigned</SelectItem>
-                        {isLoadingUsers ? (
+                        {approvalPeople.isLoadingApprovers ? (
                           <SelectItem value="loading" disabled>
                             Loading users...
                           </SelectItem>
-                        ) : users.length > 0 ? (
-                          users.map((user: any) => (
+                        ) : approverUsers.length > 0 ? (
+                          approverUsers.map((user: any) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.full_name || `${user.first_name} ${user.last_name}`}
                               {user.designation && (

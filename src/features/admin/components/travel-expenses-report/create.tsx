@@ -31,12 +31,8 @@ import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useGetAllExpenseAuthorizations } from "@/features/admin/controllers/expenseAuthorizationController";
 import { getCurrentUser } from "@/utils/auth";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
-import {
-  getReviewerOptions,
-  getAuthorizerOptions,
-  getApproverOptions
-} from "@/utils/approvalFilters";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 export default function SimpleTravelExpenseReportPage() {
   const router = useRouter();
@@ -136,24 +132,13 @@ export default function SimpleTravelExpenseReportPage() {
     }));
   }, [users]);
 
-  // Filtered options for approval workflow - only users with appropriate permissions
-  const reviewerOptions = useMemo(() => {
-    const userResults = (users as any)?.data?.results || users?.results;
-    const ahniStaff = filterAhniStaffOnly(userResults || []) as any;
-    return getReviewerOptions(ahniStaff);
-  }, [users]);
-
-  const authorizerOptions = useMemo(() => {
-    const userResults = (users as any)?.data?.results || users?.results;
-    const ahniStaff = filterAhniStaffOnly(userResults || []) as any;
-    return getAuthorizerOptions(ahniStaff);
-  }, [users]);
-
-  const approverOptions = useMemo(() => {
-    const userResults = (users as any)?.data?.results || users?.results;
-    const ahniStaff = filterAhniStaffOnly(userResults || []) as any;
-    return getApproverOptions(ahniStaff);
-  }, [users]);
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("reviewer")], userOptions);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer")], userOptions);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions);
 
   const expenseAuthorizationOptions = useMemo(() => {
     console.log('🔍 EXPENSE AUTH DATA STRUCTURE:', expenseAuth);

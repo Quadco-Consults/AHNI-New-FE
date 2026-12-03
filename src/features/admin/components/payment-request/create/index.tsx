@@ -42,10 +42,9 @@ import { useGetAllAdhocApplicants } from "@/features/programs/controllers/adhocA
 import { useGetDefaultDeduction } from "@/features/admin/controllers/deductionSettingsController";
 import { useGetChartOfAccounts } from "@/features/finance/controllers/accountingController";
 import {
-  getReviewerOptions,
-  getAuthorizerOptions,
-  getApproverOptions
-} from "@/utils/approvalFilters";
+  useApprovalPeople,
+  withSavedApprovalOptions,
+} from "@/features/auth/controllers/useApprovalPeople";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import BulkUploadSection from "./BulkUploadSection";
 import BackNavigation from "@/components/BackNavigation";
@@ -135,19 +134,25 @@ export default function CreatePaymentRequest() {
   );
 
   // Filtered options for approval workflow - only users with appropriate permissions
+  // (backend endpoints users/reviewers|authorizers|approvers/). Saved values on
+  // edit stay selectable even if that user no longer holds the authority.
+  const approvalPeople = useApprovalPeople();
+  const watchedReviewer = form.watch("reviewer");
+  const watchedAuthorizer = form.watch("authorizer");
+  const watchedApprover = form.watch("approver");
   const reviewerOptions = useMemo(
-    () => getReviewerOptions(ahniStaff),
-    [ahniStaff]
+    () => withSavedApprovalOptions(approvalPeople.reviewerOptions, [watchedReviewer], ahniStaff),
+    [approvalPeople.reviewerOptions, watchedReviewer, ahniStaff]
   );
 
   const authorizerOptions = useMemo(
-    () => getAuthorizerOptions(ahniStaff),
-    [ahniStaff]
+    () => withSavedApprovalOptions(approvalPeople.authorizerOptions, [watchedAuthorizer], ahniStaff),
+    [approvalPeople.authorizerOptions, watchedAuthorizer, ahniStaff]
   );
 
   const approverOptions = useMemo(
-    () => getApproverOptions(ahniStaff),
-    [ahniStaff]
+    () => withSavedApprovalOptions(approvalPeople.approverOptions, [watchedApprover], ahniStaff),
+    [approvalPeople.approverOptions, watchedApprover, ahniStaff]
   );
 
   const paymentType = form.watch("payment_type") || "";

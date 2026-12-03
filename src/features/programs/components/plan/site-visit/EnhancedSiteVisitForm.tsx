@@ -65,6 +65,7 @@ import {
 } from "@/features/programs/controllers/annualSupervisionPlanController";
 
 import { useGetAllLocations, useGetAllUsers } from "@/features/modules/controllers";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 interface EnhancedSiteVisitFormProps {
   onSuccess?: (siteVisitId: string) => void;
@@ -130,6 +131,18 @@ const EnhancedSiteVisitForm = ({
 
   const locations = locationsData?.data?.results || [];
   const users = usersData?.data?.results || [];
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/).
+  const approvalPeople = useApprovalPeople();
+  const withSavedUser = (list: any[], savedId?: string) => {
+    if (!savedId || list.some((u: any) => u?.id === savedId)) return list;
+    const saved = users.find((u: any) => u?.id === savedId);
+    return saved ? [...list, saved] : list;
+  };
+  const reviewerUsers = withSavedUser(approvalPeople.reviewers, form.watch("reviewer"));
+  const authorizerUsers = withSavedUser(approvalPeople.authorizers, form.watch("authorizer"));
+  const approverUsers = withSavedUser(approvalPeople.approvers, form.watch("approver"));
   const plannedVisits = plannedVisitsData?.data?.results || [];
   const currentPlan = currentPlanData?.data;
 
@@ -641,7 +654,7 @@ const EnhancedSiteVisitForm = ({
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {users.map((user: any) => (
+                              {reviewerUsers.map((user: any) => (
                                 <SelectItem key={user.id} value={user.id}>
                                   {user.first_name} {user.last_name}
                                 </SelectItem>
@@ -666,7 +679,7 @@ const EnhancedSiteVisitForm = ({
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {users.map((user: any) => (
+                              {authorizerUsers.map((user: any) => (
                                 <SelectItem key={user.id} value={user.id}>
                                   {user.first_name} {user.last_name}
                                 </SelectItem>
@@ -691,7 +704,7 @@ const EnhancedSiteVisitForm = ({
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {users.map((user: any) => (
+                              {approverUsers.map((user: any) => (
                                 <SelectItem key={user.id} value={user.id}>
                                   {user.first_name} {user.last_name}
                                 </SelectItem>

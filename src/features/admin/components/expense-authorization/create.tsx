@@ -38,15 +38,11 @@ import { SelectContent, SelectItem } from "@/components/ui/select";
 
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import DeleteIcon from "@/components/icons/DeleteIcon";
-import {
-  getReviewerOptions,
-  getAuthorizerOptions,
-  getApproverOptions
-} from "@/utils/approvalFilters";
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import { usePermissions } from "@/hooks/usePermissions";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { adminFormHelp } from "@/content/fieldHelp/admin";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 const radioOptions = [
   { label: "Yes", value: true },
@@ -334,21 +330,13 @@ export default function CreateExpenseAuthorization() {
     [ahniStaff]
   );
 
-  // Filtered options for approval workflow - only users with appropriate permissions
-  const reviewerOptions = useMemo(
-    () => getReviewerOptions(ahniStaff),
-    [ahniStaff]
-  );
-
-  const authorizerOptions = useMemo(
-    () => getAuthorizerOptions(ahniStaff),
-    [ahniStaff]
-  );
-
-  const approverOptions = useMemo(
-    () => getApproverOptions(ahniStaff),
-    [ahniStaff]
-  );
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("reviewer")], userOptions);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer")], userOptions);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions);
 
   const searchParams = useSearchParams();
   const id = searchParams?.get("id");

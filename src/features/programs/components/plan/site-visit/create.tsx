@@ -46,6 +46,7 @@ import { useGetAllActivityPlans } from "@/features/programs/controllers/activity
 import { useGetSingleWorkPlan } from "@/features/programs/controllers/workPlanController";
 import TravelFeesCalculator from "@/features/programs/components/travel-fees/TravelFeesCalculator";
 import { TravelFees } from "@/features/programs/hooks/useTravelRates";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 const SiteVisitCreate = () => {
   const router = useRouter();
@@ -170,6 +171,18 @@ const SiteVisitCreate = () => {
       },
     },
   });
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/).
+  const approvalPeople = useApprovalPeople();
+  const withSavedUser = (list: any[], savedId?: string) => {
+    if (!savedId || list.some((u: any) => u?.id === savedId)) return list;
+    const saved = ahniStaffUsers.find((u: any) => u?.id === savedId);
+    return saved ? [...list, saved] : list;
+  };
+  const reviewerUsers = withSavedUser(approvalPeople.reviewers, form.watch("reviewer"));
+  const authorizerUsers = withSavedUser(approvalPeople.authorizers, form.watch("authorizer"));
+  const approverUsers = withSavedUser(approvalPeople.approvers, form.watch("approver"));
 
   const { handleSubmit, watch, setValue } = form;
   const facilityId = watch("facility");
@@ -678,7 +691,7 @@ const SiteVisitCreate = () => {
                   required
                 >
                   <SelectContent>
-                    {ahniStaffUsers?.map((value: any) => (
+                    {reviewerUsers.map((value: any) => (
                       <SelectItem key={value?.id} value={value?.id}>
                         {value?.first_name} {value?.last_name} ({value?.email})
                       </SelectItem>
@@ -693,7 +706,7 @@ const SiteVisitCreate = () => {
                   required
                 >
                   <SelectContent>
-                    {ahniStaffUsers?.map((value: any) => (
+                    {authorizerUsers.map((value: any) => (
                       <SelectItem key={value?.id} value={value?.id}>
                         {value?.first_name} {value?.last_name} ({value?.email})
                       </SelectItem>
@@ -708,7 +721,7 @@ const SiteVisitCreate = () => {
                   required
                 >
                   <SelectContent>
-                    {ahniStaffUsers?.map((value: any) => (
+                    {approverUsers.map((value: any) => (
                       <SelectItem key={value?.id} value={value?.id}>
                         {value?.first_name} {value?.last_name} ({value?.email})
                       </SelectItem>

@@ -67,24 +67,9 @@ export default function CreateGoodReceiveNote() {
   const purchaseOrderOptions = useMemo(() => {
     if (!purchaseOrder?.results) return [];
 
-    // Get list of PO IDs that already have GRNs
-    const usedPOIds = new Set(
-      // purchase_order in the list is the PO number; purchase_order_id is its id (the POs below are
-      // matched by id - comparing the number never matched, so received POs stayed selectable)
-      allGRNs?.data?.results?.map((grn: any) => grn.purchase_order_id ?? grn.purchase_order) || []
-    );
-
-    console.log('🔍 Total POs:', purchaseOrder.results.length);
-    console.log('🔍 Used PO IDs:', Array.from(usedPOIds));
-
-    // Filter out POs that already have GRNs
-    const availablePOs = purchaseOrder.results.filter((po) => {
-      const isUsed = usedPOIds.has(po.id);
-      if (isUsed) {
-        console.log(`⚠️ PO ${po.purchase_order_number} (${po.id}) already has a GRN - excluding`);
-      }
-      return !isUsed;
-    });
+    // a PO can be delivered in parts: it stays selectable until everything ordered has been received
+    // (fully_received comes from the server; before, any PO with a GRN was hidden)
+    const availablePOs = purchaseOrder.results.filter((po: any) => po.fully_received !== true);
 
     console.log('✅ Available POs for GRN:', availablePOs.length);
 
@@ -242,14 +227,20 @@ export default function CreateGoodReceiveNote() {
       console.log("🔍 Purchase Order Items Data:", singlePurchaseOrder.data.purchase_order_items);
       console.log("🔍 First Item Full Data:", singlePurchaseOrder.data.purchase_order_items[0]);
 
-      const items = singlePurchaseOrder.data.purchase_order_items.map(
-        (item: any) => ({
+      // what is still to come on each line (ordered - received on earlier GRNs)
+      const toCome: Record<string, string> = {};
+      ((singlePurchaseOrder.data as any).outstanding_deliveries || []).forEach((o: any) => {
+        toCome[String(o.purchase_order_item)] = o.to_come;
+      });
+      const hasHistory = Array.isArray((singlePurchaseOrder.data as any).outstanding_deliveries);
+      const items = singlePurchaseOrder.data.purchase_order_items
+        .filter((item: any) => !hasHistory || toCome[String(item.id)] !== undefined)
+        .map((item: any) => ({
           item_id: item.id,
-          quantity_ordered: String(item.quantity),
+          quantity_ordered: hasHistory ? String(Number(toCome[String(item.id)])) : String(item.quantity),
           quantity_received: "",
           comment: "",
-        })
-      );
+        }));
 
       replace(items);
     }
@@ -364,7 +355,7 @@ export default function CreateGoodReceiveNote() {
                     {/* Input Fields */}
                     <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
                       <FormInput
-                        label='Quantity Ordered'
+                        label='Still To Be Delivered'
                         name={`items.${index}.quantity_ordered`}
                         disabled
                         className='bg-gray-100'

@@ -57,6 +57,7 @@ import {
 
 import { useGetAllFinancialYears } from "@/features/modules/controllers";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 interface AnnualPlanUploadProps {
   onSuccess?: (result: IUploadProcessingResult) => void;
@@ -120,54 +121,39 @@ const AnnualPlanUpload = ({ onSuccess, onCancel, editMode = false, planId }: Ann
                 (Array.isArray((usersData as any)?.data) ? (usersData as any).data : []) ||
                 (Array.isArray(usersData) ? usersData : []);
 
-  // Convert users to dropdown options format
-  const userOptions = [
-    { label: "No reviewer assigned", value: "none" },
-    ...(isLoadingUsers ?
-       [{ label: "Loading users...", value: "loading" }] :
-       users.length > 0 ?
-       users.map((user: any) => ({
-         label: user.full_name ||
-                `${user.first_name || ''} ${user.last_name || ''}`.trim() ||
-                user.username ||
-                `User ${user.id}`,
-         value: user.id,
-       })) :
-       [{ label: "No users found", value: "no-data" }]
-    )
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/).
+  const approvalPeople = useApprovalPeople();
+  const buildRoleOptions = (
+    noneLabel: string,
+    isLoading: boolean,
+    options: { label: string; value: string }[]
+  ) => [
+    { label: noneLabel, value: "none" },
+    ...(isLoading
+      ? [{ label: "Loading users...", value: "loading" }]
+      : options.length > 0
+      ? options
+      : [{ label: "No users with this authority", value: "no-data" }]),
   ];
 
-  const authorizerOptions = [
-    { label: "No authorizer assigned", value: "none" },
-    ...(isLoadingUsers ?
-       [{ label: "Loading users...", value: "loading" }] :
-       users.length > 0 ?
-       users.map((user: any) => ({
-         label: user.full_name ||
-                `${user.first_name || ''} ${user.last_name || ''}`.trim() ||
-                user.username ||
-                `User ${user.id}`,
-         value: user.id,
-       })) :
-       [{ label: "No users found", value: "no-data" }]
-    )
-  ];
+  const userOptions = buildRoleOptions(
+    "No reviewer assigned",
+    approvalPeople.isLoadingReviewers,
+    approvalPeople.reviewerOptions
+  );
 
-  const approverOptions = [
-    { label: "No approver assigned", value: "none" },
-    ...(isLoadingUsers ?
-       [{ label: "Loading users...", value: "loading" }] :
-       users.length > 0 ?
-       users.map((user: any) => ({
-         label: user.full_name ||
-                `${user.first_name || ''} ${user.last_name || ''}`.trim() ||
-                user.username ||
-                `User ${user.id}`,
-         value: user.id,
-       })) :
-       [{ label: "No users found", value: "no-data" }]
-    )
-  ];
+  const authorizerOptions = buildRoleOptions(
+    "No authorizer assigned",
+    approvalPeople.isLoadingAuthorizers,
+    approvalPeople.authorizerOptions
+  );
+
+  const approverOptions = buildRoleOptions(
+    "No approver assigned",
+    approvalPeople.isLoadingApprovers,
+    approvalPeople.approverOptions
+  );
 
   // Debug logging (can be removed in production)
   // console.log('🔍 DEBUG: Financial Years Data:', { count: financialYears.length, isLoading: isLoadingFinancialYears });

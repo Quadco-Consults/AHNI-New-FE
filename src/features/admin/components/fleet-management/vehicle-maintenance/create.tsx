@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { useGetAllItems } from "@/features/modules/controllers";
 
 import { adminFormHelp } from "@/content/fieldHelp/admin";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 const maintenanceTypeOptions = [
   {
@@ -98,6 +99,14 @@ export default function CreateVehicleMaintenance() {
       })) || [],
     [user]
   );
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("reviewer")], userOptions || []);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer")], userOptions || []);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions || []);
 
   const { createVehicleMaintenance, isLoading: isCreateLoading } =
     useCreateVehicleMaintenance();
@@ -199,7 +208,7 @@ export default function CreateVehicleMaintenance() {
                 name='reviewer'
                 placeholder='Select Reviewer'
                 required
-                options={userOptions}
+                options={reviewerOptions}
               />
 
               <FormSelect
@@ -207,7 +216,7 @@ export default function CreateVehicleMaintenance() {
                 name='authorizer'
                 placeholder='Select Authorizer'
                 required
-                options={userOptions}
+                options={authorizerOptions}
               />
 
               <FormSelect
@@ -215,7 +224,7 @@ export default function CreateVehicleMaintenance() {
                 name='approver'
                 placeholder='Select Approver'
                 required
-                options={userOptions}
+                options={approverOptions}
               />
 
               <div className='flex justify-end'>

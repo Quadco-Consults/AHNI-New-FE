@@ -49,6 +49,7 @@ import { DialogType } from "@/constants/dialogs";
 import { toast } from "sonner";
 import { FieldLabel } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 interface EditPurchaseRequestFormProps {
   purchaseRequestData?: any;
@@ -279,6 +280,25 @@ const EditPurchaseRequestForm = ({
     watch,
     reset,
   } = form;
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/).
+  // Through = authoriser(s), CC = reviewer(s), TO / approved_by = approver.
+  // Saved values are kept in the lists so edit screens still show them.
+  const approvalPeople = useApprovalPeople();
+  const toNameIdOptions = (opts: { label: string; value: string }[]) =>
+    opts.map((o) => ({ name: o.label, id: o.value }));
+  const throughOptions = toNameIdOptions(
+    withSavedApprovalOptions(approvalPeople.authorizerOptions, (watch("through") as any) || [], usersOptionsFn)
+  );
+  const copyOptions = toNameIdOptions(
+    withSavedApprovalOptions(approvalPeople.reviewerOptions, (watch("copy") as any) || [], usersOptionsFn)
+  );
+  const approvedByOptions = withSavedApprovalOptions(
+    approvalPeople.approverOptions,
+    [watch("approved_by") as any],
+    usersOptionsFn
+  );
 
   // Update form when data is loaded
   useEffect(() => {
@@ -625,7 +645,7 @@ const EditPurchaseRequestForm = ({
                     <FormControl>
                       <MultiSelectFormField
                         key={`through-${JSON.stringify(field.value)}`}
-                        options={usersOptions || []}
+                        options={throughOptions}
                         defaultValue={field.value}
                         onValueChange={field.onChange}
                         placeholder='Select authoriser(s)'
@@ -654,7 +674,7 @@ const EditPurchaseRequestForm = ({
                     <FormControl>
                       <MultiSelectFormField
                         key={`copy-${JSON.stringify(field.value)}`}
-                        options={usersOptions || []}
+                        options={copyOptions}
                         defaultValue={field.value}
                         onValueChange={field.onChange}
                         placeholder='Select reviewer(s)'
@@ -684,7 +704,7 @@ const EditPurchaseRequestForm = ({
                   name='approved_by'
                   info={procurementFormHelp.memoApprover}
                   required
-                  options={usersOptionsFn}
+                  options={approvedByOptions}
                 />
                 <small className="text-gray-500 text-xs mt-1 block">
                   Final approver for this request

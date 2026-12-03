@@ -47,6 +47,7 @@ import { useGetAllLocationsManager } from "@/features/modules/controllers/config
 import { FieldLabel, InfoTip } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 import { formatLabel } from "@/utils/formatLabel";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 const PurchaseOrderNew = () => {
   const router = useRouter();
@@ -176,6 +177,21 @@ const PurchaseOrderNew = () => {
       vendor_representative_name: "",
     },
   });
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // in the list so edit screens still show it.
+  const approvalPeople = useApprovalPeople();
+  const withSavedApprover = (list: any[], savedId?: string) => {
+    if (!savedId || list.some((u: any) => u?.id === savedId)) return list;
+    const saved = (((users as any)?.data?.results || (users as any)?.results) || []).find(
+      (u: any) => u?.id === savedId
+    );
+    return saved ? [...list, saved] : list;
+  };
+  const reviewerUsers = withSavedApprover(approvalPeople.reviewers, form.watch("reviewed_by" as any));
+  const authorizerUsers = withSavedApprover(approvalPeople.authorizers, form.watch("authorized_by" as any));
+  const approverUsers = withSavedApprover(approvalPeople.approvers, form.watch("approved_by" as any));
 
   const { setValue, control, handleSubmit, watch, trigger } = form;
 
@@ -1344,12 +1360,12 @@ const PurchaseOrderNew = () => {
                           <CommandInput placeholder="Search users..." />
                           <CommandEmpty>No user found.</CommandEmpty>
                           <CommandGroup>
-                            {usersIsLoading && <LoadingSpinner />}
-                            {!usersIsLoading && !((users as any)?.data?.results || (users as any)?.results) && (
+                            {approvalPeople.isLoadingReviewers && <LoadingSpinner />}
+                            {!approvalPeople.isLoadingReviewers && reviewerUsers.length === 0 && (
                               <div className="p-2 text-sm text-gray-500">No users available</div>
                             )}
-                            {!usersIsLoading &&
-                              ((users as any)?.data?.results || (users as any)?.results)
+                            {!approvalPeople.isLoadingReviewers &&
+                              reviewerUsers
                                 ?.filter((user: any) =>
                                   user &&
                                   user.id &&
@@ -1425,12 +1441,12 @@ const PurchaseOrderNew = () => {
                           <CommandInput placeholder="Search users..." />
                           <CommandEmpty>No user found.</CommandEmpty>
                           <CommandGroup>
-                            {usersIsLoading && <LoadingSpinner />}
-                            {!usersIsLoading && !((users as any)?.data?.results || (users as any)?.results) && (
+                            {approvalPeople.isLoadingAuthorizers && <LoadingSpinner />}
+                            {!approvalPeople.isLoadingAuthorizers && authorizerUsers.length === 0 && (
                               <div className="p-2 text-sm text-gray-500">No users available</div>
                             )}
-                            {!usersIsLoading &&
-                              ((users as any)?.data?.results || (users as any)?.results)
+                            {!approvalPeople.isLoadingAuthorizers &&
+                              authorizerUsers
                                 ?.filter((user: any) =>
                                   user &&
                                   user.id &&
@@ -1506,12 +1522,12 @@ const PurchaseOrderNew = () => {
                           <CommandInput placeholder="Search users..." />
                           <CommandEmpty>No user found.</CommandEmpty>
                           <CommandGroup>
-                            {usersIsLoading && <LoadingSpinner />}
-                            {!usersIsLoading && !((users as any)?.data?.results || (users as any)?.results) && (
+                            {approvalPeople.isLoadingApprovers && <LoadingSpinner />}
+                            {!approvalPeople.isLoadingApprovers && approverUsers.length === 0 && (
                               <div className="p-2 text-sm text-gray-500">No users available</div>
                             )}
-                            {!usersIsLoading &&
-                              ((users as any)?.data?.results || (users as any)?.results)
+                            {!approvalPeople.isLoadingApprovers &&
+                              approverUsers
                                 ?.filter((user: any) =>
                                   user &&
                                   user.id &&

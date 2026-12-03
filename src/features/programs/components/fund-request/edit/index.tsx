@@ -41,6 +41,7 @@ import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useMemo, useEffect, useState } from "react";
 import { useGetSingleFundRequest, useUpdateFundRequest } from "@/features/programs/controllers/fundRequestController";
 import { toast } from "sonner";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 const getYearOptions = () => {
   const currentYear = new Date().getFullYear();
@@ -174,6 +175,16 @@ const EditFundRequest = () => {
   );
 
   const { handleSubmit, watch, setValue, reset, control, formState: { errors } } = form;
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). Saved values are kept
+  // in the lists so the edit screen still shows them.
+  const approvalPeople = useApprovalPeople();
+  const locationReviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [watch("location_reviewer")], userOptions || []);
+  const locationAuthorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [watch("location_authorizer")], userOptions || []);
+  const hqReviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [watch("hq_reviewer")], userOptions || []);
+  const hqAuthorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [watch("hq_authorizer")], userOptions || []);
+  const hqApproverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [watch("hq_approver")], userOptions || []);
 
   // Log validation errors
   useEffect(() => {
@@ -417,7 +428,7 @@ const EditFundRequest = () => {
                 label='Location Reviewer'
                 name='location_reviewer'
                 required
-                options={userOptions}
+                options={locationReviewerOptions}
                 placeholder='Select Location Reviewer'
               />
 
@@ -425,7 +436,7 @@ const EditFundRequest = () => {
                 label='Location Authorizer'
                 name='location_authorizer'
                 required
-                options={userOptions}
+                options={locationAuthorizerOptions}
                 placeholder='Select Location Authorizer'
               />
             </div>
@@ -440,7 +451,7 @@ const EditFundRequest = () => {
                 label='HQ Reviewer'
                 name='hq_reviewer'
                 required
-                options={userOptions}
+                options={hqReviewerOptions}
                 placeholder='Select HQ Reviewer'
               />
 
@@ -448,7 +459,7 @@ const EditFundRequest = () => {
                 label='HQ Authorizer'
                 name='hq_authorizer'
                 required
-                options={userOptions}
+                options={hqAuthorizerOptions}
                 placeholder='Select HQ Authorizer'
               />
 
@@ -456,7 +467,7 @@ const EditFundRequest = () => {
                 label='HQ Approver'
                 name='hq_approver'
                 required
-                options={userOptions}
+                options={hqApproverOptions}
                 placeholder='Select HQ Approver'
               />
             </div>

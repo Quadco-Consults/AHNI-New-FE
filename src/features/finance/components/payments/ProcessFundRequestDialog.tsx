@@ -40,8 +40,8 @@ import { toast } from "sonner";
 import { formatCurrencyAmount } from "@/features/finance/controllers/paymentDisbursementController";
 import { useCreatePaymentVoucher } from "@/features/finance/controllers/paymentVoucherController";
 import { useGetBankAccounts } from "@/features/finance/controllers/accountingController";
-import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { formatCurrency } from "@/lib/utils";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 
 const formSchema = z.object({
   bank_account_id: z.string().min(1, "Bank account is required"),
@@ -73,9 +73,9 @@ export default function ProcessFundRequestDialog({
   // the API returns a paged list ({ pagination, results }); older responses were a plain array
   const bankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : ((bankAccountsData?.data as any)?.results || []);
 
-  // Fetch users for approval workflow
-  const { data: usersData } = useGetAllUsers({ page: 1, size: 100 });
-  const users = Array.isArray(usersData?.data?.results) ? usersData.data.results : [];
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/).
+  const approvalPeople = useApprovalPeople();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -307,7 +307,7 @@ export default function ProcessFundRequestDialog({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {users.map((user: any) => (
+                          {approvalPeople.reviewers.map((user: any) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.full_name || user.name} {user.designation ? `- ${user.designation}` : ''}
                             </SelectItem>
@@ -333,7 +333,7 @@ export default function ProcessFundRequestDialog({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {users.map((user: any) => (
+                          {approvalPeople.authorizers.map((user: any) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.full_name || user.name} {user.designation ? `- ${user.designation}` : ''}
                             </SelectItem>
@@ -359,7 +359,7 @@ export default function ProcessFundRequestDialog({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {users.map((user: any) => (
+                          {approvalPeople.approvers.map((user: any) => (
                             <SelectItem key={user.id} value={user.id}>
                               {user.full_name || user.name} {user.designation ? `- ${user.designation}` : ''}
                             </SelectItem>

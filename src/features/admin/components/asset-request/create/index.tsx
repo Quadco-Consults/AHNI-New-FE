@@ -29,6 +29,7 @@ import { useGetAllItemsQuery } from "@/features/modules/controllers";
 import { CATEGORY_IDS } from "@/constants/categories";
 
 import { adminFormHelp } from "@/content/fieldHelp/admin";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 export default function CreateAssetRequestDetails() {
   const { data: asset } = useGetAllItemsQuery({
@@ -86,6 +87,14 @@ export default function CreateAssetRequestDetails() {
       description: "",
     },
   });
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("reviewer")], userOptions || []);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer")], userOptions || []);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver")], userOptions || []);
 
   const searchParams = useSearchParams();
   // @ts-ignore
@@ -244,7 +253,7 @@ export default function CreateAssetRequestDetails() {
                   name='reviewer'
                   required
                   placeholder='Select Reviewer'
-                  options={userOptions}
+                  options={reviewerOptions}
                 />
 
                 <FormSelect
@@ -252,7 +261,7 @@ export default function CreateAssetRequestDetails() {
                   name='authorizer'
                   required
                   placeholder='Select Authorizer'
-                  options={userOptions}
+                  options={authorizerOptions}
                 />
 
                 <FormSelect
@@ -260,7 +269,7 @@ export default function CreateAssetRequestDetails() {
                   name='approver'
                   required
                   placeholder='Select Approver'
-                  options={userOptions}
+                  options={approverOptions}
                 />
               </div>
 

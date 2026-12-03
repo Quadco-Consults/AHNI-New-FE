@@ -29,6 +29,7 @@ import { useGetAllCategories } from "@/features/modules/controllers/config/categ
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { CheckCircle2, Building2, Users, FileText, Calendar, DollarSign, MapPin, Upload, X, UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 const agreementTypeOptions = [
     { label: "Consultant", value: "CONSULTANT", category: "Staff Contracts" },
@@ -180,6 +181,14 @@ export default function CreateAgreementRefactored() {
             })) || [],
         [usersData]
     );
+
+    // Approval pickers: only users holding the matching approval authority
+    // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+    // selectable so edit screens still display it.
+    const approvalPeople = useApprovalPeople();
+    const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [form.watch("reviewer_id")], usersOptions);
+    const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [form.watch("authorizer_id")], usersOptions);
+    const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [form.watch("approver_id")], usersOptions);
 
     // Service Type Options - Define FIRST (used by filteredServiceOptions)
     const serviceTypeOptions = useMemo(() => {
@@ -1125,7 +1134,7 @@ export default function CreateAgreementRefactored() {
                                                         label="Reviewer"
                                                         name="reviewer_id"
                                                         placeholder="Select Reviewer"
-                                                        options={usersOptions}
+                                                        options={reviewerOptions}
                                                     />
                                                     <p className="text-xs text-gray-500 mt-1">
                                                         User who will review contract details
@@ -1138,7 +1147,7 @@ export default function CreateAgreementRefactored() {
                                                         label="Authorizer"
                                                         name="authorizer_id"
                                                         placeholder="Select Authorizer"
-                                                        options={usersOptions}
+                                                        options={authorizerOptions}
                                                     />
                                                     <p className="text-xs text-gray-500 mt-1">
                                                         User who will authorize the contract
@@ -1151,7 +1160,7 @@ export default function CreateAgreementRefactored() {
                                                         label="Final Approver"
                                                         name="approver_id"
                                                         placeholder="Select Approver"
-                                                        options={usersOptions}
+                                                        options={approverOptions}
                                                     />
                                                     <p className="text-xs text-gray-500 mt-1">
                                                         User who will give final approval

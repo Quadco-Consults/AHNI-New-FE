@@ -43,6 +43,7 @@ import {
 } from "@/features/modules/controllers/config/allConfigController";
 import { FieldLabel } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 interface CreateActivityMemoFormProps {
   editMode?: boolean;
@@ -351,6 +352,25 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
   });
 
   const { control, handleSubmit, watch, setValue } = form;
+
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/).
+  // Through = authoriser(s), CC = reviewer(s), TO / approved_by = approver.
+  // Saved values are kept in the lists so edit screens still show them.
+  const approvalPeople = useApprovalPeople();
+  const toNameIdOptions = (opts: { label: string; value: string }[]) =>
+    opts.map((o) => ({ name: o.label, id: o.value }));
+  const throughOptions = toNameIdOptions(
+    withSavedApprovalOptions(approvalPeople.authorizerOptions, (watch("through") as any) || [], usersOptionsFn)
+  );
+  const copyOptions = toNameIdOptions(
+    withSavedApprovalOptions(approvalPeople.reviewerOptions, (watch("copy") as any) || [], usersOptionsFn)
+  );
+  const approvedByOptions = withSavedApprovalOptions(
+    approvalPeople.approverOptions,
+    [watch("approved_by") as any],
+    usersOptionsFn
+  );
   const watchedValues = watch();
 
   // Config hierarchy: the budget line is the parent of its modules and intervention areas, and the
@@ -694,7 +714,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                     <FormItem>
                       <FormControl>
                         <MultiSelectFormField
-                          options={usersOptions || []}
+                          options={throughOptions}
                           defaultValue={field.value}
                           onValueChange={field.onChange}
                           placeholder="Select Through"
@@ -715,7 +735,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                     <FormItem>
                       <FormControl>
                         <MultiSelectFormField
-                          options={usersOptions || []}
+                          options={copyOptions}
                           defaultValue={field.value}
                           onValueChange={field.onChange}
                           placeholder="Select CC"
@@ -734,7 +754,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                   info={procurementFormHelp.memoApprover}
                   required
                   placeholder="Select TO"
-                  options={usersOptionsFn}
+                  options={approvedByOptions}
                 />
               </div>
             </div>

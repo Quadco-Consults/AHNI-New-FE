@@ -39,6 +39,7 @@ import { useGetPositionPaginate } from "@/features/modules/controllers/config/po
 import { useGetDepartmentPaginate } from "@/features/modules/controllers/config/departmentController";
 import { useGetLocationList } from "@/features/modules/controllers/config/locationController";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
+import { useApprovalPeople, approvalPersonLabel } from "@/features/auth/controllers/useApprovalPeople";
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 import { useGetAllFCONumbersQuery } from "@/features/modules/controllers/finance/fcoNumberController";
 import { useGetAllBudgetLinesQuery } from "@/features/modules/controllers/finance/budgetLineController";
@@ -189,6 +190,28 @@ export default function EditAdhocRequisitionPage() {
       });
     }
   }, [requisitionData, form]);
+
+  // Approval pickers: only users with the matching approval authority
+  const {
+    reviewers: reviewerList,
+    authorizers: authorizerList,
+    approvers: approverList,
+    isLoading: approvalPeopleLoading,
+  } = useApprovalPeople();
+  const watchedReviewerId = form.watch("reviewer_id");
+  const watchedAuthorizerId = form.watch("authorizer_id");
+  const watchedApproverId = form.watch("approver_id");
+  const buildApprovalUsers = (list: any[], savedId?: string) => {
+    const mapped = list.map((u: any) => ({ id: u.id, name: approvalPersonLabel(u), email: u.email }));
+    if (savedId && !mapped.some((u: any) => u.id === savedId)) {
+      const saved = users.find((u: any) => u.id === savedId);
+      mapped.push(saved || { id: savedId, name: savedId, email: "" });
+    }
+    return mapped;
+  };
+  const reviewerUsers = useMemo(() => buildApprovalUsers(reviewerList, watchedReviewerId), [reviewerList, watchedReviewerId, users]); // eslint-disable-line react-hooks/exhaustive-deps
+  const authorizerUsers = useMemo(() => buildApprovalUsers(authorizerList, watchedAuthorizerId), [authorizerList, watchedAuthorizerId, users]); // eslint-disable-line react-hooks/exhaustive-deps
+  const approverUsers = useMemo(() => buildApprovalUsers(approverList, watchedApproverId), [approverList, watchedApproverId, users]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSubmit = (data: TAdhocRequisitionFormData) => {
     updateRequisition(data, {
@@ -1094,10 +1117,10 @@ export default function EditAdhocRequisitionPage() {
                                   >
                                     {field.value
                                       ? (() => {
-                                          const selectedUser = users.find((u: any) => u.id === field.value);
+                                          const selectedUser = reviewerUsers.find((u: any) => u.id === field.value);
                                           return selectedUser ? `${selectedUser.name}` : field.value;
                                         })()
-                                      : usersLoading ? "Loading..." : "Select reviewer"}
+                                      : approvalPeopleLoading ? "Loading..." : "Select reviewer"}
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                   </Button>
                                 </FormControl>
@@ -1107,7 +1130,7 @@ export default function EditAdhocRequisitionPage() {
                                   <CommandInput placeholder="Search users..." />
                                   <CommandEmpty>No user found.</CommandEmpty>
                                   <CommandGroup className="max-h-64 overflow-auto">
-                                    {users.map((user: any) => (
+                                    {reviewerUsers.map((user: any) => (
                                       <CommandItem
                                         key={user.id}
                                         value={`${user.name} ${user.email}`}
@@ -1158,10 +1181,10 @@ export default function EditAdhocRequisitionPage() {
                                   >
                                     {field.value
                                       ? (() => {
-                                          const selectedUser = users.find((u: any) => u.id === field.value);
+                                          const selectedUser = authorizerUsers.find((u: any) => u.id === field.value);
                                           return selectedUser ? `${selectedUser.name}` : field.value;
                                         })()
-                                      : usersLoading ? "Loading..." : "Select authorizer"}
+                                      : approvalPeopleLoading ? "Loading..." : "Select authorizer"}
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                   </Button>
                                 </FormControl>
@@ -1171,7 +1194,7 @@ export default function EditAdhocRequisitionPage() {
                                   <CommandInput placeholder="Search users..." />
                                   <CommandEmpty>No user found.</CommandEmpty>
                                   <CommandGroup className="max-h-64 overflow-auto">
-                                    {users.map((user: any) => (
+                                    {authorizerUsers.map((user: any) => (
                                       <CommandItem
                                         key={user.id}
                                         value={`${user.name} ${user.email}`}
@@ -1222,10 +1245,10 @@ export default function EditAdhocRequisitionPage() {
                                   >
                                     {field.value
                                       ? (() => {
-                                          const selectedUser = users.find((u: any) => u.id === field.value);
+                                          const selectedUser = approverUsers.find((u: any) => u.id === field.value);
                                           return selectedUser ? `${selectedUser.name}` : field.value;
                                         })()
-                                      : usersLoading ? "Loading..." : "Select approver"}
+                                      : approvalPeopleLoading ? "Loading..." : "Select approver"}
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                   </Button>
                                 </FormControl>
@@ -1235,7 +1258,7 @@ export default function EditAdhocRequisitionPage() {
                                   <CommandInput placeholder="Search users..." />
                                   <CommandEmpty>No user found.</CommandEmpty>
                                   <CommandGroup className="max-h-64 overflow-auto">
-                                    {users.map((user: any) => (
+                                    {approverUsers.map((user: any) => (
                                       <CommandItem
                                         key={user.id}
                                         value={`${user.name} ${user.email}`}

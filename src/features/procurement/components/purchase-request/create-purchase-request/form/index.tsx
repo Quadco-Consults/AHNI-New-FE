@@ -42,6 +42,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/store/index";
 import { InfoTip } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
+import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 const CreatePurchaseRequestForm = ({ expenses }) => {
   const searchParams = useSearchParams();
@@ -268,6 +269,14 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     })
   ) || [];
 
+  // Approval pickers: only users holding the matching approval authority
+  // (backend users/reviewers|authorizers|approvers/). A saved value is kept
+  // selectable so edit screens still display it.
+  const approvalPeople = useApprovalPeople();
+  const reviewerOptions = withSavedApprovalOptions(approvalPeople.reviewerOptions, [watch("reviewed_by")], usersOptions);
+  const authorizerOptions = withSavedApprovalOptions(approvalPeople.authorizerOptions, [watch("authorised_by")], usersOptions);
+  const approverOptions = withSavedApprovalOptions(approvalPeople.approverOptions, [watch("approved_by")], usersOptions);
+
   // Users options for display purposes (to show names instead of IDs)
   // Debug console.log commented to prevent render loops
   // console.log("👥 Users data for display:", (users as any)?.data?.results?.length || 0, "users loaded");
@@ -410,7 +419,10 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
 
       console.log("Formatted payload for API:", payload);
 
-      await createPurchaseRequest(payload);
+      const created: any = await createPurchaseRequest(payload);
+      // procurement plan lines this request takes over their planned amount (a warning, not a refusal)
+      const planWarnings: string[] = created?.data?.data?.warnings ?? created?.data?.warnings ?? created?.warnings ?? [];
+      planWarnings.forEach((w) => toast.warning(w, { duration: 12000 }));
 
       toast.success("Purchase request created successfully!");
       router.push(RouteEnum.PURCHASE_REQUEST);
@@ -1507,7 +1519,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                       <FormSelect
                         name='reviewed_by'
                         placeholder="Select reviewer"
-                        options={usersOptions || []}
+                        options={reviewerOptions}
                         searchPlaceholder="Search reviewers by name..."
                         emptyMessage="No reviewers found matching your search."
                         forceSearch={true} // Essential for 2M+ users
@@ -1563,7 +1575,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                       <FormSelect
                         name='authorised_by'
                         placeholder="Select authorizer"
-                        options={usersOptions || []}
+                        options={authorizerOptions}
                         searchPlaceholder="Search authorizers by name..."
                         emptyMessage="No authorizers found matching your search."
                         forceSearch={true} // Essential for 2M+ users
@@ -1619,7 +1631,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                       <FormSelect
                         name='approved_by'
                         placeholder="Select approver"
-                        options={usersOptions || []}
+                        options={approverOptions}
                         searchPlaceholder="Search approvers by name..."
                         emptyMessage="No approvers found matching your search."
                         forceSearch={true} // Essential for 2M+ users
