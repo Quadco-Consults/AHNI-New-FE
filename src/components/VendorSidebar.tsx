@@ -159,14 +159,16 @@ const VendorSidebar = ({ sidebarWidth, setSidebarWidth }: VendorSidebarProps) =>
       {/* Header */}
       <div className={cn("p-4 border-b border-gray-200", sidebarWidth ? "px-2" : "px-4")}>
         <div className="flex items-center justify-between">
-          <Link href="/vendor-portal/dashboard" className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-white" />
-            </div>
-            {!sidebarWidth && (
-              <div>
-                <h1 className="text-lg font-semibold text-gray-900">AHNi</h1>
-                <p className="text-xs text-gray-500">Vendor Portal</p>
+          <Link href="/vendor-portal/dashboard" className="flex items-center gap-3" aria-label="AHNi Vendor Portal home">
+            {sidebarWidth ? (
+              <span className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 bg-white text-[11px] font-bold tracking-tight text-[#0C2957]">
+                AHNi
+              </span>
+            ) : (
+              <div className="flex flex-col">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/imgs/logo.png" alt="AHNi - Achieving Health Nigeria Initiative" className="h-9 w-auto" />
+                <p className="mt-1 text-xs font-medium uppercase tracking-wider text-gray-500">Vendor Portal</p>
               </div>
             )}
           </Link>

@@ -7,6 +7,7 @@ import { LoadingSpinner } from "@/components/Loading";
 import VendorSidebar from "@/components/VendorSidebar";
 import VendorHeader from "@/components/VendorHeader";
 import Footer from "@/components/Footer";
+import TemporaryPasswordBanner from "@/features/vendor-portal/components/TemporaryPasswordBanner";
 import { cn } from "@/lib/utils";
 import { useSessionManager } from "@/hooks/useSessionManager";
 import { toast } from "sonner";
@@ -106,6 +107,7 @@ export default function VendorPortalLayout({ children }: VendorPortalLayoutProps
         {/* Page Content */}
         <main className="pt-16">
           <div className="p-6">
+            <TemporaryPasswordBanner />
             {children}
           </div>
         </main>

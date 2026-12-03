@@ -3,6 +3,9 @@
 import { localISODate } from "@/utils/localDate";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import VendorAxiosWithToken from "@/constants/api_management/VendorHttpHelper";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +45,13 @@ import { LoadingSpinner } from "@/components/Loading";
 export default function VendorSettingsPage() {
   const router = useRouter();
   const { data: vendorProfile, isLoading, error } = useVendorProfile();
+  // ?tab=security opens the Security tab (the temporary-password banner links there)
+  const [activeTab, setActiveTab] = useState("account");
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab) setActiveTab(tab);
+  }, []);
+  const queryClient = useQueryClient();
 
   // Form states - will be populated when vendorProfile loads
   const [accountSettings, setAccountSettings] = useState({
@@ -152,18 +162,26 @@ export default function VendorSettingsPage() {
 
   const handlePasswordChange = async () => {
     if (passwordForm.new_password !== passwordForm.confirm_password) {
-      setSaveStatus('error');
+      toast.error("The new passwords do not match.");
       return;
     }
-
+    if (passwordForm.new_password.length < 8) {
+      toast.error("Your new password must be at least 8 characters long.");
+      return;
+    }
     setSaveStatus('saving');
-
-    // Simulate API call
-    setTimeout(() => {
-      setSaveStatus('saved');
+    try {
+      await VendorAxiosWithToken.post("/procurements/vendor/auth/password-change/", passwordForm);
       setPasswordForm({ current_password: '', new_password: '', confirm_password: '' });
+      setSaveStatus('saved');
+      toast.success("Your password has been changed.");
+      // the temporary-password banner reads the profile, so refresh it
+      await queryClient.invalidateQueries({ queryKey: ['vendor-profile'] });
       setTimeout(() => setSaveStatus('idle'), 2000);
-    }, 1000);
+    } catch (err: any) {
+      setSaveStatus('idle');
+      toast.error(err?.response?.data?.error || err?.response?.data?.message || "Your password could not be changed. Please try again.");
+    }
   };
 
   const handleDataExport = () => {
@@ -256,7 +274,7 @@ export default function VendorSettingsPage() {
         </Alert>
       )}
 
-      <Tabs defaultValue="account" className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="account">
             <User className="h-4 w-4 mr-2" />

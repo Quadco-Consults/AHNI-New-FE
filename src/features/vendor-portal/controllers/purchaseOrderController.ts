@@ -323,7 +323,23 @@ export const useVendorOrderSummary = () => {
       }
 
       const response = await VendorAxiosWithToken.get(PO_GRN_ENDPOINTS.ORDER_SUMMARY);
-      return response.data.data || response.data;
+      const raw = response.data?.data || response.data || {};
+      // The server groups the figures (overview / delivery_status / grn_status); flatten them
+      // into the fields the dashboard shows.
+      const overview = raw.overview || {};
+      const delivery = raw.delivery_status || {};
+      const grns = raw.grn_status || {};
+      const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+      return {
+        total_pos: num(raw.total_pos ?? overview.total_orders),
+        active_pos: num(raw.active_pos ?? overview.active_orders),
+        completed_pos: num(raw.completed_pos ?? overview.completed_orders),
+        total_value: num(raw.total_value ?? overview.total_order_value),
+        pending_deliveries: num(raw.pending_deliveries ?? delivery.pending_deliveries),
+        overdue_deliveries: num(raw.overdue_deliveries ?? delivery.overdue_deliveries),
+        recent_grns: num(raw.recent_grns ?? grns.total_grns),
+        average_delivery_rating: num(raw.average_delivery_rating),
+      };
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
@@ -425,12 +441,14 @@ export const POGRNUtils = {
   },
 
   // Format currency
-  formatCurrency: (amount: number, currency: string = 'USD') => {
-    return new Intl.NumberFormat('en-US', {
+  // AHNi pays suppliers in naira; anything that is not a number shows as 0 rather than "NaN".
+  formatCurrency: (amount: number | string | null | undefined, currency: string = 'NGN') => {
+    const value = Number(amount);
+    return new Intl.NumberFormat('en-NG', {
       style: 'currency',
-      currency: currency,
+      currency: currency || 'NGN',
       minimumFractionDigits: 2,
-    }).format(amount);
+    }).format(Number.isFinite(value) ? value : 0);
   },
 
   // Calculate PO completion percentage
