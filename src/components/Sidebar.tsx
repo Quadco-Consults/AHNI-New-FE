@@ -374,6 +374,22 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
         }
       }
 
+      // A department's own menu: members see it even without role permissions (the sub-menus already had
+      // this rule, but the top-level item still needed a permission, so it - and everything under it - was
+      // hidden from staff without a role group, e.g. a Programs manager saw only the Global Hub)
+      if (!isChild && !isAdmin) {
+        const ownDepartmentMenu =
+          (item.name === 'Programs' && canAccessProgramsFeatures) ||
+          (item.name === 'Finance' && canAccessFinanceFeatures) ||
+          (item.name === 'HR' && canAccessHRFeatures) ||
+          (item.name === 'Admin' && canAccessAdminFeatures) ||
+          (item.name === 'C&G' && canAccessContractsGrantsFeatures) ||
+          (item.name === 'Procurement Management' && canAccessProcurementFeatures);
+        if (ownDepartmentMenu) {
+          adjustedPermissionAccess = true;
+        }
+      }
+
       // Combined access: Must pass BOTH department and permission checks
       const finalAccess = departmentBasedAccess && adjustedPermissionAccess;
 

@@ -33,15 +33,23 @@ export const useDepartmentFeatures = () => {
     debugLoggedRef.current = true;
   }
 
-  // Department checks - be more flexible with department name matching
-  const isProgramsDepartment = userDepartment === 'PROGRAMS' || userDepartment === 'Programs';
-  const isContractsGrantsDepartment = userDepartment === 'C ANG G' || userDepartment === 'C&G' ||
-    userDepartment === 'CONTRACTS AND GRANTS' || userDepartment === 'Contracts and Grants' ||
-    userDepartment?.toLowerCase().includes('contract');
-  const isHRDepartment = userDepartment === 'HR' || userDepartment === 'Human Resources';
-  const isFinanceDepartment = userDepartment === 'FINANCE' || userDepartment === 'Finance';
-  const isAdminDepartment = userDepartment === 'ADMIN' || userDepartment === 'Administration' || userDepartment === 'Admin Dept';
-  const isProcurementDepartment = userDepartment === 'PROCUREMENT' || userDepartment === 'Procurement';
+  // Department checks. Department names are typed in Config, so match them loosely: case, spacing, a
+  // "Department" / "Dept" suffix and "&" vs "and" (live has "HUMAN RESOURCES", "Finance Department",
+  // "C and G ", "Admin Dept" ... which the exact names missed, so those staff got no department menus)
+  const deptKey = (userDepartment || '')
+    .toUpperCase()
+    .replace(/&/g, ' AND ')
+    .replace(/\b(DEPARTMENT|DEPT)\b\.?/g, '')
+    .replace(/[^A-Z ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const isProgramsDepartment = ['PROGRAMS', 'PROGRAM', 'PROGRAMMES', 'PROGRAMME'].includes(deptKey);
+  const isContractsGrantsDepartment = ['C AND G', 'C ANG G', 'CANDG', 'C G'].includes(deptKey) ||
+    deptKey.includes('CONTRACT') || deptKey.includes('GRANTS');
+  const isHRDepartment = ['HR', 'HUMAN RESOURCES', 'HUMAN RESOURCE'].includes(deptKey);
+  const isFinanceDepartment = deptKey === 'FINANCE' || deptKey.startsWith('FINANCE ');
+  const isAdminDepartment = ['ADMIN', 'ADMINISTRATION'].includes(deptKey);
+  const isProcurementDepartment = deptKey === 'PROCUREMENT' || deptKey.startsWith('PROCUREMENT ');
 
   // Enhanced email and position-based detection for departmental officers and managers
   const userEmail = user?.email?.toLowerCase() || '';
