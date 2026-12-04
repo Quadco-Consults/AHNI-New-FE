@@ -177,8 +177,8 @@ export default function ClassificationsPage() {
       accessorKey: "is_active",
       header: "Status",
       cell: ({ row }: any) => (
-        <Badge variant={row.getValue("is_active") ? "default" : "destructive"}>
-          {row.getValue("is_active") ? "Active" : "Inactive"}
+        <Badge variant={row.getValue("is_active") !== false ? "default" : "destructive"}>
+          {row.getValue("is_active") !== false ? "Active" : "Inactive"}
         </Badge>
       ),
     },
@@ -187,7 +187,9 @@ export default function ClassificationsPage() {
       header: "Created",
       cell: ({ row }: any) => (
         <span className="text-sm text-gray-500">
-          {new Date(row.getValue("created_at")).toLocaleDateString()}
+          {(row.original as any).created_at || (row.original as any).created_datetime
+            ? new Date((row.original as any).created_at || (row.original as any).created_datetime).toLocaleDateString()
+            : "—"}
         </span>
       ),
     },
@@ -256,8 +258,8 @@ export default function ClassificationsPage() {
       accessorKey: "is_active",
       header: "Status",
       cell: ({ row }: any) => (
-        <Badge variant={row.getValue("is_active") ? "default" : "destructive"}>
-          {row.getValue("is_active") ? "Active" : "Inactive"}
+        <Badge variant={row.getValue("is_active") !== false ? "default" : "destructive"}>
+          {row.getValue("is_active") !== false ? "Active" : "Inactive"}
         </Badge>
       ),
     },
@@ -326,8 +328,8 @@ export default function ClassificationsPage() {
       accessorKey: "is_active",
       header: "Status",
       cell: ({ row }: any) => (
-        <Badge variant={row.getValue("is_active") ? "default" : "destructive"}>
-          {row.getValue("is_active") ? "Active" : "Inactive"}
+        <Badge variant={row.getValue("is_active") !== false ? "default" : "destructive"}>
+          {row.getValue("is_active") !== false ? "Active" : "Inactive"}
         </Badge>
       ),
     },
@@ -408,8 +410,8 @@ export default function ClassificationsPage() {
       accessorKey: "is_active",
       header: "Status",
       cell: ({ row }: any) => (
-        <Badge variant={row.getValue("is_active") ? "default" : "destructive"}>
-          {row.getValue("is_active") ? "Active" : "Inactive"}
+        <Badge variant={row.getValue("is_active") !== false ? "default" : "destructive"}>
+          {row.getValue("is_active") !== false ? "Active" : "Inactive"}
         </Badge>
       ),
     },
@@ -497,8 +499,8 @@ export default function ClassificationsPage() {
       accessorKey: "is_active",
       header: "Status",
       cell: ({ row }: any) => (
-        <Badge variant={row.getValue("is_active") ? "default" : "destructive"}>
-          {row.getValue("is_active") ? "Active" : "Inactive"}
+        <Badge variant={row.getValue("is_active") !== false ? "default" : "destructive"}>
+          {row.getValue("is_active") !== false ? "Active" : "Inactive"}
         </Badge>
       ),
     },
@@ -532,15 +534,15 @@ export default function ClassificationsPage() {
   const getCurrentData = () => {
     switch (activeTab) {
       case "fco-numbers":
-        return { data: fcoData?.data?.results || [], loading: fcoLoading, total: fcoData?.data?.count || 0 };
+        return { data: fcoData?.data?.results || [], loading: fcoLoading, total: fcoData?.data?.pagination?.count ?? fcoData?.data?.count ?? 0 };
       case "cost-categories":
-        return { data: categoryData?.data?.results || [], loading: categoryLoading, total: categoryData?.data?.count || 0 };
+        return { data: categoryData?.data?.results || [], loading: categoryLoading, total: categoryData?.data?.pagination?.count ?? categoryData?.data?.count ?? 0 };
       case "cost-groupings":
-        return { data: groupingData?.data?.results || [], loading: groupingLoading, total: groupingData?.data?.count || 0 };
+        return { data: groupingData?.data?.results || [], loading: groupingLoading, total: groupingData?.data?.pagination?.count ?? groupingData?.data?.count ?? 0 };
       case "cost-inputs":
-        return { data: inputData?.data?.results || [], loading: inputLoading, total: inputData?.data?.count || 0 };
+        return { data: inputData?.data?.results || [], loading: inputLoading, total: inputData?.data?.pagination?.count ?? inputData?.data?.count ?? 0 };
       case "budget-lines":
-        return { data: budgetData?.data?.results || [], loading: budgetLoading, total: budgetData?.data?.count || 0 };
+        return { data: budgetData?.data?.results || [], loading: budgetLoading, total: budgetData?.data?.pagination?.count ?? budgetData?.data?.count ?? 0 };
       default:
         return { data: [], loading: false, total: 0 };
     }
