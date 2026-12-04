@@ -326,6 +326,16 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
+        name: "Framework Agreements",
+        path: "/dashboard/procurement/framework-agreements",
+        permissions: [
+          {
+            module: "procurements",
+            codenames: ["view_vendor"]
+          }
+        ]
+      },
+      {
         name: "Price Intelligence",
         path: "/dashboard/procurement/price-intelligence",
         permissions: [
@@ -565,6 +575,36 @@ export const departmentalLinks: SidebarItem[] = [
           {
             name: "Store Transfers",
             path: "/dashboard/admin/inventory-management/store-transfers",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_storetransfer"]
+              }
+            ]
+          },
+          {
+            name: "Return to Vendor",
+            path: "/dashboard/admin/inventory-management/goods-returns",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_storetransfer"]
+              }
+            ]
+          },
+          {
+            name: "Store Inspections",
+            path: "/dashboard/admin/inventory-management/store-inspections",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_storetransfer"]
+              }
+            ]
+          },
+          {
+            name: "Stock Releases",
+            path: "/dashboard/admin/inventory-management/stock-releases",
             permissions: [
               {
                 module: "adminapp",
@@ -1506,6 +1546,36 @@ export const departmentalLinks: SidebarItem[] = [
               {
                 module: "contract_grants",
                 codenames: ["view_consultancyreport"]
+              }
+            ]
+          },
+          {
+            name: "Sub-recipient Financial Reports",
+            path: "/dashboard/c-and-g/sfrs",
+            permissions: [
+              {
+                module: "contract_grants",
+                codenames: ["view_subgrant"]
+              }
+            ]
+          },
+          {
+            name: "Overdue SFRs",
+            path: "/dashboard/c-and-g/sfrs/overdue",
+            permissions: [
+              {
+                module: "contract_grants",
+                codenames: ["view_subgrant"]
+              }
+            ]
+          },
+          {
+            name: "Sub-award Tracker",
+            path: "/dashboard/c-and-g/sub-award-tracker",
+            permissions: [
+              {
+                module: "contract_grants",
+                codenames: ["view_subgrant"]
               }
             ]
           },
