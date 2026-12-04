@@ -728,6 +728,7 @@ export const FINANCE_ROUTES = {
   FINANCIAL_REPORTS: "/dashboard/finance/financial-reports",
   REPORTS: "/dashboard/finance/reports",
   BUDGET_REPORTS: "/dashboard/finance/budget-reports",
+  CLASSES: "/dashboard/finance/classes",
   ANALYSIS: "/dashboard/finance/analysis",
 
   // Invoicing & Sales

@@ -1617,6 +1617,16 @@ export const departmentalLinks: SidebarItem[] = [
                 codenames: ["view_financialreport"]
               }
             ]
+          },
+          {
+            name: "Classes",
+            path: "/dashboard/finance/classes",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
           }
         ]
       },

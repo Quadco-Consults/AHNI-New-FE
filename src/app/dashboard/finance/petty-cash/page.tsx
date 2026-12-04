@@ -7,6 +7,7 @@ import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCashFloatCard";
 import PettyCashPaymentSteps from "@/features/finance/components/petty-cash/PettyCashPaymentSteps";
 import PettyCashCounts from "@/features/finance/components/petty-cash/PettyCashCounts";
+import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +86,8 @@ const PettyCashFormSchema = z.object({
   department: z.string().min(1, "Department is required"),
   location: z.string().min(1, "Location is required"),
   authorizerId: z.string().min(1, "Authorizer is required"),
+  // what it is for (fuel, stationery ...): Finance maps each cost type to the project's class
+  costInput: z.string().optional(),
   accountCode: z.string().optional(),
   accountDescription: z.string().optional(),
   notes: z.string().optional(),
@@ -161,6 +164,7 @@ export default function PettyCashPage() {
   const [currentTab, setCurrentTab] = useState("all");
   // real projects (the request's charge code); the list used to be hard-coded names the API rejected
   const [projects, setProjects] = useState<{ id: string; label: string }[]>([]);
+  const [costInputs, setCostInputs] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => {
     AxiosWithToken.get("projects/", { params: { page: 1, size: 500 } })
       .then((r: any) => {
@@ -170,6 +174,12 @@ export default function PettyCashPage() {
         })));
       })
       .catch(() => setProjects([]));
+    AxiosWithToken.get("finance/cost-inputs/", { params: { page: 1, size: 1000 } })
+      .then((r: any) => {
+        const rows = r?.data?.data?.results || r?.data?.results || r?.data?.data || [];
+        setCostInputs((Array.isArray(rows) ? rows : []).map((c: any) => ({ id: String(c.id), name: c.name })));
+      })
+      .catch(() => setCostInputs([]));
   }, []);
   const apiError = (e: any, fallback: string) => {
     const d = e?.response?.data;
@@ -328,6 +338,7 @@ export default function PettyCashPage() {
         location: data.location,
         authorizer_id: data.authorizerId,
         account_code: data.accountCode || undefined,
+        cost_input: data.costInput || undefined,
         notes: data.notes || undefined,
       });
       toast.success("Petty cash request created successfully!");
@@ -921,6 +932,9 @@ export default function PettyCashPage() {
                   <div>Project: {selectedRequest.project}</div>
                   <div>Department: {selectedRequest.department}</div>
                 </div>
+                <DocumentClass className="mt-2 print:hidden" document="petty_cash" id={selectedRequest.id}
+                               projectId={(selectedRequest as any).project} label={(selectedRequest as any).charge_class_label}
+                               classId={(selectedRequest as any).charge_class} onChanged={() => refetch()} />
               </div>
             </div>
 
@@ -1066,6 +1080,25 @@ export default function PettyCashPage() {
               {form.formState.errors.purpose && (
                 <p className="text-sm text-red-600">{form.formState.errors.purpose.message}</p>
               )}
+            </div>
+
+            <div>
+              <Label htmlFor="costInput">What is it for</Label>
+              <Select
+                value={form.watch("costInput") || ""}
+                onValueChange={(value) => form.setValue("costInput", value)}
+                disabled={costInputs.length === 0}
+              >
+                <SelectTrigger id="costInput">
+                  <SelectValue placeholder={costInputs.length ? "Choose the cost type (for example Fuel)" : "No cost types set up yet"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {costInputs.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-gray-500">Finance charges it to the right budget line.</p>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
@@ -1227,6 +1260,9 @@ export default function PettyCashPage() {
                     <span className="ml-2">{selectedRequest.department}</span>
                   </div>
                 </div>
+                <DocumentClass document="petty_cash" id={selectedRequest.id} projectId={(selectedRequest as any).project}
+                               label={(selectedRequest as any).charge_class_label} classId={(selectedRequest as any).charge_class}
+                               onChanged={() => refetch()} />
               </div>
 
               {/* Approval Actions */}

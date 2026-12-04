@@ -15,6 +15,7 @@ import { toWords } from "number-to-words";
 import { CheckCircle2, Download, ArrowLeft, User, FileText, List, File, Info } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import PurchaseOrderCompliancePanel from "@/features/procurement/components/compliance/purchase-order/PurchaseOrderCompliancePanel";
+import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 
 /**
  * The purchase order document. Staff pages fetch it themselves; the vendor portal passes the
@@ -256,6 +257,12 @@ const Order = ({
                   <td className='py-3'>
                     <p className='font-medium'>{item.item_detail?.name || 'Item'}</p>
                     {item.description && item.description !== item.item_detail?.name && <p className='text-xs text-gray-500'>{item.description}</p>}
+                    {!poData && (
+                      <div className='print:hidden' data-html2canvas-ignore='true'>
+                        <DocumentClass compact document='purchase_order_item' id={item.id} projectId={po?.project}
+                                       label={item.charge_class_label} classId={item.charge_class} />
+                      </div>
+                    )}
                   </td>
                   <td className='py-3 text-right tabular-nums'>{Number(item.quantity).toLocaleString()}</td>
                   <td className='py-3 pl-4 text-gray-600'>{item.uom || item.item_detail?.uom || 'EA'}</td>

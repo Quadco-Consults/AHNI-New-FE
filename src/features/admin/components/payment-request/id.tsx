@@ -42,6 +42,7 @@ import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
 import AssignApproversCard from "./AssignApproversCard";
 import { PaymentRequestDocumentsCard } from "./SupportingDocuments";
+import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
 
 export default function PaymentRequestDetails() {
@@ -303,6 +304,11 @@ export default function PaymentRequestDetails() {
                         </p>
                       </div>
                     )}
+
+                    <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                      <DocumentClass document="payment_request" id={data.data.id} projectId={(data.data as any).project}
+                                     label={(data.data as any).charge_class_label} classId={(data.data as any).charge_class} />
+                    </div>
 
                     {data.data.payment_reason && (
                       <div className="mt-6">

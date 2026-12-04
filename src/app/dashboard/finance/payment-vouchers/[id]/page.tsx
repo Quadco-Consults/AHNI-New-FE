@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { useReactToPrint } from "react-to-print";
 import SharedCostPanel from "@/features/finance/components/payments/SharedCostPanel";
+import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 import VoucherWorkflowPanel from "@/features/finance/components/payments/VoucherWorkflowPanel";
 import { PaymentRequestDocumentsCard } from "@/features/admin/components/payment-request/SupportingDocuments";
 
@@ -87,7 +88,7 @@ export default function PaymentVoucherDetailPage({
   const printRef = useRef<HTMLDivElement>(null);
 
   // Fetch payment voucher details
-  const { data: pvData, isLoading } = useGetPaymentVoucher(id);
+  const { data: pvData, isLoading, refetch } = useGetPaymentVoucher(id);
   const pv = pvData as any;
 
   // Print handler
@@ -215,6 +216,12 @@ export default function PaymentVoucherDetailPage({
       </div>
 
       <VoucherWorkflowPanel pv={pv} />
+
+      <div className="print:hidden rounded-lg border bg-white p-3">
+        <DocumentClass document="payment_voucher" id={pv.id} projectId={(pv as any).project}
+                       label={(pv as any).charge_class_label} classId={(pv as any).charge_class}
+                       onChanged={() => refetch()} />
+      </div>
 
       <SharedCostPanel pv={pv} />
 

@@ -23,6 +23,7 @@ import { FileText, Download } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import React, { useRef } from "react";
+import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 
 const PurchaseRequesttDetails = () => {
   const params = useParams();
@@ -308,6 +309,8 @@ const PurchaseRequesttDetails = () => {
                   <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'></TableCell>
                   <TableCell className='text-left font-medium text-xs border border-black print:text-[9px] print:p-1'>
                     {row.item_detail?.name || row.item_detail?.description || 'N/A'}
+                    <DocumentClass compact className='mt-0.5 font-normal' document='purchase_request_item' id={row?.id}
+                                   projectId={(data?.data as any)?.project} label={row?.charge_class_label} classId={row?.charge_class} />
                   </TableCell>
                   <TableCell className='text-center text-gray-600 text-xs border border-black print:text-[9px] print:p-1'>
                     {/* Display FCO/Activity No from activity memo data or item data */}
