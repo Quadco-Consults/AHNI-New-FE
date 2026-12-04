@@ -54,10 +54,10 @@ export function BandDetails({ band, compact = false }: { band: ProcurementBand; 
   ].filter(Boolean) as string[];
   return (
     <div className="space-y-3">
-      <dl className={compact ? "grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2" : "grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm md:grid-cols-2"}>
+      <dl className={compact ? "grid grid-cols-1 gap-y-1 text-sm" : "grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm xl:grid-cols-2"}>
         {rows.map(([k, v]) => (
-          <div key={k} className="flex gap-2">
-            <dt className="w-44 shrink-0 text-gray-500">{k}</dt>
+          <div key={k} className="flex min-w-0 gap-3">
+            <dt className={`${compact ? "w-40" : "w-44"} shrink-0 text-gray-500`}>{k}</dt>
             <dd className="font-medium text-gray-900">{v}</dd>
           </div>
         ))}
