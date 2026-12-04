@@ -1,8 +1,8 @@
 /**
- * AHNI-branded PDF documents (same look as the PO, GRN and Vehicle Request forms):
- * a bordered header with the AHNi logo, "ACHIEVING HEALTH NIGERIA INITIATIVE",
- * the form title and a Ref / date block, then bordered tables with light-blue
- * label cells, and a footer with the page number.
+ * AHNi PDF documents in the plain style of the AHNi Payment Request Form (see
+ * src/components/documents/DocumentShell.tsx for the on-screen version): AHNi logo,
+ * organisation name and address, Ref / date on the right, one centred title over a
+ * thin rule, Times, thin black tables with no fills, and a footer with the page number.
  *
  *   const doc = await AhniPdf.create({ title: 'INTERVIEW SCORE SHEET', ref: 'ISS/1A2B3C4D' });
  *   doc.details([['Candidate', 'Ada Obi'], ['Position', 'M&E Officer']]);
@@ -16,10 +16,13 @@ import { format } from 'date-fns';
 import { AHNI_LOGO_BASE64 } from '@/features/hr/utils/ahniLogoBase64';
 import { downloadPDF } from '@/utils/pdfDownloader';
 
-const ORG = 'ACHIEVING HEALTH NIGERIA INITIATIVE';
+const ORG = 'Achieving Health Nigeria Initiative (AHNi)';
+const ADDRESS = 'No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria';
+const FONT = 'times';
 const MARGIN = 12;
-const LABEL_FILL: [number, number, number] = [219, 234, 254]; // tailwind blue-100
-const HEAD_FILL: [number, number, number] = [239, 246, 255]; // blue-50
+const WHITE: [number, number, number] = [255, 255, 255];
+const LABEL_FILL = WHITE; // labels are bold, not shaded
+const HEAD_FILL = WHITE;
 const BLACK: [number, number, number] = [0, 0, 0];
 
 let logoCache: { data: string; w: number; h: number } | null = null;
@@ -41,16 +44,17 @@ async function loadLogo() {
   return logoCache;
 }
 
-const text = (v: unknown) => (v === null || v === undefined || v === '' ? '—' : String(v));
+const text = (v: unknown) => (v === null || v === undefined || v === '' ? '-' : String(v));
 /** Table cell: autotable cell objects pass through, anything else is shown as text. */
 const cell = (v: unknown) =>
   v !== null && typeof v === 'object' && 'content' in (v as object) ? (v as CellDef) : text(v);
 const BASE_STYLES = {
-  fontSize: 9,
-  cellPadding: 2,
+  font: FONT,
+  fontSize: 9.5,
+  cellPadding: 1.8,
   lineColor: BLACK,
-  lineWidth: 0.2,
-  textColor: [31, 41, 55] as [number, number, number],
+  lineWidth: 0.15,
+  textColor: BLACK,
   valign: 'top' as const,
 };
 
@@ -87,37 +91,44 @@ export class AhniPdf {
     return this.width - MARGIN * 2;
   }
 
-  /** Bordered header box: logo | org name + title | ref + date. */
+  /** Logo, organisation name and address | Ref + date; then the centred title over a thin rule. */
   private header() {
     const d = this.doc;
-    const boxH = 24;
-    d.setDrawColor(...BLACK);
-    d.setLineWidth(0.5);
-    d.rect(MARGIN, MARGIN, this.contentWidth, boxH);
-
-    const logoH = 14;
+    const logoH = 13;
     const logoW = (this.logo.w / this.logo.h) * logoH;
     try {
-      d.addImage(this.logo.data, 'PNG', MARGIN + 3, MARGIN + (boxH - logoH) / 2, logoW, logoH);
+      d.addImage(this.logo.data, 'PNG', MARGIN, MARGIN, logoW, logoH);
     } catch {
       /* logo is decoration; keep going */
     }
+    d.setTextColor(...BLACK);
+    d.setFont(FONT, 'bold');
+    d.setFontSize(10);
+    d.text(ORG, MARGIN, MARGIN + logoH + 5);
+    d.setFont(FONT, 'normal');
+    d.setFontSize(8.5);
+    d.text(ADDRESS, MARGIN, MARGIN + logoH + 9);
 
-    const cx = this.width / 2;
-    d.setTextColor(31, 41, 55);
-    d.setFont('helvetica', 'bold');
-    d.setFontSize(12);
-    d.text(ORG, cx, MARGIN + 10, { align: 'center' });
-    d.setFontSize(11);
-    d.text(this.opts.title.toUpperCase(), cx, MARGIN + 17, { align: 'center' });
+    const rx = this.width - MARGIN;
+    d.setFontSize(9.5);
+    let ry = MARGIN + 4;
+    if (this.opts.ref) {
+      d.setFont(FONT, 'bold');
+      d.text(`Ref: ${this.opts.ref}`, rx, ry, { align: 'right' });
+      ry += 5;
+    }
+    d.setFont(FONT, 'normal');
+    d.text(`Date: ${format(this.opts.date ?? new Date(), 'd MMMM yyyy')}`, rx, ry, { align: 'right' });
 
-    const rx = this.width - MARGIN - 3;
-    d.setFontSize(8);
-    if (this.opts.ref) d.text(`Ref: ${this.opts.ref}`, rx, MARGIN + 10, { align: 'right' });
-    d.setFont('helvetica', 'normal');
-    d.text(format(this.opts.date ?? new Date(), 'dd/MM/yyyy'), rx, MARGIN + 15, { align: 'right' });
+    const ty = MARGIN + logoH + 18;
+    d.setFont(FONT, 'bold');
+    d.setFontSize(13);
+    d.text(this.opts.title.toUpperCase(), this.width / 2, ty, { align: 'center' });
+    d.setDrawColor(...BLACK);
+    d.setLineWidth(0.3);
+    d.line(MARGIN, ty + 2.5, this.width - MARGIN, ty + 2.5);
 
-    this.y = MARGIN + boxH + 6;
+    this.y = ty + 8;
   }
 
   private ensureSpace(h: number) {
@@ -131,15 +142,15 @@ export class AhniPdf {
   heading(title: string) {
     this.ensureSpace(14);
     const d = this.doc;
-    d.setFont('helvetica', 'bold');
+    d.setFont(FONT, 'bold');
     d.setFontSize(10);
-    d.setTextColor(31, 41, 55);
+    d.setTextColor(...BLACK);
     d.text(title.toUpperCase(), MARGIN, this.y + 4);
     this.y += 7;
     return this;
   }
 
-  /** Label / value grid with blue label cells, `cols` pairs per row (default 2). */
+  /** Label / value grid with bold label cells, `cols` pairs per row (default 2). */
   details(pairs: [string, unknown][], cols = 2) {
     const body: RowInput[] = [];
     for (let i = 0; i < pairs.length; i += cols) {
@@ -147,7 +158,7 @@ export class AhniPdf {
       for (let c = 0; c < cols; c++) {
         const p = pairs[i + c];
         row.push(
-          { content: p ? `${p[0]}:` : '', styles: { fillColor: p ? LABEL_FILL : [255, 255, 255], fontStyle: 'bold' } },
+          { content: p ? `${p[0]}:` : '', styles: { fillColor: LABEL_FILL, fontStyle: 'bold' } },
           { content: p ? text(p[1]) : '' }
         );
       }
@@ -178,7 +189,7 @@ export class AhniPdf {
     this.autoTable({
       head: [head],
       body: rows.map(r => r.map(cell)),
-      headStyles: { fillColor: HEAD_FILL, textColor: [31, 41, 55], fontStyle: 'bold', lineColor: BLACK, lineWidth: 0.2 },
+      headStyles: { fillColor: HEAD_FILL, textColor: BLACK, fontStyle: 'bold', lineColor: BLACK, lineWidth: 0.15 },
       columnStyles,
       ...(fontSize ? { styles: { ...BASE_STYLES, fontSize } } : {}),
     });
@@ -193,17 +204,17 @@ export class AhniPdf {
     const d = this.doc;
     const size = opts.size ?? 9;
     const style = opts.bold && opts.italic ? 'bolditalic' : opts.bold ? 'bold' : opts.italic ? 'italic' : 'normal';
-    d.setFont('helvetica', style);
+    d.setFont(FONT, style);
     d.setFontSize(size);
-    d.setTextColor(31, 41, 55);
+    d.setTextColor(...BLACK);
     const indent = opts.indent ?? 0;
     const lines: string[] = d.splitTextToSize(value, this.contentWidth - indent);
     const lineH = size * 0.45;
     lines.forEach(line => {
       this.ensureSpace(lineH + 1);
-      d.setFont('helvetica', style); // a page break may have reset the font
+      d.setFont(FONT, style); // a page break may have reset the font
       d.setFontSize(size);
-      d.setTextColor(31, 41, 55);
+      d.setTextColor(...BLACK);
       const x = opts.align === 'center' ? this.width / 2 : MARGIN + indent;
       d.text(line, x, this.y + lineH, { align: opts.align ?? 'left' });
       this.y += lineH;
@@ -212,7 +223,7 @@ export class AhniPdf {
     return this;
   }
 
-  /** A row of boxed figures: blue label cells above bold values. */
+  /** A row of boxed figures: bold labels above the values. */
   stats(pairs: [string, unknown][]) {
     if (!pairs.length) return this;
     this.autoTable({
@@ -235,20 +246,30 @@ export class AhniPdf {
     return this;
   }
 
-  /** Signature lines, e.g. ['Interviewer', 'HR']. */
+  /** Signature boxes, e.g. ['Interviewer', 'HR']: role, then Name / Signature / Date lines. */
   signatures(roles: string[]) {
-    this.ensureSpace(26);
+    this.ensureSpace(30);
     const d = this.doc;
     const w = this.contentWidth / roles.length;
-    d.setFont('helvetica', 'normal');
-    d.setFontSize(9);
-    d.setTextColor(31, 41, 55);
+    const h = 26;
+    d.setDrawColor(...BLACK);
+    d.setLineWidth(0.15);
+    d.setTextColor(...BLACK);
     roles.forEach((role, i) => {
       const x = MARGIN + i * w;
-      d.line(x + 2, this.y + 14, x + w - 8, this.y + 14);
-      d.text(`${role} — signature & date`, x + 2, this.y + 19);
+      d.rect(x, this.y, w, h);
+      d.setFont(FONT, 'bold');
+      d.setFontSize(9.5);
+      d.text(`${String.fromCharCode(65 + i)}. ${role}`, x + 2, this.y + 5);
+      d.setFont(FONT, 'normal');
+      d.setFontSize(9);
+      ['Name', 'Signature', 'Date'].forEach((l, k) => {
+        const ly = this.y + 11 + k * 6;
+        d.text(`${l}:`, x + 2, ly);
+        d.line(x + 18, ly + 0.5, x + w - 3, ly + 0.5);
+      });
     });
-    this.y += 24;
+    this.y += h + 5;
     return this;
   }
 
@@ -278,13 +299,17 @@ export class AhniPdf {
   private footer() {
     const d = this.doc;
     const pages = d.getNumberOfPages();
+    const generated = `Generated from AHNi ERP on ${format(new Date(), 'd MMMM yyyy')}`;
     for (let p = 1; p <= pages; p++) {
       d.setPage(p);
-      d.setFont('helvetica', 'normal');
-      d.setFontSize(7.5);
-      d.setTextColor(107, 114, 128);
-      d.text(`${ORG} · ${this.opts.title}`, MARGIN, this.height - 8);
-      d.text(`Page ${p} of ${pages}`, this.width - MARGIN, this.height - 8, { align: 'right' });
+      d.setDrawColor(...BLACK);
+      d.setLineWidth(0.15);
+      d.line(MARGIN, this.height - 11, this.width - MARGIN, this.height - 11);
+      d.setFont(FONT, 'normal');
+      d.setFontSize(8);
+      d.setTextColor(...BLACK);
+      d.text(`${this.opts.title} - ${generated}`, MARGIN, this.height - 7);
+      d.text(`Page ${p} of ${pages}`, this.width - MARGIN, this.height - 7, { align: 'right' });
     }
   }
 
