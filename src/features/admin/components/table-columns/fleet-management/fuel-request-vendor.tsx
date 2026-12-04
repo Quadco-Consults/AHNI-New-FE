@@ -17,10 +17,33 @@ export const fuelRequestVendorColumns: ColumnDef<VendorsResultsData>[] = [
   },
 
   {
-    header: "Type of Business",
-    id: "type_of_business",
-    accessorKey: "type_of_business",
-    size: 150,
+    header: "State",
+    id: "state",
+    cell: ({ row }) => (row.original as any).state || "-",
+    size: 100,
+  },
+
+  {
+    header: "Vehicles fuelled",
+    id: "vehicles",
+    cell: ({ row }) => {
+      const vs: any[] = (row.original as any).vehicles || [];
+      if (!vs.length) return "-";
+      return (
+        <ul className="space-y-0.5 text-xs">
+          {vs.map((v) => (
+            <li key={v.vehicle_id}>
+              <span className="font-medium">{v.vehicle}</span>
+              {v.plate_number ? ` (${v.plate_number})` : ""}: {Number(v.litres || 0).toLocaleString()} L, {v.fill_ups} fill-up{v.fill_ups === 1 ? "" : "s"}
+              {Number(v.unpaid_value || 0) > 0
+                ? `, ₦${Number(v.unpaid_value).toLocaleString("en-NG", { minimumFractionDigits: 2 })} unpaid`
+                : ""}
+            </li>
+          ))}
+        </ul>
+      );
+    },
+    size: 260,
   },
 
   {
