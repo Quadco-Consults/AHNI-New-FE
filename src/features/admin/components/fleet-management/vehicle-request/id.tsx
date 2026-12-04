@@ -136,7 +136,7 @@ export default function VehicleRequestDetails() {
         const suitableForGroup = passengerCapacity >= numberOfTravelers;
 
         return {
-          label: `${item.name} (${passengerCapacity} seats)${suitableForGroup ? ' ✓' : ''}`,
+          label: `${item.name} (${passengerCapacity} seats)${suitableForGroup ? '' : ' - too small for the group'}`,
           value: item.id,
           passengerCapacity,
           suitableForGroup,

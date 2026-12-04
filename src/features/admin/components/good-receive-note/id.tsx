@@ -197,9 +197,11 @@ export default function GoodReceiveNoteDetails() {
       destination_store_code: destinationStoreData?.data?.code,
       destination_store_type: destinationStoreData?.data?.store_type,
       destination_store_location: destinationStoreData?.data?.location?.name,
-      destination_store_keeper: destinationStoreData?.data?.store_keeper
-        ? `${destinationStoreData.data.store_keeper.first_name || ''} ${destinationStoreData.data.store_keeper.last_name || ''}`.trim() || 'N/A'
-        : null,
+      destination_store_keeper:
+        (destinationStoreData?.data as any)?.store_keeper_data?.full_name ||
+        ((destinationStoreData?.data as any)?.store_keeper?.first_name
+          ? `${(destinationStoreData?.data as any).store_keeper.first_name || ''} ${(destinationStoreData?.data as any).store_keeper.last_name || ''}`.trim()
+          : null),
 
       // Items from full PO data
       purchase_order_items: poData?.purchase_order_items || [],
@@ -303,9 +305,6 @@ export default function GoodReceiveNoteDetails() {
           <h1 className='text-xl font-semibold text-gray-800 mb-1'>
             Achieving Health Nigeria Initiative (AHNi)
           </h1>
-          <p className='text-gray-500 text-xs'>
-            Healthcare Excellence Through Innovation
-          </p>
         </div>
       </div>
       {/* Main Content */}
@@ -327,14 +326,14 @@ export default function GoodReceiveNoteDetails() {
               <div className='flex justify-between items-center py-2 border-b border-gray-200'>
                 <span className='text-sm font-medium text-gray-600'>Created Date:</span>
                 <span className='text-sm font-semibold text-gray-800'>
-                  {details?.created_datetime ? new Date(details.created_datetime).toLocaleDateString("en-US") : 'N/A'}
+                  {details?.created_datetime ? new Date(details.created_datetime).toLocaleDateString("en-GB") : 'N/A'}
                 </span>
               </div>
 
               <div className='flex justify-between items-center py-2 border-b border-gray-200'>
                 <span className='text-sm font-medium text-gray-600'>Delivery Date:</span>
                 <span className='text-sm font-semibold text-gray-800'>
-                  {details?.delivery_date ? new Date(details.delivery_date).toLocaleDateString("en-US") : 'N/A'}
+                  {details?.delivery_date ? new Date(details.delivery_date).toLocaleDateString("en-GB") : 'N/A'}
                 </span>
               </div>
 
@@ -358,7 +357,7 @@ export default function GoodReceiveNoteDetails() {
               <div className='flex justify-between items-center py-2 border-b border-gray-200'>
                 <span className='text-sm font-medium text-gray-600'>Purchase Date:</span>
                 <span className='text-sm font-semibold text-gray-800'>
-                  {details?.purchase_date ? new Date(details.purchase_date).toLocaleDateString("en-US") : 'N/A'}
+                  {details?.purchase_date ? new Date(details.purchase_date).toLocaleDateString("en-GB") : 'N/A'}
                 </span>
               </div>
 
@@ -504,7 +503,7 @@ export default function GoodReceiveNoteDetails() {
               );
 
               const isRecorded = !!storeStock;
-              const currentStock = storeStock?.current_stock || 0;
+              const currentStock = Number((storeStock as any)?.quantity ?? (storeStock as any)?.current_stock ?? 0);
 
               return (
                 <div key={index} className='bg-white border border-blue-300 rounded p-3 flex justify-between items-center'>
@@ -535,10 +534,10 @@ export default function GoodReceiveNoteDetails() {
                     ) : (
                       <div>
                         <span className='px-3 py-1 rounded text-xs bg-yellow-100 text-yellow-800 font-medium inline-block'>
-                          Not Found in Store
+                          Not held in store stock
                         </span>
                         <p className='text-xs text-gray-600 mt-1'>
-                          Item may not be stocked yet
+                          Assets go to the asset register (one tagged record per unit), not to store stock.
                         </p>
                       </div>
                     )}
@@ -574,14 +573,6 @@ export default function GoodReceiveNoteDetails() {
                   {details?.pr_officer || 'Not Available'}
                 </span>
               </div>
-              {details?.pr_officer_detail?.user_id && (
-                <div className='flex flex-col'>
-                  <span className='text-blue-600 mb-1'>User ID:</span>
-                  <span className='font-medium text-blue-800 text-xs'>
-                    {details.pr_officer_detail.user_id}
-                  </span>
-                </div>
-              )}
               <div className='flex justify-between mt-2 pt-2 border-t border-blue-200'>
                 <span className='text-blue-600'>Status:</span>
                 <span className='px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-medium'>
@@ -605,7 +596,7 @@ export default function GoodReceiveNoteDetails() {
                 <div className='flex flex-col'>
                   <span className='text-gray-600 mb-1'>Date:</span>
                   <span className='font-medium text-gray-800'>
-                    {new Date(details.created_datetime).toLocaleDateString("en-US", {
+                    {new Date(details.created_datetime).toLocaleDateString("en-GB", {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric'
@@ -629,14 +620,14 @@ export default function GoodReceiveNoteDetails() {
               <div className='flex flex-col'>
                 <span className='text-gray-600 mb-1'>Officer:</span>
                 <span className='font-semibold text-gray-900 text-sm'>
-                  {details?.received_by_detail?.name || details?.received_by || 'Pending'}
+                  {details?.received_by_detail?.name || details?.received_by || (String((details as any)?.status || '').toUpperCase() === 'ACCEPTED' ? ((details as any)?.accepted_by_detail?.name || (details as any)?.accepted_by_name || 'Received on acceptance') : 'Pending')}
                 </span>
               </div>
               {details?.received_datetime && (
                 <div className='flex flex-col'>
                   <span className='text-gray-600 mb-1'>Date:</span>
                   <span className='font-medium text-gray-800'>
-                    {new Date(details.received_datetime).toLocaleDateString("en-US", {
+                    {new Date(details.received_datetime).toLocaleDateString("en-GB", {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric'
@@ -647,11 +638,11 @@ export default function GoodReceiveNoteDetails() {
               <div className='flex justify-between mt-2 pt-2 border-t border-gray-200'>
                 <span className='text-gray-600'>Status:</span>
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                  details?.received_datetime
+                  details?.received_datetime || String((details as any)?.status || '').toUpperCase() === 'ACCEPTED'
                     ? 'bg-green-100 text-green-800'
                     : 'bg-yellow-100 text-yellow-800'
                 }`}>
-                  {details?.received_datetime ? 'Received' : 'Pending'}
+                  {details?.received_datetime || String((details as any)?.status || '').toUpperCase() === 'ACCEPTED' ? 'Received' : 'Pending'}
                 </span>
               </div>
             </div>
@@ -703,7 +694,7 @@ export default function GoodReceiveNoteDetails() {
                   }`}>
                     {new Date(
                       details?.approved_datetime || details?.rejected_datetime
-                    ).toLocaleDateString("en-US", {
+                    ).toLocaleDateString("en-GB", {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric'

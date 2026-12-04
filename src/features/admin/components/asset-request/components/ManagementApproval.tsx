@@ -3,7 +3,7 @@
 import DescriptionCard from "@/components/DescriptionCard";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { LoadingSpinner } from "@/components/Loading";
 import { 
   useGetSingleAssetRequestQuery,
@@ -25,7 +25,9 @@ export default function ManagementApproval() {
   const form = useForm<{ comment: string }>();
 
   const searchParams = useSearchParams();
-  const id = searchParams!.get("id");
+  const routeParams = useParams();
+  // the id comes from the address (/asset-request/<id>) or, from older links, ?id=
+  const id = searchParams?.get("id") || (routeParams?.id && routeParams.id !== ":id" ? String(routeParams.id) : null);
 
   const { data: assetRequest, isLoading: isAssetRequestLoading, refetch } =
     useGetSingleAssetRequestQuery(id || "", !!id);

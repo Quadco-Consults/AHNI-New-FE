@@ -258,7 +258,7 @@ const AddItems = () => {
           {/* Info message when parent has no children */}
           {selectedParentCategory && !parentHasChildren && (
             <div className="text-sm text-green-600 bg-green-50 p-3 rounded-md">
-              ✓ Category selected: {parentCategoryOptions.find(opt => opt.value === selectedParentCategory)?.label}
+              Category selected: {parentCategoryOptions.find(opt => opt.value === selectedParentCategory)?.label}
             </div>
           )}
 

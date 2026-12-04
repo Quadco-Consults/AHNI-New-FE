@@ -4,7 +4,7 @@ import { LoadingSpinner } from "@/components/Loading";
 import DescriptionCard from "@/components/DescriptionCard";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { useGetSingleAssetRequestQuery, useGetAssetRequestDocuments } from "@/features/admin/controllers/assetRequestController";
 import { useGetSingleUser } from "@/features/auth/controllers/userController";
 import { Separator } from "@/components/ui/separator";
@@ -42,21 +42,10 @@ function UserDisplay({ userId, action, className }: { userId: string; action: st
   const displayName = fullName || `${firstName} ${lastName}`.trim() || email || 'Unknown User';
 
   const position = typeof userData.position === 'string' ? userData.position :
-                  typeof userData.designation === 'string' ? userData.designation :
-                  typeof userData.user_type === 'string' ? userData.user_type : '';
+                  typeof userData.designation === 'string' ? userData.designation : '';
 
   const departmentName = (userData.department as any)?.name;
   const department = typeof departmentName === 'string' ? departmentName : '';
-
-  // Debug logging
-  console.log('UserDisplay debug:', {
-    userId,
-    userData,
-    displayName,
-    position,
-    department,
-    departmentRaw: userData.department
-  });
 
   // Final safety check - ensure all values are primitives
   const safeDisplayName = String(displayName);
@@ -80,7 +69,9 @@ function UserDisplay({ userId, action, className }: { userId: string; action: st
 
 export default function AssetRequestDetails() {
   const searchParams = useSearchParams();
-  const id = searchParams!.get("id");
+  const routeParams = useParams();
+  // the id comes from the address (/asset-request/<id>) or, from older links, ?id=
+  const id = searchParams?.get("id") || (routeParams?.id && routeParams.id !== ":id" ? String(routeParams.id) : null);
 
   const { data: assetRequest, isLoading } = useGetSingleAssetRequestQuery(
     id || "",
@@ -93,9 +84,6 @@ export default function AssetRequestDetails() {
   );
 
   // Debug logging to see the actual data structure
-  console.log("Asset request data:", assetRequest);
-  console.log("Created by data:", assetRequest?.data?.created_by);
-  console.log("Approvals data:", assetRequest?.data?.approvals);
 
   return (
     <Card>
@@ -184,6 +172,37 @@ export default function AssetRequestDetails() {
         <Separator className='mt-4' />
         Uploaded Documents
       </CardHeader>
+      {assetRequest?.data?.type === "DISPOSAL" && (
+        <CardContent>
+          <div className="rounded-lg border p-4 text-sm">
+            <p className="font-medium mb-2">Donor approval for disposal</p>
+            {(assetRequest?.data as any)?.donor_approval?.attached ? (
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs text-gray-600">Document</p>
+                  {(assetRequest?.data as any).donor_approval.file_url ? (
+                    <a className="text-blue-700 underline break-all" href={(assetRequest?.data as any).donor_approval.file_url} target="_blank" rel="noreferrer">
+                      Open the donor's approval
+                    </a>
+                  ) : (
+                    <p>Attached</p>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Donor reference</p>
+                  <p>{(assetRequest?.data as any).donor_approval.reference || "-"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">Approval date</p>
+                  <p>{(assetRequest?.data as any).donor_approval.date || "-"}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-amber-700">Not attached yet. Management can't approve the disposal until the donor's approval is attached.</p>
+            )}
+          </div>
+        </CardContent>
+      )}
       
       <CardContent>
         {isDocumentsLoading ? (
@@ -264,9 +283,12 @@ export default function AssetRequestDetails() {
               </div>
 
               {/* Approvals from workflow */}
-              {assetRequest.data.approvals?.map((approval) => {
-                // Debug log each approval
-                console.log('Approval debug:', approval);
+              {[...(assetRequest.data.approvals || [])].sort((a: any, b: any) => {
+                const order = ["review", "reviewer", "authorize", "authorizer", "approve", "approver"];
+                const ia = order.indexOf(String(a?.approval_level || a?.level || "").toLowerCase());
+                const ib = order.indexOf(String(b?.approval_level || b?.level || "").toLowerCase());
+                return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib);
+              }).map((approval) => {
 
                 const getApprovalInfo = (level: string) => {
                   switch (level.toLowerCase()) {

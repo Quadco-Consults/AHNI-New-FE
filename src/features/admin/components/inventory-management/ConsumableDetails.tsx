@@ -71,21 +71,21 @@ export default function ConsumableDetails() {
                   <TabsList className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent mb-6">
                     <TabsTrigger
                       value="overview"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-indigo-600 data-[state=active]:bg-transparent"
+                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-indigo-600 data-[state=active]:bg-transparent data-[state=active]:text-indigo-700"
                     >
                       <Package className="w-4 h-4 mr-2" />
                       Overview
                     </TabsTrigger>
                     <TabsTrigger
                       value="stock"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-indigo-600 data-[state=active]:bg-transparent"
+                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-indigo-600 data-[state=active]:bg-transparent data-[state=active]:text-indigo-700"
                     >
                       <FileText className="w-4 h-4 mr-2" />
                       Stock Card
                     </TabsTrigger>
                     <TabsTrigger
                       value="requisitions"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-indigo-600 data-[state=active]:bg-transparent"
+                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-indigo-600 data-[state=active]:bg-transparent data-[state=active]:text-indigo-700"
                     >
                       <ShoppingCart className="w-4 h-4 mr-2" />
                       Requisitions
@@ -107,110 +107,42 @@ export default function ConsumableDetails() {
                       </div>
                     )}
 
-                    <div className='grid grid-cols-3 gap-8 mt-6'>
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Quantity</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.quantity || "N/A"}
+                    {/* Item facts. Re-order level, buffer stock and quantities are per store (cards above). */}
+                    <div className='grid grid-cols-2 md:grid-cols-3 gap-8 mt-6'>
+                      {[
+                        ["Category", consumable?.data?.category?.name],
+                        ["Unit", (consumable?.data as any)?.uom],
+                        [
+                          "Total in all stores",
+                          itemStocks.length
+                            ? itemStocks.reduce((sum: number, st: any) => sum + Number(st?.quantity || 0), 0).toLocaleString()
+                            : "0",
+                        ],
+                        [
+                          "Unit cost",
+                          (consumable?.data as any)?.item_cost
+                            ? `NGN ${Number((consumable?.data as any).item_cost).toLocaleString("en-NG", { minimumFractionDigits: 2 })}`
+                            : null,
+                        ],
+                        ["Expiry date", (consumable?.data as any)?.expiry_date],
+                        [
+                          "Last supplier",
+                          typeof (consumable?.data as any)?.most_recent_vendor === "object"
+                            ? (consumable?.data as any)?.most_recent_vendor?.name
+                            : (consumable?.data as any)?.most_recent_vendor,
+                        ],
+                      ]
+                        .filter(([, v]) => v !== null && v !== undefined && v !== "")
+                        .map(([label, value]) => (
+                          <div key={String(label)} className='space-y-2'>
+                            <h4 className='text-base font-semibold'>{label}</h4>
+                            <p className='text-gray-dark text-body-base'>{String(value)}</p>
+                          </div>
+                        ))}
+                    </div>
+                    <p className='text-xs text-gray-500'>
+                      Re-order level and buffer stock are set for each store and shown on the store cards above.
                     </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>
-                      Stock Control Method
-                    </h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {typeof consumable?.data.stock_control_method === 'object' && consumable?.data.stock_control_method !== null
-                        ? consumable.data.stock_control_method.name || "N/A"
-                        : consumable?.data.stock_control_method || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Category</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data?.category?.name || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Expiry Date</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.expiry_date || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>
-                      Previous Quantity
-                    </h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.previous_quantity || "0"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Re-order Level</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.re_order_level || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Buffer Stock</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.buffer_stock || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Max Stock</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.max_stock || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Entry Date</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.entry_date || "N/A"}
-                    </p>
-                  </div>
-                  {/* 
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>
-                      Available Quantity
-                    </h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.available_quantity || "N/A"}
-                    </p>
-                  </div> */}
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Cost of Item</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {`${consumable?.data.item_cost || "N/A"}`}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>
-                      GRN Tracking Number
-                    </h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {consumable?.data.grn_tracking_number || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className='space-y-2'>
-                    <h4 className='text-base font-semibold '>Vendor</h4>
-                    <p className='text-gray-dark text-body-base'>
-                      {typeof consumable?.data.most_recent_vendor === 'object' && consumable?.data.most_recent_vendor !== null
-                        ? consumable.data.most_recent_vendor.name || "N/A"
-                        : consumable?.data.most_recent_vendor || "N/A"}
-                    </p>
-                  </div>
-                </div>
                   </TabsContent>
 
                   {/* Stock Card Tab */}

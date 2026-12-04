@@ -196,11 +196,11 @@ export function getStoreTransferStatusLabel(status: StoreTransferStatus): string
     case "pending":
       return "⏳ Pending Approval";
     case "approved":
-      return "✓ Approved";
+      return "Approved";
     case "in_transit":
       return "In Transit";
     case "received":
-      return "✓ Received";
+      return "Received";
     case "rejected":
       return "✗ Rejected";
     case "cancelled":

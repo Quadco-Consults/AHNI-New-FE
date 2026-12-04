@@ -369,7 +369,7 @@ export default function BulkUploadSection({
                             No clusters for this location
                           </div>
                           <p className="text-xs text-green-600 mt-1">
-                            ✓ Proceed with location only
+                            Proceed with location only
                           </p>
                         </>
                       )}

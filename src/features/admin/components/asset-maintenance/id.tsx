@@ -425,11 +425,15 @@ export default function AssetMaintenanceDetailsPage() {
                 <Separator />
                 <CardContent className="pt-6 space-y-4">
                   {assetMaintenance.data.approvals
-                    .sort(
-                      (a, b) =>
-                        new Date(a.created_datetime).getTime() -
-                        new Date(b.created_datetime).getTime()
-                    )
+                    .slice()
+                    .sort((a, b) => {
+                      // workflow order first (review, authorise, approve), then time
+                      const order = ["REVIEW", "AUTHORIZE", "APPROVE"];
+                      const ia = order.indexOf(String((a as any).approval_level || "").toUpperCase());
+                      const ib = order.indexOf(String((b as any).approval_level || "").toUpperCase());
+                      if (ia !== ib) return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib);
+                      return new Date(a.created_datetime).getTime() - new Date(b.created_datetime).getTime();
+                    })
                     .map((approval, index) => (
                       <div key={approval.id} className="flex gap-4">
                         {/* Timeline indicator */}

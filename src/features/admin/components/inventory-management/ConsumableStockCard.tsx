@@ -201,7 +201,7 @@ export default function ConsumableStockCard({
       accessorKey: "store_detail",
       size: 150,
       cell: ({ row }) => {
-        const storeName = row.original.store_detail?.name || row.original.store_name || row.original.storeName || 'N/A';
+        const storeName = row.original.store_detail?.name || row.original.store_name || row.original.storeName || '-';
         return <span className="text-sm font-medium">{storeName}</span>;
       },
     },

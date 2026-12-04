@@ -1,7 +1,7 @@
 "use client";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { useGetSingleAssetRequestQuery, useGetAssetRequestDocuments } from "@/features/admin/controllers/assetRequestController";
 import { FileText, Download, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,9 @@ import { Loading } from "@/components/Loading";
 
 export default function Upload() {
   const searchParams = useSearchParams();
-  const id = searchParams!.get("id");
+  const routeParams = useParams();
+  // the id comes from the address (/asset-request/<id>) or, from older links, ?id=
+  const id = searchParams?.get("id") || (routeParams?.id && routeParams.id !== ":id" ? String(routeParams.id) : null);
 
   const { data: assetRequest, isLoading: isAssetRequestLoading } =
     useGetSingleAssetRequestQuery(id || "", !!id);

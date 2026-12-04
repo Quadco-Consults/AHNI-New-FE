@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 // import { ColumnDef } from "@tanstack/react-table";
 import DescriptionCard from "@/components/DescriptionCard";
 import { LoadingSpinner } from "@/components/Loading";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import BackNavigation from "@/components/BackNavigation";
 import { useGetSingleItemQuery } from "@/features/modules/controllers";
 import { ColumnDef } from "@tanstack/react-table";
@@ -23,7 +23,9 @@ import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
 export default function AssetDetails() {
   const params = useSearchParams();
-  const assetId = params.get("id");
+  const routeParams = useParams();
+  // the id comes from the address (/assets/<id>/...) or, from older links, ?id=
+  const assetId = params.get("id") || (routeParams?.id && routeParams.id !== ":id" ? String(routeParams.id) : null);
   const [historyPage, setHistoryPage] = useState(1);
 
   const { data: asset, isLoading } = useGetSingleItemQuery(
@@ -161,15 +163,15 @@ export default function AssetDetails() {
                 />
 
                 <DescriptionCard
-                  label='Asset Condtion'
+                  label='Asset Condition'
                   description={asset?.data?.asset_condition?.name || "N/A"}
                 />
 
                 <DescriptionCard
                   label='Manufacturer'
                   description={
-                    asset?.data?.asset_type?.name ||
-                    asset?.data?.asset_type?.manufacturer ||
+                    (asset?.data as any)?.manufacturer ||
+                    (asset?.data as any)?.asset_type?.manufacturer ||
                     "N/A"
                   }
                 />
@@ -186,7 +188,7 @@ export default function AssetDetails() {
                 </div>
 
                 <DescriptionCard
-                  label='Life of Project'
+                  label='Useful Life (years)'
                   description={asset?.data?.estimated_life_span || "N/A"}
                 />
 

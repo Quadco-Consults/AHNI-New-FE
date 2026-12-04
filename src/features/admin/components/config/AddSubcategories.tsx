@@ -196,7 +196,7 @@ const AddSubcategories = () => {
 
             {selectedParent && selectedParentData && (
               <div className="text-xs sm:text-sm bg-green-50 border border-green-200 rounded-md p-2 sm:p-3">
-                <p className="font-medium text-green-800">✓ This subcategory will be under:</p>
+                <p className="font-medium text-green-800">This subcategory will be under:</p>
                 <p className="text-green-700 mt-1 font-semibold break-words">{selectedParentData.name}</p>
                 <p className="text-green-600 text-[10px] sm:text-xs mt-1">
                   Job Category: <span className="font-semibold">{selectedParentData.job_category}</span> (inherited from parent)

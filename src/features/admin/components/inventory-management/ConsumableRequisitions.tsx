@@ -59,6 +59,15 @@ export default function ConsumableRequisitions({ consumableId }: ConsumableRequi
 
   const columns: ColumnDef<TItemRequisitionPaginatedData>[] = [
     {
+      header: "Requisition No.",
+      id: "requisition_number",
+      cell: ({ row }) => (
+        <Link className="text-blue-700 hover:underline" href={`/dashboard/admin/item-requisition/${(row.original as any).id}`}>
+          {(row.original as any).requisition_number || String((row.original as any).id).slice(0, 8).toUpperCase()}
+        </Link>
+      ),
+    },
+    {
       header: "Requestor",
       cell: ({ row }) => {
         const requisition = row.original;

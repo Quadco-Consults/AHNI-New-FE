@@ -155,7 +155,7 @@ const TableAction = ({ id }: ItemData) => {
           <div className='flex flex-col items-start justify-between gap-1'>
             <Link
               href={{
-                pathname: AdminRoutes.VIEW_ASSETS,
+                pathname: AdminRoutes.VIEW_ASSETS.replace(":id", String(id)),
                 search: `?id=${id}`,
               }}
             >

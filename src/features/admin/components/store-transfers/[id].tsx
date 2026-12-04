@@ -135,7 +135,10 @@ export default function StoreTransferDetail() {
       source_store_type: transfer.source_store?.store_type || transfer.source_store_type,
       source_store_location: transfer.source_store?.location?.name || transfer.source_store_location,
       source_store_keeper: transfer.source_store?.store_keeper
-        ? `${transfer.source_store.store_keeper.first_name} ${transfer.source_store.store_keeper.last_name}`.trim()
+        ? (transfer.source_store as any)?.store_keeper_data?.full_name ||
+          ((transfer.source_store as any)?.store_keeper?.first_name
+            ? `${(transfer.source_store as any).store_keeper.first_name} ${(transfer.source_store as any).store_keeper.last_name || ""}`.trim()
+            : null)
         : null,
 
       // Destination Store
@@ -144,7 +147,10 @@ export default function StoreTransferDetail() {
       destination_store_type: transfer.destination_store?.store_type || transfer.destination_store_type,
       destination_store_location: transfer.destination_store?.location?.name || transfer.destination_store_location,
       destination_store_keeper: transfer.destination_store?.store_keeper
-        ? `${transfer.destination_store.store_keeper.first_name} ${transfer.destination_store.store_keeper.last_name}`.trim()
+        ? (transfer.destination_store as any)?.store_keeper_data?.full_name ||
+          ((transfer.destination_store as any)?.store_keeper?.first_name
+            ? `${(transfer.destination_store as any).store_keeper.first_name} ${(transfer.destination_store as any).store_keeper.last_name || ""}`.trim()
+            : null)
         : null,
 
       // Workflow details
@@ -498,7 +504,7 @@ export default function StoreTransferDetail() {
             <div className="bg-green-50 border border-green-200 rounded p-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="font-medium text-green-900">✓ Approved</p>
+                  <p className="font-medium text-green-900">Approved</p>
                   <p className="text-sm text-green-700">
                     By {details.approved_by} on{" "}
                     {details.approved_datetime &&

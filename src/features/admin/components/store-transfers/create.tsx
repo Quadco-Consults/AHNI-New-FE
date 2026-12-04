@@ -467,7 +467,7 @@ function ItemStockInfo({
       }`}
     >
       <p className={`text-xs ${isLowStock ? "text-yellow-700" : "text-green-700"}`}>
-        ✓ Available in source store: <strong>{availableQty}</strong> units
+        Available in source store: <strong>{availableQty}</strong> units
         {isLowStock && " (Low stock - will trigger reorder)"}
       </p>
     </div>

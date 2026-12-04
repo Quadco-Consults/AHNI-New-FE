@@ -1035,7 +1035,7 @@ export default function CreatePaymentRequest() {
                               className='bg-gray-50'
                             />
                             <p className='text-xs text-green-600 mt-1'>
-                              ✓ Automatically converted from figures
+                              Automatically converted from figures
                             </p>
                           </div>
 
@@ -1118,7 +1118,7 @@ export default function CreatePaymentRequest() {
                                   className='bg-amber-50 font-semibold'
                                 />
                                 <p className='text-xs text-amber-600 mt-1'>
-                                  ✓ Auto-calculated from structured deductions
+                                  Auto-calculated from structured deductions
                                 </p>
                               </div>
                             </>
