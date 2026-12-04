@@ -231,12 +231,12 @@ export default function PaymentRequestDetails() {
                           </p>
                           <p className="text-sm text-gray-600 mt-1">Total Amount</p>
                         </div>
-                        {/* Generate Payment Advice Button - Only show when APPROVED */}
-                        {["APPROVED", "PAID"].includes(String(data.data.status)) && (
-                          <Link href={`/dashboard/admin/payment-request/${id}/payment-advice`}>
-                            <Button className="bg-green-600 hover:bg-green-700 w-full">
+                        {/* AHNi Payment Request Form with its supporting documents (any stage but rejected; the form shows the status) */}
+                        {String(data.data.status) !== "REJECTED" && (
+                          <Link href={`/dashboard/admin/payment-request/${id}/form`}>
+                            <Button className="w-full">
                               <FileDownIcon className="w-4 h-4 mr-2" />
-                              Payment advice (print / PDF)
+                              Payment request form & documents
                             </Button>
                           </Link>
                         )}

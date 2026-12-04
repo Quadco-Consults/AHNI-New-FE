@@ -1,11 +1,11 @@
-import PaymentAdvice from "@/features/admin/components/payment-request/payment-advice";
-
+import { redirect } from "next/navigation";
 
 export async function generateStaticParams() {
-  // Return empty array to generate no static pages by default
-  // Pages will be generated on-demand in development
   return [];
 }
-export default function PaymentAdvicePage() {
-  return <PaymentAdvice />;
+
+/** Old address of the payment request document; it is now .../form. */
+export default async function PaymentAdviceRedirect({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/admin/payment-request/${id}/form`);
 }

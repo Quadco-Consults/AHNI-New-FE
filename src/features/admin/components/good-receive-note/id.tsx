@@ -270,7 +270,7 @@ export default function GoodReceiveNoteDetails() {
   return (
     <div className='bg-white p-6'>
       {/* Back Button */}
-      <div className='mb-4'>
+      <div className='mb-4 flex items-center justify-between'>
         <Button
           variant='outline'
           onClick={() => router.back()}
@@ -278,6 +278,9 @@ export default function GoodReceiveNoteDetails() {
         >
           <ArrowLeft size={16} />
           Back
+        </Button>
+        <Button onClick={() => router.push(`/dashboard/admin/good-receive-note/${id}/form`)}>
+          GRN form (print / PDF)
         </Button>
       </div>
 
@@ -737,11 +740,10 @@ export default function GoodReceiveNoteDetails() {
         <Button
           variant='default'
           className='flex items-center gap-2 text-sm'
-          onClick={() => handleDownload('text')}
-          disabled={downloading}
+          onClick={() => router.push(`/dashboard/admin/good-receive-note/${id}/form`)}
         >
           <FileText size={16} />
-          {downloading ? 'Downloading...' : 'Download GRN'}
+          GRN form (print / PDF)
         </Button>
       </div>
     </div>

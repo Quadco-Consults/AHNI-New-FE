@@ -50,6 +50,15 @@ export const getPageTitleFromPath = (pathname: string): string => {
     return "Home"; // Default title for root
   }
 
+  // Document pages named after AHNi's forms
+  const documentTitles: [RegExp, string][] = [
+    [/\/payment-request\/[^/]+\/form$/, "Payment Request Form"],
+    [/\/good-receive-note\/[^/]+\/form$/, "Goods Received Note"],
+    [/\/purchase-orders?\/[^/]+\/document$/, "Purchase Order"],
+  ];
+  const matched = documentTitles.find(([re]) => re.test(pathWithoutQuery));
+  if (matched) return matched[1];
+
   // Check if the last segment looks like an ID or a route parameter (like :id)
   const isIdOrParameter = (segment: string): boolean => {
     // Regex for UUIDs (with or without dashes) and other ID-like formats
