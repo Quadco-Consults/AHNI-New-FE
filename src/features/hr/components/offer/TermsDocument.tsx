@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Info } from "lucide-react";
+import { DOC_FONT } from "@/components/documents/DocumentShell";
 
 export interface TermsDoc {
   version?: number;
@@ -40,30 +40,29 @@ const SectionText = ({ text }: { text: string }) => (
 /** Summary of key terms (like the "TERMS & CONDITIONS (Summary)" box on a Purchase Order). */
 export const TermsSummary = ({ doc, onViewFull }: { doc: TermsDoc; onViewFull?: () => void }) =>
   doc.summary && doc.summary.length > 0 ? (
-    <div className="rounded-lg border-2 border-gray-200 bg-gray-50 p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-gray-800">
-          <FileText size={16} /> TERMS &amp; CONDITIONS (Summary)
+    <div className="border border-black bg-white p-4 text-black" style={{ fontFamily: DOC_FONT }}>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[15px] font-bold uppercase">
+          Terms &amp; Conditions (Summary)
         </h3>
         {onViewFull && (
           <button
             type="button"
             onClick={onViewFull}
-            className="rounded-md border border-primary px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary hover:text-white print:hidden"
+            className="rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 print:hidden"
           >
             View Full Terms &amp; Conditions
           </button>
         )}
       </div>
-      <div className="rounded-lg border border-gray-300 bg-white p-5">
-        <p className="mb-4 flex items-center gap-2 rounded-md border border-primary/20 bg-primary/5 p-3 text-xs italic text-gray-600">
-          <Info size={16} className="shrink-0" />
+      <div>
+        <p className="mb-3 text-[13px] italic">
           The following are key highlights. The full terms and conditions apply.
         </p>
-        <ul className="space-y-2.5 text-sm leading-relaxed text-gray-700">
+        <ul className="space-y-2 text-[14px] leading-relaxed">
           {doc.summary.map((s, i) => (
             <li key={i} className="flex gap-2">
-              <span className="min-w-[20px] font-bold text-primary">{i + 1}.</span>
+              <span className="min-w-[20px] font-bold">{i + 1}.</span>
               <span>{s}</span>
             </li>
           ))}
@@ -90,16 +89,16 @@ const TermsDocument = ({ doc }: { doc: TermsDoc }) => {
   );
 
   return (
-    <div className="py-2">
+    <div className="bg-white py-2 text-black" style={{ fontFamily: DOC_FONT }}>
       {doc.is_placeholder && (
-        <p className="mb-4 rounded border border-amber-300 bg-amber-50 p-2 text-center text-xs text-amber-900">
+        <p className="mb-4 border border-black p-2 text-center text-xs font-bold uppercase">
           Draft text – AHNi HR has not yet published the approved terms.
         </p>
       )}
-      <h3 className="mb-1 text-center text-[20px] font-semibold uppercase">
+      <h3 className="mb-1 text-center text-[18px] font-bold uppercase">
         {/^ahni/i.test(doc.title) ? doc.title : `AHNi ${doc.title}`}
       </h3>
-      {doc.version && <p className="mb-6 text-center text-xs text-muted-foreground">Version {doc.version}</p>}
+      {doc.version && <p className="mb-6 text-center text-xs">Version {doc.version}</p>}
       {doc.introduction && (
         <div className="mb-4">
           <SectionText text={doc.introduction} />
@@ -119,7 +118,7 @@ const TermsDocument = ({ doc }: { doc: TermsDoc }) => {
         </ol>
       )}
       {doc.acceptance_statement && (
-        <p className="mt-6 border-t pt-4 text-center text-xs text-gray-600">{doc.acceptance_statement}</p>
+        <p className="mt-6 border-t border-black pt-3 text-center text-xs">{doc.acceptance_statement}</p>
       )}
     </div>
   );

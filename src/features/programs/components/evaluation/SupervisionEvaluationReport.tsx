@@ -12,6 +12,13 @@ import Card from "@/components/Card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+import {
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+} from "@/components/documents/DocumentShell";
 const SupervisionEvaluationReport = () => {
   const { id } = useParams();
   const router = useRouter();
@@ -209,56 +216,41 @@ const SupervisionEvaluationReport = () => {
       </div>
 
       {/* Printable Report */}
-      <div
-        ref={reportRef}
-        className="bg-white p-8 space-y-6 print:p-12 print:shadow-none"
-        style={{ fontFamily: 'Arial, sans-serif' }}
-      >
-        {/* Organization Header */}
-        <div className="text-center border-b-2 border-black pb-4">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">
-            Achieving Health Nigeria Initiative (AHNi)
-          </h1>
-          <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p className="text-xs text-gray-600 mb-3">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-          <h2 className="text-xl font-bold mt-3 mb-1">
-            SUPERVISION EVALUATION REPORT
-          </h2>
-          <p className="text-sm font-semibold">
-            SUPPORTIVE SUPERVISION EVALUATION
-          </p>
-        </div>
+      <div ref={reportRef}>
+       <DocumentPage>
+        <DocumentHeader
+          title="Supervision Evaluation Report"
+          subtitle="Supportive Supervision Evaluation"
+          date={evaluation?.evaluation_date}
+          dateLabel="Evaluation Date"
+        />
 
         {/* Evaluation Information Table */}
-        <table className="w-full border-2 border-black text-sm">
+        <table className="w-full border border-black text-sm">
           <tbody>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold w-1/4 bg-gray-100">Facility:</td>
+              <td className="border border-black px-3 py-2 font-semibold w-1/4">Facility:</td>
               <td className="border border-black px-3 py-2" colSpan={3}>{facilityName}</td>
             </tr>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Location:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Location:</td>
               <td className="border border-black px-3 py-2">{locationName}</td>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Evaluator:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Evaluator:</td>
               <td className="border border-black px-3 py-2">{evaluatorName}</td>
             </tr>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Evaluation Title:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Evaluation Title:</td>
               <td className="border border-black px-3 py-2" colSpan={3}>{evaluation?.title}</td>
             </tr>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Evaluation Date:</td>
-              <td className="border border-black px-3 py-2">{evaluation?.evaluation_date ? new Date(evaluation.evaluation_date).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              }) : "-"}</td>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Status:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Evaluation Date:</td>
+              <td className="border border-black px-3 py-2">{evaluation?.evaluation_date ? docDate(evaluation.evaluation_date) : "-"}</td>
+              <td className="border border-black px-3 py-2 font-semibold">Status:</td>
               <td className="border border-black px-3 py-2">{evaluation?.status}</td>
             </tr>
             {evaluation?.description && (
               <tr>
-                <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Description:</td>
+                <td className="border border-black px-3 py-2 font-semibold">Description:</td>
                 <td className="border border-black px-3 py-2" colSpan={3}>{evaluation.description}</td>
               </tr>
             )}
@@ -268,20 +260,20 @@ const SupervisionEvaluationReport = () => {
         {/* Overall Score Summary */}
         <div className="mt-6">
           <h3 className="font-bold text-sm mb-2 uppercase">Evaluation Summary</h3>
-          <table className="w-full border-2 border-black text-sm">
+          <table className="w-full border border-black text-sm">
             <tbody>
               <tr>
-                <td className="border border-black px-3 py-2 font-semibold bg-gray-100 w-1/4">Overall Score:</td>
+                <td className="border border-black px-3 py-2 font-semibold w-1/4">Overall Score:</td>
                 <td className="border border-black px-3 py-2">
                   {evaluation?.overall_score !== null && evaluation?.overall_score !== undefined
                     ? `${Math.round(evaluation.overall_score * 10) / 10}%`
                     : 'Not Available'}
                 </td>
-                <td className="border border-black px-3 py-2 font-semibold bg-gray-100 w-1/4">Total Responses:</td>
+                <td className="border border-black px-3 py-2 font-semibold w-1/4">Total Responses:</td>
                 <td className="border border-black px-3 py-2">{unifiedResponses.length}</td>
               </tr>
               <tr>
-                <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Completion Rate:</td>
+                <td className="border border-black px-3 py-2 font-semibold">Completion Rate:</td>
                 <td className="border border-black px-3 py-2">
                   {unifiedResponses.length > 0
                     ? `${Math.round((unifiedResponses.filter((r: any) =>
@@ -291,7 +283,7 @@ const SupervisionEvaluationReport = () => {
                       ).length / unifiedResponses.length) * 100)}%`
                     : '0%'}
                 </td>
-                <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Status:</td>
+                <td className="border border-black px-3 py-2 font-semibold">Status:</td>
                 <td className="border border-black px-3 py-2">{evaluation?.status || 'Not Available'}</td>
               </tr>
             </tbody>
@@ -300,7 +292,7 @@ const SupervisionEvaluationReport = () => {
 
         {/* Evaluation Checklist */}
         {unifiedResponses && unifiedResponses.length > 0 ? (
-          <div className="mt-6 page-break-before">
+          <div className="mt-6">
             <h3 className="font-bold text-sm mb-2 uppercase">Evaluation Checklist</h3>
 
             {(() => {
@@ -315,14 +307,14 @@ const SupervisionEvaluationReport = () => {
               return Object.entries(groupedResponses).map(([category, categoryResponses]: [string, any], catIdx: number) => (
                 <div key={category} className="mb-6 page-break-inside-avoid">
                   {/* Category Header */}
-                  <h4 className="font-bold text-sm bg-gray-200 px-2 py-1 border-2 border-black mb-0">
+                  <h4 className="font-bold text-sm px-2 py-1 border border-black mb-0">
                     {catIdx + 1}. {category.toUpperCase()}
                   </h4>
 
                   {/* Checklist Table */}
-                  <table className="w-full border-2 border-black border-t-0 text-sm">
+                  <table className="w-full border border-black border-t-0 text-sm">
                     <thead>
-                      <tr className="bg-gray-100">
+                      <tr>
                         <th className="border border-black px-2 py-2 text-left w-12">S/N</th>
                         <th className="border border-black px-2 py-2 text-left">Criteria</th>
                         <th className="border border-black px-2 py-2 text-center w-16">Yes</th>
@@ -352,10 +344,10 @@ const SupervisionEvaluationReport = () => {
                               {response.criteria_name || response.criteria}
                             </td>
                             <td className="border border-black px-2 py-2 text-center">
-                              {isCompliant ? "✓" : ""}
+                              {isCompliant ? "X" : ""}
                             </td>
                             <td className="border border-black px-2 py-2 text-center">
-                              {!isCompliant ? "✓" : ""}
+                              {!isCompliant ? "X" : ""}
                             </td>
                             <td className="border border-black px-2 py-2 text-xs">
                               {response.observations || response.comments || response.text_response || "-"}
@@ -373,7 +365,7 @@ const SupervisionEvaluationReport = () => {
             {evaluation?.recommendations && (
               <div className="mt-6 page-break-inside-avoid">
                 <h4 className="font-bold text-sm mb-2">RECOMMENDATIONS</h4>
-                <div className="border-2 border-black px-3 py-3 min-h-[80px] text-sm">
+                <div className="border border-black px-3 py-3 min-h-[80px] text-sm">
                   {evaluation.recommendations}
                 </div>
               </div>
@@ -383,9 +375,9 @@ const SupervisionEvaluationReport = () => {
             {evaluation?.action_items && evaluation.action_items.length > 0 && (
               <div className="mt-6 page-break-inside-avoid">
                 <h4 className="font-bold text-sm mb-2">ACTION ITEMS</h4>
-                <table className="w-full border-2 border-black text-sm">
+                <table className="w-full border border-black text-sm">
                   <thead>
-                    <tr className="bg-gray-100">
+                    <tr>
                       <th className="border border-black px-2 py-2 text-left w-12">S/N</th>
                       <th className="border border-black px-2 py-2 text-left">Description</th>
                       <th className="border border-black px-2 py-2 text-center">Priority</th>
@@ -400,17 +392,11 @@ const SupervisionEvaluationReport = () => {
                         <td className="border border-black px-2 py-2 font-medium">{idx + 1}</td>
                         <td className="border border-black px-2 py-2">{item.description}</td>
                         <td className="border border-black px-2 py-2 text-center">
-                          <span className={cn("px-2 py-1 rounded text-xs", {
-                            "bg-red-100 text-red-800": item.priority === "HIGH",
-                            "bg-yellow-100 text-yellow-800": item.priority === "MEDIUM",
-                            "bg-green-100 text-green-800": item.priority === "LOW",
-                          })}>
-                            {item.priority}
-                          </span>
+                          {item.priority}
                         </td>
                         <td className="border border-black px-2 py-2">{item.assigned_to_name || "-"}</td>
                         <td className="border border-black px-2 py-2">
-                          {item.due_date ? new Date(item.due_date).toLocaleDateString() : "-"}
+                          {item.due_date ? docDate(item.due_date) : "-"}
                         </td>
                         <td className="border border-black px-2 py-2 text-center">{item.status}</td>
                       </tr>
@@ -424,27 +410,23 @@ const SupervisionEvaluationReport = () => {
             {evaluation?.follow_up_required && (
               <div className="mt-6 page-break-inside-avoid">
                 <h4 className="font-bold text-sm mb-2">FOLLOW-UP REQUIREMENTS</h4>
-                <table className="w-full border-2 border-black text-sm">
+                <table className="w-full border border-black text-sm">
                   <tbody>
                     <tr>
-                      <td className="border border-black px-3 py-2 font-semibold bg-gray-100 w-1/4">Follow-up Required:</td>
+                      <td className="border border-black px-3 py-2 font-semibold w-1/4">Follow-up Required:</td>
                       <td className="border border-black px-3 py-2">YES</td>
                     </tr>
                     {evaluation.follow_up_date && (
                       <tr>
-                        <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Follow-up Date:</td>
+                        <td className="border border-black px-3 py-2 font-semibold">Follow-up Date:</td>
                         <td className="border border-black px-3 py-2">
-                          {new Date(evaluation.follow_up_date).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          })}
+                          {docDate(evaluation.follow_up_date)}
                         </td>
                       </tr>
                     )}
                     {evaluation.follow_up_notes && (
                       <tr>
-                        <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Follow-up Notes:</td>
+                        <td className="border border-black px-3 py-2 font-semibold">Follow-up Notes:</td>
                         <td className="border border-black px-3 py-2">{evaluation.follow_up_notes}</td>
                       </tr>
                     )}
@@ -454,9 +436,9 @@ const SupervisionEvaluationReport = () => {
             )}
           </div>
         ) : (
-          <div className="mt-6 page-break-before">
+          <div className="mt-6">
             <h3 className="font-bold text-sm mb-2 uppercase">Evaluation Checklist</h3>
-            <div className="border-2 border-black px-4 py-8 text-center text-gray-600">
+            <div className="border border-black px-4 py-8 text-center">
               <p className="text-sm">
                 No evaluation responses available for this report.
               </p>
@@ -469,11 +451,11 @@ const SupervisionEvaluationReport = () => {
 
         {/* Category Scores */}
         {evaluation?.category_scores && evaluation.category_scores.length > 0 && (
-          <div className="mt-8 page-break-before">
+          <div className="mt-8">
             <h3 className="font-bold text-sm mb-2 uppercase">Category Performance</h3>
-            <table className="w-full border-2 border-black text-sm">
+            <table className="w-full border border-black text-sm">
               <thead>
-                <tr className="bg-gray-100">
+                <tr>
                   <th className="border border-black px-3 py-2 text-left">Category</th>
                   <th className="border border-black px-3 py-2 text-center">Questions</th>
                   <th className="border border-black px-3 py-2 text-center">Answered</th>
@@ -502,69 +484,27 @@ const SupervisionEvaluationReport = () => {
           </div>
         )}
 
-        {/* Certification Section */}
-        <div className="mt-8 page-break-inside-avoid">
-          <h3 className="font-bold text-sm mb-2 uppercase">Certification</h3>
-          <table className="w-full border-2 border-black text-sm">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="border border-black px-3 py-2 text-left">Role</th>
-                <th className="border border-black px-3 py-2 text-left">Name</th>
-                <th className="border border-black px-3 py-2 text-left">Designation</th>
-                <th className="border border-black px-3 py-2 text-left">Signature</th>
-                <th className="border border-black px-3 py-2 text-left">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {/* Evaluator */}
-              <tr>
-                <td className="border border-black px-3 py-2 font-semibold">Evaluator</td>
-                <td className="border border-black px-3 py-2">
-                  {evaluatorName !== "Not specified" ? evaluatorName : "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2">
-                  Supervision Evaluator
-                </td>
-                <td className="border border-black px-3 py-2 h-16">
-                  _______________________
-                </td>
-                <td className="border border-black px-3 py-2">
-                  {evaluation?.evaluation_date
-                    ? new Date(evaluation.evaluation_date).toLocaleDateString()
-                    : "_______________________"}
-                </td>
-              </tr>
-              {/* Facility Representative */}
-              <tr>
-                <td className="border border-black px-3 py-2 font-semibold">Facility Representative</td>
-                <td className="border border-black px-3 py-2">
-                  {facilityRepName !== "Not specified" ? facilityRepName : "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2">
-                  {facilityRepDesignation !== "Facility Manager" && facilityRepDesignation ? facilityRepDesignation : "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2 h-16">
-                  _______________________
-                </td>
-                <td className="border border-black px-3 py-2">
-                  {facilityRepDate !== "Not specified" && facilityRepDate
-                    ? (typeof facilityRepDate === 'string' && facilityRepDate !== evaluation?.evaluation_date
-                        ? new Date(facilityRepDate).toLocaleDateString()
-                        : "_______________________")
-                    : "_______________________"}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {/* Certification */}
+        <SignatureBlock
+          title="Certification"
+          signatories={[
+            {
+              label: "Evaluator",
+              name: evaluatorName !== "Not specified" ? evaluatorName : "",
+              position: "Supervision Evaluator",
+              date: evaluation?.evaluation_date,
+            },
+            {
+              label: "Facility Representative",
+              name: facilityRepName !== "Not specified" ? facilityRepName : "",
+              position: facilityRepDesignation !== "Facility Manager" && facilityRepDesignation ? facilityRepDesignation : "",
+              date: facilityRepDate !== "Not specified" && typeof facilityRepDate === 'string' && facilityRepDate !== evaluation?.evaluation_date ? facilityRepDate : null,
+            },
+          ]}
+        />
 
-        {/* Footer */}
-        <div className="mt-8 pt-4 border-t-2 border-black text-center text-xs text-gray-600">
-          <p>Report Generated: {new Date().toLocaleString()}</p>
-          <p className="mt-1 font-semibold">
-            Achieving Health Nigeria Initiative - Supervision Evaluation Management System
-          </p>
-        </div>
+        <DocumentFooter note="Achieving Health Nigeria Initiative - Supervision Evaluation Management System" />
+       </DocumentPage>
       </div>
     </div>
   );

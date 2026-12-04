@@ -1,12 +1,7 @@
 "use client";
 
 import { localISODate } from "@/utils/localDate";
-import { ColumnDef } from "@tanstack/react-table";
-import logoPng from "assets/imgs/logo.png";
 import BackNavigation from "@/components/BackNavigation";
-import Card from "@/components/Card";
-import DataTable from "@/components/Table/DataTable";
-import { FundRequestPaginatedData } from "@/features/programs/types/fund-request";
 import { useParams } from "next/navigation";
 import { useGetAllFundRequests } from "@/features/programs/controllers/fundRequestController";
 import { useGetSingleProject, useGetAllProjects } from "@/features/projects/controllers/projectController";
@@ -14,15 +9,23 @@ import { useGetSingleUser } from "@/features/auth/controllers";
 import { useMemo } from "react";
 import { skipToken } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Download, FileText, Printer } from "lucide-react";
 
 import {
-  Table as ShadTable,
-  TableBody,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
-
+  DocFields,
+  DocSection,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  DocumentToolbar,
+  SignatureBlock,
+  docDate,
+  docMoney,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+  docThRight,
+} from "@/components/documents/DocumentShell";
 export default function AllFundRequestPreview() {
   const { id } = useParams();
 
@@ -122,12 +125,7 @@ export default function AllFundRequestPreview() {
     const formatDate = (dateString?: string) => {
       if (!dateString) return 'N/A';
       try {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric'
-        });
+        return docDate(dateString) || 'N/A';
       } catch {
         return String(dateString);
       }
@@ -273,459 +271,157 @@ ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
 
     const projectTitle = project.title || 'Project';
 
-    // Create a new window for PDF generation
+    // Print the document below in its own window, with the app's styles, so the PDF matches the screen
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
+    const documentElement = document.getElementById('fund-request-approval');
+    if (!documentElement) return;
 
-    const printContent = `
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+      .map((node) => node.outerHTML)
+      .join('');
+
+    printWindow.document.write(`
       <!DOCTYPE html>
       <html>
       <head>
         <title>Fund Request Summary - ${projectTitle}</title>
-        <style>
-          body { font-family: Arial, sans-serif; margin: 20px; color: #000; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .header h1 { color: #000; margin: 10px 0; font-size: 20px; }
-          .header h2 { color: #dc2626; margin: 5px 0; font-size: 16px; }
-          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; border: 2px solid #DEA004; padding: 20px; }
-          .info-item h3 { font-weight: bold; margin-bottom: 8px; font-size: 14px; }
-          .info-item p { color: #666; margin: 0; font-size: 12px; }
-          .info-item .highlight { color: #DEA004; font-weight: bold; }
-          .table-container { margin: 20px 0; }
-          .fund-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-          .fund-table th, .fund-table td { border: 1px solid #000; padding: 8px; text-align: left; }
-          .fund-table th { background-color: #f5f5f5; font-weight: bold; }
-          .summary-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 12px; }
-          .summary-table td { border: 1px solid #000; padding: 8px; }
-          .summary-table .total-row { font-weight: bold; }
-          .signature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 30px 0; }
-          .signature-box { border: 1px solid #ccc; padding: 15px; font-size: 12px; }
-          .signature-line { border-bottom: 1px solid #000; height: 30px; margin: 10px 0; }
-          .signature-info { display: flex; justify-content: space-between; margin: 5px 0; }
-          .footer { text-align: center; margin-top: 50px; font-size: 10px; color: #666; }
-          @media print { body { margin: 0; } }
-        </style>
+        ${styles}
+        <style>body { margin: 0; background: #fff; } @page { size: A4; margin: 12mm; }</style>
       </head>
-      <body>
-        <div class="header">
-          <h1>Achieving Health Nigeria Initiative (AHNi)</h1>
-          <p style="font-size: 11px; margin: 5px 0; color: #666;">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p style="font-size: 10px; margin: 5px 0; color: #666;">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-          <h2>APPROVAL</h2>
-        </div>
-
-        <div class="info-grid">
-          <div class="info-item">
-            <h3>Award/Project Title:</h3>
-            <p class="highlight">${projectTitle}</p>
-          </div>
-          <div class="info-item">
-            <h3>Project ID:</h3>
-            <p>${project.project_id || 'N/A'}</p>
-          </div>
-          <div class="info-item">
-            <h3>Project Start Date:</h3>
-            <p>${project.start_date || 'N/A'}</p>
-          </div>
-          <div class="info-item">
-            <h3>Project End Date:</h3>
-            <p>${project.end_date || 'N/A'}</p>
-          </div>
-        </div>
-
-        <div class="table-container">
-          <table class="fund-table">
-            <thead>
-              <tr>
-                <th>S/N</th>
-                <th>Location</th>
-                <th>Fund Request For This Period</th>
-                <th>Unique Identifier Code</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${fundRequest.data.results.map((request, index) => `
-                <tr>
-                  <td>${(index + 1).toFixed(2)}</td>
-                  <td>${typeof request.location === 'object' ? request.location?.name : request.location || 'N/A'}</td>
-                  <td>$${request.total_amount || 0}</td>
-                  <td>${request.uuid_code || 'N/A'}</td>
-                </tr>
-              `).join('')}
-              <tr class="total-row">
-                <td>${(fundRequestLength + 1).toFixed(2)}</td>
-                <td><strong>GRAND TOTAL</strong></td>
-                <td><strong>$${totalFundRequest}</strong></td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <table class="summary-table">
-          <tr class="total-row">
-            <td>${(fundRequestLength + 1).toFixed(2)}</td>
-            <td><strong>TOTAL FUND REQUEST</strong></td>
-            <td><strong>$${totalFundRequest}</strong></td>
-            <td rowspan="3" style="text-align: center; vertical-align: middle; color: #dc2626; font-weight: bold;">General Comment and Recommendation</td>
-          </tr>
-          <tr>
-            <td>${(fundRequestLength + 2).toFixed(2)}</td>
-            <td><strong>BALANCE ON HAND</strong></td>
-            <td><strong>$${availableBalance}</strong></td>
-          </tr>
-          <tr>
-            <td>${(fundRequestLength + 3).toFixed(2)}</td>
-            <td><strong>AMOUNT DUE TO ACE HEAD OFFICE</strong></td>
-            <td><strong>$${totalFundRequest - availableBalance}</strong></td>
-          </tr>
-        </table>
-
-        <div class="signature-grid">
-          <div class="signature-box">
-            <div class="signature-info">
-              <strong>Prepared by:</strong>
-              <div>
-                <div><strong>${signatureInfo?.preparedBy?.name || 'N/A'}</strong></div>
-                <div style="font-size: 10px;">${signatureInfo?.preparedBy?.position || 'N/A'}</div>
-              </div>
-            </div>
-            <div class="signature-info">
-              <strong>Date:</strong>
-              <span>${signatureInfo?.preparedBy?.date || 'N/A'}</span>
-            </div>
-          </div>
-
-          <div class="signature-box">
-            <div class="signature-info">
-              <strong>Reviewed by:</strong>
-              <div>
-                <div><strong>${signatureInfo?.reviewedBy?.name || 'N/A'}</strong></div>
-                <div style="font-size: 10px;">${signatureInfo?.reviewedBy?.position || 'N/A'}</div>
-              </div>
-            </div>
-            <div class="signature-info">
-              <strong>Date:</strong>
-              <span>${signatureInfo?.reviewedBy?.date || 'N/A'}</span>
-            </div>
-          </div>
-
-          <div class="signature-box">
-            <div class="signature-info">
-              <strong>Authorized by:</strong>
-              <div>
-                <div><strong>${signatureInfo?.authorizedBy?.name || 'N/A'}</strong></div>
-                <div style="font-size: 10px;">${signatureInfo?.authorizedBy?.position || 'N/A'}</div>
-              </div>
-            </div>
-            <div class="signature-info">
-              <strong>Date:</strong>
-              <span>${signatureInfo?.authorizedBy?.date || 'N/A'}</span>
-            </div>
-          </div>
-
-          <div class="signature-box">
-            <div class="signature-info">
-              <strong>Approved by:</strong>
-              <div>
-                <div><strong>${signatureInfo?.approvedBy?.name || 'N/A'}</strong></div>
-                <div style="font-size: 10px;">${signatureInfo?.approvedBy?.position || 'N/A'}</div>
-              </div>
-            </div>
-            <div class="signature-info">
-              <strong>Date:</strong>
-              <span>${signatureInfo?.approvedBy?.date || 'N/A'}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="footer">
-          <p>Generated by AHNi Fund Request System - ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</p>
-          <p>Achieving Health Nigeria Initiative - Fund Request Management</p>
-        </div>
-      </body>
+      <body>${documentElement.outerHTML}</body>
       </html>
-    `;
-
-    printWindow.document.write(printContent);
+    `);
     printWindow.document.close();
     printWindow.focus();
-    printWindow.print();
+    setTimeout(() => printWindow.print(), 300);
   };
+
+  const rows = fundRequest?.data?.results || [];
+  const locationName = (location: any) =>
+    typeof location === 'string' ? location : location && typeof location === 'object' && 'name' in location ? String(location.name) || 'N/A' : 'N/A';
 
   return (
     <>
-      <BackNavigation />
-      <Card className='py-12 print-content'>
-        <div className='flex flex-col items-center mb-8'>
-          <div className='relative mb-6'>
-            <img src={(logoPng as any).src || logoPng} alt='logo' width={120} className='drop-shadow-md' />
-          </div>
-          <div className='text-center space-y-4'>
-            <h1 className='text-2xl font-bold text-gray-800 tracking-wide'>
-              Achieving Health Nigeria Initiative (AHNi)
-            </h1>
-            <div className='flex items-center justify-center gap-2'>
-              <div className='h-px bg-red-300 w-12'></div>
-              <h2 className='text-red-600 font-bold text-xl tracking-wider uppercase'>
-                Approval
-              </h2>
-              <div className='h-px bg-red-300 w-12'></div>
-            </div>
-          </div>
+      <div className='print:hidden'>
+        <BackNavigation />
+      </div>
 
-          {/* Download Buttons */}
-          <div className='flex flex-wrap justify-center gap-4 mt-10 no-print'>
-            <Button onClick={handleDownloadPDF} variant="outline" className="flex items-center gap-2 hover:bg-blue-50 hover:border-blue-300 transition-all duration-200 px-6 py-2 rounded-lg">
-              <FileText className="w-4 h-4" />
-              Print/Save as PDF
-            </Button>
-            <Button onClick={handleDownloadReport} variant="outline" className="flex items-center gap-2 hover:bg-green-50 hover:border-green-300 transition-all duration-200 px-6 py-2 rounded-lg">
-              <Download className="w-4 h-4" />
-              Download Report
-            </Button>
-            <Button onClick={handlePrint} variant="outline" className="flex items-center gap-2 hover:bg-purple-50 hover:border-purple-300 transition-all duration-200 px-6 py-2 rounded-lg">
-              <Printer className="w-4 h-4" />
-              Print Page
-            </Button>
-          </div>
-        </div>
+      <DocumentToolbar>
+        <Button onClick={handleDownloadPDF} variant="outline">Print/Save as PDF</Button>
+        <Button onClick={handleDownloadReport} variant="outline">Download Report</Button>
+        <Button onClick={handlePrint} variant="outline">Print Page</Button>
+      </DocumentToolbar>
 
-        <div className='border-yellow-darker border-solid border-[2px] rounded-lg p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 bg-gradient-to-br from-amber-50 to-orange-50'>
-          <div className='space-y-2'>
-            <h3 className='font-semibold text-gray-700 text-sm uppercase tracking-wide'>Award/Project Title:</h3>
-            <p className='font-bold text-yellow-darker text-xl leading-tight'>
-              {project?.title || 'Project Title'}
-            </p>
-          </div>
+      <div className='print-content'>
+        <DocumentPage id='fund-request-approval'>
+          <DocumentHeader title='Fund Request Approval' />
 
-          <div className='space-y-2'>
-            <h3 className='font-semibold text-gray-700 text-sm uppercase tracking-wide'>Project ID:</h3>
-            <p className='text-lg font-medium text-gray-800'>{project?.project_id || 'N/A'}</p>
-          </div>
+          <DocFields
+            rows={[
+              ['Award/Project Title', project?.title || 'Project Title'],
+              ['Project ID', project?.project_id || 'N/A'],
+              ['Project Start Date', docDate(project?.start_date) || 'N/A'],
+              ['Project End Date', docDate(project?.end_date) || 'N/A'],
+            ]}
+          />
 
-          <div className='space-y-2'>
-            <h3 className='font-semibold text-gray-700 text-sm uppercase tracking-wide'>Project Start Date:</h3>
-            <p className='text-lg font-medium text-gray-800'>{project?.start_date || 'N/A'}</p>
-          </div>
+          <DocSection title='Fund Request Details'>
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={`${docTh} w-16`}>S/N</th>
+                  <th className={docTh}>Location</th>
+                  <th className={docThRight}>Fund Request For This Period</th>
+                  <th className={docTh}>Unique Identifier Code</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr><td colSpan={4} className={`${docTd} text-center`}>Loading...</td></tr>
+                ) : rows.length === 0 ? (
+                  <tr><td colSpan={4} className={`${docTd} text-center`}>No fund requests</td></tr>
+                ) : (
+                  rows.map((row: any, index: number) => (
+                    <tr key={row.id || index}>
+                      <td className={docTd}>{(index + 1).toFixed(2)}</td>
+                      <td className={docTd}>{locationName(row.location)}</td>
+                      <td className={docTdRight}>{docMoney(row?.total_disbursement_amount || 0, primaryCurrency)}</td>
+                      <td className={docTd}>{row?.uuid_code || 'N/A'}</td>
+                    </tr>
+                  ))
+                )}
+                <tr className='font-bold'>
+                  <td className={docTd}></td>
+                  <td className={docTd}>GRAND TOTAL</td>
+                  <td className={docTdRight}>{docMoney(totalFundRequest, primaryCurrency)}</td>
+                  <td className={docTd}></td>
+                </tr>
+              </tbody>
+            </table>
+          </DocSection>
 
-          <div className='space-y-2'>
-            <h3 className='font-semibold text-gray-700 text-sm uppercase tracking-wide'>Project End Date:</h3>
-            <p className='text-lg font-medium text-gray-800'>{project?.end_date || 'N/A'}</p>
-          </div>
-        </div>
+          <DocSection title='Financial Summary'>
+            <table className={docTable}>
+              <tbody>
+                <tr>
+                  <td className={`${docTd} w-16`}>{(fundRequestLength + 1).toFixed(2)}</td>
+                  <td className={`${docTd} font-bold`}>TOTAL FUND REQUEST</td>
+                  <td className={`${docTdRight} font-bold`}>{docMoney(totalFundRequest, primaryCurrency)}</td>
+                  <td rowSpan={3} className={`${docTd} w-56 text-center align-middle`}>General Comment and Recommendation</td>
+                </tr>
+                <tr>
+                  <td className={docTd}>{(fundRequestLength + 2).toFixed(2)}</td>
+                  <td className={`${docTd} font-bold`}>BALANCE ON HAND</td>
+                  <td className={`${docTdRight} font-bold`}>{docMoney(availableBalance, primaryCurrency)}</td>
+                </tr>
+                <tr>
+                  <td className={docTd}>{(fundRequestLength + 3).toFixed(2)}</td>
+                  <td className={`${docTd} font-bold`}>AMOUNT DUE TO ACE HEAD OFFICE</td>
+                  <td className={`${docTdRight} font-bold`}>{docMoney(totalFundRequest - availableBalance, primaryCurrency)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </DocSection>
 
-        <div className='my-8 space-y-6'>
-          {/* Fund Request Table */}
-          <div className='bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden'>
-            <div className='px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50'>
-              <h3 className='text-lg font-semibold text-gray-800 flex items-center gap-2'>
-                <div className='w-1 h-6 bg-blue-500 rounded-full'></div>
-                Fund Request Details
-              </h3>
-              <p className='text-sm text-gray-600 mt-1'>Detailed breakdown of fund requests by location</p>
-            </div>
-            <div className='p-6'>
-              <DataTable
-                columns={getColumns(primaryCurrency)}
-                data={fundRequest?.data?.results || []}
-                isLoading={isLoading}
-                footer={true}
-              />
-            </div>
-          </div>
+          <SignatureBlock
+            title='Approvals'
+            signatories={[
+              {
+                label: "Prepared by",
+                name: signatureInfo?.preparedBy?.name !== 'N/A' ? signatureInfo?.preparedBy?.name : '',
+                position: signatureInfo?.preparedBy?.position || '',
+                date: signatureInfo?.preparedBy?.date !== 'N/A' ? signatureInfo?.preparedBy?.date : null,
+                done: !!signatureInfo?.preparedBy?.date && signatureInfo?.preparedBy?.date !== 'N/A',
+                doneText: "Submitted in AHNi ERP",
+              },
+              {
+                label: "Reviewed by",
+                name: signatureInfo?.reviewedBy?.name !== 'N/A' ? signatureInfo?.reviewedBy?.name : '',
+                position: signatureInfo?.reviewedBy?.position || '',
+                date: signatureInfo?.reviewedBy?.date !== 'N/A' ? signatureInfo?.reviewedBy?.date : null,
+                done: !!signatureInfo?.reviewedBy?.date && signatureInfo?.reviewedBy?.date !== 'N/A',
+              },
+              {
+                label: "Authorized by",
+                name: signatureInfo?.authorizedBy?.name !== 'N/A' ? signatureInfo?.authorizedBy?.name : '',
+                position: signatureInfo?.authorizedBy?.position || '',
+                date: signatureInfo?.authorizedBy?.date !== 'N/A' ? signatureInfo?.authorizedBy?.date : null,
+                done: !!signatureInfo?.authorizedBy?.date && signatureInfo?.authorizedBy?.date !== 'N/A',
+              },
+              {
+                label: "Approved by",
+                name: signatureInfo?.approvedBy?.name !== 'N/A' ? signatureInfo?.approvedBy?.name : '',
+                position: signatureInfo?.approvedBy?.position || '',
+                date: signatureInfo?.approvedBy?.date !== 'N/A' ? signatureInfo?.approvedBy?.date : null,
+                done: !!signatureInfo?.approvedBy?.date && signatureInfo?.approvedBy?.date !== 'N/A',
+              },
+            ]}
+          />
 
-          {/* Summary Table */}
-          <div className='bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden'>
-            <div className='px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-green-50 to-emerald-50'>
-              <h3 className='text-lg font-semibold text-gray-800 flex items-center gap-2'>
-                <div className='w-1 h-6 bg-green-500 rounded-full'></div>
-                Financial Summary
-              </h3>
-              <p className='text-sm text-gray-600 mt-1'>Comprehensive financial calculations and balances</p>
-            </div>
-            <div className='p-6'>
-              <ShadTable>
-                <TableBody>
-                  <TableRow className='hover:bg-gray-50'>
-                    <TableCell className='font-medium text-gray-600 w-24'>
-                      {(fundRequestLength + 1).toFixed(2)}
-                    </TableCell>
-                    <TableCell className='font-semibold text-gray-800'>
-                      TOTAL FUND REQUEST
-                    </TableCell>
-                    <TableCell className='font-bold text-green-600 text-lg'>
-                      {primaryCurrency}{totalFundRequest.toLocaleString()}
-                    </TableCell>
-                    <TableCell
-                      rowSpan={3}
-                      className='text-center text-red-500 font-medium border-l-2 border-red-200 bg-red-50 px-6 py-8'
-                    >
-                      <div className='text-sm'>
-                        General Comment and<br />Recommendation
-                      </div>
-                    </TableCell>
-                  </TableRow>
-
-                  <TableRow className='hover:bg-gray-50'>
-                    <TableCell className='font-medium text-gray-600 w-24'>
-                      {(fundRequestLength + 2).toFixed(2)}
-                    </TableCell>
-                    <TableCell className='font-semibold text-gray-800'>BALANCE ON HAND</TableCell>
-                    <TableCell className='font-bold text-blue-600 text-lg'>
-                      {primaryCurrency}{availableBalance.toLocaleString()}
-                    </TableCell>
-                  </TableRow>
-
-                  <TableRow className='hover:bg-gray-50 border-b-2 border-gray-300'>
-                    <TableCell className='font-medium text-gray-600 w-24'>
-                      {(fundRequestLength + 3).toFixed(2)}
-                    </TableCell>
-                    <TableCell className='font-semibold text-gray-800'>
-                      AMOUNT DUE TO ACE HEAD OFFICE
-                    </TableCell>
-                    <TableCell className='font-bold text-orange-600 text-lg'>
-                      {primaryCurrency}{(totalFundRequest - availableBalance).toLocaleString()}
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </ShadTable>
-            </div>
-          </div>
-        </div>
-
-        {/* Approval Signatures Section */}
-        <div className='mt-8'>
-          <div className='bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden'>
-            <div className='px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-pink-50'>
-              <h3 className='text-lg font-semibold text-gray-800 flex items-center gap-2'>
-                <div className='w-1 h-6 bg-purple-500 rounded-full'></div>
-                Approvals
-              </h3>
-              <p className='text-sm text-gray-600 mt-1'>Fund request approval workflow</p>
-            </div>
-            <div className='p-6'>
-              <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                {/* Prepared By */}
-                <div className='bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-5 space-y-3'>
-                  <div className='flex justify-between items-start'>
-                    <span className='text-sm font-medium text-blue-700'>Prepared by:</span>
-                    <div className='text-right'>
-                      <p className='font-semibold text-sm text-gray-800'>{signatureInfo?.preparedBy?.name || 'N/A'}</p>
-                      <p className='text-xs text-gray-600 italic'>{signatureInfo?.preparedBy?.position || 'N/A'}</p>
-                    </div>
-                  </div>
-                  <div className='flex justify-between items-center'>
-                    <span className='text-sm font-medium text-blue-700'>Date:</span>
-                    <span className='font-semibold text-sm text-gray-800'>{signatureInfo?.preparedBy?.date || 'N/A'}</span>
-                  </div>
-                </div>
-
-                {/* Reviewed By */}
-                <div className='bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-5 space-y-3'>
-                  <div className='flex justify-between items-start'>
-                    <span className='text-sm font-medium text-green-700'>Reviewed by:</span>
-                    <div className='text-right'>
-                      <p className='font-semibold text-sm text-gray-800'>{signatureInfo?.reviewedBy?.name || 'N/A'}</p>
-                      <p className='text-xs text-gray-600 italic'>{signatureInfo?.reviewedBy?.position || 'N/A'}</p>
-                    </div>
-                  </div>
-                  <div className='flex justify-between items-center'>
-                    <span className='text-sm font-medium text-green-700'>Date:</span>
-                    <span className='font-semibold text-sm text-gray-800'>{signatureInfo?.reviewedBy?.date || 'N/A'}</span>
-                  </div>
-                </div>
-
-                {/* Authorized By */}
-                <div className='bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 rounded-lg p-5 space-y-3'>
-                  <div className='flex justify-between items-start'>
-                    <span className='text-sm font-medium text-orange-700'>Authorized by:</span>
-                    <div className='text-right'>
-                      <p className='font-semibold text-sm text-gray-800'>{signatureInfo?.authorizedBy?.name || 'N/A'}</p>
-                      <p className='text-xs text-gray-600 italic'>{signatureInfo?.authorizedBy?.position || 'N/A'}</p>
-                    </div>
-                  </div>
-                  <div className='flex justify-between items-center'>
-                    <span className='text-sm font-medium text-orange-700'>Date:</span>
-                    <span className='font-semibold text-sm text-gray-800'>{signatureInfo?.authorizedBy?.date || 'N/A'}</span>
-                  </div>
-                </div>
-
-                {/* Approved By */}
-                <div className='bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-lg p-5 space-y-3'>
-                  <div className='flex justify-between items-start'>
-                    <span className='text-sm font-medium text-purple-700'>Approved by:</span>
-                    <div className='text-right'>
-                      <p className='font-semibold text-sm text-gray-800'>{signatureInfo?.approvedBy?.name || 'N/A'}</p>
-                      <p className='text-xs text-gray-600 italic'>{signatureInfo?.approvedBy?.position || 'N/A'}</p>
-                    </div>
-                  </div>
-                  <div className='flex justify-between items-center'>
-                    <span className='text-sm font-medium text-purple-700'>Date:</span>
-                    <span className='font-semibold text-sm text-gray-800'>{signatureInfo?.approvedBy?.date || 'N/A'}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Card>
+          <DocumentFooter note='Achieving Health Nigeria Initiative - Fund Request Management. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng' />
+        </DocumentPage>
+      </div>
     </>
   );
 }
-
-
-const getColumns = (currency: string): ColumnDef<FundRequestPaginatedData>[] => [
-  {
-    header: "S/N",
-    accessorFn: (_, index) => `${(index + 1).toFixed(2)}`,
-    size: 80,
-  },
-
-  {
-    header: "Location",
-    id: "location",
-    accessorFn: (row) => {
-      const location = row.location;
-      if (typeof location === 'string') return location;
-      if (location && typeof location === 'object' && 'name' in location) {
-        return String(location.name) || 'N/A';
-      }
-      return 'N/A';
-    },
-    size: 200,
-    footer: () => <span>GRAND TOTAL</span>,
-  },
-
-  {
-    header: "Fund Request For This Period",
-    id: "amount",
-    accessorFn: (data) => {
-      const amount = data?.total_disbursement_amount || 0;
-      return `${currency}${Number(amount).toLocaleString()}`;
-    },
-    footer(props) {
-      const data = props.table
-        .getRowModel()
-        .flatRows.map((row) => row.original);
-
-      const sum = data
-        .map((data: any) => data?.total_disbursement_amount || 0)
-        .reduce(
-          (accumulator, value) =>
-            (Number(accumulator || 0) + Number(value || 0)),
-          0
-        );
-
-      return <span>{currency}{sum.toLocaleString()}</span>;
-    },
-    size: 200,
-  },
-
-  {
-    header: "Unique Identifier Code",
-    id: "uuid_code",
-    accessorFn: (data) => data?.uuid_code || 'N/A',
-    size: 200,
-  },
-];

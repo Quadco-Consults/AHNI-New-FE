@@ -12,6 +12,13 @@ import Card from "@/components/Card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+import {
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+} from "@/components/documents/DocumentShell";
 const SspReport = () => {
   const { id } = useParams();
   const router = useRouter();
@@ -102,53 +109,38 @@ const SspReport = () => {
       </div>
 
       {/* Printable Report */}
-      <div
-        ref={reportRef}
-        className="bg-white p-8 space-y-6 print:p-12 print:shadow-none"
-        style={{ fontFamily: 'Arial, sans-serif' }}
-      >
-        {/* Organization Header */}
-        <div className="text-center border-b-2 border-black pb-4">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">
-            Achieving Health Nigeria Initiative (AHNi)
-          </h1>
-          <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p className="text-xs text-gray-600 mb-3">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-          <h2 className="text-xl font-bold mt-3 mb-1">
-            INTEGRATED FACILITY VISIT CHECKLIST
-          </h2>
-          <p className="text-sm font-semibold">
-            SUPPORTIVE SUPERVISION PLAN
-          </p>
-        </div>
+      <div ref={reportRef}>
+       <DocumentPage>
+        <DocumentHeader
+          title="Integrated Facility Visit Checklist"
+          subtitle="Supportive Supervision Plan"
+          date={plan?.visit_date}
+          dateLabel="Visit Date"
+        />
 
         {/* Facility Information Table */}
-        <table className="w-full border-2 border-black text-sm">
+        <table className="w-full border border-black text-sm">
           <tbody>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold w-1/4 bg-gray-100">Facility:</td>
+              <td className="border border-black px-3 py-2 font-semibold w-1/4">Facility:</td>
               <td className="border border-black px-3 py-2" colSpan={3}>{plan?.facility?.name}</td>
             </tr>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">State:</td>
+              <td className="border border-black px-3 py-2 font-semibold">State:</td>
               <td className="border border-black px-3 py-2">{plan?.facility?.state}</td>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">LGA:</td>
+              <td className="border border-black px-3 py-2 font-semibold">LGA:</td>
               <td className="border border-black px-3 py-2">{plan?.facility?.lga}</td>
             </tr>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Month:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Month:</td>
               <td className="border border-black px-3 py-2">{plan?.month}</td>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Year:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Year:</td>
               <td className="border border-black px-3 py-2">{plan?.year}</td>
             </tr>
             <tr>
-              <td className="border border-black px-3 py-2 font-semibold bg-gray-100">Visit Date:</td>
+              <td className="border border-black px-3 py-2 font-semibold">Visit Date:</td>
               <td className="border border-black px-3 py-2" colSpan={3}>
-                {new Date(plan?.visit_date || "").toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+                {docDate(plan?.visit_date)}
               </td>
             </tr>
           </tbody>
@@ -157,9 +149,9 @@ const SspReport = () => {
         {/* Team Composition Table */}
         <div className="mt-6">
           <h3 className="font-bold text-sm mb-2 uppercase">Supervision Team Composition</h3>
-          <table className="w-full border-2 border-black text-sm">
+          <table className="w-full border border-black text-sm">
             <thead>
-              <tr className="bg-gray-100">
+              <tr>
                 <th className="border border-black px-3 py-2 text-left">S/N</th>
                 <th className="border border-black px-3 py-2 text-left">Name</th>
                 <th className="border border-black px-3 py-2 text-left">Designation</th>
@@ -178,7 +170,7 @@ const SspReport = () => {
                       ? member.department
                       : member.department?.name || "-"}
                   </td>
-                  <td className="border border-black px-3 py-2 text-xs">{member.email}</td>
+                  <td className="border border-black px-3 py-2 ">{member.email}</td>
                 </tr>
               ))}
             </tbody>
@@ -187,7 +179,7 @@ const SspReport = () => {
 
         {/* Evaluation Checklist */}
         {questionResponses && questionResponses.length > 0 && (
-          <div className="mt-6 page-break-before">
+          <div className="mt-6">
             <h3 className="font-bold text-sm mb-2 uppercase">Facility Evaluation Checklist</h3>
 
             {(() => {
@@ -204,14 +196,14 @@ const SspReport = () => {
               return Object.entries(groupedReviews).map(([category, categoryReviews]: [string, any], catIdx: number) => (
                 <div key={category} className="mb-6 page-break-inside-avoid">
                   {/* Category Header */}
-                  <h4 className="font-bold text-sm bg-gray-200 px-2 py-1 border-2 border-black mb-0">
+                  <h4 className="font-bold text-sm px-2 py-1 border border-black mb-0">
                     {catIdx + 1}. {category.toUpperCase()}
                   </h4>
 
                   {/* Checklist Table */}
-                  <table className="w-full border-2 border-black border-t-0 text-sm">
+                  <table className="w-full border border-black border-t-0 text-sm">
                     <thead>
-                      <tr className="bg-gray-100">
+                      <tr>
                         <th className="border border-black px-2 py-2 text-left w-12">S/N</th>
                         <th className="border border-black px-2 py-2 text-left">Checklist Item</th>
                         <th className="border border-black px-2 py-2 text-center w-16">Yes</th>
@@ -229,12 +221,12 @@ const SspReport = () => {
                               {review.objective?.name || review.objective}
                             </td>
                             <td className="border border-black px-2 py-2 text-center">
-                              {review.is_selected ? "✓" : ""}
+                              {review.is_selected ? "X" : ""}
                             </td>
                             <td className="border border-black px-2 py-2 text-center">
-                              {!review.is_selected ? "✓" : ""}
+                              {!review.is_selected ? "X" : ""}
                             </td>
-                            <td className="border border-black px-2 py-2 text-xs">
+                            <td className="border border-black px-2 py-2 ">
                               {review.comment || "-"}
                             </td>
                           </tr>
@@ -250,7 +242,7 @@ const SspReport = () => {
             {remediationPlan && (
               <div className="mt-6 page-break-inside-avoid">
                 <h4 className="font-bold text-sm mb-2">REMEDIATION PLAN</h4>
-                <div className="border-2 border-black px-3 py-3 min-h-[80px] text-sm">
+                <div className="border border-black px-3 py-3 min-h-[80px] text-sm">
                   {remediationPlan}
                 </div>
               </div>
@@ -259,14 +251,14 @@ const SspReport = () => {
             {/* Visit Plan Agreement */}
             {isAgreeOnVisitPlan !== undefined && (
               <div className="mt-4">
-                <table className="w-full border-2 border-black text-sm">
+                <table className="w-full border border-black text-sm">
                   <tbody>
                     <tr>
-                      <td className="border border-black px-3 py-2 font-semibold bg-gray-100 w-1/3">
+                      <td className="border border-black px-3 py-2 font-semibold w-1/3">
                         Agreement on Visit Plan:
                       </td>
                       <td className="border border-black px-3 py-2">
-                        {isAgreeOnVisitPlan ? "✓ YES" : "✗ NO"}
+                        {isAgreeOnVisitPlan ? "Yes" : "No"}
                       </td>
                     </tr>
                   </tbody>
@@ -277,11 +269,11 @@ const SspReport = () => {
         )}
 
         {/* Approval Workflow */}
-        <div className="mt-8 page-break-before">
+        <div className="mt-8">
           <h3 className="font-bold text-sm mb-2 uppercase">Approval Workflow</h3>
-          <table className="w-full border-2 border-black text-sm">
+          <table className="w-full border border-black text-sm">
             <thead>
-              <tr className="bg-gray-100">
+              <tr>
                 <th className="border border-black px-3 py-2 text-left">Level</th>
                 <th className="border border-black px-3 py-2 text-left">Approver</th>
                 <th className="border border-black px-3 py-2 text-center">Status</th>
@@ -290,135 +282,52 @@ const SspReport = () => {
               </tr>
             </thead>
             <tbody>
-              {/* Level 1 */}
-              {plan?.level1_approver && (
-                <tr>
-                  <td className="border border-black px-3 py-2 font-semibold">Level 1</td>
-                  <td className="border border-black px-3 py-2">
-                    {plan.level1_approver.first_name} {plan.level1_approver.last_name}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-center">
-                    {approvals.find((a) => a.level === 1)?.status || "PENDING"}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-xs">
-                    {approvals.find((a) => a.level === 1)?.comments || "-"}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-xs">
-                    {approvals.find((a) => a.level === 1)?.approval_date
-                      ? new Date(approvals.find((a) => a.level === 1)?.approval_date || "").toLocaleDateString()
-                      : "-"}
-                  </td>
-                </tr>
-              )}
-              {/* Level 2 */}
-              {plan?.level2_approver && (
-                <tr>
-                  <td className="border border-black px-3 py-2 font-semibold">Level 2</td>
-                  <td className="border border-black px-3 py-2">
-                    {plan.level2_approver.first_name} {plan.level2_approver.last_name}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-center">
-                    {approvals.find((a) => a.level === 2)?.status || "PENDING"}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-xs">
-                    {approvals.find((a) => a.level === 2)?.comments || "-"}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-xs">
-                    {approvals.find((a) => a.level === 2)?.approval_date
-                      ? new Date(approvals.find((a) => a.level === 2)?.approval_date || "").toLocaleDateString()
-                      : "-"}
-                  </td>
-                </tr>
-              )}
-              {/* Level 3 */}
-              {plan?.level3_approver && (
-                <tr>
-                  <td className="border border-black px-3 py-2 font-semibold">Level 3</td>
-                  <td className="border border-black px-3 py-2">
-                    {plan.level3_approver.first_name} {plan.level3_approver.last_name}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-center">
-                    {approvals.find((a) => a.level === 3)?.status || "PENDING"}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-xs">
-                    {approvals.find((a) => a.level === 3)?.comments || "-"}
-                  </td>
-                  <td className="border border-black px-3 py-2 text-xs">
-                    {approvals.find((a) => a.level === 3)?.approval_date
-                      ? new Date(approvals.find((a) => a.level === 3)?.approval_date || "").toLocaleDateString()
-                      : "-"}
-                  </td>
-                </tr>
-              )}
+              {([1, 2, 3] as const).map((level) => {
+                const approver = (plan as any)?.[`level${level}_approver`];
+                if (!approver) return null;
+                const approval = approvals.find((a) => a.level === level);
+                return (
+                  <tr key={level}>
+                    <td className="border border-black px-3 py-2 font-semibold">Level {level}</td>
+                    <td className="border border-black px-3 py-2">
+                      {approver.first_name} {approver.last_name}
+                    </td>
+                    <td className="border border-black px-3 py-2 text-center">{approval?.status || "PENDING"}</td>
+                    <td className="border border-black px-3 py-2">{approval?.comments || "-"}</td>
+                    <td className="border border-black px-3 py-2">{approval?.approval_date ? docDate(approval.approval_date) : "-"}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
 
-        {/* Signature Section */}
-        <div className="mt-8 page-break-inside-avoid">
-          <h3 className="font-bold text-sm mb-2 uppercase">Certification</h3>
-          <table className="w-full border-2 border-black text-sm">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="border border-black px-3 py-2 text-left">Role</th>
-                <th className="border border-black px-3 py-2 text-left">Name</th>
-                <th className="border border-black px-3 py-2 text-left">Designation</th>
-                <th className="border border-black px-3 py-2 text-left">Signature</th>
-                <th className="border border-black px-3 py-2 text-left">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {/* Assessor */}
-              <tr>
-                <td className="border border-black px-3 py-2 font-semibold">Assessor</td>
-                <td className="border border-black px-3 py-2">
-                  {submittedBy
-                    ? `${submittedBy.first_name} ${submittedBy.last_name}`
-                    : "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2">
-                  {submittedBy?.department
-                    ? typeof submittedBy.department === "string"
-                      ? submittedBy.department
-                      : (submittedBy.department as any)?.name || "_______________________"
-                    : "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2 h-16">
-                  _______________________
-                </td>
-                <td className="border border-black px-3 py-2">
-                  {submissionDateTime
-                    ? new Date(submissionDateTime).toLocaleDateString()
-                    : "_______________________"}
-                </td>
-              </tr>
-              {/* Facility CQI Lead */}
-              <tr>
-                <td className="border border-black px-3 py-2 font-semibold">Facility CQI Lead</td>
-                <td className="border border-black px-3 py-2">
-                  {plan?.facility?.contact_person || "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2">
-                  {plan?.facility?.postion || "_______________________"}
-                </td>
-                <td className="border border-black px-3 py-2 h-16">
-                  _______________________
-                </td>
-                <td className="border border-black px-3 py-2">
-                  _______________________
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {/* Certification */}
+        <SignatureBlock
+          title="Certification"
+          signatories={[
+            {
+              label: "Assessor",
+              name: submittedBy ? `${submittedBy.first_name} ${submittedBy.last_name}` : "",
+              position: submittedBy?.department
+                ? typeof submittedBy.department === "string"
+                  ? submittedBy.department
+                  : (submittedBy.department as any)?.name || ""
+                : "",
+              date: submissionDateTime,
+              done: !!submissionDateTime,
+              doneText: "Submitted in AHNi ERP",
+            },
+            {
+              label: "Facility CQI Lead",
+              name: plan?.facility?.contact_person || "",
+              position: plan?.facility?.postion || "",
+            },
+          ]}
+        />
 
-        {/* Footer */}
-        <div className="mt-8 pt-4 border-t-2 border-black text-center text-xs text-gray-600">
-          <p>Report Generated: {new Date().toLocaleString()}</p>
-          <p className="mt-1 font-semibold">
-            Supportive Supervision Plan Management System
-          </p>
-        </div>
+        <DocumentFooter note="Supportive Supervision Plan Management System. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng" />
+       </DocumentPage>
       </div>
     </div>
   );
