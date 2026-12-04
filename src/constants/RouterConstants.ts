@@ -662,6 +662,13 @@ export const HrRoutes = {
   GOALS_MANAGEMENT: "/dashboard/hr/goals-management",
   GOALS_MANAGEMENT_CREATE: "/dashboard/hr/goals-management/create",
   GOALS_MANAGEMENT_DETAIL: "/dashboard/hr/goals-management/:id",
+  // Staff records from the Shared Services Manual section 5
+  PERSONNEL_ACTIONS: "/dashboard/hr/personnel-actions",
+  PERSONNEL_ACTION_DETAIL: "/dashboard/hr/personnel-actions/:id",
+  SALARY_WITHHOLDINGS: "/dashboard/hr/salary-withholdings",
+  PROBATION_ASSESSMENTS: "/dashboard/hr/probation-assessments",
+  ACTING_APPOINTMENTS: "/dashboard/hr/acting-appointments",
+  STAFF_TRANSFERS: "/dashboard/hr/staff-transfers",
 };
 
 /* *************** PROGRAM ROUTES *************** */

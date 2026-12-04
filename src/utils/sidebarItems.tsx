@@ -964,6 +964,51 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
+        // Shared Services Manual section 5: PARs, withholdings, probation, acting, transfers
+        name: "Staff Records",
+        path: "/dashboard/hr/personnel-actions",
+        permissions: [
+          {
+            module: "hr",
+            codenames: [
+              "view_employee",
+              "view_personnelactionreport",
+              "view_salarywithholding",
+              "view_probationassessment",
+              "view_actingappointment",
+              "view_stafftransfer"
+            ]
+          }
+        ],
+        children: [
+          {
+            name: "Personnel Action Reports",
+            path: "/dashboard/hr/personnel-actions",
+            permissions: [{ module: "hr", codenames: ["view_employee", "view_personnelactionreport"] }]
+          },
+          {
+            name: "Salary Withholdings",
+            path: "/dashboard/hr/salary-withholdings",
+            permissions: [{ module: "hr", codenames: ["view_employee", "view_salarywithholding"] }]
+          },
+          {
+            name: "Probation Assessments",
+            path: "/dashboard/hr/probation-assessments",
+            permissions: [{ module: "hr", codenames: ["view_employee", "view_probationassessment"] }]
+          },
+          {
+            name: "Acting Appointments",
+            path: "/dashboard/hr/acting-appointments",
+            permissions: [{ module: "hr", codenames: ["view_employee", "view_actingappointment"] }]
+          },
+          {
+            name: "Staff Transfers",
+            path: "/dashboard/hr/staff-transfers",
+            permissions: [{ module: "hr", codenames: ["view_employee", "view_stafftransfer"] }]
+          }
+        ]
+      },
+      {
         name: "Grievance Management",
         path: "/dashboard/hr/grievance-management",
         permissions: [
