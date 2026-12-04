@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { CheckSquare, Search, Filter, Calendar, User, AlertCircle, CheckCircle, Clock, DollarSign, RefreshCw, Eye, Check, X, ArrowUpDown, ChevronDown } from 'lucide-react';
+import { CheckSquare, Search, Filter, Calendar, User, AlertCircle, CheckCircle, Clock, RefreshCw, Eye, Check, X, ArrowUpDown, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -47,9 +47,17 @@ import {
 } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useTasksAndApprovals, UnifiedTask, ApprovalModule } from '@/hooks/useTasksAndApprovals';
+import { useTasksAndApprovals, UnifiedTask, ApprovalModule, isTaskOverdue } from '@/hooks/useTasksAndApprovals';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
+
+const formatTaskDate = (value?: string) => {
+  if (!value) return '-';
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
+    : new Date(value);
+  return Number.isNaN(d.getTime()) ? '-' : format(d, 'MMM dd, yyyy');
+};
 
 type SortField = 'title' | 'priority' | 'createdAt' | 'dueDate' | 'amount' | 'type';
 type SortOrder = 'asc' | 'desc';
@@ -168,7 +176,7 @@ export default function TasksPage() {
         weekAgo.setDate(weekAgo.getDate() - 7);
         matchesDate = new Date(task.createdAt) > weekAgo;
       } else if (dateFilter === 'overdue') {
-        matchesDate = task.dueDate ? new Date(task.dueDate) < new Date() : false;
+        matchesDate = isTaskOverdue(task);
       }
 
       return matchesSearch && matchesPriority && matchesDate && matchesTab;
@@ -210,10 +218,7 @@ export default function TasksPage() {
   }, [tasks, searchQuery, priorityFilter, dateFilter, sortField, sortOrder, activeTab]);
 
   const highPriorityTasks = filteredAndSortedTasks.filter((t) => t.priority === 'high');
-  const overdueTasks = filteredAndSortedTasks.filter((t) => {
-    if (!t.dueDate) return false;
-    return new Date(t.dueDate) < new Date();
-  });
+  const overdueTasks = filteredAndSortedTasks.filter((t) => isTaskOverdue(t));
 
   const getRequestTypeBadge = (type: ApprovalModule) => {
     const requestTypeConfig: Record<ApprovalModule, { label: string; color: string }> = {
@@ -236,6 +241,8 @@ export default function TasksPage() {
       interview_panel: { label: 'Interview Panel', color: 'bg-blue-100 text-blue-800 border-blue-200' },
       staff_requisition: { label: 'Staff Requisition', color: 'bg-sky-100 text-sky-800 border-sky-200' },
       adhoc_staff: { label: 'Adhoc Staff Request', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      travel_expense_report: { label: 'Travel Expense Report', color: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200' },
+      asset_maintenance: { label: 'Asset Maintenance', color: 'bg-stone-100 text-stone-800 border-stone-200' },
       custom_task: { label: 'General Task', color: 'bg-gray-100 text-gray-800 border-gray-200' },
     };
 
@@ -243,7 +250,8 @@ export default function TasksPage() {
     return <Badge className={config.color}>{config.label}</Badge>;
   };
 
-  const getActionRequired = (type: ApprovalModule) => {
+  const getActionRequired = (type: ApprovalModule, step?: string) => {
+    if (step) return `${step} required`;
     const actionConfig: Record<ApprovalModule, string> = {
       purchase_request: 'Approve Purchase',
       leave_request: 'Approve Leave',
@@ -264,6 +272,8 @@ export default function TasksPage() {
       interview_panel: 'Conduct Interview',
       staff_requisition: 'Approve Requisition',
       adhoc_staff: 'Approve Request',
+      travel_expense_report: 'Approve Report',
+      asset_maintenance: 'Approve Maintenance',
       custom_task: 'Complete Task',
     };
 
@@ -312,8 +322,10 @@ export default function TasksPage() {
         <div className="flex items-center gap-3">
           <CheckSquare className="h-8 w-8 text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">My Tasks & Approvals</h1>
-            <p className="text-sm text-gray-600">All your pending approvals in one place</p>
+            <h1 className="text-2xl font-bold text-gray-900">Approvals waiting on me</h1>
+            <p className="text-sm text-gray-600">
+              Requests where you are the next reviewer, authorizer or approver. Your own requests are tracked on their module pages.
+            </p>
           </div>
         </div>
         <Button onClick={refetch} variant="outline" disabled={isLoading}>
@@ -542,7 +554,7 @@ export default function TasksPage() {
               {hasActiveFilters ? 'No tasks match your filters' : 'All caught up!'}
             </p>
             <p className="text-gray-600">
-              {hasActiveFilters ? 'Try adjusting your search or filter criteria' : 'No pending approvals or tasks'}
+              {hasActiveFilters ? 'Try adjusting your search or filter criteria' : 'Nothing is waiting on your approval right now'}
             </p>
           </CardContent>
         ) : (
@@ -602,7 +614,7 @@ export default function TasksPage() {
             </TableHeader>
             <TableBody>
               {filteredAndSortedTasks.map((task) => {
-                const isOverdue = task.dueDate && new Date(task.dueDate) < new Date();
+                const isOverdue = isTaskOverdue(task);
                 return (
                   <TableRow key={task.id} className="hover:bg-gray-50">
                     <TableCell>
@@ -615,7 +627,7 @@ export default function TasksPage() {
                     {visibleColumns.actionRequired && (
                       <TableCell>
                         <div className="text-sm font-medium text-blue-700">
-                          {getActionRequired(task.type)}
+                          {getActionRequired(task.type, task.step)}
                         </div>
                       </TableCell>
                     )}
@@ -641,8 +653,7 @@ export default function TasksPage() {
                       <TableCell className="text-right">
                         {task.amount != null ? (
                           <div className="flex items-center justify-end gap-1 text-sm">
-                            <DollarSign className="h-3 w-3" />
-                            {task.amount.toLocaleString()}
+                            {`NGN ${task.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                           </div>
                         ) : (
                           '-'
@@ -654,7 +665,7 @@ export default function TasksPage() {
                         {task.dueDate ? (
                           <div className={`flex items-center gap-1 text-sm ${isOverdue ? 'text-red-600 font-semibold' : ''}`}>
                             <Calendar className="h-3 w-3" />
-                            {format(new Date(task.dueDate), 'MMM dd, yyyy')}
+                            {formatTaskDate(task.dueDate)}
                           </div>
                         ) : (
                           '-'
@@ -665,7 +676,7 @@ export default function TasksPage() {
                       <TableCell>
                         <div className="flex items-center gap-1 text-sm text-gray-500">
                           <Clock className="h-3 w-3" />
-                          {format(new Date(task.createdAt), 'MMM dd, yyyy')}
+                          {formatTaskDate(task.createdAt)}
                         </div>
                       </TableCell>
                     )}

@@ -22,6 +22,8 @@ export type ApprovalModule =
   | 'interview_panel'
   | 'staff_requisition'
   | 'adhoc_staff'
+  | 'travel_expense_report'
+  | 'asset_maintenance'
   | 'custom_task';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
@@ -41,47 +43,156 @@ export interface UnifiedTask {
   metadata?: any;
   approvalUrl?: string;
   detailsUrl?: string;
+  /** e.g. "Payment Request" */
+  documentType?: string;
+  /** e.g. "EA-ABJ-12-001"; undefined when the document has no number yet */
+  documentNumber?: string;
+  /** The approval step waiting on the user, e.g. Review / Authorize / Approve */
+  step?: string;
+  /** API paths (relative to the API base) for documents from the waiting-on-me endpoint */
+  approveEndpoint?: string;
+  rejectEndpoint?: string;
+  prAction?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Pull the list of rows out of the API's various response wrappers. */
+const extractRows = (payload: any): any[] => {
+  let current = payload;
+  for (let depth = 0; depth < 5 && current; depth++) {
+    if (Array.isArray(current)) return current;
+    if (Array.isArray(current.results)) return current.results;
+    if (Array.isArray(current.data)) return current.data;
+    current = current.data ?? current.results;
+  }
+  return [];
+};
+
+/** Some list endpoints ignore the status query param, so check the status on the row too. */
+const hasStatus = (row: any, allowed: string[]): boolean => {
+  const value = String(row?.status ?? '').toLowerCase();
+  return allowed.some((a) => a.toLowerCase() === value);
+};
+
+const getCurrentUserId = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem('user');
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed?.id ? String(parsed.id) : null;
+  } catch {
+    return null;
+  }
+};
+
+const includesUser = (list: any, userId: string | null): boolean => {
+  if (!userId || !Array.isArray(list)) return false;
+  return list.some((entry: any) => {
+    const id = typeof entry === 'object' && entry !== null ? entry.id ?? entry.user?.id ?? entry.user : entry;
+    return id !== undefined && id !== null && String(id) === userId;
+  });
+};
+
+/** True when the row was raised by / belongs to the current user (not an approval for them). */
+const isMine = (row: any, userId: string | null): boolean => {
+  if (!userId || !row) return false;
+  const candidates = [
+    row.requested_by,
+    row.created_by,
+    row.user,
+    row.employee?.user,
+    row.employee?.user_id,
+    row.requester,
+  ];
+  return candidates.some((c: any) => {
+    if (!c) return false;
+    const id = typeof c === 'object' ? c.id : c;
+    return id !== undefined && id !== null && String(id) === userId;
+  });
+};
+
+const toAmount = (value: any): number | undefined => {
+  if (value === null || value === undefined || value === '') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) && n !== 0 ? n : undefined;
+};
+
+const personName = (value: any): string | undefined => {
+  if (!value) return undefined;
+  if (typeof value === 'string') return value;
+  return (
+    value.full_name ||
+    [value.first_name, value.last_name].filter(Boolean).join(' ') ||
+    value.name ||
+    value.email ||
+    undefined
+  );
+};
+
+/**
+ * A task is overdue only when it has a due date and that date has passed.
+ * Date-only values (YYYY-MM-DD) count as due at the end of that day, so an
+ * item due today is not overdue. No due date means not overdue.
+ */
+export const isTaskOverdue = (task: Pick<UnifiedTask, 'dueDate'>, now: Date = new Date()): boolean => {
+  if (!task.dueDate) return false;
+  const raw = String(task.dueDate);
+  let due: Date;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [y, m, d] = raw.split('-').map(Number);
+    due = new Date(y, m - 1, d, 23, 59, 59, 999);
+  } else {
+    due = new Date(raw);
+  }
+  if (Number.isNaN(due.getTime())) return false;
+  return due.getTime() < now.getTime();
+};
+
+/** "Payment Request PR-001" (no raw database ids in titles). */
+export const buildTaskTitle = (documentType: string, documentNumber?: string | null): string =>
+  documentNumber ? `${documentType} ${documentNumber}` : documentType;
 
 export const useTasksAndApprovals = () => {
   const [tasks, setTasks] = useState<UnifiedTask[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  // Fetch Purchase Requests pending approval
-  const fetchPurchaseRequests = async (): Promise<UnifiedTask[]> => {
+  // Documents whose current approval step is assigned to the signed-in user
+  // (payment requests, expense authorizations, travel expense reports, asset
+  // requests, maintenance tickets, purchase requests). The backend decides who
+  // the approver is, so everything returned here is genuinely waiting on me.
+  const fetchWaitingOnMe = async (): Promise<UnifiedTask[]> => {
     try {
-      // Note: endpoint is singular, not plural
-      const response = await AxiosWithToken.get('/procurements/purchase-request/', {
-        params: { status: 'Pending', page: 1 }
+      const response = await AxiosWithToken.get('/admins/approvals/waiting-on-me/');
+      const rows = extractRows(response.data);
+      return rows.map((item: any) => {
+        const amount = toAmount(item.amount);
+        return {
+          id: `${item.type}_${item.id}`,
+          type: item.type as ApprovalModule,
+          title: buildTaskTitle(item.document_type || 'Request', item.document_number),
+          description: item.summary || `${item.document_type || 'Request'} waiting for your ${String(item.step || 'approval').toLowerCase()}`,
+          status: 'pending' as const,
+          priority: (amount && amount >= 5_000_000 ? 'high' : 'medium') as TaskPriority,
+          requestor: item.requester || undefined,
+          amount,
+          dueDate: item.due_date || undefined,
+          createdAt: item.created_at,
+          metadata: item,
+          detailsUrl: item.details_url,
+          documentType: item.document_type,
+          documentNumber: item.document_number || undefined,
+          step: item.step,
+          approveEndpoint: item.approve_endpoint || undefined,
+          rejectEndpoint: item.reject_endpoint || undefined,
+          prAction: item.pr_action || undefined,
+        };
       });
-
-      // Handle different response structures
-      let data = [];
-      if (Array.isArray(response.data)) {
-        data = response.data;
-      } else if (response.data?.results) {
-        data = response.data.results;
-      } else if (response.data?.data?.results) {
-        data = response.data.data.results;
-      }
-
-      return data.map((pr: any) => ({
-        id: `pr_${pr.id}`,
-        type: 'purchase_request' as const,
-        title: `Purchase Request #${pr.pr_number || pr.id}`,
-        description: pr.description || pr.purpose || 'Purchase request pending approval',
-        status: 'pending' as const,
-        priority: (pr.priority || 'medium') as TaskPriority,
-        requestor: pr.requested_by?.full_name || pr.requested_by?.email,
-        amount: pr.total_amount || pr.estimated_amount,
-        dueDate: pr.required_date,
-        createdAt: pr.created_datetime || pr.created_at,
-        metadata: pr,
-        detailsUrl: `/dashboard/procurement/purchase-request/${pr.id}`,
-      }));
     } catch (error: any) {
-      console.warn('Purchase requests endpoint not available:', error.response?.status);
+      console.warn('Approvals waiting-on-me endpoint not available:', error.response?.status);
       return [];
     }
   };
@@ -93,24 +204,21 @@ export const useTasksAndApprovals = () => {
         params: { status: 'pending_approval', page: 1 }
       });
 
-      // Handle different response structures
-      let data = [];
-      if (Array.isArray(response.data)) {
-        data = response.data;
-      } else if (response.data?.results) {
-        data = response.data.results;
-      } else if (response.data?.data?.results) {
-        data = response.data.data.results;
-      }
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter(
+        (leave: any) =>
+          hasStatus(leave, ['pending_approval', 'pending']) && !isMine(leave, me)
+      );
 
       return data.map((leave: any) => ({
         id: `leave_${leave.id}`,
         type: 'leave_request' as const,
-        title: `Leave Request - ${leave.employee?.full_name || 'Employee'}`,
+        title: `Leave Request - ${personName(leave.employee) || 'Employee'}`,
+        documentType: 'Leave Request',
         description: `${leave.leave_type?.name || 'Leave'} for ${leave.days_requested || leave.duration} days`,
         status: 'pending' as const,
         priority: 'medium' as TaskPriority,
-        requestor: leave.employee?.full_name || leave.employee?.email,
+        requestor: personName(leave.employee),
         dueDate: leave.start_date,
         createdAt: leave.created_datetime || leave.created_at,
         metadata: leave,
@@ -128,7 +236,10 @@ export const useTasksAndApprovals = () => {
       const response = await AxiosWithToken.get('/hr/time-sheet/time-sheet/', {
         params: { status: 'submitted' }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter(
+        (t: any) => hasStatus(t, ['submitted', 'pending']) && !isMine(t, me)
+      );
 
       return data.map((timesheet: any) => ({
         id: `timesheet_${timesheet.id}`,
@@ -148,60 +259,26 @@ export const useTasksAndApprovals = () => {
     }
   };
 
-  // Fetch Payment Requests pending approval
-  const fetchPaymentRequests = async (): Promise<UnifiedTask[]> => {
-    try {
-      // Correct endpoint path
-      const response = await AxiosWithToken.get('/admins/payments/requests/', {
-        params: { status: 'PENDING', page: 1 }
-      });
-
-      // Handle different response structures
-      let data = [];
-      if (Array.isArray(response.data)) {
-        data = response.data;
-      } else if (response.data?.results) {
-        data = response.data.results;
-      } else if (response.data?.data?.results) {
-        data = response.data.data.results;
-      }
-
-      return data.map((payment: any) => ({
-        id: `payment_${payment.id}`,
-        type: 'payment_request' as const,
-        title: `Payment Request #${payment.pr_number || payment.id}`,
-        description: payment.description || payment.purpose || 'Payment request pending approval',
-        status: 'pending' as const,
-        priority: (payment.amount > 10000 ? 'high' : 'medium') as TaskPriority,
-        requestor: payment.requested_by?.full_name,
-        amount: payment.amount,
-        dueDate: payment.payment_date,
-        createdAt: payment.created_datetime || payment.created_at,
-        metadata: payment,
-        detailsUrl: `/dashboard/admin/payment-request/${payment.id}`,
-      }));
-    } catch (error: any) {
-      console.warn('Payment requests endpoint not available:', error.response?.status);
-      return [];
-    }
-  };
-
   // Fetch Vehicle Requests pending approval
   const fetchVehicleRequests = async (): Promise<UnifiedTask[]> => {
     try {
       const response = await AxiosWithToken.get('/admins/fleets/vehicles/requests/', {
         params: { status: 'PENDING' }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter(
+        (v: any) => hasStatus(v, ['PENDING']) && !isMine(v, me)
+      );
 
       return data.map((vehicle: any) => ({
         id: `vehicle_${vehicle.id}`,
         type: 'vehicle_request' as const,
-        title: `Vehicle Request - ${vehicle.requested_by?.full_name || 'Staff'}`,
+        title: `Vehicle Request - ${personName(vehicle.requested_by) || 'Staff'}`,
+        documentType: 'Vehicle Request',
         description: `${vehicle.purpose || 'Vehicle request'} - ${vehicle.destination || ''}`,
         status: 'pending' as const,
         priority: 'medium' as TaskPriority,
-        requestor: vehicle.requested_by?.full_name,
+        requestor: personName(vehicle.requested_by),
         dueDate: vehicle.start_date || vehicle.travel_date,
         createdAt: vehicle.created_datetime || vehicle.created_at,
         metadata: vehicle,
@@ -213,50 +290,27 @@ export const useTasksAndApprovals = () => {
     }
   };
 
-  // Fetch Expense Authorizations pending approval
-  const fetchExpenseAuthorizations = async (): Promise<UnifiedTask[]> => {
-    try {
-      const response = await AxiosWithToken.get('/admins/authorization/expenses/', {
-        params: { status: 'PENDING' }
-      });
-      const data = response.data.results || response.data.data?.results || [];
-
-      return data.map((expense: any) => ({
-        id: `expense_${expense.id}`,
-        type: 'expense_authorization' as const,
-        title: `Expense Authorization #${expense.id}`,
-        description: expense.description || expense.purpose || 'Expense authorization pending',
-        status: 'pending' as const,
-        priority: (expense.amount > 5000 ? 'high' : 'medium') as TaskPriority,
-        requestor: expense.requested_by?.full_name,
-        amount: expense.amount,
-        createdAt: expense.created_datetime || expense.created_at,
-        metadata: expense,
-        detailsUrl: `/dashboard/admin/expense-authorization/${expense.id}`,
-      }));
-    } catch (error) {
-      console.error('Error fetching expense authorizations:', error);
-      return [];
-    }
-  };
-
   // Fetch Contract Requests pending approval
   const fetchContractRequests = async (): Promise<UnifiedTask[]> => {
     try {
       const response = await AxiosWithToken.get('/contract-grants/contract-requests/', {
         params: { status: 'SUBMITTED' }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter(
+        (c: any) => hasStatus(c, ['SUBMITTED']) && !isMine(c, me)
+      );
 
       return data.map((contract: any) => ({
         id: `contract_${contract.id}`,
         type: 'contract_request' as const,
-        title: `Contract Request - ${contract.consultant_name || contract.title}`,
+        title: buildTaskTitle('Contract Request', contract.request_number || contract.reference_number || contract.consultant_name || contract.title),
+        documentType: 'Contract Request',
         description: contract.description || contract.scope_of_work || 'Contract request pending',
         status: 'pending' as const,
         priority: 'high' as TaskPriority,
-        requestor: contract.requested_by?.full_name,
-        amount: contract.estimated_amount || contract.contract_value,
+        requestor: personName(contract.requested_by) || personName(contract.created_by),
+        amount: toAmount(contract.estimated_amount ?? contract.contract_value),
         createdAt: contract.created_datetime || contract.created_at,
         metadata: contract,
         detailsUrl: `/dashboard/c-and-g/contract-request/${contract.id}`,
@@ -273,17 +327,17 @@ export const useTasksAndApprovals = () => {
       const response = await AxiosWithToken.get('/procurements/cbas/', {
         params: { status: 'UNDER_REVIEW' }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter((cba: any) => hasStatus(cba, ['UNDER_REVIEW']));
 
-      // Get current user ID from token/auth context if available
-      // For now, we'll process all CBAs and create tasks based on workflow status
+      // Only the step that is waiting on the current user
       const tasks: UnifiedTask[] = [];
 
       for (const cba of data) {
         // Check if user needs to review
         if (cba.reviewers && Array.isArray(cba.reviewers) && cba.reviewers.length > 0) {
           // Check if already reviewed by checking signatures
-          const needsReview = !cba.reviewed_by;
+          const needsReview = !cba.reviewed_by && includesUser(cba.reviewers, me);
           if (needsReview) {
             tasks.push({
               id: `cba_review_${cba.id}`,
@@ -292,8 +346,7 @@ export const useTasksAndApprovals = () => {
               description: `${cba.cba_type} CBA requires your review`,
               status: 'pending' as const,
               priority: 'high' as TaskPriority,
-              requestor: cba.assignee?.first_name ? `${cba.assignee.first_name} ${cba.assignee.last_name}` : undefined,
-              dueDate: cba.cba_date,
+              requestor: personName(cba.assignee),
               createdAt: cba.created_datetime,
               metadata: cba,
               detailsUrl: `/dashboard/procurement/cba/${cba.id}`,
@@ -303,7 +356,7 @@ export const useTasksAndApprovals = () => {
 
         // Check if user needs to authorise (after all reviewers have signed)
         if (cba.authorisers && Array.isArray(cba.authorisers) && cba.authorisers.length > 0) {
-          const needsAuthorisation = cba.reviewed_by && !cba.authorised_by;
+          const needsAuthorisation = cba.reviewed_by && !cba.authorised_by && includesUser(cba.authorisers, me);
           if (needsAuthorisation) {
             tasks.push({
               id: `cba_authorise_${cba.id}`,
@@ -312,9 +365,8 @@ export const useTasksAndApprovals = () => {
               description: `${cba.cba_type} CBA requires your authorisation`,
               status: 'pending' as const,
               priority: 'high' as TaskPriority,
-              requestor: cba.assignee?.first_name ? `${cba.assignee.first_name} ${cba.assignee.last_name}` : undefined,
-              amount: cba.selected_total,
-              dueDate: cba.cba_date,
+              requestor: personName(cba.assignee),
+              amount: toAmount(cba.selected_total),
               createdAt: cba.created_datetime,
               metadata: cba,
               detailsUrl: `/dashboard/procurement/cba/${cba.id}`,
@@ -324,7 +376,7 @@ export const useTasksAndApprovals = () => {
 
         // Check if user needs to approve (after all reviewers and authorisers have signed)
         if (cba.approvers && Array.isArray(cba.approvers) && cba.approvers.length > 0) {
-          const needsApproval = cba.authorised_by && !cba.approved_by_user;
+          const needsApproval = cba.authorised_by && !cba.approved_by_user && includesUser(cba.approvers, me);
           if (needsApproval) {
             tasks.push({
               id: `cba_approve_${cba.id}`,
@@ -333,9 +385,8 @@ export const useTasksAndApprovals = () => {
               description: `${cba.cba_type} CBA requires your final approval`,
               status: 'pending' as const,
               priority: 'high' as TaskPriority,
-              requestor: cba.assignee?.first_name ? `${cba.assignee.first_name} ${cba.assignee.last_name}` : undefined,
-              amount: cba.selected_total,
-              dueDate: cba.cba_date,
+              requestor: personName(cba.assignee),
+              amount: toAmount(cba.selected_total),
               createdAt: cba.created_datetime,
               metadata: cba,
               detailsUrl: `/dashboard/procurement/cba/${cba.id}`,
@@ -357,7 +408,8 @@ export const useTasksAndApprovals = () => {
       const response = await AxiosWithToken.get('/hr/jobs/advertisements/', {
         params: { status: 'PUBLISHED', is_published: true }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data);
 
       // Filter to only show advertisements where user is an interviewer
       // and where there are scheduled interviews or applications to review
@@ -365,7 +417,7 @@ export const useTasksAndApprovals = () => {
 
       for (const advert of data) {
         // Check if user is in interviewers list
-        if (advert.interviewers && Array.isArray(advert.interviewers) && advert.interviewers.length > 0) {
+        if (includesUser(advert.interviewers, me)) {
           // Check if interview is scheduled or approaching
           const hasScheduledInterview = advert.interview_date;
 
@@ -398,7 +450,7 @@ export const useTasksAndApprovals = () => {
   const fetchStaffRequisitions = async (): Promise<UnifiedTask[]> => {
     try {
       const response = await AxiosWithToken.get('/hr/staffing-requisitions/pending_approvals/');
-      const data = response.data.results || response.data.data?.results || response.data.data || [];
+      const data = extractRows(response.data);
 
       return data.map((req: any) => ({
         id: `staff_req_${req.id}`,
@@ -407,7 +459,8 @@ export const useTasksAndApprovals = () => {
         description: `${req.number_of_staff} staff needed for ${req.department?.name || 'Department'}`,
         status: 'pending' as const,
         priority: (req.position_nature === 'NEW' ? 'high' : 'medium') as TaskPriority,
-        requestor: req.created_by?.name || req.created_by?.email,
+        requestor: personName(req.created_by),
+        documentType: 'Staff Requisition',
         dueDate: req.expected_date_of_resumption,
         createdAt: req.created_at || req.created_datetime,
         metadata: req,
@@ -425,7 +478,10 @@ export const useTasksAndApprovals = () => {
       const response = await AxiosWithToken.get('/hr/adhoc-staff/', {
         params: { status: 'PENDING' }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter(
+        (a: any) => hasStatus(a, ['PENDING']) && !isMine(a, me)
+      );
 
       return data.map((adhoc: any) => ({
         id: `adhoc_${adhoc.id}`,
@@ -434,8 +490,9 @@ export const useTasksAndApprovals = () => {
         description: `${adhoc.role || 'Adhoc position'} for ${adhoc.duration || 'specified duration'}`,
         status: 'pending' as const,
         priority: 'medium' as TaskPriority,
-        requestor: adhoc.requested_by?.full_name || adhoc.requested_by?.email,
-        amount: adhoc.proposed_amount || adhoc.total_amount,
+        requestor: personName(adhoc.requested_by),
+        amount: toAmount(adhoc.proposed_amount ?? adhoc.total_amount),
+        documentType: 'Adhoc Staff Request',
         dueDate: adhoc.end_date,
         createdAt: adhoc.created_datetime || adhoc.created_at,
         metadata: adhoc,
@@ -453,16 +510,21 @@ export const useTasksAndApprovals = () => {
       const response = await AxiosWithToken.get('/admins/inventory/item-requisitions/', {
         params: { status: 'PENDING' }
       });
-      const data = response.data.results || response.data.data?.results || [];
+      const me = getCurrentUserId();
+      const data = extractRows(response.data).filter(
+        (i: any) => hasStatus(i, ['PENDING']) && !isMine(i, me)
+      );
 
       return data.map((item: any) => ({
         id: `item_req_${item.id}`,
         type: 'item_requisition' as const,
-        title: `Item Requisition #${item.requisition_number || item.id}`,
+        title: buildTaskTitle('Item Requisition', item.requisition_number || item.number),
+        documentType: 'Item Requisition',
+        documentNumber: item.requisition_number || item.number || undefined,
         description: item.purpose || item.description || 'Item requisition pending approval',
         status: 'pending' as const,
         priority: (item.priority || 'medium') as TaskPriority,
-        requestor: item.requested_by?.full_name || item.requested_by?.email,
+        requestor: personName(item.requested_by),
         dueDate: item.required_date || item.needed_by_date,
         createdAt: item.created_datetime || item.created_at,
         metadata: item,
@@ -479,12 +541,10 @@ export const useTasksAndApprovals = () => {
     setIsLoading(true);
     try {
       const [
-        purchaseRequests,
+        waitingOnMe,
         leaveRequests,
         timesheets,
-        paymentRequests,
         vehicleRequests,
-        expenseAuths,
         contractRequests,
         cbaTasks,
         interviewPanelTasks,
@@ -492,12 +552,10 @@ export const useTasksAndApprovals = () => {
         adhocStaffRequests,
         itemRequisitions,
       ] = await Promise.all([
-        fetchPurchaseRequests(),
+        fetchWaitingOnMe(),
         fetchLeaveRequests(),
         fetchTimesheets(),
-        fetchPaymentRequests(),
         fetchVehicleRequests(),
-        fetchExpenseAuthorizations(),
         fetchContractRequests(),
         fetchCBATasks(),
         fetchInterviewPanelTasks(),
@@ -507,12 +565,10 @@ export const useTasksAndApprovals = () => {
       ]);
 
       const allTasks = [
-        ...purchaseRequests,
+        ...waitingOnMe,
         ...leaveRequests,
         ...timesheets,
-        ...paymentRequests,
         ...vehicleRequests,
-        ...expenseAuths,
         ...contractRequests,
         ...cbaTasks,
         ...interviewPanelTasks,
@@ -546,6 +602,19 @@ export const useTasksAndApprovals = () => {
   // Approve a task
   const approveTask = useCallback(async (task: UnifiedTask, comments?: string) => {
     try {
+      // Documents from the waiting-on-me endpoint carry the exact action for their current step
+      if (task.approveEndpoint) {
+        const note = comments?.trim() || `${task.step || 'Approved'} from Approvals waiting on me`;
+        if (task.type === 'purchase_request') {
+          await AxiosWithToken.patch(task.approveEndpoint, { action: task.prAction || 'review', comments: note });
+        } else {
+          await AxiosWithToken.post(task.approveEndpoint, { comments: note });
+        }
+        setTasks(prev => prev.filter(t => t.id !== task.id));
+        toast({ title: 'Success', description: `${task.title}: ${String(task.step || 'approval').toLowerCase()} recorded` });
+        return;
+      }
+
       let endpoint = '';
       const parts = task.id.split('_');
       const baseId = parts[parts.length - 1]; // Get last part (UUID)
@@ -621,7 +690,7 @@ export const useTasksAndApprovals = () => {
       console.error('Error approving task:', error);
       toast({
         title: 'Error',
-        description: error.response?.data?.message || 'Failed to approve task',
+        description: error.response?.data?.message || error.response?.data?.detail || error.message || 'Failed to approve task',
         variant: 'destructive',
       });
       throw error;
@@ -631,6 +700,16 @@ export const useTasksAndApprovals = () => {
   // Reject a task
   const rejectTask = useCallback(async (task: UnifiedTask, reason?: string) => {
     try {
+      if (task.approveEndpoint) {
+        if (!task.rejectEndpoint) {
+          throw new Error('This document cannot be rejected from here. Please open it to reject.');
+        }
+        await AxiosWithToken.post(task.rejectEndpoint, { reason, comments: reason, comment: reason });
+        setTasks(prev => prev.filter(t => t.id !== task.id));
+        toast({ title: 'Success', description: `${task.title} has been rejected` });
+        return;
+      }
+
       let endpoint = '';
       const parts = task.id.split('_');
       const baseId = parts[parts.length - 1]; // Get last part (UUID)
@@ -700,7 +779,7 @@ export const useTasksAndApprovals = () => {
       console.error('Error rejecting task:', error);
       toast({
         title: 'Error',
-        description: error.response?.data?.message || 'Failed to reject task',
+        description: error.response?.data?.message || error.response?.data?.detail || error.message || 'Failed to reject task',
         variant: 'destructive',
       });
       throw error;
