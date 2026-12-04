@@ -19,7 +19,8 @@ import type { Entitlement, LeaveBalance, LeaveType } from '../types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LeaveTypeLabel } from '../components/LeaveStatus';
 import { formatDays, getPeriodOptions, periodLabel } from '../lib/leaveEngine';
-import { currentPeriod, leaveTypeById, useCurrentUser, useLeaveReady, useLeaveState, balanceFor } from '../store/leaveStore';
+import { currentPeriod, leaveTypeById, useCurrentUser, useLeaveReady, useLeaveState, balanceFor, serverBalanceFor } from '../store/leaveStore';
+import { AnnualAccrual } from '../components/AnnualAccrual';
 
 const fmtDate = (d: string) => format(parseISO(d), 'dd MMM yyyy');
 
@@ -125,7 +126,7 @@ export function MyEntitlementsPage() {
             <CalendarCheck className="h-6 w-6 text-blue-600" />
             <h1 className="text-2xl font-bold text-gray-900">My Entitlements</h1>
           </div>
-          <p className="text-sm text-gray-600">Your leave entitlements and remaining balance for the selected leave period.</p>
+          <p className="text-sm text-gray-600">Your leave entitlements and remaining balance. The leave year is the calendar year (1 January - 31 December, Manual 5.5.1).</p>
         </div>
         <div className="space-y-1.5 w-full sm:w-auto">
           <Label>Leave Period</Label>
@@ -177,6 +178,7 @@ export function MyEntitlementsPage() {
                   {formatDays(usedDays)} used
                   {balance.pending > 0 && <> · {formatDays(balance.pending)} pending</>}
                 </div>
+                <AnnualAccrual balance={serverBalanceFor(state, user.id, entitlement.leaveTypeId, period)} />
               </Card>
             );
           })}

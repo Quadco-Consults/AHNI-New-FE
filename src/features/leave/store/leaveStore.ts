@@ -4,7 +4,8 @@
  *
  * Pages keep the same API as the old demo store (useLeaveState, balanceFor,
  * canApprove, leaveActions.*). Server rules (lib/leaveEngine mirrors them):
- *  - Leave year 1 Oct - 30 Sep; working days Mon-Fri minus public holidays.
+ *  - Leave year = calendar year, 1 January - 31 December (Manual 5.5.1: carry-over is "from one
+ *    calendar year to the next"); working days Mon-Fri minus public holidays.
  *  - A request is approved / rejected / cancelled as a whole; a half day
  *    (morning / afternoon) is a single date.
  *  - Balances come from the server's counters (entitled, pending, booked).
@@ -43,7 +44,7 @@ import type {
 } from '../types';
 
 /** AHNi rules (fixed on the server). */
-export const AHNI_PERIOD: LeavePeriodConfig = { startMonth: 10, startDay: 1 };
+export const AHNI_PERIOD: LeavePeriodConfig = { startMonth: 1, startDay: 1 };
 export const AHNI_WORK_WEEK: WorkWeek = ['non_working', 'full', 'full', 'full', 'full', 'full', 'non_working'];
 
 export interface ServerBalance {
@@ -56,7 +57,92 @@ export interface ServerBalance {
   pending: number;
   booked: number; // scheduled + used on the server
   available: number;
+  /** Server label for the leave year (the calendar year, e.g. "2026"). */
+  yearLabel: string;
+  /** Annual leave only: days earned so far this year (2.17 a month, Manual 5.5.1). */
+  accrued?: number;
+  /** Annual leave only: earned days not yet used or booked. */
+  earnedAvailable?: number;
+  /** Carried-over annual leave must be used by this date (Manual 5.5.1). */
+  carriedForwardExpiresOn?: string;
+  leaveTypeCode?: string;
 }
+
+/** Leave codes from the AHNi policy (backend modules/hr/policy.py). */
+export const LEAVE_CODES = {
+  annual: 'AL',
+  sick: 'SL',
+  maternity: 'ML',
+  paternity: 'PL',
+  bereavement: 'BL',
+  withoutPay: 'LWOP',
+  holidayInLieu: 'PHL',
+} as const;
+
+/**
+ * Evidence to attach before submitting (policy.LEAVE_DOCUMENTS_REQUIRED):
+ * {code: [minimum working days that need it, what to attach]}.
+ */
+export const LEAVE_DOCUMENTS_REQUIRED: Record<string, [number, string]> = {
+  SL: [3, "a medical certificate from a doctor (sick leave of 3 or more consecutive working days)"],
+  BL: [0, 'documentation of the death, such as a death certificate or obituary announcement'],
+  ML: [0, "a medical practitioner's note giving the expected delivery date"],
+  PL: [0, 'a birth announcement, birth certificate or adoption papers'],
+  LWOP: [0, 'a medical report and your signed statement that you intend to return to work'],
+};
+
+/** What must be attached for this leave type and length, or undefined. */
+export function documentsRequired(code: string | undefined, workDays: number): string | undefined {
+  const rule = code ? LEAVE_DOCUMENTS_REQUIRED[code] : undefined;
+  return rule && workDays >= rule[0] ? rule[1] : undefined;
+}
+
+/** Leave types governed by their own rule rather than a balance (maternity weeks, holiday worked). */
+export const NO_BALANCE_CODES: string[] = ['ML', 'PHL'];
+
+/** POST hr/leave-request/validate/ result (server rules, Manual 5.5). */
+export interface ServerValidation {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  advanceDays: number;
+  requiresMdApproval: boolean;
+  available?: number;
+  leaveYearLabel?: string;
+  calculatedDays?: { totalDays: number; workDaysCount: number; weekendDays: number; holidayDays: number };
+}
+
+export interface LeaveDocumentRow {
+  id: string;
+  fileName: string;
+  url?: string;
+  description?: string;
+}
+
+/** Server fields kept on each request for the detail page. */
+export interface ServerRequestExtras {
+  status: string;
+  rejectionReason?: string;
+  isEmergency: boolean;
+  workDays: number;
+  approvedBy?: string;
+  approvedAt?: string;
+  submittedAt?: string;
+  cancelledDays: string[];
+  splitFrom?: string;
+  leaveTypeCode?: string;
+  advanceDays: number;
+  requiresMdApproval: boolean;
+  expectedDeliveryDate?: string;
+  childBirthDate?: string;
+  holidayWorkedDate?: string;
+  returnIntentionConfirmed: boolean;
+  documents: LeaveDocumentRow[];
+}
+
+/** The server fields of a request (empty object for unsaved ones). */
+export const serverExtras = (r?: LeaveRequest): Partial<ServerRequestExtras> =>
+  ((r as any)?._server as ServerRequestExtras | undefined) ?? {};
 
 export interface LeaveState {
   currentUserId: string;
@@ -95,7 +181,8 @@ export function leaveApiError(e: any, fallback: string): string {
       if (typeof v.error === 'string') return void found.push(v.error);
       if (typeof v.detail === 'string') found.push(v.detail);
       else if (typeof v.message === 'string' && !/^(Validation error|Successfully)/i.test(v.message)) found.push(v.message);
-      ['errors', 'non_field_errors', 'to_date', 'from_date', 'employee', 'approver', 'data'].forEach(k => walk(v[k]));
+      ['errors', 'non_field_errors', 'to_date', 'from_date', 'employee', 'approver', 'date', 'name', 'leave_type',
+        'expected_delivery_date', 'child_birth_date', 'holiday_worked_date', 'return_intention_confirmed', 'data'].forEach(k => walk(v[k]));
     }
   };
   walk(data);
@@ -251,6 +338,7 @@ function buildSnapshot(q: ReturnType<typeof useLeaveQueries>): Snapshot {
     isSituational: false,
     isActive: t.is_active !== false,
     color: t.color || '#6b7280',
+    code: t.code || undefined,
   }));
   const holidays: Holiday[] = (q.hols.data || []).map((h: any) => ({
     id: String(h.id), name: h.name, date: h.date, isRecurring: !!h.is_recurring, length: h.length === 'half' ? 'half' : 'full',
@@ -265,15 +353,21 @@ function buildSnapshot(q: ReturnType<typeof useLeaveQueries>): Snapshot {
     pending: Number(b.pending || 0),
     booked: Number(b.scheduled || 0) + Number(b.used || 0),
     available: Number(b.available || 0),
+    yearLabel: String(b.year_label || b.year),
+    accrued: b.accrued !== undefined && b.accrued !== null ? Number(b.accrued) : undefined,
+    earnedAvailable: b.earned_available !== undefined && b.earned_available !== null ? Number(b.earned_available) : undefined,
+    carriedForwardExpiresOn: b.carried_forward_expires_on || undefined,
+    leaveTypeCode: b.leave_type?.code || undefined,
   }));
   const entitlements: Entitlement[] = balances.map(b => {
-    const start = `${b.year}-10-01`;
+    // Leave year = calendar year (Manual 5.5.1)
+    const start = `${b.year}-01-01`;
     return {
       id: b.id,
       employeeId: b.employeeId,
       leaveTypeId: b.leaveTypeId,
       periodStart: start,
-      periodEnd: `${b.year + 1}-09-30`,
+      periodEnd: `${b.year}-12-31`,
       days: Math.round((b.entitled + b.carriedForward) * 100) / 100,
       createdAt: '',
       createdById: '',
@@ -316,7 +410,19 @@ function buildSnapshot(q: ReturnType<typeof useLeaveQueries>): Snapshot {
                         workDays: Number(r.work_days_count || 0), approvedBy: r.approved_by_detail?.name,
                         approvedAt: r.approved_at, submittedAt: r.submitted_at,
                         cancelledDays: Array.isArray(r.cancelled_days) ? r.cancelled_days : [],
-                        splitFrom: r.split_from ? String(r.split_from) : undefined } } as any),
+                        splitFrom: r.split_from ? String(r.split_from) : undefined,
+                        leaveTypeCode: r.leave_type?.code || undefined,
+                        advanceDays: Number(r.advance_days || 0),
+                        requiresMdApproval: !!r.requires_md_approval,
+                        expectedDeliveryDate: r.expected_delivery_date || undefined,
+                        childBirthDate: r.child_birth_date || undefined,
+                        holidayWorkedDate: r.holiday_worked_date || undefined,
+                        returnIntentionConfirmed: !!r.return_intention_confirmed,
+                        documents: (Array.isArray(r.documents) ? r.documents : []).map((d: any) => ({
+                          id: String(d.id), fileName: d.file_name || 'Document', url: d.file_url || d.file || undefined,
+                          description: d.description || undefined,
+                        })),
+                      } satisfies ServerRequestExtras } as any),
     });
   }
 
@@ -415,9 +521,112 @@ export function balanceFor(s: LeaveState, employeeId: string, leaveTypeId: strin
   };
 }
 
+/** The server's balance row (with the annual-leave accrual figures), if any. */
+export function serverBalanceFor(s: LeaveState, employeeId: string, leaveTypeId: string, period?: LeavePeriod) {
+  const p = period ?? currentPeriod(s);
+  return s.balances.find(x => x.employeeId === employeeId && x.leaveTypeId === leaveTypeId && x.year === periodYear(p));
+}
+
+/** Leave year label: the calendar year (Manual 5.5.1). */
+export const leaveYearLabel = (p: LeavePeriod) =>
+  p.start.slice(0, 4) === p.end.slice(0, 4) ? p.start.slice(0, 4) : `${p.start.slice(0, 4)} - ${p.end.slice(0, 4)}`;
+
 /** Active leave types. */
 export function applicableLeaveTypes(s: LeaveState, _employeeId: string, _period?: LeavePeriod): LeaveType[] {
   return s.leaveTypes.filter(t => t.isActive);
+}
+
+/**
+ * Leave types that can be requested, straight from hr/leave-package/?is_active=true (retired types such
+ * as EL / STL are switched off on the server). Falls back to the active types in the store while loading.
+ */
+export function useActiveLeaveTypes(s: LeaveState): LeaveType[] {
+  const q = useQuery({
+    queryKey: ['leave', 'types', 'active'],
+    queryFn: async () => listOf(await get('hr/leave-package/', { is_active: 'true', size: 200 })),
+  });
+  return useMemo(() => {
+    if (!q.data) return s.leaveTypes.filter(t => t.isActive);
+    const ids = new Set(q.data.map((t: any) => String(t.id)));
+    const known = s.leaveTypes.filter(t => ids.has(t.id));
+    const extra = q.data
+      .filter((t: any) => !known.some(k => k.id === String(t.id)))
+      .map((t: any) => ({ id: String(t.id), name: t.name, isSituational: false, isActive: true, color: t.color || '#6b7280', code: t.code || undefined }));
+    return [...known, ...extra].sort((a, b) => a.name.localeCompare(b.name));
+  }, [q.data, s.leaveTypes]);
+}
+
+/** The policy code of a leave type id (AL, SL, ML ...). */
+export const leaveTypeCode = (s: LeaveState, id?: string) => s.leaveTypes.find(t => t.id === id)?.code;
+
+/** Server check of a request (POST hr/leave-request/validate/). Read-only. */
+export async function validateOnServer(
+  input: LeaveApplicationInput,
+  opts: { mode: 'apply' | 'assign'; isEmergency?: boolean }
+): Promise<ServerValidation> {
+  const single = input.fromDate === input.toDate;
+  try {
+    const res = await AxiosWithToken.post('hr/leave-request/validate/', {
+      leaveTypeId: input.leaveTypeId,
+      fromDate: input.fromDate,
+      toDate: input.toDate,
+      duration: single ? LENGTH_TO_DURATION[input.singleDay.length] || 'full_day' : 'full_day',
+      isEmergency: opts.isEmergency ? 'true' : 'false',
+      ...(opts.mode === 'assign' && input.employeeId && { employeeId: input.employeeId }),
+      expectedDeliveryDate: input.expectedDeliveryDate || null,
+      childBirthDate: input.childBirthDate || null,
+      holidayWorkedDate: input.holidayWorkedDate || null,
+      returnIntentionConfirmed: !!input.returnIntentionConfirmed,
+    });
+    const d = res.data || {};
+    return {
+      valid: !!d.valid,
+      errors: Array.isArray(d.errors) ? d.errors.map(String) : [],
+      warnings: Array.isArray(d.warnings) ? d.warnings.map(String) : [],
+      advanceDays: Number(d.advanceDays || 0),
+      requiresMdApproval: !!d.requiresMdApproval,
+      available: d.available !== undefined ? Number(d.available) : undefined,
+      leaveYearLabel: d.leaveYearLabel,
+      calculatedDays: d.calculatedDays,
+    };
+  } catch (e) {
+    return {
+      valid: false,
+      errors: [leaveApiError(e, "The leave rules couldn't be checked. Try again.")],
+      warnings: [],
+      advanceDays: 0,
+      requiresMdApproval: false,
+    };
+  }
+}
+
+/** One approval step of a request (GET hr/leave-request/{id}/workflow/). */
+export interface WorkflowStep {
+  level: number;
+  approver: string;
+  approverEmail: string;
+  status: string;
+  comments?: string;
+  approvedAt?: string | null;
+  /** 'director' | 'md' | 'manager' | 'hr' ... (only when the server sends it). */
+  role?: string;
+}
+
+export function useLeaveWorkflow(requestId?: string, enabled = true) {
+  return useQuery<{ status: string; currentLevel: number; steps: WorkflowStep[] } | null>({
+    queryKey: ['leave', 'workflow', requestId],
+    enabled: !!requestId && enabled,
+    retry: false,
+    queryFn: async () => {
+      try {
+        const d = unwrap(await get(`hr/leave-request/${requestId}/workflow/`));
+        if (!d || !Array.isArray(d.steps)) return null;
+        return { status: String(d.status || ''), currentLevel: Number(d.currentLevel || 0), steps: d.steps };
+      } catch {
+        return null; // no workflow yet (draft / assigned leave)
+      }
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -505,12 +714,21 @@ export const leaveActions = {
   /** Apply (create + submit) or Assign (HR: record and approve). */
   async submitApplication(
     input: LeaveApplicationInput,
-    opts: { actorId: string; mode: 'apply' | 'assign'; allowInsufficient?: boolean; isEmergency?: boolean }
+    opts: {
+      actorId: string;
+      mode: 'apply' | 'assign';
+      allowInsufficient?: boolean;
+      isEmergency?: boolean;
+      /** Evidence (medical certificate, birth / death documents ...), uploaded before submitting. */
+      files?: File[];
+    }
   ): Promise<{ request?: LeaveRequest; errors: string[] }> {
     const preview = previewApplication(snap.state, input);
     const errors = [...preview.errors];
     if (!input.reason.trim()) errors.push('Enter a reason for the leave');
-    if (preview.insufficient && !(opts.mode === 'assign' && opts.allowInsufficient)) {
+    // Maternity and days off in lieu are limited by their own rules, not by a balance (server skip_balance)
+    const skipBalance = NO_BALANCE_CODES.includes(leaveTypeCode(snap.state, input.leaveTypeId) ?? '');
+    if (preview.insufficient && !skipBalance && !(opts.mode === 'assign' && opts.allowInsufficient)) {
       errors.push(`Not enough leave: ${formatDays(preview.balance!.available)} day(s) available, ${formatDays(preview.total)} requested`);
     }
     if (errors.length) return { errors };
@@ -523,6 +741,21 @@ export const leaveActions = {
       is_emergency: !!opts.isEmergency,
       handover_notes: input.handoverNotes?.trim() || '',
       ...(input.backupPersonId && !input.backupPersonId.startsWith('user:') && { backup_person: input.backupPersonId }),
+      // Policy details (Manual 5.5.1 / 5.5.4 / 5.5.5)
+      expected_delivery_date: input.expectedDeliveryDate || null,
+      child_birth_date: input.childBirthDate || null,
+      holiday_worked_date: input.holidayWorkedDate || null,
+      return_intention_confirmed: !!input.returnIntentionConfirmed,
+    };
+    const upload = async (id: string) => {
+      for (const file of opts.files || []) {
+        const form = new FormData();
+        form.append('file', file);
+        form.append('description', file.name);
+        await AxiosWithToken.post(`hr/leave-request/${id}/upload_document/`, form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+      }
     };
     const approverUser = userIdOf(input.approverId);
     try {
@@ -535,10 +768,18 @@ export const leaveActions = {
           allow_insufficient: !!opts.allowInsufficient,
         });
         id = String(unwrap(res.data).id);
+        // Assigned leave is already recorded; attach the evidence to it.
+        try {
+          await upload(id);
+        } catch (e) {
+          await refresh();
+          return { request: { id } as LeaveRequest, errors: [leaveApiError(e, 'The leave was assigned but a document could not be uploaded. Open the request and try again.')] };
+        }
       } else {
         const res = await AxiosWithToken.post('hr/leave-request/', { ...body, ...(approverUser && { approver: approverUser }) });
         id = String(unwrap(res.data).id);
         try {
+          await upload(id);
           await AxiosWithToken.post(`hr/leave-request/${id}/submit/`, approverUser ? { approver_id: approverUser } : {});
         } catch (e) {
           // don't leave a half-made draft behind
@@ -612,7 +853,7 @@ export const leaveActions = {
 
   // ----- configuration (leave year and work week are fixed for AHNi) -----
   setPeriodConfig(_cfg: LeavePeriodConfig): string | undefined {
-    return 'The AHNi leave year is fixed: 1 October – 30 September.';
+    return 'The AHNi leave year is the calendar year, 1 January - 31 December (Manual 5.5.1).';
   },
   setWorkDay(_index: number, _type: WorkDayType) {
     /* fixed: Monday – Friday */
@@ -663,11 +904,17 @@ export const leaveActions = {
     }
   },
 
-  async saveHoliday(input: Omit<Holiday, 'id'> & { id?: string }): Promise<string | undefined> {
+  async saveHoliday(
+    input: Omit<Holiday, 'id'> & { id?: string; federalGovernmentDesignation?: boolean }
+  ): Promise<string | undefined> {
     const name = norm(input.name);
     if (!name) return 'Name is required';
     if (!input.date) return 'Date is required';
-    const body = { name, date: input.date, is_recurring: input.isRecurring, length: input.length };
+    const body = {
+      name, date: input.date, is_recurring: input.isRecurring, length: input.length,
+      // Manual 5.5.1: lets HR record a holiday beyond 16 a year when the Federal Government declares it
+      federal_government_designation: !!input.federalGovernmentDesignation,
+    };
     try {
       if (input.id) await AxiosWithToken.patch(`hr/holidays/${input.id}/`, body);
       else await AxiosWithToken.post('hr/holidays/', body);

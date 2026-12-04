@@ -41,7 +41,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ColumnDef } from '@tanstack/react-table';
 import { usePaged } from '../lib/usePaged';
 import { LeaveTypeLabel } from '../components/LeaveStatus';
-import { getPeriodFor, getPeriodOptions, periodLabel } from '../lib/leaveEngine';
+import { formatDays, getPeriodFor, getPeriodOptions, periodLabel } from '../lib/leaveEngine';
 import { isAdmin, leaveActions, useCurrentUser, useLeaveState } from '../store/leaveStore';
 import type { Holiday, LeavePeriod, LeavePeriodConfig, LeaveType, WorkDayType } from '../types';
 import { FieldLabel, InfoHeading, InfoTip } from '@/components/ui/info-tip';
@@ -113,8 +113,9 @@ export function LeaveConfigurePage() {
         <TabsContent value="period">
           <LeavePeriodTab readOnly />
           <p className="mt-3 text-sm text-gray-600">
-            The AHNi leave year runs from <strong>1 October to 30 September</strong>. Leave can&apos;t cross 1 October:
-            leave over that date is two requests.
+            The AHNi leave year is the <strong>calendar year, 1 January to 31 December</strong> (Manual 5.5.1). Leave
+            can&apos;t cross 1 January: leave over that date is two requests. Up to 10 unused annual leave days carry over
+            and must be used by the end of the next calendar year.
           </p>
         </TabsContent>
         <TabsContent value="types">
@@ -583,8 +584,17 @@ function dateInPeriod(h: Holiday, period: LeavePeriod): string | undefined {
   return undefined;
 }
 
-type HolidayForm = { name: string; date: string; length: 'full' | 'half'; isRecurring: boolean };
-const emptyHolidayForm: HolidayForm = { name: '', date: '', length: 'full', isRecurring: false };
+type HolidayForm = {
+  name: string;
+  date: string;
+  length: 'full' | 'half';
+  isRecurring: boolean;
+  /** Manual 5.5.1: allows going over 16 holidays a year. Write-only on the server. */
+  federalGovernmentDesignation: boolean;
+};
+const emptyHolidayForm: HolidayForm = { name: '', date: '', length: 'full', isRecurring: false, federalGovernmentDesignation: false };
+/** "not to exceed 16 days per year unless the Federal Government's designation exceeds" (5.5.1). */
+const PUBLIC_HOLIDAYS_MAX_PER_YEAR = 16;
 
 function HolidaysTab({ readOnly }: { readOnly: boolean }) {
   const { holidays, periodConfig } = useLeaveState();
@@ -615,7 +625,7 @@ function HolidaysTab({ readOnly }: { readOnly: boolean }) {
     setDialogOpen(true);
   };
   const openEdit = (h: Holiday) => {
-    setForm({ name: h.name, date: h.date, length: h.length, isRecurring: h.isRecurring });
+    setForm({ name: h.name, date: h.date, length: h.length, isRecurring: h.isRecurring, federalGovernmentDesignation: false });
     setEditingId(h.id);
     setFormError(undefined);
     setDialogOpen(true);
@@ -635,6 +645,8 @@ function HolidaysTab({ readOnly }: { readOnly: boolean }) {
   };
 
   const holidayPage = usePaged(rows);
+  const holidayDays = rows.reduce((n, r) => n + (r.holiday.length === 'half' ? 0.5 : 1), 0);
+  const overCap = holidayDays > PUBLIC_HOLIDAYS_MAX_PER_YEAR;
   const holidayColumns: ColumnDef<{ holiday: Holiday; date: string }>[] = [
     { id: 'name', header: 'Name', cell: ({ row }) => <span className="font-medium text-gray-900">{row.original.holiday.name}</span> },
     { id: 'date', header: 'Date', cell: ({ row }) => format(parseISO(row.original.date), 'EEE, dd MMM yyyy') },
@@ -701,10 +713,25 @@ function HolidaysTab({ readOnly }: { readOnly: boolean }) {
             </SelectContent>
           </Select>
         </div>
-        <Button onClick={openAdd} disabled={readOnly}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Holiday
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+              overCap ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'
+            }`}
+            title="AHNi observes at most 16 public holidays a year unless the Federal Government declares more (5.5.1)"
+          >
+            {formatDays(holidayDays)} of {PUBLIC_HOLIDAYS_MAX_PER_YEAR} holiday days
+            {overCap ? ' (Federal Government designation)' : ''}
+          </span>
+          <Button
+            onClick={openAdd}
+            disabled={readOnly}
+            title={readOnly ? 'Only HR can add public holidays.' : undefined}
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add Holiday
+          </Button>
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -789,6 +816,25 @@ function HolidaysTab({ readOnly }: { readOnly: boolean }) {
                 }}
               />
               <FieldLabel htmlFor="hol-recurring" className="font-normal" info={leaveHelp.holidayRecurring}>Repeats annually</FieldLabel>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="hol-federal"
+                  checked={form.federalGovernmentDesignation}
+                  onCheckedChange={v => {
+                    setForm({ ...form, federalGovernmentDesignation: v === true });
+                    setFormError(undefined);
+                  }}
+                />
+                <Label htmlFor="hol-federal" className="font-normal">
+                  Federal Government designation
+                </Label>
+              </div>
+              <p className="pl-6 text-xs text-gray-500">
+                AHNi observes at most 16 public holidays a year unless the Federal Government declares more (5.5.1). Tick
+                this to record a holiday beyond 16.
+              </p>
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
             <DialogFooter>

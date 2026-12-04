@@ -75,8 +75,11 @@ export function getPeriodOptions(config: LeavePeriodConfig, date: string = today
   return [prev, current, next];
 }
 
+/** "2026 (1 Jan - 31 Dec)" for a calendar-year leave period (AHNi, Manual 5.5.1), else the date range. */
 export const periodLabel = (p: LeavePeriod) =>
-  `${format(parseISO(p.start), 'dd MMM yyyy')} – ${format(parseISO(p.end), 'dd MMM yyyy')}`;
+  p.start.slice(5) === '01-01' && p.end.slice(5) === '12-31' && p.start.slice(0, 4) === p.end.slice(0, 4)
+    ? `${p.start.slice(0, 4)} (1 Jan - 31 Dec)`
+    : `${format(parseISO(p.start), 'dd MMM yyyy')} – ${format(parseISO(p.end), 'dd MMM yyyy')}`;
 
 // ---------------------------------------------------------------------------
 // Working days

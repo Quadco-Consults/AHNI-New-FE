@@ -9,7 +9,8 @@
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { format, formatDistanceToNow, parseISO } from 'date-fns';
-import { ArrowLeft, CalendarX2, Check, FileQuestion, History, MessageSquare, Send, X, XCircle } from 'lucide-react';
+import { ArrowLeft, CalendarX2, Check, FileQuestion, History, MessageSquare, Paperclip, Send, ShieldCheck, X, XCircle } from 'lucide-react';
+import { StatusPill, type PillTone } from '@/components/ui/status-pill';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -48,6 +49,8 @@ import {
   leaveActions,
   leaveTypeById,
   useCurrentUser,
+  serverExtras,
+  useLeaveWorkflow,
   useRequestComments,
   useLeaveReady,
   useLeaveState,
@@ -75,6 +78,23 @@ function durationLabel(d: LeaveDay): string {
   if (d.length === 'specify_time' && d.startTime && d.endTime) return `${base} (${d.startTime}–${d.endTime})`;
   return base;
 }
+
+const ROLE_LABEL: Record<string, [string, PillTone]> = {
+  md: ['Managing Director', 'purple'],
+  director: ['Director', 'blue'],
+  manager: ['Supervisor', 'gray'],
+  supervisor: ['Supervisor', 'gray'],
+  designated_approver: ['Chosen approver', 'gray'],
+  hr: ['HR', 'gray'],
+  executive: ['Executive', 'gray'],
+};
+const STEP_STATUS: Record<string, [string, PillTone]> = {
+  pending: ['Waiting', 'amber'],
+  approved: ['Approved', 'green'],
+  rejected: ['Rejected', 'red'],
+  skipped: ['Not needed', 'gray'],
+  cancelled: ['Cancelled', 'gray'],
+};
 
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -106,6 +126,7 @@ export function LeaveRequestDetailPage() {
   const [cancelBusy, setCancelBusy] = useState(false);
 
   const { data: serverComments = [] } = useRequestComments(req?.id);
+  const { data: workflow } = useLeaveWorkflow(req?.id);
   const comments = useMemo(
     () => [...serverComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     [serverComments]
@@ -213,6 +234,7 @@ export function LeaveRequestDetailPage() {
 
   // ----- cancel some days (they go back to the balance) -----
   const srv = (req as any)._server || {};
+  const policy = serverExtras(req);
   const isHrUser = user.role === 'admin';
   const today = todayStr();
   const canCancelDays =
@@ -291,6 +313,22 @@ export function LeaveRequestDetailPage() {
                 )}
               </InfoRow>
               {req.backupPersonId && <InfoRow label="Backup Person">{employeeName(req.backupPersonId)}</InfoRow>}
+              {policy.expectedDeliveryDate && (
+                <InfoRow label="Expected Delivery Date">{fmtDate(policy.expectedDeliveryDate)}</InfoRow>
+              )}
+              {policy.childBirthDate && <InfoRow label="Date of Birth / Adoption">{fmtDate(policy.childBirthDate)}</InfoRow>}
+              {policy.holidayWorkedDate && <InfoRow label="Public Holiday Worked">{fmtDate(policy.holidayWorkedDate)}</InfoRow>}
+              {policy.leaveTypeCode === 'LWOP' && (
+                <InfoRow label="Intends to Return">
+                  {policy.returnIntentionConfirmed ? 'Confirmed in writing (5.5.4)' : 'Not confirmed'}
+                </InfoRow>
+              )}
+              {(policy.advanceDays ?? 0) > 0 && (
+                <InfoRow label="Advance Leave Days">
+                  <span className="tabular-nums">{formatDays(policy.advanceDays ?? 0)}</span>
+                  <span className="block text-xs text-gray-500">Not yet earned; needs the MD&apos;s approval (5.5.1)</span>
+                </InfoRow>
+              )}
               <div className="sm:col-span-2 lg:col-span-3">
                 <InfoRow label="Reason">
                   <span className="whitespace-pre-wrap">{req.reason || '—'}</span>
@@ -304,6 +342,82 @@ export function LeaveRequestDetailPage() {
                 </div>
               )}
             </dl>
+          </Card>
+
+          {/* Approvals (Manual 5.5.1 / 5.5.4) */}
+          <Card className="p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-gray-600" />
+              <h2 className="font-semibold text-gray-900">Approval steps</h2>
+            </div>
+            {workflow && workflow.steps.length > 0 ? (
+              <ol className="space-y-2">
+                {workflow.steps.map(step => {
+                  const role = step.role ? ROLE_LABEL[step.role] ?? [step.role, 'gray' as PillTone] : undefined;
+                  const st = STEP_STATUS[step.status] ?? [step.status, 'gray' as PillTone];
+                  return (
+                    <li key={step.level} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="text-sm text-gray-900">
+                          <span className="text-gray-500 mr-1">{step.level}.</span>
+                          {step.approver}
+                          {role && <StatusPill className="ml-2" label={role[0]} tone={role[1]} />}
+                        </p>
+                        {step.comments && <p className="text-xs text-gray-500 mt-0.5">{step.comments}</p>}
+                      </div>
+                      <div className="text-right">
+                        <StatusPill label={st[0]} tone={st[1]} />
+                        {step.approvedAt && <p className="text-xs text-gray-500 mt-0.5">{fmtDateTime(step.approvedAt)}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <p className="text-sm text-gray-500">
+                {srv.status === 'approved' || srv.status === 'taken'
+                  ? 'Recorded without an approval chain (assigned by HR, or approved before approval steps were kept).'
+                  : 'The approval steps appear once the request is submitted.'}
+              </p>
+            )}
+            {policy.leaveTypeCode === 'LWOP' && !workflow?.steps.some(s => s.role === 'director') && (
+              <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Leave without pay needs approval from the employee&apos;s Director and the Managing Director (5.5.4).
+              </p>
+            )}
+            {policy.requiresMdApproval && policy.leaveTypeCode !== 'LWOP' && !workflow?.steps.some(s => s.role === 'md') && (
+              <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                This request also needs the Managing Director&apos;s approval: leave taken before it is earned (5.5.1).
+              </p>
+            )}
+          </Card>
+
+          {/* Documents */}
+          <Card className="p-5 space-y-2">
+            <div className="flex items-center gap-2">
+              <Paperclip className="h-4 w-4 text-gray-600" />
+              <h2 className="font-semibold text-gray-900">Supporting documents</h2>
+            </div>
+            {policy.documents && policy.documents.length > 0 ? (
+              <ul className="space-y-1 text-sm">
+                {policy.documents.map(d => (
+                  <li key={d.id}>
+                    {d.url ? (
+                      <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
+                        {d.fileName}
+                      </a>
+                    ) : (
+                      d.fileName
+                    )}
+                    {d.description && d.description !== d.fileName && (
+                      <span className="text-xs text-gray-500"> · {d.description}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-gray-500">No documents attached.</p>
+            )}
           </Card>
 
           {/* Balance */}

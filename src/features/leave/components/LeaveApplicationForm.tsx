@@ -4,14 +4,16 @@
  *  - Assign: HR records leave for a staff member; it is approved immediately.
  *    Insufficient balance needs confirmation instead of blocking.
  *  Full days, or a half day (morning / afternoon) on a single date. Saved on the server.
+ *  The server's leave rules (Shared Services Manual v1.8, 5.5) are checked as the form is filled
+ *  (POST hr/leave-request/validate/) and shown before submitting; they are authoritative.
  */
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
-import { AlertTriangle, CalendarDays, Send, UserPlus } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CheckCircle2, Info, Loader2, Paperclip, Send, ShieldCheck, UserPlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -29,16 +31,20 @@ import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { toast } from 'sonner';
 import { DAY_LENGTH_LABEL, formatDays } from '../lib/leaveEngine';
 import {
-  applicableLeaveTypes,
+  NO_BALANCE_CODES,
+  type ServerValidation,
   defaultApproverId,
+  documentsRequired,
   employeeName,
   employees,
   getEmployee,
   leaveActions,
   previewApplication,
   subordinatesOf,
+  useActiveLeaveTypes,
   useCurrentUser,
   useLeaveState,
+  validateOnServer,
 } from '../store/leaveStore';
 import { LeaveTypeLabel } from './LeaveStatus';
 import type { DayLength, DurationSpec, LeaveApplicationInput, PartialDays } from '../types';
@@ -81,8 +87,17 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
   const [confirmOverBalance, setConfirmOverBalance] = useState(false);
   const [isEmergency, setIsEmergency] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Policy details (Manual 5.5.1 / 5.5.4 / 5.5.5)
+  const [expectedDeliveryDate, setExpectedDeliveryDate] = useState('');
+  const [childBirthDate, setChildBirthDate] = useState('');
+  const [holidayWorkedDate, setHolidayWorkedDate] = useState('');
+  const [returnIntentionConfirmed, setReturnIntentionConfirmed] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
 
-  const leaveTypes = effectiveEmployeeId ? applicableLeaveTypes(state, effectiveEmployeeId) : [];
+  const activeTypes = useActiveLeaveTypes(state);
+  const leaveTypes = effectiveEmployeeId ? activeTypes : [];
+  const code = leaveTypes.find(t => t.id === leaveTypeId)?.code ?? '';
+  const skipBalance = NO_BALANCE_CODES.includes(code);
   const isSingle = !!fromDate && fromDate === toDate;
   const isMulti = !!fromDate && !!toDate && toDate > fromDate;
 
@@ -99,7 +114,37 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
     backupPersonId: backupPersonId === NONE ? undefined : backupPersonId,
     handoverNotes,
     approverId: approverId === DEFAULT_APPROVER ? undefined : approverId,
+    expectedDeliveryDate: code === 'ML' ? expectedDeliveryDate || undefined : undefined,
+    childBirthDate: code === 'PL' ? childBirthDate || undefined : undefined,
+    holidayWorkedDate: code === 'PHL' ? holidayWorkedDate || undefined : undefined,
+    returnIntentionConfirmed: code === 'LWOP' ? returnIntentionConfirmed : undefined,
   };
+
+  // ----- server rules (debounced) -----
+  const [server, setServer] = useState<ServerValidation | null>(null);
+  const [checking, setChecking] = useState(false);
+  const checkSeq = useRef(0);
+  const checkKey = JSON.stringify([
+    effectiveEmployeeId, leaveTypeId, fromDate, toDate, isSingle ? singleDay.length : 'full', isEmergency,
+    input.expectedDeliveryDate, input.childBirthDate, input.holidayWorkedDate, input.returnIntentionConfirmed,
+  ]);
+  useEffect(() => {
+    const ready = !!effectiveEmployeeId && !!leaveTypeId && !!fromDate && !!toDate && toDate >= fromDate;
+    if (!ready) {
+      setServer(null);
+      setChecking(false);
+      return;
+    }
+    const seq = ++checkSeq.current;
+    setChecking(true);
+    const t = setTimeout(async () => {
+      const result = await validateOnServer(input, { mode, isEmergency });
+      if (seq !== checkSeq.current) return; // a newer check is running
+      setServer(result);
+      setChecking(false);
+    }, 450);
+    return () => clearTimeout(t);
+  }, [checkKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const preview = useMemo(() => previewApplication(state, input), [state, JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -113,8 +158,23 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
     mode === 'apply' && backupPersonId === NONE && 'Select a backup person who will cover your duties',
     mode === 'apply' && !handoverNotes.trim() && 'Add handover notes for your backup person',
   ].filter(Boolean) as string[];
-  const ruleErrors = preview.errors.filter(e => !e.startsWith('Select '));
-  const blockingInsufficient = preview.insufficient && mode === 'apply';
+  const insufficient = preview.insufficient && !skipBalance;
+  const workDays = server?.calculatedDays?.workDaysCount ?? preview.total;
+  const docsNeeded = documentsRequired(code, workDays);
+  // Policy fields the server also checks; flagged here so the form shows them next to the field.
+  const policyErrors = [
+    code === 'ML' && !expectedDeliveryDate && 'Enter the expected delivery date certified by a medical practitioner (5.5.5).',
+    code === 'PL' && !childBirthDate && "Enter the child's date of birth or adoption date (5.5.5).",
+    code === 'PHL' && !holidayWorkedDate && 'Enter the public holiday you worked (5.5.1).',
+    code === 'LWOP' && !returnIntentionConfirmed &&
+      'Leave without pay needs your written confirmation that you intend to return to work at AHNi (5.5.4).',
+    mode === 'apply' && docsNeeded && files.length === 0 && `Attach ${docsNeeded}.`,
+  ].filter(Boolean) as string[];
+  const serverErrors = server?.errors ?? [];
+  const ruleErrors = [...preview.errors.filter(e => !e.startsWith('Select ')), ...serverErrors].filter(
+    (e, i, all) => all.indexOf(e) === i
+  );
+  const blockingInsufficient = insufficient && mode === 'apply';
 
   const defaultApproverKey = effectiveEmployeeId ? defaultApproverId(effectiveEmployeeId) : '';
   const defaultApproverName = defaultApproverKey ? employeeName(defaultApproverKey) : 'HR (no supervisor set)';
@@ -132,11 +192,15 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
 
   const submit = async (allowInsufficient = false) => {
     setAttempted(true);
-    if (requiredErrors.length || ruleErrors.length || blockingInsufficient) {
-      toast.error(requiredErrors[0] || ruleErrors[0] || 'Balance not sufficient for this request');
+    if (checking) {
+      toast.error('Still checking the leave rules. Try again in a moment.');
       return;
     }
-    if (mode === 'assign' && preview.insufficient && !allowInsufficient) {
+    if (requiredErrors.length || policyErrors.length || ruleErrors.length || blockingInsufficient) {
+      toast.error(requiredErrors[0] || policyErrors[0] || ruleErrors[0] || 'Balance not sufficient for this request');
+      return;
+    }
+    if (mode === 'assign' && insufficient && !allowInsufficient) {
       setConfirmOverBalance(true);
       return;
     }
@@ -146,6 +210,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
       mode,
       allowInsufficient,
       isEmergency,
+      files,
     });
     if (errors.length || !request) {
       setSaving(false);
@@ -277,7 +342,17 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
           <FieldLabel htmlFor="leave-type" required info={leaveHelp.leaveType}>
             Leave Type
           </FieldLabel>
-          <Select value={leaveTypeId || undefined} onValueChange={setLeaveTypeId} disabled={!effectiveEmployeeId}>
+          <Select
+            value={leaveTypeId || undefined}
+            onValueChange={v => {
+              setLeaveTypeId(v);
+              setExpectedDeliveryDate('');
+              setChildBirthDate('');
+              setHolidayWorkedDate('');
+              setReturnIntentionConfirmed(false);
+            }}
+            disabled={!effectiveEmployeeId}
+          >
             <SelectTrigger id="leave-type" className={attempted && !leaveTypeId ? 'border-red-500' : ''}>
               <SelectValue placeholder={effectiveEmployeeId ? 'Select leave type' : 'Select employee first'} />
             </SelectTrigger>
@@ -289,7 +364,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
               ))}
             </SelectContent>
           </Select>
-          {preview.balance && (
+          {preview.balance && !skipBalance && (
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
               <div>
                 <p className="flex items-center gap-1 text-xs text-blue-700">
@@ -348,6 +423,77 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
           </p>
         )}
 
+        {/* Policy details for the chosen leave type (Manual 5.5) */}
+        {code === 'ML' && (
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="edd" required>Expected Delivery Date</FieldLabel>
+            <Input
+              id="edd"
+              type="date"
+              value={expectedDeliveryDate}
+              onChange={e => setExpectedDeliveryDate(e.target.value)}
+              className={`md:w-[260px] ${attempted && !expectedDeliveryDate ? 'border-red-500' : ''}`}
+            />
+            <p className="text-xs text-gray-500">
+              As certified by a medical practitioner. Maternity leave is 12 consecutive weeks after one year of service
+              (6 weeks before that), can start at most 6 weeks before this date, and the form is due at least 10 weeks
+              before it (5.5.5).
+            </p>
+          </div>
+        )}
+        {code === 'PL' && (
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="cbd" required>Date of Birth / Adoption</FieldLabel>
+            <Input
+              id="cbd"
+              type="date"
+              value={childBirthDate}
+              onChange={e => setChildBirthDate(e.target.value)}
+              className={`md:w-[260px] ${attempted && !childBirthDate ? 'border-red-500' : ''}`}
+            />
+            <p className="text-xs text-gray-500">
+              Paternity leave is 5 working days, taken within the first 3 months after the birth or adoption (5.5.5).
+            </p>
+          </div>
+        )}
+        {code === 'PHL' && (
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="hwd" required>Public Holiday Worked</FieldLabel>
+            <Input
+              id="hwd"
+              type="date"
+              value={holidayWorkedDate}
+              onChange={e => setHolidayWorkedDate(e.target.value)}
+              className={`md:w-[260px] ${attempted && !holidayWorkedDate ? 'border-red-500' : ''}`}
+            />
+            <p className="text-xs text-gray-500">
+              A day off in lieu is one working day for each public holiday worked, taken within one calendar month
+              after the holiday (5.5.1).
+            </p>
+          </div>
+        )}
+        {code === 'LWOP' && (
+          <label
+            className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${
+              attempted && !returnIntentionConfirmed ? 'border-red-300 bg-red-50' : 'border-amber-200 bg-amber-50'
+            }`}
+          >
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4"
+              checked={returnIntentionConfirmed}
+              onChange={e => setReturnIntentionConfirmed(e.target.checked)}
+            />
+            <span className="text-gray-800">
+              I confirm in writing that I intend to return to work at AHNi after this leave.
+              <span className="block text-xs text-gray-600 mt-0.5">
+                Leave without pay is up to 20 working days a year, needs your Director&apos;s and the Managing
+                Director&apos;s approval, and no salary or allowances are paid for these days (5.5.4).
+              </span>
+            </span>
+          </label>
+        )}
+
         {/* Emergency (skips the leave type's notice period) */}
         <label className="flex items-start gap-2 text-sm text-gray-700">
           <input
@@ -375,6 +521,53 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
             placeholder="Please provide a reason for your leave request…"
             className={attempted && !reason.trim() ? 'border-red-500' : ''}
           />
+        </div>
+
+        {/* Supporting documents */}
+        <div className="space-y-1.5">
+          <FieldLabel htmlFor="docs" required={mode === 'apply' && !!docsNeeded}>
+            Supporting Documents
+          </FieldLabel>
+          <Input
+            id="docs"
+            type="file"
+            multiple
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+            onChange={e => {
+              const picked = Array.from(e.target.files || []);
+              setFiles(prev => [...prev, ...picked.filter(f => !prev.some(p => p.name === f.name && p.size === f.size))]);
+              e.target.value = '';
+            }}
+            className={attempted && mode === 'apply' && docsNeeded && files.length === 0 ? 'border-red-500' : ''}
+          />
+          {docsNeeded ? (
+            <p className={`text-xs ${files.length ? 'text-gray-500' : 'text-amber-700'}`}>
+              Attach {docsNeeded} (5.5).{' '}
+              {mode === 'assign' && 'HR can record the leave first and add the document later.'}
+            </p>
+          ) : (
+            <p className="text-xs text-gray-500">Optional. PDF, image or Word document.</p>
+          )}
+          {files.length > 0 && (
+            <ul className="mt-1 space-y-1">
+              {files.map(f => (
+                <li key={f.name + f.size} className="flex items-center justify-between gap-2 rounded border bg-gray-50 px-3 py-1.5 text-sm">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Paperclip className="h-3.5 w-3.5 shrink-0 text-gray-500" />
+                    <span className="truncate">{f.name}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="text-gray-500 hover:text-red-600"
+                    aria-label={`Remove ${f.name}`}
+                    onClick={() => setFiles(prev => prev.filter(p => p !== f))}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Approver (apply only) */}
@@ -441,7 +634,17 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
           <Button variant="outline" onClick={() => router.back()}>
             Cancel
           </Button>
-          <Button onClick={() => submit()} disabled={saving}>
+          <Button
+            onClick={() => submit()}
+            disabled={saving || checking || serverErrors.length > 0}
+            title={
+              checking
+                ? 'Checking the leave rules...'
+                : serverErrors.length
+                  ? 'Fix the problems listed in the leave summary first.'
+                  : undefined
+            }
+          >
             {mode === 'apply' ? <Send className="h-4 w-4 mr-2" /> : <UserPlus className="h-4 w-4 mr-2" />}
             {saving ? 'Submitting…' : mode === 'apply' ? 'Apply' : 'Assign'}
           </Button>
@@ -480,8 +683,8 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
                 <span>Days to deduct</span>
                 <span className="tabular-nums">{formatDays(preview.total)}</span>
               </div>
-              {preview.balanceAfter !== undefined && (
-                <div className={`flex justify-between ${preview.insufficient ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
+              {preview.balanceAfter !== undefined && !skipBalance && (
+                <div className={`flex justify-between ${insufficient ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
                   <span>Balance after this request</span>
                   <span className="tabular-nums">{formatDays(preview.balanceAfter)}</span>
                 </div>
@@ -496,15 +699,81 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
             </div>
           </>
         )}
-        {!saving && (ruleErrors.length > 0 || preview.insufficient || (attempted && requiredErrors.length > 0)) && (
+        {/* Server rules (Manual 5.5) */}
+        {(checking || server) && (
+          <div className="border-t px-4 py-3 space-y-2 text-sm">
+            <div className="flex items-center gap-2 font-medium text-gray-900">
+              <ShieldCheck className="h-4 w-4 text-gray-600" />
+              AHNi leave rules
+              {checking && <Loader2 className="h-3.5 w-3.5 animate-spin text-gray-500" />}
+            </div>
+            {server && !checking && (
+              <>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-600">
+                  {server.leaveYearLabel && (
+                    <>
+                      <dt>Leave year</dt>
+                      <dd className="text-right text-gray-900">{server.leaveYearLabel}</dd>
+                    </>
+                  )}
+                  {server.calculatedDays && (
+                    <>
+                      <dt>Working days</dt>
+                      <dd className="text-right tabular-nums text-gray-900">{formatDays(server.calculatedDays.workDaysCount)}</dd>
+                      {server.calculatedDays.holidayDays > 0 && (
+                        <>
+                          <dt>Public holidays in range</dt>
+                          <dd className="text-right tabular-nums text-gray-900">{server.calculatedDays.holidayDays}</dd>
+                        </>
+                      )}
+                    </>
+                  )}
+                  {server.available !== undefined && !skipBalance && (
+                    <>
+                      <dt>Available (server)</dt>
+                      <dd className="text-right tabular-nums text-gray-900">{formatDays(server.available)}</dd>
+                    </>
+                  )}
+                  {server.advanceDays > 0 && (
+                    <>
+                      <dt>Advance days (not yet earned)</dt>
+                      <dd className="text-right tabular-nums text-amber-700 font-medium">{formatDays(server.advanceDays)}</dd>
+                    </>
+                  )}
+                </dl>
+                {server.requiresMdApproval && (
+                  <p className="flex gap-2 rounded bg-amber-50 px-2 py-1.5 text-xs text-amber-800">
+                    <Info className="h-4 w-4 shrink-0" />
+                    Managing Director approval needed
+                    {code === 'LWOP' ? ' (with your Director), 5.5.4.' : ' for leave taken before it is earned (5.5.1).'}
+                  </p>
+                )}
+                {server.warnings.map(w => (
+                  <p key={w} className="flex gap-2 text-xs text-amber-800">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    {w}
+                  </p>
+                ))}
+                {server.errors.length === 0 && (
+                  <p className="flex gap-2 text-xs text-green-700">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    The request meets the leave rules.
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {!saving &&
+          (ruleErrors.length > 0 || insufficient || (attempted && (requiredErrors.length > 0 || policyErrors.length > 0))) && (
           <div className="border-t bg-red-50 px-4 py-3 space-y-1">
-            {[...ruleErrors, ...(attempted ? requiredErrors : [])].map(e => (
+            {[...ruleErrors, ...(attempted ? [...requiredErrors, ...policyErrors] : [])].map(e => (
               <p key={e} className="flex gap-2 text-sm text-red-700">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 {e}
               </p>
             ))}
-            {preview.insufficient && (
+            {insufficient && (
               <p className="flex gap-2 text-sm text-red-700">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 {mode === 'apply'

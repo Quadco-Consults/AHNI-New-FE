@@ -43,7 +43,8 @@ import {
   leaveTypeById,
   useCurrentUser,
   useLeaveReady,
-  useLeaveState, balanceFor } from '../store/leaveStore';
+  useLeaveState, balanceFor, serverBalanceFor } from '../store/leaveStore';
+import { AnnualAccrual } from '../components/AnnualAccrual';
 import type { Entitlement, LeaveBalance, LeaveType } from '../types';
 import { FieldLabel } from '@/components/ui/info-tip';
 import { leaveHelp } from '@/content/fieldHelp/leave';
@@ -206,6 +207,20 @@ export function EmployeeEntitlementsPage() {
       header: 'Available',
       cell: ({ row }) => num(row.original.balance.available, true),
       footer: () => num(totals.available, true),
+    },
+    {
+      id: 'earned',
+      header: 'Earned (Annual)',
+      cell: ({ row }) => {
+        const sb = serverBalanceFor(state, employeeId, row.original.entitlement.leaveTypeId, period);
+        return sb && (sb.accrued !== undefined || sb.carriedForward > 0) ? (
+          <div className="min-w-[180px]">
+            <AnnualAccrual balance={sb} compact />
+          </div>
+        ) : (
+          <span className="text-gray-400">-</span>
+        );
+      },
     },
     {
       id: 'actions',

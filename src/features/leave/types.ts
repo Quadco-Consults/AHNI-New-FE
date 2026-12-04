@@ -23,6 +23,8 @@ export interface LeaveType {
   isSituational: boolean;
   isActive: boolean;
   color: string; // hex, used for badges / calendar dots
+  /** Policy code from the server (AL, SL, ML, PL, BL, LWOP, PHL...). */
+  code?: string;
 }
 
 /** Leave year start (OrangeHRM "Leave Period"). */
@@ -126,6 +128,11 @@ export interface LeaveApplicationInput {
   backupPersonId?: string;
   handoverNotes?: string;
   approverId?: string; // optional override of the default (supervisor)
+  /** Policy details (Manual 5.5.1 / 5.5.4 / 5.5.5), sent only for the leave types that use them. */
+  expectedDeliveryDate?: string; // maternity
+  childBirthDate?: string; // paternity
+  holidayWorkedDate?: string; // day off in lieu of a public holiday worked
+  returnIntentionConfirmed?: boolean; // leave without pay
 }
 
 export interface LeaveBalance {
