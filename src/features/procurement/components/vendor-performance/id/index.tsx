@@ -1,20 +1,22 @@
 "use client";
 
-import Card from "@/components/Card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import logoPng from "@/assets/imgs/logo-bg.png";
 import GoBack from "@/components/GoBack";
 import { useParams } from "next/navigation";
 import VendorsEvaluaionAndPerformanceAPI from "@/features/procurement/controllers/vendorPerformanceEvaluationController";
 import { Button } from "@/components/ui/button";
-import { FileText } from "lucide-react";
-import Image from "next/image";
+import {
+  DocFields,
+  DocSection,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+} from "@/components/documents/DocumentShell";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { toast } from "sonner";
@@ -137,234 +139,93 @@ const VendorPerformance = () => {
     }
   };
 
+  const ve: any = vendorEvaluationData?.data;
+  const rec = ve?.evaluator_recommendation;
+  const recommendation =
+    (ve?.status === "PENDING" && rec === "BARRED") || !rec
+      ? "Pending"
+      : rec === "BARRED"
+      ? "Barred"
+      : rec === "ON_PROBATION"
+      ? "On Probation"
+      : rec === "RETAIN"
+      ? "Retain"
+      : "Pending";
+  const names = (list: any[] | undefined) => (list || []).map((p: any) => p?.name).filter(Boolean).join(", ");
+
   return (
-    <div className='bg-white p-8'>
-      <div className="action-buttons mb-4">
+    <div className='bg-gray-50 p-6 print:bg-white print:p-0'>
+      <div className='action-buttons mx-auto mb-4 flex max-w-[800px] items-center justify-between print:hidden' data-html2canvas-ignore>
         <GoBack />
+        <Button variant='outline' onClick={handleDownloadPDF}>
+          Download PDF
+        </Button>
       </div>
 
-      <div id='vendor-performance-content'>
-        <div className='flex justify-center items-center flex-col mb-6 border-b-2 pb-4'>
-          <Image
-            src={logoPng}
-            alt='AHNi Logo'
-            width={200}
-            height={200}
-            className='mb-4'
+      <DocumentPage id='vendor-performance-content'>
+        <DocumentHeader title='Vendor Performance Evaluation' date={ve?.evaluation_date} dateLabel='Evaluation date' />
+        <p className='-mt-3 mb-3 text-center text-[12px]'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
+
+        <DocFields
+          columns={1}
+          rows={[
+            ['Vendor', ve?.vendor?.name],
+            ['Location of service', ve?.location_of_service],
+            ['Review period start', docDate(ve?.reviewed_period_start)],
+            ['Review period end', docDate(ve?.reviewed_period_end)],
+          ]}
+        />
+
+        <DocSection title='Evaluation'>
+          <table className={docTable}>
+            <thead>
+              <tr>
+                <th className={docTh}>Competency areas</th>
+                <th className={`${docTh} w-16 text-center`}>1 - Low</th>
+                <th className={`${docTh} w-16 text-center`}>2 - Fair</th>
+                <th className={`${docTh} w-20 text-center`}>3 - Satisfactory</th>
+                <th className={`${docTh} w-16 text-center`}>4 - Good</th>
+                <th className={`${docTh} w-20 text-center`}>5 - Excellent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(ve?.criteria_scores || []).map((row: any, index: number) => (
+                <tr key={index}>
+                  <td className={docTd}>{row.criteria}</td>
+                  {[1, 2, 3, 4, 5].map((v) => (
+                    <td key={v} className={`${docTd} text-center`}>{row?.value == v ? row?.value : "-"}</td>
+                  ))}
+                </tr>
+              ))}
+              <tr className='font-bold'>
+                <td className={docTd}>Total</td>
+                <td colSpan={5} className={docTdRight}>{totals}</td>
+              </tr>
+            </tbody>
+          </table>
+        </DocSection>
+
+        <DocSection title='Recommendation'>
+          <DocFields
+            columns={1}
+            rows={[
+              ['Recommendation', <span key='r' className='font-bold'>{recommendation}</span>],
+              ['Evaluators', names(ve?.evaluators)],
+              ['Supervisors', names(ve?.supervisors)],
+              ['Evaluation date', docDate(ve?.evaluation_date)],
+            ]}
           />
-          <h1 className='text-2xl font-bold text-gray-900'>Achieving Health Nigeria Initiative (AHNi)</h1>
-          <p className='text-xs text-gray-600 mt-2'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p className='text-xs text-gray-600'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-          <h2 className='text-xl font-semibold mt-3'>VENDOR PERFORMANCE EVALUATION</h2>
-        </div>
-        <div className='mt-8'>
-          <div className='flex justify-end action-buttons'>
-            <Button variant='custom' className='mb-4 ml-auto' onClick={handleDownloadPDF}>
-              <span>
-                <FileText size={25} />
-              </span>
-              Download
-            </Button>
-          </div>
-        <Card className='border-primary flex flex-col gap-[17px]'>
-          <div className='flex items-center gap-[30px] '>
-            <h2 className='w-[240px] text-[18px] font-semibold text-gray-900'>
-              Vendor Performance:
-            </h2>
-            <p className='text-[18px] font-normal text-gray-900'>
-              {/* @ts-ignore */}
+        </DocSection>
 
-              {vendorEvaluationData?.data?.vendor?.name}
-            </p>
-          </div>
-          <div className='flex items-center gap-[30px]'>
-            <h2 className='w-[240px] text-[18px] font-semibold text-gray-900 capitalize'>
-              Location of Service:
-            </h2>
-            <p className='text-[18px] font-normal text-gray-900'>
-              {/* @ts-ignore */}
+        <SignatureBlock
+          signatories={[
+            ...((ve?.evaluators || []) as any[]).map((p: any) => ({ label: 'Evaluator', name: p?.name, date: ve?.evaluation_date, done: !!p?.name, doneText: 'Evaluated in AHNi ERP' })),
+            ...((ve?.supervisors || []) as any[]).map((p: any) => ({ label: 'Supervisor', name: p?.name, date: ve?.evaluation_date, done: !!p?.name, doneText: 'Confirmed in AHNi ERP' })),
+          ]}
+        />
 
-              {vendorEvaluationData?.data?.location_of_service}
-            </p>
-          </div>
-          <div className='flex items-center gap-[30px]'>
-            <h2 className='w-[240px] text-[18px] font-semibold text-gray-900'>
-              Reviewed Start Period:
-            </h2>
-            <p className='text-[18px] font-normal text-gray-900'>
-              {/* @ts-ignore */}
-
-              {vendorEvaluationData?.data?.reviewed_period_start}
-            </p>
-          </div>
-          <div className='flex items-center gap-[30px]'>
-            <h2 className='w-[240px] text-[18px] font-semibold text-gray-900'>
-              Reviewed End Period:
-            </h2>
-            <p className='text-[18px] font-normal text-gray-900'>
-              {/* @ts-ignore */}
-
-              {vendorEvaluationData?.data?.reviewed_period_end}
-            </p>
-          </div>
-        </Card>
-        <Card className='border-primary flex flex-col gap-[17px] bg-[#FEF2F2] justify-center items-center mt-20'>
-          <p className='font-semibold text-[24px]'>Evaluation</p>
-        </Card>
-        <div className='mt-8'>
-          <Table>
-            <TableHeader>
-              <TableRow className='text-center'>
-                <TableCell className='max-w-[100px]'>
-                  Competency Areas
-                </TableCell>
-                <TableCell>1 - Low</TableCell>
-                <TableCell>2 - Fair</TableCell>
-                <TableCell>3 - Satisfactorily</TableCell>
-                <TableCell>4 - Good</TableCell>
-                <TableCell>5 - Excellent</TableCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {/* @ts-ignore */}
-              {vendorEvaluationData?.data?.criteria_scores?.map(
-                // @ts-ignore
-                (row, index) => {
-                  return (
-                    <TableRow className='text-start' key={index}>
-                      <TableCell className='max-w-[400px]'>
-                        {row.criteria}
-                      </TableCell>
-                      <TableCell>
-                        {row?.value == 1 ? row?.value : "-"}
-                      </TableCell>
-                      <TableCell>
-                        {row?.value == 2 ? row?.value : "-"}
-                      </TableCell>
-                      <TableCell>
-                        {row?.value == 3 ? row?.value : "-"}
-                      </TableCell>
-                      <TableCell>
-                        {row?.value == 4 ? row?.value : "-"}
-                      </TableCell>
-                      <TableCell>
-                        {row?.value == 5 ? row?.value : "-"}
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-              )}
-              <TableRow className='text-start'>
-                <TableCell>
-                  <strong>Totals</strong>
-                </TableCell>
-                <TableCell></TableCell>
-                <TableCell></TableCell>
-                <TableCell></TableCell>
-                <TableCell></TableCell>
-                <TableCell>
-                  <strong>{totals}</strong>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
-        <div className='mt-8'>
-          <Table>
-            <TableBody>
-              {/* Recommendations Header */}
-              <TableRow>
-                <TableCell className='font-semibold text-start w-[100px]'>
-                  Recommendations
-                </TableCell>
-                <TableCell
-                  className={`font-semibold text-lg w-[400px] ${
-                    // If status is PENDING and recommendation is BARRED, treat as PENDING
-                    (vendorEvaluationData?.data?.status === "PENDING" && 
-                     vendorEvaluationData?.data?.evaluator_recommendation === "BARRED") ||
-                    !vendorEvaluationData?.data?.evaluator_recommendation
-                      ? "bg-blue-500 text-white text-center"
-                      : vendorEvaluationData?.data?.evaluator_recommendation ===
-                        "BARRED"
-                      ? "bg-red-500 text-white text-center"
-                      : vendorEvaluationData?.data?.evaluator_recommendation ===
-                        "ON_PROBATION"
-                      ? "bg-yellow-500 text-white text-center"
-                      : vendorEvaluationData?.data?.evaluator_recommendation ===
-                        "RETAIN"
-                      ? "bg-green-500 text-white text-center"
-                      : "bg-blue-500 text-white text-center"
-                  }`}
-                >
-                  {(vendorEvaluationData?.data?.status === "PENDING" && 
-                    vendorEvaluationData?.data?.evaluator_recommendation === "BARRED") ||
-                   !vendorEvaluationData?.data?.evaluator_recommendation
-                    ? "Pending"
-                    : vendorEvaluationData?.data?.evaluator_recommendation ===
-                      "BARRED"
-                    ? "Barred"
-                    : vendorEvaluationData?.data?.evaluator_recommendation ===
-                      "ON_PROBATION"
-                    ? "On Probation"
-                    : vendorEvaluationData?.data?.evaluator_recommendation ===
-                      "RETAIN"
-                    ? "Retain"
-                    : "Pending"}
-                </TableCell>
-                {/* {data.map((item, index) => (
-                  <TableCell key={index} className='text-start'>
-                    {item.recommendation}
-                  </TableCell>
-                ))} */}
-              </TableRow>
-
-              {/* Evaluator Child Rows */}
-              <TableRow className='border-b-white'>
-                <TableCell className='pl-6 font-semibold'></TableCell>
-                <TableCell>
-                  {vendorEvaluationData?.data?.evaluators[0]?.name}
-                </TableCell>
-              </TableRow>
-              <TableRow className='border-b-white'>
-                <TableCell className='pl-6 font-semibold'>Evaluators</TableCell>
-                <TableCell className='pl-6'>
-                  {vendorEvaluationData?.data?.evaluation_date}
-                </TableCell>
-              </TableRow>
-              <TableRow className='border-b-gray-300 border-t-white'>
-                <TableCell className='pl-6 font-semibold'></TableCell>
-                <TableCell>
-                  {vendorEvaluationData?.data?.evaluators[0]?.name}
-                </TableCell>
-              </TableRow>
-
-              {/* Supervisors Header */}
-              {/* Supervisor Child Rows */}
-              <TableRow className='border-b-white'>
-                <TableCell className='pl-6 font-semibold'></TableCell>
-                <TableCell>
-                  {vendorEvaluationData?.data?.supervisors[0]?.name}
-                </TableCell>
-              </TableRow>
-              <TableRow className='border-b-white'>
-                <TableCell className='pl-6 font-semibold'>
-                  Supervisors
-                </TableCell>
-                <TableCell className='pl-6'>
-                  {vendorEvaluationData?.data?.evaluation_date}
-                </TableCell>
-              </TableRow>
-              <TableRow className='border-t-white'>
-                <TableCell className='pl-6 font-semibold'></TableCell>
-                <TableCell>
-                  {vendorEvaluationData?.data?.supervisors[0]?.name}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-      </div>
+        <DocumentFooter note={ve?.status ? `Status: ${ve.status}.` : undefined} />
+      </DocumentPage>
     </div>
   );
 };

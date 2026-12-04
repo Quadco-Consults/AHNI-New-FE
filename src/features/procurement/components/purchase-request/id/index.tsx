@@ -16,13 +16,27 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import logoPng from "assets/imgs/logo.png";
 import { memoDisplay } from "@/features/procurement/utils/memoDisplay";
 import { groupPrItems } from "@/features/procurement/utils/prItemGroups";
 import { FileText, Download } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import { Icon } from "@iconify/react";
 import React, { useRef } from "react";
+import {
+  DocFields,
+  DocSection,
+  DocTextBlock,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+  docMoney,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+  docThRight,
+} from "@/components/documents/DocumentShell";
 
 const PurchaseRequesttDetails = () => {
   const params = useParams();
@@ -134,6 +148,21 @@ const PurchaseRequesttDetails = () => {
   }
 
   // @ts-ignore
+  const pr: any = data?.data;
+  // FCO / activity number for an item: memo FCOs, then the item's own
+  const fcoLabel = (row: any): string => {
+    const names = (list: any[]) => list.map((fco: any, idx: number) => fco?.module_name || fco?.module_code || fco?.name || fco?.code || `FCO-${idx + 1}`).join(", ");
+    if (memo?.fconumber_details?.length) return names(memo.fconumber_details);
+    if (row?.fconumber_details?.length) return names(row.fconumber_details);
+    if (memo?.activity_detail?.code) return memo.activity_detail.code;
+    if (Array.isArray(row?.fco_number) && row.fco_number.length > 0) return `${row.fco_number.length} FCO(s) selected`;
+    return row?.fco || row?.activity_number || row?.fconumber || "";
+  };
+  const userName = (u: any): string => {
+    const n = getUserName(u);
+    return n === 'N/A' ? '' : n;
+  };
+
   const grandTotal = data?.data?.items.reduce(
     // @ts-ignore
     (sum, row) => sum + Number(row.amount),
@@ -141,53 +170,7 @@ const PurchaseRequesttDetails = () => {
   );
 
   return (
-    <section className='min-h-screen bg-white p-4 max-w-4xl mx-auto print:p-2 print:max-w-full print:min-h-0'>
-      <style>{`
-        @media print {
-          @page {
-            size: A4;
-            margin: 15mm;
-          }
-          * {
-            box-sizing: border-box;
-          }
-          body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            print-color-adjust: exact;
-            -webkit-print-color-adjust: exact;
-          }
-          .page-break-avoid {
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
-          table {
-            border-collapse: collapse;
-            page-break-inside: avoid;
-          }
-          th, td {
-            border: 2px solid #000 !important;
-            padding: 6px 10px !important;
-          }
-          th {
-            background-color: #e5e7eb !important;
-            font-weight: 700 !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-          .bg-gray-50, .bg-gray-100 {
-            background-color: #f9fafb !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-          .bg-gray-200 {
-            background-color: #e5e7eb !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-        }
-      `}</style>
+    <section className='min-h-screen bg-white p-4 max-w-4xl mx-auto print:p-0 print:max-w-full print:min-h-0'>
 
       {/* Back Button and Download Button - Hidden on Print */}
       <div className='mb-4 flex items-center justify-between print:hidden'>
@@ -216,269 +199,115 @@ const PurchaseRequesttDetails = () => {
 
       {/* Printable Content */}
       <div ref={printRef}>
+        <DocumentPage>
+          <DocumentHeader
+            title='Purchase Request Form'
+            reference={pr?.ref_number || 'N/A'}
+            referenceLabel='PR No'
+            date={pr?.date_of_request}
+            dateLabel='Date of Request'
+          />
+          <p className='-mt-3 mb-3 text-center text-[12px]'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
 
-      {/* Logo and Title Section */}
-      <div className='bg-white border border-gray-200 rounded-lg p-4 mb-4 page-break-avoid print:p-1 print:mb-1 print:border-0'>
-        <div className='flex justify-center items-center flex-col'>
-          <img src={(logoPng as any).src ?? (logoPng as any)} alt='AHNi' className='h-12 w-auto mb-1 print:h-10' />
-          <h1 className='text-lg font-bold text-gray-800 mb-1 print:text-sm print:mb-0'>Achieving Health Nigeria Initiative (AHNi)</h1>
-          <p className='text-gray-600 text-xs text-center print:text-[10px]'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p className='text-gray-600 text-xs print:text-[10px]'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
-        </div>
-        <div className='mt-3 text-center print:mt-1'>
-          <h2 className='text-base font-bold text-gray-800 underline print:text-sm'>
-            PURCHASE REQUEST FORM
-          </h2>
-        </div>
-      </div>
-      {/* Request Information Section */}
-      <div className='bg-white border border-black p-2 mb-2 page-break-avoid print:p-1 print:mb-1'>
-        <table className='w-full text-xs print:text-[10px]'>
-          <tbody>
-            <tr>
-              <td className='font-bold w-1/6 p-1'>Date of Request:</td>
-              <td className='w-1/3 p-1'>{data?.data?.date_of_request || 'N/A'}</td>
-              <td className='font-bold w-1/6 p-1'>Required Date:</td>
-              <td className='w-1/3 p-1'>{data?.data?.date_required || 'N/A'}</td>
-            </tr>
-            <tr>
-              <td className='font-bold p-1'>Requesting Dept.:</td>
-              <td className='p-1'>{safeRender(data?.data?.requesting_department_detail?.name)}</td>
-              <td className='font-bold p-1'>Deliver to:</td>
-              <td className='p-1'>{safeRender(data?.data?.location_detail?.name)}</td>
-            </tr>
-            <tr>
-              <td className='font-bold p-1'>PR No.:</td>
-              <td className='p-1'>{data?.data?.ref_number || 'N/A'}</td>
-              <td className='font-bold p-1'>Activity Memo:</td>
-              <td className='p-1'>{memo?.ref_number || (activityMemoId ? 'Linked memo' : 'None (standalone PR)')}</td>
-            </tr>
-            {memo && (
-              <>
+          <DocFields
+            rows={[
+              ['Date of request', pr?.date_of_request ? docDate(pr.date_of_request) : 'N/A'],
+              ['Required date', pr?.date_required ? docDate(pr.date_required) : 'N/A'],
+              ['Requesting dept.', safeRender(pr?.requesting_department_detail?.name)],
+              ['Deliver to', safeRender(pr?.location_detail?.name)],
+              ['PR No.', pr?.ref_number || 'N/A'],
+              ['Activity memo', memo?.ref_number || (activityMemoId ? 'Linked memo' : 'None (standalone PR)')],
+            ]}
+          />
+
+          {memo && (
+            <DocSection title='Charged to'>
+              <DocFields
+                rows={[
+                  ['Activity', md.activity],
+                  ['Project', md.project || 'N/A'],
+                  ['Budget line', md.budgetLine],
+                  ['Funding source', md.fundingSource],
+                ]}
+              />
+            </DocSection>
+          )}
+
+          <DocSection title='Items and services'>
+            <table className={docTable}>
+              <thead>
                 <tr>
-                  <td className='font-bold p-1'>Activity:</td>
-                  <td className='p-1'>{md.activity}</td>
-                  <td className='font-bold p-1'>Project:</td>
-                  <td className='p-1'>{md.project || 'N/A'}</td>
+                  <th className={`${docTh} w-10`}>S/N</th>
+                  <th className={docTh}>Description of items/services</th>
+                  <th className={docTh}>FCO</th>
+                  <th className={docThRight}>No. of persons/unit</th>
+                  <th className={docThRight}>No. of days</th>
+                  <th className={docThRight}>Unit cost</th>
+                  <th className={docThRight}>Amount (NGN)</th>
                 </tr>
-                <tr>
-                  <td className='font-bold p-1'>Budget Line:</td>
-                  <td className='p-1'>{md.budgetLine}</td>
-                  <td className='font-bold p-1'>Funding Source:</td>
-                  <td className='p-1'>{md.fundingSource}</td>
+              </thead>
+              <tbody>
+                {groupPrItems((pr?.items || []) as any[]).map((group, g) => (
+                  <React.Fragment key={group.heading}>
+                    <tr>
+                      <td className={`${docTd} font-bold`}>{g + 1}</td>
+                      <td colSpan={6} className={`${docTd} font-bold`}>{group.heading}</td>
+                    </tr>
+                    {group.items.map((row: any, index: number) => (
+                      <tr key={row?.id || index}>
+                        <td className={docTd}></td>
+                        <td className={docTd}>{row.item_detail?.name || row.item_detail?.description || 'N/A'}</td>
+                        <td className={docTd}>{fcoLabel(row)}</td>
+                        <td className={docTdRight}>{row.num_of_persons || row.quantity || '1'}</td>
+                        <td className={docTdRight}>{row.duration || row.num_of_months || row.num_of_days || '1'}</td>
+                        <td className={docTdRight}>{docMoney(row.unit_cost)}</td>
+                        <td className={docTdRight}>{docMoney(row.amount || row.amaount || row.sub_total_amount || 0)}</td>
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                ))}
+                <tr className='font-bold'>
+                  <td colSpan={6} className={`${docTd} text-right`}>Total</td>
+                  <td className={docTdRight}>{docMoney(grandTotal)}</td>
                 </tr>
-              </>
-            )}
-          </tbody>
-        </table>
-      </div>
+              </tbody>
+            </table>
+            <DocTextBlock label='Special instructions/specification' minHeight={32}>{pr?.special_instruction || ''}</DocTextBlock>
+          </DocSection>
 
-      {/* Items Table Section */}
-      <div className='bg-white border border-black rounded-lg p-2 mb-2 print:p-0 print:mb-1 print:border-black print:rounded-none'>
-        <div className='mb-2 print:hidden'>
-          <h3 className='text-base font-semibold text-gray-800 mb-1'>Items & Services</h3>
-          <p className='text-gray-600 text-xs'>Detailed breakdown of requested items and services</p>
-        </div>
+          <SignatureBlock
+            title='Approval'
+            signatories={[
+              {
+                label: 'Requested by',
+                name: userName(pr?.requested_by_detail) || 'Requester',
+                date: pr?.requested_date || pr?.request_date || pr?.date_of_request,
+                done: !!(pr?.requested_date || pr?.request_date || pr?.date_of_request),
+                doneText: 'Submitted in AHNi ERP',
+              },
+              { label: 'Reviewed by', name: userName(pr?.reviewed_by_detail), date: pr?.reviewed_date, done: !!pr?.reviewed_date },
+              {
+                label: 'Authorised by',
+                name: userName(pr?.authorized_by_detail || pr?.authorised_by_detail),
+                date: pr?.authorized_date || pr?.authorised_date,
+                done: !!(pr?.authorized_date || pr?.authorised_date),
+              },
+              { label: 'Approved by', name: userName(pr?.approved_by_detail), date: pr?.approved_date, done: !!pr?.approved_date },
+            ]}
+          />
 
-        <div className='overflow-x-auto border border-black rounded print:rounded-none'>
-          <Table>
-            <TableHeader>
-              <TableRow className='bg-gray-50 print:bg-gray-100'>
-                <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>S/N</TableCell>
-                <TableCell className='font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>Description of items/services</TableCell>
-                <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>FCO</TableCell>
-                <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>NO of Persons/Unit</TableCell>
-                <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>No of Days</TableCell>
-                <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>Unit Cost</TableCell>
-                <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'>Amount =N=</TableCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {groupPrItems((data?.data?.items || []) as any[]).map((group, g) => (
-                <React.Fragment key={group.heading}>
-                <TableRow className='bg-gray-100'>
-                  <TableCell className='text-center font-bold text-xs border border-black print:text-[9px] print:p-1'>{g + 1}</TableCell>
-                  <TableCell colSpan={6} className='font-bold text-xs border border-black print:text-[9px] print:p-1'>{group.heading}</TableCell>
-                </TableRow>
-              {group.items.map((row: any, index: number) => (
-                <TableRow
-                  className={`hover:bg-gray-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}
-                  key={row?.id || index}
-                >
-                  <TableCell className='text-center font-medium text-gray-700 text-xs border border-black print:text-[9px] print:p-1'></TableCell>
-                  <TableCell className='text-left font-medium text-xs border border-black print:text-[9px] print:p-1'>
-                    {row.item_detail?.name || row.item_detail?.description || 'N/A'}
-                  </TableCell>
-                  <TableCell className='text-center text-gray-600 text-xs border border-black print:text-[9px] print:p-1'>
-                    {/* Display FCO/Activity No from activity memo data or item data */}
-                    {(() => {
-                      // First try: FCO details from activity memo
-                      if (memo?.fconumber_details && memo.fconumber_details.length > 0) {
-                        return memo.fconumber_details.map((fco: any, idx: number) => (
-                          <span key={idx} className="font-medium">
-                            {fco?.module_name || fco?.module_code || fco?.name || fco?.code || `FCO-${idx + 1}`}
-                            {idx + 1 < (memo.fconumber_details?.length || 0) && ", "}
-                          </span>
-                        ));
-                      }
-
-                      // Second try: FCO details from purchase request item
-                      if (row?.fconumber_details && row.fconumber_details.length > 0) {
-                        return row.fconumber_details.map((fco: any, idx: number) => (
-                          <span key={idx} className="font-medium">
-                            {fco?.module_name || fco?.module_code || fco?.name || fco?.code || `FCO-${idx + 1}`}
-                            {idx + 1 < (row.fconumber_details?.length || 0) && ", "}
-                          </span>
-                        ));
-                      }
-
-                      // Third try: Activity detail from activity memo
-                      if (memo?.activity_detail?.code) {
-                        return <span className="font-medium">{memo.activity_detail.code}</span>;
-                      }
-
-                      // Fourth try: fco_number array (if it contains IDs, show count)
-                      if (Array.isArray(row?.fco_number) && row.fco_number.length > 0) {
-                        return <span className="text-blue-600 font-medium">{row.fco_number.length} FCO(s) Selected</span>;
-                      }
-
-                      // Fifth try: Simple FCO field from item
-                      if (row?.fco) {
-                        return <span className="font-medium">{row.fco}</span>;
-                      }
-
-                      // Fallbacks for other possible fields
-                      if (row?.activity_number) return <span className="font-medium">{row.activity_number}</span>;
-                      if (row?.fconumber) return <span className="font-medium">{row.fconumber}</span>;
-
-                      return <span className="text-gray-400 italic"></span>;
-                    })()}
-                  </TableCell>
-                  <TableCell className='text-center font-medium text-xs border border-black print:text-[9px] print:p-1'>
-                    {row.num_of_persons || row.quantity || '1'}
-                  </TableCell>
-                  <TableCell className='text-center text-gray-600 text-xs border border-black print:text-[9px] print:p-1'>
-                    {row.duration || row.num_of_months || row.num_of_days || '1'}
-                  </TableCell>
-                  <TableCell className='text-center font-medium text-xs border border-black print:text-[9px] print:p-1'>
-                    {Number(row.unit_cost).toLocaleString()}
-                  </TableCell>
-                  <TableCell className='text-center font-semibold text-xs border border-black print:text-[9px] print:p-1'>
-                    {Number(row.amount || row.amaount || row.sub_total_amount || 0).toLocaleString()}
-                  </TableCell>
-                </TableRow>
-              ))}
-                </React.Fragment>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        {/* Total Row in Table */}
-        <div className='border-t-2 border-black mt-0'>
-          <table className='w-full'>
-            <tbody>
-              <tr>
-                <td colSpan={6} className='text-right font-bold text-xs p-2 border-r border-black print:text-[10px] print:p-1'>TOTAL:</td>
-                <td className='text-center font-bold text-xs p-2 border-l border-black print:text-[10px] print:p-1'>{grandTotal?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Special Instructions Section */}
-        <div className='mt-2 p-2 border border-black print:p-1 print:mt-1 print:text-[10px]'>
-          <div className='text-xs print:text-[10px]'>
-            <span className='font-bold'>Special instructions/specification:</span>{' '}{data?.data?.special_instruction || ''}
-          </div>
-        </div>
-      </div>
-
-      {/* Signature Records Section - Table Format */}
-      <div className='bg-white border border-black p-2 mb-2 print:p-0 print:mb-1'>
-        <h4 className='text-xs font-bold mb-1 print:hidden'>Approval Workflow</h4>
-        <table className='w-full border-collapse border border-black text-xs print:text-[9px]'>
-          <tbody>
-            {/* Requested By */}
-            <tr>
-              <td className='border border-black p-2 font-bold w-1/6 print:p-1'>Requested By:</td>
-              <td className='border border-black p-2 w-1/4 print:p-1'>
-                <span className='font-bold'>Name:</span>{data?.data?.requested_by_detail?.name ||
-                  (data?.data?.requested_by_detail?.first_name && data?.data?.requested_by_detail?.last_name
-                    ? `${data.data.requested_by_detail.first_name} ${data.data.requested_by_detail.last_name}`
-                    : data?.data?.requested_by_detail?.email || 'Requester')}
-              </td>
-              <td className='border border-black p-2 w-1/3 print:p-1'>
-                <span className='font-bold'>Signature:</span>_________________________
-              </td>
-              <td className='border border-black p-2 w-1/4 print:p-1'>
-                <span className='font-bold'>Date:</span>{formatDate(data?.data?.requested_date || data?.data?.request_date || data?.data?.date_of_request)}
-              </td>
-            </tr>
-
-            {/* Reviewed By */}
-            <tr>
-              <td className='border border-black p-2 font-bold print:p-1'>Reviewed By:</td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Name:</span>{data?.data?.reviewed_by_detail?.name ||
-                  (data?.data?.reviewed_by_detail?.first_name && data?.data?.reviewed_by_detail?.last_name
-                    ? `${data.data.reviewed_by_detail.first_name} ${data.data.reviewed_by_detail.last_name}`
-                    : data?.data?.reviewed_by_detail?.email || 'Program Director')}
-              </td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Signature:</span>_________________________
-              </td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Date:</span>{formatDate(data?.data?.reviewed_date) !== 'N/A' ? formatDate(data?.data?.reviewed_date) : ''}
-              </td>
-            </tr>
-
-            {/* Authorised By */}
-            <tr>
-              <td className='border border-black p-2 font-bold print:p-1'>Authorised By:</td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Name:</span>{(data?.data?.authorized_by_detail || data?.data?.authorised_by_detail)?.name ||
-                  ((data?.data?.authorized_by_detail || data?.data?.authorised_by_detail)?.first_name && (data?.data?.authorized_by_detail || data?.data?.authorised_by_detail)?.last_name
-                    ? `${(data.data.authorized_by_detail || data.data.authorised_by_detail).first_name} ${(data.data.authorized_by_detail || data.data.authorised_by_detail).last_name}`
-                    : (data?.data?.authorized_by_detail || data?.data?.authorised_by_detail)?.email || 'james isaac')}
-              </td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Signature:</span>_________________________
-              </td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Date:</span>{formatDate(data?.data?.authorized_date || data?.data?.authorised_date) !== 'N/A' ? formatDate(data?.data?.authorized_date || data?.data?.authorised_date) : ''}
-              </td>
-            </tr>
-
-            {/* Approved By */}
-            <tr>
-              <td className='border border-black p-2 font-bold print:p-1'>Approved By:</td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Name:</span>{data?.data?.approved_by_detail?.name ||
-                  (data?.data?.approved_by_detail?.first_name && data?.data?.approved_by_detail?.last_name
-                    ? `${data.data.approved_by_detail.first_name} ${data.data.approved_by_detail.last_name}`
-                    : data?.data?.approved_by_detail?.email || 'C&G Manager')}
-              </td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Signature:</span>_________________________
-              </td>
-              <td className='border border-black p-2 print:p-1'>
-                <span className='font-bold'>Date:</span>{formatDate(data?.data?.approved_date) !== 'N/A' ? formatDate(data?.data?.approved_date) : ''}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <DocumentFooter note={pr?.status ? `Status: ${String(pr.status).charAt(0)}${String(pr.status).slice(1).toLowerCase()}.` : undefined} />
+        </DocumentPage>
 
       {/* Specification Document Section - Hidden on Print */}
-      <div className='bg-white border border-gray-200 rounded-lg p-4 print:hidden'>
+      <div className='mx-auto mt-4 max-w-[800px] rounded-lg border border-gray-200 bg-white p-4 print:hidden'>
         <div className='mb-3'>
           <h3 className='text-base font-semibold text-gray-800 mb-1'>Specification Document</h3>
           <p className='text-gray-600 text-xs'>Additional documentation and specifications</p>
         </div>
 
-        {data?.data?.specification_document ? (
-          <Link href={data.data.specification_document} target='_blank' title={"Specification Document"}>
+        {pr?.specification_document ? (
+          <Link href={pr.specification_document} target='_blank' title={"Specification Document"}>
             <div className='bg-gray-50 border border-gray-200 py-3 px-4 rounded flex items-center gap-3 cursor-pointer hover:bg-gray-100 transition-colors'>
               <div className='bg-gray-600 text-white p-2 rounded'>
                 <FileText size={16} />

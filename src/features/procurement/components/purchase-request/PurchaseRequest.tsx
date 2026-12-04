@@ -30,6 +30,22 @@ import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeop
 import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
 import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
 import { groupPrItems } from "@/features/procurement/utils/prItemGroups";
+import {
+  DocFields,
+  DocSection,
+  DocTextBlock,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+  docMoney,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+  docThRight,
+} from "@/components/documents/DocumentShell";
 
 function PurchaseRequest({
   status = "pending",
@@ -74,6 +90,10 @@ function PurchaseRequest({
     detailsActivityMemoId.toString().trim().length > 0;
   const { data: detailsActivityMemoData, isLoading: isLoadingActivityMemo, error: activityMemoError } = useGetActivityMemo(detailsActivityMemoId as string, !!isValidDetailsActivityMemoId);
   const md = memoDisplay(detailsActivityMemoData);
+  const prd: any = selectedPRForDetails;
+  // name of a person on the PR form, as before: name, first + last, email, else the role word
+  const prPerson = (u: any, role: string): string =>
+    u ? u.name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || role : 'N/A';
   const memoTotal =
     (((detailsActivityMemoData as any)?.expenses || []) as any[]).reduce((sum: number, e: any) => sum + (Number(e?.total_cost) || 0), 0) ||
     Number((detailsActivityMemoData as any)?.activity_budget) || 0;
@@ -491,68 +511,8 @@ function PurchaseRequest({
                 display: none !important;
               }
 
-              /* Professional document styling */
-              table {
-                border-collapse: collapse;
-                width: 100%;
-                page-break-inside: avoid;
-              }
-
-              th, td {
-                border: 2px solid #000 !important;
-                padding: 8px 12px !important;
-              }
-
-              th {
-                background-color: #e5e7eb !important;
-                font-weight: 700 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-              }
-
-              .bg-gray-200, .bg-gray-100, .bg-gray-50 {
-                background-color: #e5e7eb !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-              }
-
-              .bg-blue-200 {
-                background-color: #bfdbfe !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-              }
-
-              /* Ensure logos show in print */
-              img {
-                display: block !important;
-                max-width: 100px;
-                height: auto;
-              }
-
-              /* Borders */
-              .border, .border-black {
-                border: 2px solid #000 !important;
-              }
-
-              .border-b {
-                border-bottom: 2px solid #000 !important;
-              }
-
-              /* Typography */
               body {
-                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-                font-size: 12px;
-                line-height: 1.5;
-                color: #000 !important;
                 background: white !important;
-              }
-
-              .font-bold {
-                font-weight: 700 !important;
-              }
-
-              .underline {
-                text-decoration: underline;
               }
             }
           `}</style>
@@ -598,94 +558,43 @@ function PurchaseRequest({
             {/* Tab Content */}
             <div className="relative">
               {/* Tab Content Container */}
-              <div id="tab-content" className="p-8 bg-white min-h-[600px]">
+              <div id="tab-content" className="p-8 bg-gray-50 min-h-[600px] print:bg-white">
 
-                {/* Activity Memo Tab - AHNi Internal Memo Format */}
+                {/* Activity Memo Tab - AHNi Internal Memo */}
                 {activeTab === 0 && (
-                  <div className="max-w-5xl mx-auto">
-                    {/* AHNi Header with Logo */}
-                    <div className="flex items-start justify-between mb-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 border border-black flex items-center justify-center">
-                          <img
-                            src={(logoPng as any).src || logoPng}
-                            alt="AHNi Logo"
-                            className="w-12 h-12 object-contain"
-                          />
-                        </div>
-                        <div>
-                          <h1 className="text-base font-bold">Achieving Health Nigeria Initiative</h1>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <h2 className="text-lg font-bold">Internal Memo</h2>
-                      </div>
-                    </div>
+                  <DocumentPage>
+                    <DocumentHeader
+                      title="Internal Memo"
+                      reference={detailsActivityMemoData?.ref_number || prd.ref_number}
+                      date={detailsActivityMemoData ? (detailsActivityMemoData.requested_date || prd.date_of_request) : prd.date_of_request}
+                    />
 
                     {detailsActivityMemoData ? (
                       /* Real Activity Memo Content */
-                      <div className="space-y-4">
+                      <div>
                         {/* To / Through / From */}
                         <MemoPeople memo={detailsActivityMemoData} />
 
-                        {/* Budget and Administrative Details */}
-                        <div className="grid grid-cols-2 gap-8 mt-6">
-                          <div className="space-y-2">
-                            <div className="flex gap-4">
-                              <span className="font-bold">Budget Line #:</span>
-                              <span>{md.budgetLine}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Module:</span>
-                              <span>{md.module}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Intervention:</span>
-                              <span>{md.intervention}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Cost Category:</span>
-                              <span>{md.costCategory}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Cost Grouping #:</span>
-                              <span>{md.costGrouping}</span>
-                            </div>
-                          </div>
-                          <div className="space-y-2">
-                            <div className="flex gap-4">
-                              <span className="font-bold">FCO#:</span>
-                              <span>{md.fco}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Cost Input #:</span>
-                              <span>{md.costInput}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Funding Source:</span>
-                              <span>{md.fundingSource}</span>
-                            </div>
-                            <div className="flex gap-4">
-                              <span className="font-bold">Activity:</span>
-                              <span>{md.activity}</span>
-                            </div>
-                          </div>
-                        </div>
+                        <DocSection title="Charged to">
+                          <DocFields
+                            rows={[
+                              ["Budget line #", md.budgetLine],
+                              ["FCO #", md.fco],
+                              ["Module", md.module],
+                              ["Cost input #", md.costInput],
+                              ["Intervention", md.intervention],
+                              ["Funding source", md.fundingSource],
+                              ["Cost category", md.costCategory],
+                              ["Activity", md.activity],
+                              ["Cost grouping #", md.costGrouping],
+                            ]}
+                          />
+                        </DocSection>
 
-                        {/* Date and Subject */}
-                        <div className="mt-6">
-                          <div className="flex gap-4 mb-4">
-                            <span className="font-bold">Date:</span>
-                            <span>{detailsActivityMemoData.requested_date || selectedPRForDetails.date_of_request}</span>
-                          </div>
-                          <div className="flex gap-4 mb-6">
-                            <span className="font-bold">Subject:</span>
-                            <span className="underline">{detailsActivityMemoData.subject || selectedPRForDetails.title}</span>
-                          </div>
-                        </div>
+                        <p className="mt-5"><span className="font-bold">Date:</span> {docDate(detailsActivityMemoData.requested_date || prd.date_of_request)}</p>
+                        <p className="mt-1"><span className="font-bold">Subject:</span> <span className="underline">{detailsActivityMemoData.subject || prd.title}</span></p>
 
-                        {/* Main Content */}
-                        <div className="mt-6 leading-relaxed text-justify">
+                        <div className="mt-4 text-justify leading-relaxed">
                           <p>{detailsActivityMemoData.comment || `
                             This memo seeks approval for the procurement implementation of activities under the ${md.activity}.
                             The activities are requesting approval to implement operational activities as approved in budget line ${
@@ -693,515 +602,247 @@ function PurchaseRequest({
                             } for effective operations in the state for the current reporting period.
                           `}</p>
 
-                          <p className="mt-4">
+                          <p className="mt-3">
                             This is therefore a request to approve the sum of{" "}
-                            <strong>{amountInWords(memoTotal)} (₦{formatCurrency(memoTotal)})</strong>{" "}
+                            <strong>{amountInWords(memoTotal)} (NGN {docMoney(memoTotal)})</strong>{" "}
                             only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
                           </p>
-
-                          <p className="mt-4">
-                            Please, attached is the activity budget for your review and approval.
-                          </p>
-
-                          <p className="mt-4">Thank you.</p>
+                          <p className="mt-3">Please, attached is the activity budget for your review and approval.</p>
+                          <p className="mt-3">Thank you.</p>
                         </div>
 
                         {/* Budget page (Programs/Finance) */}
-                        <div className="mt-8 pt-6 border-t border-gray-300 print:break-before-page">
+                        <div className="mt-8 border-t border-black pt-4 print:break-before-page">
                           <MemoBudgetCheck memo={detailsActivityMemoData} />
                         </div>
                       </div>
                     ) : (
                       /* Fallback using Purchase Request data when no activity memo */
-                      <div className="space-y-6">
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                          <p className="text-blue-800 text-sm text-center">
-                            This Purchase Request was created directly (not through Activity Memo flow). Showing Purchase Request details below.
+                      <div>
+                        <p className="mb-3 text-[12px] italic">
+                          This Purchase Request was created directly (not through Activity Memo flow). Showing Purchase Request details below.
+                        </p>
+
+                        <table className={docTable}>
+                          <tbody>
+                            <tr>
+                              <th className={`${docTh} w-24`}>To</th>
+                              <td className={docTd}>{personLabel(prd.approved_by_detail, 'Please select approver in form')}</td>
+                              <td className={`${docTd} w-40`}>{docDate(prd.approved_date || prd.date_of_request)}</td>
+                            </tr>
+                            <tr>
+                              <th className={docTh}>Through</th>
+                              <td className={docTd}>{personLabel(prd.reviewed_by_detail, 'Please select reviewer in form')}</td>
+                              <td className={docTd}>{docDate(prd.reviewed_date)}</td>
+                            </tr>
+                            <tr>
+                              <th className={docTh}></th>
+                              <td className={docTd}>{personLabel(prd.authorised_by_detail, 'Please select authorizer in form')}</td>
+                              <td className={docTd}>{docDate(prd.authorised_date)}</td>
+                            </tr>
+                            <tr>
+                              <th className={docTh}>From</th>
+                              <td className={docTd}>{personLabel(prd.requested_by_detail || (typeof prd.requested_by === 'object' ? prd.requested_by : null), 'Please select requester in form')}</td>
+                              <td className={docTd}>{docDate(prd.date_of_request || prd.request_date)}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+
+                        <DocSection>
+                          <DocFields
+                            rows={[
+                              ["Department", prd.requesting_department_detail?.name || 'N/A'],
+                              ["Total amount", `NGN ${docMoney(prTotal)}`],
+                              ["Location", prd.location_detail?.name || 'N/A'],
+                              ["Date", docDate(prd.date_of_request)],
+                            ]}
+                          />
+                        </DocSection>
+
+                        <p className="mt-4"><span className="font-bold">Subject:</span> <span className="underline">{prd.title || 'Purchase Request'}</span></p>
+
+                        <div className="mt-4 text-justify leading-relaxed">
+                          <p>
+                            This is a purchase request for {prd.requesting_department_detail?.name || 'department'} operations.
+                            The request is for procurement of {prd.items?.length || 0} item(s) to be delivered to {prd.location_detail?.name || 'specified location'}.
                           </p>
-                        </div>
-
-                        {/* Use Purchase Request data */}
-                        <div className="space-y-4">
-                          {/* To/Through/From Section */}
-                          <div className="space-y-3">
-                            <div className="flex items-start gap-4">
-                              <span className="font-bold w-16">To:</span>
-                              <div className="flex-1">
-                                <div className="border-b border-black pb-1">
-                                  {personLabel(selectedPRForDetails.approved_by_detail, 'Please select approver in form')}
-                                </div>
-                              </div>
-                              <div className="text-right text-sm w-24">
-                                <div>{selectedPRForDetails.approved_date || selectedPRForDetails.date_of_request}</div>
-                              </div>
-                            </div>
-                            <div className="flex items-start gap-4">
-                              <span className="font-bold w-16">Through:</span>
-                              <div className="flex-1 space-y-1">
-                                {/* reviewer, then authoriser, in the order they sign */}
-                                <div className="border-b border-black pb-1">
-                                  {personLabel(selectedPRForDetails.reviewed_by_detail, 'Please select reviewer in form')}
-                                </div>
-                                <div className="border-b border-black pb-1">
-                                  {personLabel((selectedPRForDetails as any).authorised_by_detail, 'Please select authorizer in form')}
-                                </div>
-                              </div>
-                              <div className="text-right text-sm w-24 space-y-1">
-                                <div>{(selectedPRForDetails as any).reviewed_date || ''}</div>
-                                <div>{(selectedPRForDetails as any).authorised_date || ''}</div>
-                              </div>
-                            </div>
-                            <div className="flex items-start gap-4">
-                              <span className="font-bold w-16">From:</span>
-                              <div className="flex-1">
-                                <div className="border-b border-black pb-1">
-                                  {personLabel(selectedPRForDetails.requested_by_detail || (typeof selectedPRForDetails.requested_by === 'object' ? selectedPRForDetails.requested_by : null), 'Please select requester in form')}
-                                </div>
-                              </div>
-                              <div className="text-right text-sm w-24">
-                                <div>{selectedPRForDetails.date_of_request || selectedPRForDetails.request_date}</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-8 mt-6">
-                            <div className="space-y-2">
-                              <div className="flex gap-4">
-                                <span className="font-bold">Department:</span>
-                                <span>{selectedPRForDetails.requesting_department_detail?.name || 'N/A'}</span>
-                              </div>
-                              <div className="flex gap-4">
-                                <span className="font-bold">Location:</span>
-                                <span>{selectedPRForDetails.location_detail?.name || 'N/A'}</span>
-                              </div>
-                            </div>
-                            <div className="space-y-2">
-                              <div className="flex gap-4">
-                                <span className="font-bold">Total Amount:</span>
-                                <span>
-                                  ₦{selectedPRForDetails.items?.reduce((sum: number, item: any) => {
-                                    const amount = parseFloat(item.sub_total_amount?.toString() || item.amount?.toString() || "0");
-                                    return sum + amount;
-                                  }, 0).toLocaleString()}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="mt-6">
-                            <div className="flex gap-4 mb-4">
-                              <span className="font-bold">Date:</span>
-                              <span>{selectedPRForDetails.date_of_request}</span>
-                            </div>
-                            <div className="flex gap-4 mb-6">
-                              <span className="font-bold">Subject:</span>
-                              <span className="underline">{selectedPRForDetails.title || 'Purchase Request'}</span>
-                            </div>
-                          </div>
-
-                          <div className="mt-6 leading-relaxed text-justify">
-                            <p>
-                              This is a purchase request for {selectedPRForDetails.requesting_department_detail?.name || 'department'} operations.
-                              The request is for procurement of {selectedPRForDetails.items?.length || 0} item(s) to be delivered to {selectedPRForDetails.location_detail?.name || 'specified location'}.
-                            </p>
-
-                            <p className="mt-4">
-                              This is therefore a request to approve the sum of{" "}
-                              <strong>{amountInWords(prTotal)} (₦{formatCurrency(prTotal)})</strong>{" "}
-                              only for immediate procurement of listed items.
-                            </p>
-
-                            <p className="mt-4">
-                              Please find the item details in the Purchase Request tab for your review and approval.
-                            </p>
-
-                            <p className="mt-4">Thank you.</p>
-                          </div>
+                          <p className="mt-3">
+                            This is therefore a request to approve the sum of{" "}
+                            <strong>{amountInWords(prTotal)} (NGN {docMoney(prTotal)})</strong>{" "}
+                            only for immediate procurement of listed items.
+                          </p>
+                          <p className="mt-3">Please find the item details in the Purchase Request tab for your review and approval.</p>
+                          <p className="mt-3">Thank you.</p>
                         </div>
                       </div>
                     )}
-
-                  </div>
+                  </DocumentPage>
                 )}
 
-                {/* Expense Table Tab - AHNi Activity Expense Sheet Format */}
+                {/* Expense Table Tab - AHNi Activity Expense Sheet */}
                 {activeTab === 1 && (
-                  <div className="max-w-5xl mx-auto">
-                    {/* AHNi Header with proper layout */}
-                    <div className="border border-black p-4 mb-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-4">
-                          <img src={(logoPng as any).src || logoPng} alt="AHNi" className="h-12 w-auto" />
-                          <div>
-                            <h1 className="text-sm font-bold">Achieving Health Nigeria Initiative</h1>
-                          </div>
-                        </div>
-                      </div>
+                  <DocumentPage wide>
+                    <DocumentHeader
+                      title="Activity Expense Sheet"
+                      subtitle={`Activity: ${md.activity !== "N/A" ? md.activity : prd.title || "N/A"}`}
+                      reference={detailsActivityMemoData?.ref_number}
+                    />
 
-                      {/* Activity Header */}
-                      <div className="bg-blue-200 p-2 text-center font-bold text-sm mb-4">
-                        Activity: {md.activity !== "N/A" ? md.activity : selectedPRForDetails.title || "N/A"}
-                      </div>
+                    <DocFields
+                      rows={[
+                        ["Request date", docDate(detailsActivityMemoData?.requested_date || prd.date_of_request) || 'N/A'],
+                        ["Location", md.location !== "N/A" ? md.location : prd.location_detail?.name || "N/A"],
+                        ["Duration", md.period],
+                      ]}
+                    />
 
-                      {/* Request Details Grid */}
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div className="space-y-2">
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Request Date:</span>
-                            <span className="flex-1 p-1 border border-black">{detailsActivityMemoData?.requested_date || selectedPRForDetails.date_of_request || 'N/A'}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Location:</span>
-                            <span className="flex-1 p-1 border border-black">{md.location !== "N/A" ? md.location : selectedPRForDetails.location_detail?.name || "N/A"}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Duration:</span>
-                            <span className="flex-1 p-1 border border-black">{md.period}</span>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">FCO #:</span>
-                            <span className="flex-1 p-1 border border-black">{md.fco}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Module:</span>
-                            <span className="flex-1 p-1 border border-black">{md.module}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Budget Line #:</span>
-                            <span className="flex-1 p-1 border border-black">{md.budgetLine}</span>
-                          </div>
-                        </div>
-                      </div>
+                    <DocSection title="Charged to">
+                      <DocFields
+                        rows={[
+                          ["FCO #", md.fco],
+                          ["Module", md.module],
+                          ["Budget line #", md.budgetLine],
+                          ["Cost input #", md.costInput],
+                          ["Funding source", md.fundingSource],
+                          ["Cost grouping #", md.costGrouping],
+                          ["Intervention", md.intervention],
+                          ["Cost category", md.costCategory],
+                          ...(md.project ? [["Project", md.project] as [React.ReactNode, React.ReactNode]] : []),
+                        ]}
+                      />
+                    </DocSection>
 
-                      <div className="grid grid-cols-2 gap-4 text-sm mt-2">
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Input #:</span>
-                          <span className="flex-1 p-1 border border-black">{md.costInput}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Funding Source:</span>
-                          <span className="flex-1 p-1 border border-black">{md.fundingSource}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Grouping #:</span>
-                          <span className="flex-1 p-1 border border-black">{md.costGrouping}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Intervention:</span>
-                          <span className="flex-1 p-1 border border-black">{md.intervention}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Category:</span>
-                          <span className="flex-1 p-1 border border-black">{md.costCategory}</span>
-                        </div>
-                        {md.project && (
-                          <div className="flex col-span-2">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Project:</span>
-                            <span className="flex-1 p-1 border border-black">{md.project}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <MemoExpenseTable expenses={(detailsActivityMemoData?.expenses || []) as any[]} />
+                    <DocSection>
+                      <MemoExpenseTable expenses={(detailsActivityMemoData?.expenses || []) as any[]} />
+                    </DocSection>
 
                     {/* Signature Section */}
                     <div className="mt-6 border border-black"><MemoSignOff memo={detailsActivityMemoData} /></div>
-
-                  </div>
+                  </DocumentPage>
                 )}
 
-                {/* Purchase Request Tab - AHNi Purchase Request Form Format */}
+                {/* Purchase Request Tab - AHNi Purchase Request Form */}
                 {activeTab === 2 && (
-                  <div className="max-w-5xl mx-auto">
-                    {/* AHNi Header with Logo and Contact Details */}
-                    <div className="text-center mb-6">
-                      <div className="flex items-center justify-center gap-4 mb-2">
-                        <img
-                          src={(logoPng as any).src || logoPng}
-                          alt="AHNi Logo"
-                          width={60}
-                          className="object-contain"
+                  <DocumentPage>
+                    <DocumentHeader
+                      title="Purchase Request Form"
+                      reference={prd.ref_number || 'N/A'}
+                      referenceLabel="PR No"
+                      date={prd.date_of_request || prd.request_date}
+                    />
+                    <p className="-mt-3 mb-3 text-center text-[12px]">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
+
+                    <DocFields
+                      rows={[
+                        ["Date of request", docDate(prd.date_of_request || prd.request_date) || 'N/A'],
+                        ["Required date", docDate(prd.date_required || prd.required_date) || 'N/A'],
+                        ["Requesting dept.", prd.requesting_department_detail?.name || 'N/A'],
+                        ["Deliver to", prd.location_detail?.name || 'N/A'],
+                        ["PR No.", prd.ref_number || 'N/A'],
+                        ["Activity memo", detailsActivityMemoData?.ref_number || (prd.request_memo ? 'Linked memo' : 'None (standalone PR)')],
+                      ]}
+                    />
+
+                    {detailsActivityMemoData && (
+                      <DocSection title="Charged to">
+                        <DocFields
+                          rows={[
+                            ["Activity", md.activity],
+                            ["Project", md.project || 'N/A'],
+                            ["Budget line", md.budgetLine],
+                            ["Funding source", md.fundingSource],
+                          ]}
                         />
-                        <div>
-                          <h1 className="text-xl font-bold">Achieving Health Nigeria Initiative (AHNi)</h1>
-                          <p className="text-xs">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-                          <p className="text-xs">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
-                        </div>
-                      </div>
-                      <h2 className="text-lg font-bold underline mt-4">PURCHASE REQUEST FORM</h2>
-                    </div>
+                      </DocSection>
+                    )}
 
-                    {/* Request Information Grid */}
-                    <div className="border border-black p-4 mb-4">
-                      <div className="grid grid-cols-4 gap-4 mb-4">
-                        <div className="col-span-2">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold">Date of Request:</span>
-                            <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.date_of_request || selectedPRForDetails.request_date || 'N/A'}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="col-span-2">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold">Required Date:</span>
-                            <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.date_required || selectedPRForDetails.required_date || 'N/A'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-4 gap-4">
-                        <div className="col-span-2">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold">Requesting Dept.:</span>
-                            <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.requesting_department_detail?.name || 'N/A'}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="col-span-2">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold">Deliver to:</span>
-                            <span className="border border-black px-2 py-1 flex-1 text-center">
-                              {selectedPRForDetails.location_detail?.name || 'N/A'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Where this PR comes from: its number and, for a memo PR, the memo and what it is charged to */}
-                      <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm border border-black p-2">
-                        <div><span className="font-bold">PR No.:</span> {selectedPRForDetails.ref_number || 'N/A'}</div>
-                        <div><span className="font-bold">Activity Memo:</span> {detailsActivityMemoData?.ref_number || (selectedPRForDetails.request_memo ? 'Linked memo' : 'None (standalone PR)')}</div>
-                        {detailsActivityMemoData && (
-                          <>
-                            <div><span className="font-bold">Activity:</span> {md.activity}</div>
-                            <div><span className="font-bold">Project:</span> {md.project || 'N/A'}</div>
-                            <div><span className="font-bold">Budget Line:</span> {md.budgetLine}</div>
-                            <div><span className="font-bold">Funding Source:</span> {md.fundingSource}</div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Items Table - AHNi Official Format */}
-                    <table className="w-full border-collapse border border-black text-sm mb-4">
-                      <thead>
-                        <tr className="bg-gray-200">
-                          <th className="border border-black px-2 py-3 text-center font-bold">S/N</th>
-                          <th className="border border-black px-4 py-3 text-center font-bold">Description of items/services</th>
-                          <th className="border border-black px-2 py-3 text-center font-bold">FCO</th>
-                          <th className="border border-black px-2 py-3 text-center font-bold">NO of Persons/Unit</th>
-                          <th className="border border-black px-2 py-3 text-center font-bold">No of Days</th>
-                          <th className="border border-black px-2 py-3 text-center font-bold">Unit Cost</th>
-                          <th className="border border-black px-2 py-3 text-center font-bold">Amount =N=</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {selectedPRForDetails.items && selectedPRForDetails.items.length > 0 ? (
-                          groupPrItems(selectedPRForDetails.items as any[]).map((group, g) => (
-                            <React.Fragment key={group.heading}>
-                              <tr className="bg-gray-100">
-                                <td className="border border-black px-2 py-2 text-center font-bold">{g + 1}</td>
-                                <td className="border border-black px-4 py-2 font-bold" colSpan={6}>{group.heading}</td>
-                              </tr>
-                              {group.items.map((item: any, index: number) => (
-                                <tr key={item?.id || index}>
-                                  <td className="border border-black px-2 py-2 text-center"></td>
-                              <td className="border border-black px-4 py-2">
-                                {item.item?.name || item.item_detail?.name || item.description}
-                              </td>
-                              <td className="border border-black px-2 py-2 text-center">
-                                {item.fconumber_details?.[0]?.module_name ||
-                                 item.fconumber_details?.[0]?.name ||
-                                 item.fconumber_details?.[0]?.module_code ||
-                                 item.fconumber_details?.[0]?.code ||
-                                 item.fconumber ||
-                                 item.fco_number ||
-                                 item.fco ||
-                                 ''}
-                              </td>
-                              <td className="border border-black px-2 py-2 text-center">
-                                {item.num_of_persons || item.quantity || item.units || '1'}
-                              </td>
-                              <td className="border border-black px-2 py-2 text-center">
-                                {item.duration || item.num_of_months || item.num_of_days || '1'}
-                              </td>
-                              <td className="border border-black px-2 py-2 text-right">
-                                {item.unit_cost ? parseFloat(item.unit_cost.toString()).toLocaleString() : '0'}
-                              </td>
-                              <td className="border border-black px-2 py-2 text-right">
-                                {item.sub_total_amount ? parseFloat(item.sub_total_amount.toString()).toLocaleString() :
-                                 item.amount ? parseFloat(item.amount.toString()).toLocaleString() : '0'}
-                              </td>
-                                </tr>
-                              ))}
-                            </React.Fragment>
-                          ))
-                        ) : (
+                    <DocSection title="Items and services">
+                      <table className={docTable}>
+                        <thead>
                           <tr>
-                            <td colSpan={7} className="border border-black px-4 py-3 text-center text-gray-600">No items on this purchase request.</td>
+                            <th className={`${docTh} w-10`}>S/N</th>
+                            <th className={docTh}>Description of items/services</th>
+                            <th className={docTh}>FCO</th>
+                            <th className={docThRight}>No. of persons/unit</th>
+                            <th className={docThRight}>No. of days</th>
+                            <th className={docThRight}>Unit cost</th>
+                            <th className={docThRight}>Amount (NGN)</th>
                           </tr>
-                        )}
-
-                        {/* Total Row */}
-                        <tr className="bg-gray-100">
-                          <td colSpan={6} className="border border-black px-4 py-3 text-right font-bold text-lg">TOTAL</td>
-                          <td className="border border-black px-2 py-3 text-right font-bold text-lg">
-                            {selectedPRForDetails.items && selectedPRForDetails.items.length > 0
-                              ? selectedPRForDetails.items.reduce((sum: number, item: any) => {
-                                  const amount = parseFloat(item.sub_total_amount?.toString() || item.amount?.toString() || "0");
-                                  return sum + amount;
-                                }, 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                              : selectedPRForDetails.total_amount
-                                ? parseFloat(selectedPRForDetails.total_amount.toString()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                                : '0.00'
-                            }
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-
-                    {/* Special Instructions */}
-                    <div className="mb-6">
-                      <div className="flex items-start gap-2">
-                        <span className="font-bold">Special instructions/specification:</span>
-                        <span className="border-b border-black px-2 flex-1 min-h-[24px]">
-                          {selectedPRForDetails.special_instruction || selectedPRForDetails.special_instructions || ''}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Signature Section */}
-                    <div className="border border-black">
-                      <table className="w-full text-sm">
+                        </thead>
                         <tbody>
-                          {/* Requested By */}
-                          <tr>
-                            <td className="border border-black px-4 py-3 font-bold w-1/6">Requested By:</td>
-                            <td className="border border-black px-4 py-3 w-1/4">
-                              <div>
-                                <span className="font-bold">Name:</span>
-                                <span className="ml-2">
-                                  {(typeof selectedPRForDetails.requested_by === 'object' && selectedPRForDetails.requested_by) ? (
-                                    selectedPRForDetails.requested_by.name ||
-                                    `${selectedPRForDetails.requested_by.first_name || ''} ${selectedPRForDetails.requested_by.last_name || ''}`.trim() ||
-                                    selectedPRForDetails.requested_by.email ||
-                                    'Requester'
-                                  ) : selectedPRForDetails.requested_by_detail ? (
-                                    selectedPRForDetails.requested_by_detail.name ||
-                                    `${selectedPRForDetails.requested_by_detail.first_name || ''} ${selectedPRForDetails.requested_by_detail.last_name || ''}`.trim() ||
-                                    selectedPRForDetails.requested_by_detail.email ||
-                                    'Requester'
-                                  ) : (
-                                    'N/A'
-                                  )}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="border border-black px-4 py-3 w-1/4">
-                              <span className="font-bold">Signature:</span>
-                              <span className="ml-8">_________________________</span>
-                            </td>
-                            <td className="border border-black px-4 py-3 w-1/4">
-                              <span className="font-bold">Date:</span>
-                              <span className="ml-2">{selectedPRForDetails.date_of_request || selectedPRForDetails.request_date || ''}</span>
-                            </td>
-                          </tr>
-
-                          {/* Reviewed By */}
-                          <tr>
-                            <td className="border border-black px-4 py-3 font-bold">Reviewed By:</td>
-                            <td className="border border-black px-4 py-3">
-                              <div>
-                                <span className="font-bold">Name:</span>
-                                <span className="ml-2">
-                                  {selectedPRForDetails.reviewed_by_detail ? (
-                                    selectedPRForDetails.reviewed_by_detail.name ||
-                                    `${selectedPRForDetails.reviewed_by_detail.first_name || ''} ${selectedPRForDetails.reviewed_by_detail.last_name || ''}`.trim() ||
-                                    selectedPRForDetails.reviewed_by_detail.email ||
-                                    'Reviewer'
-                                  ) : (
-                                    'N/A'
-                                  )}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="border border-black px-4 py-3">
-                              <span className="font-bold">Signature:</span>
-                              <span className="ml-8">_________________________</span>
-                            </td>
-                            <td className="border border-black px-4 py-3">
-                              <span className="font-bold">Date:</span>
-                              <span className="ml-2">{selectedPRForDetails.reviewed_date || ''}</span>
-                            </td>
-                          </tr>
-
-                          {/* Authorised By */}
-                          <tr>
-                            <td className="border border-black px-4 py-3 font-bold">Authorised By:</td>
-                            <td className="border border-black px-4 py-3">
-                              <div>
-                                <span className="font-bold">Name:</span>
-                                <span className="ml-2">
-                                  {(selectedPRForDetails.authorised_by_detail || selectedPRForDetails.authorized_by_detail) ? (
-                                    (selectedPRForDetails.authorised_by_detail || selectedPRForDetails.authorized_by_detail).name ||
-                                    `${(selectedPRForDetails.authorised_by_detail || selectedPRForDetails.authorized_by_detail).first_name || ''} ${(selectedPRForDetails.authorised_by_detail || selectedPRForDetails.authorized_by_detail).last_name || ''}`.trim() ||
-                                    (selectedPRForDetails.authorised_by_detail || selectedPRForDetails.authorized_by_detail).email ||
-                                    'Authorizer'
-                                  ) : (
-                                    'N/A'
-                                  )}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="border border-black px-4 py-3">
-                              <span className="font-bold">Signature:</span>
-                              <span className="ml-8">_________________________</span>
-                            </td>
-                            <td className="border border-black px-4 py-3">
-                              <span className="font-bold">Date:</span>
-                              <span className="ml-2">{selectedPRForDetails.authorized_date || ''}</span>
-                            </td>
-                          </tr>
-
-                          {/* Approved By */}
-                          <tr>
-                            <td className="border border-black px-4 py-3 font-bold">Approved By:</td>
-                            <td className="border border-black px-4 py-3">
-                              <div>
-                                <span className="font-bold">Name:</span>
-                                <span className="ml-2">
-                                  {selectedPRForDetails.approved_by_detail ? (
-                                    selectedPRForDetails.approved_by_detail.name ||
-                                    `${selectedPRForDetails.approved_by_detail.first_name || ''} ${selectedPRForDetails.approved_by_detail.last_name || ''}`.trim() ||
-                                    selectedPRForDetails.approved_by_detail.email ||
-                                    'Approver'
-                                  ) : (
-                                    'N/A'
-                                  )}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="border border-black px-4 py-3">
-                              <span className="font-bold">Signature:</span>
-                              <span className="ml-8">_________________________</span>
-                            </td>
-                            <td className="border border-black px-4 py-3">
-                              <span className="font-bold">Date:</span>
-                              <span className="ml-2">{selectedPRForDetails.approved_date || ''}</span>
+                          {prd.items && prd.items.length > 0 ? (
+                            groupPrItems(prd.items as any[]).map((group, g) => (
+                              <React.Fragment key={group.heading}>
+                                <tr>
+                                  <td className={`${docTd} font-bold`}>{g + 1}</td>
+                                  <td className={`${docTd} font-bold`} colSpan={6}>{group.heading}</td>
+                                </tr>
+                                {group.items.map((item: any, index: number) => (
+                                  <tr key={item?.id || index}>
+                                    <td className={docTd}></td>
+                                    <td className={docTd}>{item.item?.name || item.item_detail?.name || item.description}</td>
+                                    <td className={docTd}>
+                                      {item.fconumber_details?.[0]?.module_name ||
+                                       item.fconumber_details?.[0]?.name ||
+                                       item.fconumber_details?.[0]?.module_code ||
+                                       item.fconumber_details?.[0]?.code ||
+                                       item.fconumber ||
+                                       item.fco_number ||
+                                       item.fco ||
+                                       ''}
+                                    </td>
+                                    <td className={docTdRight}>{item.num_of_persons || item.quantity || item.units || '1'}</td>
+                                    <td className={docTdRight}>{item.duration || item.num_of_months || item.num_of_days || '1'}</td>
+                                    <td className={docTdRight}>{docMoney(item.unit_cost || 0)}</td>
+                                    <td className={docTdRight}>{docMoney(item.sub_total_amount || item.amount || 0)}</td>
+                                  </tr>
+                                ))}
+                              </React.Fragment>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={7} className={`${docTd} text-center`}>No items on this purchase request.</td>
+                            </tr>
+                          )}
+                          <tr className="font-bold">
+                            <td colSpan={6} className={`${docTd} text-right`}>Total</td>
+                            <td className={docTdRight}>
+                              {docMoney(
+                                prd.items && prd.items.length > 0
+                                  ? prd.items.reduce((sum: number, item: any) => sum + parseFloat(item.sub_total_amount?.toString() || item.amount?.toString() || "0"), 0)
+                                  : prd.total_amount || 0
+                              )}
                             </td>
                           </tr>
                         </tbody>
                       </table>
-                    </div>
+                      <DocTextBlock label="Special instructions/specification" minHeight={32}>
+                        {prd.special_instruction || prd.special_instructions || ''}
+                      </DocTextBlock>
+                    </DocSection>
 
-                  </div>
+                    <SignatureBlock
+                      title="Approval"
+                      signatories={[
+                        {
+                          label: "Requested by",
+                          name: prPerson(typeof prd.requested_by === 'object' && prd.requested_by ? prd.requested_by : prd.requested_by_detail, 'Requester'),
+                          date: prd.date_of_request || prd.request_date,
+                          done: !!(prd.date_of_request || prd.request_date),
+                          doneText: "Submitted in AHNi ERP",
+                        },
+                        { label: "Reviewed by", name: prPerson(prd.reviewed_by_detail, 'Reviewer'), date: prd.reviewed_date, done: !!prd.reviewed_date },
+                        {
+                          label: "Authorised by",
+                          name: prPerson(prd.authorised_by_detail || prd.authorized_by_detail, 'Authorizer'),
+                          date: prd.authorized_date,
+                          done: !!prd.authorized_date,
+                        },
+                        { label: "Approved by", name: prPerson(prd.approved_by_detail, 'Approver'), date: prd.approved_date, done: !!prd.approved_date },
+                      ]}
+                    />
+                    <DocumentFooter />
+                  </DocumentPage>
                 )}
               </div>
 
