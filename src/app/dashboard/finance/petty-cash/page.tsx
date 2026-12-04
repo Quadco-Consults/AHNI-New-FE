@@ -10,6 +10,14 @@ import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCa
 import PettyCashPaymentSteps from "@/features/finance/components/petty-cash/PettyCashPaymentSteps";
 import PettyCashCounts from "@/features/finance/components/petty-cash/PettyCashCounts";
 import { isFinanceUser } from "@/features/finance/components/classes/classApi";
+import { getMe, sameId } from "@/features/finance/utils/financeApi";
+
+/** Only the requester edits or submits their own draft certificate (others saw these buttons on it). */
+const isOwnDraft = (request: any): boolean => {
+  const me = getMe();
+  const owner = request?.requested_by?.id ?? request?.requestedBy?.id ?? request?.created_by?.id ?? request?.created_by;
+  return me.isAdmin || !owner || sameId(owner, me.id);
+};
 import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -201,7 +209,7 @@ export default function PettyCashPage() {
   });
 
   const { data: authorizersData, isLoading: isLoadingAuthorizers } = useGetPettyCashAuthorizers();
-  const { data: pendingApprovalsData } = useGetMyPendingApprovals();
+  const { data: pendingApprovalsData, refetch: refetchPending } = useGetMyPendingApprovals();
   const { createRequest, isLoading: isCreating } = useCreatePettyCashRequest();
   const { downloadCertificate } = useDownloadCertificate();
   const { exportToExcel } = useExportPettyCash();
@@ -361,6 +369,7 @@ export default function PettyCashPage() {
         payee_name: data.payeeName,
         purpose: data.purpose,
         amount_figures: data.amountFigures,
+        amount_words: numberToWords(data.amountFigures || 0),
         currency: data.currency,
         project: data.project,
         department: data.department,
@@ -400,6 +409,7 @@ export default function PettyCashPage() {
       setShowApprovalDialog(false);
       setSelectedRequest(null);
       refetch();
+      refetchPending();
     } catch (error: any) {
       toast.error(apiError(error, `Failed to ${action} request`));
     }
@@ -672,7 +682,7 @@ export default function PettyCashPage() {
                         <Eye className="w-4 h-4" />
                       </Button>
 
-                      {request.status === "draft" && (
+                      {request.status === "draft" && isOwnDraft(request) && (
                         <Button
                           variant="ghost"
                           size="sm"
@@ -686,7 +696,7 @@ export default function PettyCashPage() {
                         </Button>
                       )}
 
-                      {request.status === "draft" && (
+                      {request.status === "draft" && isOwnDraft(request) && (
                         <Button
                           variant="ghost"
                           size="sm"
@@ -1264,7 +1274,7 @@ export default function PettyCashPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <span className="font-medium">Project:</span>
-                    <span className="ml-2">{selectedRequest.project}</span>
+                    <span className="ml-2">{(selectedRequest as any).project_name || selectedRequest.project}</span>
                   </div>
                   <div>
                     <span className="font-medium">Department:</span>
