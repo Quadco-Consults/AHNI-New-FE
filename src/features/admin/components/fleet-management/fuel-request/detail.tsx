@@ -38,13 +38,14 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-  useGetSingleFuelConsumption,
-  useApproveFuelConsumption,
-  useRejectFuelConsumption,
-} from "@/features/admin/controllers/fuelConsumptionController";
+import Link from "next/link";
+import { useGetSingleFuelConsumption } from "@/features/admin/controllers/fuelConsumptionController";
 import { AdminRoutes } from "@/constants/RouterConstants";
+import { problemsOf, useMe } from "@/lib/apiResource";
+import { ReasonButton, ServerProblems } from "@/components/workflow/RecordUi";
+import { fillUps } from "@/features/admin/controllers/fuelControlController";
 import VehicleFuelHistory from "./_components/VehicleFuelHistory";
+import { FlagList } from "./control/FuelRequestDetail";
 
 export default function FuelConsumptionDetail() {
   const { id } = useParams();
@@ -63,48 +64,28 @@ export default function FuelConsumptionDetail() {
     true
   );
 
-  // Debug fuel consumption data structure
-  console.log("VEHICLE FUEL REQUEST DEBUG:", {
-    fuelConsumptionData: fuelConsumption,
-    data: fuelConsumption?.data,
-    assignedDriver: fuelConsumption?.data?.assigned_driver,
-    driverKeys: fuelConsumption?.data?.assigned_driver ? Object.keys(fuelConsumption.data.assigned_driver) : null,
-    requestedBy: fuelConsumption?.data?.created_by,
-    createdByKeys: fuelConsumption?.data?.created_by ? Object.keys(fuelConsumption.data.created_by) : null
-  });
+  const me = useMe();
+  const act = fillUps.useAction();
+  const [problems, setProblems] = useState<string[]>([]);
+  const isApproving = act.isPending;
+  const isRejecting = act.isPending;
 
-
-  const { approveFuelConsumption, isLoading: isApproving } =
-    useApproveFuelConsumption(id as string);
-
-  const { rejectFuelConsumption, isLoading: isRejecting } =
-    useRejectFuelConsumption(id as string);
-
-  const handleApprove = async () => {
+  const decide = async (action: "approve" | "reject") => {
+    setProblems([]);
     try {
-      await approveFuelConsumption({ comments });
-      toast.success("Fuel consumption approved successfully");
-      setApprovalDialog(false);
-      setComments("");
-      // Refetch the data to update the UI
+      const res = await act.mutateAsync({ id: id as string, action, payload: { comments } });
+      toast.success(res.message || (action === "approve" ? "Fill-up approved." : "Fill-up rejected."));
       await refetch();
-    } catch (error: any) {
-      toast.error(error?.data?.message ?? "Something went wrong");
-    }
-  };
-
-  const handleReject = async () => {
-    try {
-      await rejectFuelConsumption({ comments });
-      toast.success("Fuel consumption rejected successfully");
+    } catch (error) {
+      setProblems(problemsOf(error));
+    } finally {
+      setApprovalDialog(false);
       setRejectionDialog(false);
       setComments("");
-      // Refetch the data to update the UI
-      await refetch();
-    } catch (error: any) {
-      toast.error(error?.data?.message ?? "Something went wrong");
     }
   };
+  const handleApprove = () => decide("approve");
+  const handleReject = () => decide("reject");
 
   // PDF Download function
   const handleDownloadPDF = async () => {
@@ -128,13 +109,26 @@ export default function FuelConsumptionDetail() {
   if (!fuelConsumption?.data) {
     return (
       <div className="flex items-center justify-center h-64">
-        <p className="text-gray-500">Fuel consumption record not found</p>
+        <p className="text-gray-500">This fill-up could not be found.</p>
       </div>
     );
   }
 
   const data = fuelConsumption.data;
   const isPending = data.status === "PENDING";
+  // nobody approves a fill-up they recorded or drove
+  const recordedBy = data.created_by;
+  const driverId = (data.assigned_driver as { id?: string } | null)?.id;
+  const decideReason = !isPending
+    ? `Only a pending fill-up is approved or rejected (this one is ${String(data.status).toLowerCase()}).`
+    : me.id && recordedBy === me.id
+    ? "You recorded this fill-up, so someone else must approve it."
+    : me.id && driverId === me.id
+    ? "You are the driver on this fill-up, so someone else must approve it."
+    : act.isPending
+    ? "Working..."
+    : null;
+  const flags: string[] = Array.isArray(data.flags) ? data.flags : [];
   const driverName = data.assigned_driver
     ? (typeof data.assigned_driver === "string"
         ? data.assigned_driver
@@ -147,7 +141,7 @@ export default function FuelConsumptionDetail() {
       {/* Navigation and Action Header */}
       <div className="action-buttons">
         <div className="flex items-center justify-between">
-          <BackNavigation extraText="Fuel Consumption Details" />
+          <BackNavigation extraText="Fill-up" />
 
           {/* PDF Download Button */}
           <Button
@@ -161,7 +155,7 @@ export default function FuelConsumptionDetail() {
         </div>
 
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Fuel Consumption Details</h1>
+          <h1 className="text-2xl font-bold">Fill-up details</h1>
           <div className="flex items-center gap-4">
             <Badge
               variant="default"
@@ -177,23 +171,29 @@ export default function FuelConsumptionDetail() {
 
             {/* Action Buttons */}
             {isPending && (
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setRejectionDialog(true)}
-                  disabled={isRejecting}
-                >
+              <div className="flex items-start gap-2">
+                <ReasonButton variant="outline" disabledReason={decideReason} onClick={() => setRejectionDialog(true)}>
                   Reject
-                </Button>
-                <Button
-                  onClick={() => setApprovalDialog(true)}
-                  disabled={isApproving}
-                >
+                </ReasonButton>
+                <ReasonButton disabledReason={decideReason} onClick={() => setApprovalDialog(true)}>
                   Approve
-                </Button>
+                </ReasonButton>
               </div>
             )}
           </div>
+        </div>
+        <ServerProblems problems={problems} onDismiss={() => setProblems([])} />
+        <div className="mt-3 space-y-2">
+          {data.fuel_request && (
+            <p className="text-sm text-gray-700">
+              Recorded against{" "}
+              <Link className="text-blue-700 hover:underline" href={AdminRoutes.FUEL_REQUEST_DETAIL.replace(":id", String(data.fuel_request))}>
+                the fuel request
+              </Link>
+              {data.fuel_coupon ? `, coupon ${data.fuel_coupon}` : ""}.
+            </p>
+          )}
+          <FlagList flags={flags} empty="No flags on this fill-up." />
         </div>
       </div>
 
@@ -315,7 +315,7 @@ export default function FuelConsumptionDetail() {
                   </div>
                   <div>
                     <Label className="text-sm font-medium text-gray-500">Quantity</Label>
-                    <p className="mt-1 text-sm">{data.quantity ? data.quantity.toLocaleString() : 0} L</p>
+                    <p className="mt-1 text-sm">{data.quantity ? Number(data.quantity).toLocaleString("en-NG", { maximumFractionDigits: 2 }) : 0} L</p>
                   </div>
                   <div>
                     <Label className="text-sm font-medium text-gray-500">Price per Litre</Label>
@@ -406,9 +406,9 @@ export default function FuelConsumptionDetail() {
         <Dialog open={approvalDialog} onOpenChange={setApprovalDialog}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Approve Fuel Consumption</DialogTitle>
+              <DialogTitle>Approve the fill-up</DialogTitle>
               <DialogDescription>
-                Are you sure you want to approve this fuel consumption record?
+                Are you sure you want to approve this fill-up?
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -447,9 +447,9 @@ export default function FuelConsumptionDetail() {
         <Dialog open={rejectionDialog} onOpenChange={setRejectionDialog}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Reject Fuel Consumption</DialogTitle>
+              <DialogTitle>Reject the fill-up</DialogTitle>
               <DialogDescription>
-                Are you sure you want to reject this fuel consumption record?
+                Are you sure you want to reject this fill-up?
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">

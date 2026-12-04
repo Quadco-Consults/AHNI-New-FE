@@ -73,6 +73,11 @@ export interface IFuelRequestSingleData {
     status: string;
     approved_datetime: null;
     rejected_datetime: null;
-    created_by: null;
-    updated_by: null;
+    created_by: string | null;
+    updated_by: string | null;
+    // fuel control: the request and coupon the fill-up was made on, and the checks raised
+    fuel_request?: string | null;
+    coupon?: string | null;
+    project?: string | null;
+    flags?: string[];
 }

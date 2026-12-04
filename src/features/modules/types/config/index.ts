@@ -135,6 +135,7 @@ export interface ItemFormValues {
   vehicle_color?: string;
   fuel_type?: string;
   seating_capacity?: string | number;
+  fuel_tank_capacity?: string | number | null;
   vehicle_type?: string;
 
   // Vehicle-specific fields - Registration & Insurance

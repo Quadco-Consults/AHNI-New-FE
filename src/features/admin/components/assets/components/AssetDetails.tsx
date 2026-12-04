@@ -281,6 +281,15 @@ export default function AssetDetails() {
                     />
 
                     <DescriptionCard
+                      label='Fuel tank capacity'
+                      description={
+                        (asset?.data as any)?.fuel_tank_capacity
+                          ? `${Number((asset?.data as any).fuel_tank_capacity).toLocaleString()} litres`
+                          : "Not recorded"
+                      }
+                    />
+
+                    <DescriptionCard
                       label='Vehicle Type'
                       description={asset?.data?.vehicle_type || "N/A"}
                     />

@@ -124,7 +124,7 @@ const TableMenu = ({ id }: IFuelRequestPaginatedData) => {
               </Button>
             </Link>
 
-            <Link href={`/dashboard/admin/fleet-management/fuel-request/create?id=${id}`}>
+            <Link href={`/dashboard/admin/fleet-management/fuel-request/fill-up?id=${id}`}>
               <Button
                 className='w-full flex items-center justify-start gap-2'
                 variant='ghost'

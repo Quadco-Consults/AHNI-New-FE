@@ -66,6 +66,7 @@ export default function CreateAsset() {
       vehicle_color: "",
       fuel_type: "",
       seating_capacity: "",
+      fuel_tank_capacity: "",
       vehicle_type: "",
       // Vehicle - Registration & Insurance
       registration_number: "",
@@ -316,6 +317,7 @@ export default function CreateAsset() {
         vehicle_color: asset?.data?.vehicle_color,
         fuel_type: asset?.data?.fuel_type,
         seating_capacity: asset?.data?.seating_capacity,
+        fuel_tank_capacity: (asset?.data as any)?.fuel_tank_capacity,
         vehicle_type: asset?.data?.vehicle_type,
         // Vehicle - Registration & Insurance
         registration_number: asset?.data?.registration_number,
@@ -569,6 +571,15 @@ export default function CreateAsset() {
                     name='seating_capacity'
                     placeholder='Enter Number of Seats'
                     type='number'
+                  />
+
+                  <FormInput
+                    label='Fuel tank capacity (litres)'
+                    name='fuel_tank_capacity'
+                    placeholder='e.g. 80'
+                    type='number'
+                    step='0.01'
+                    min={0}
                   />
 
                   <FormSelect
