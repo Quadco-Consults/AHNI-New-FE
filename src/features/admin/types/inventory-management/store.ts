@@ -109,5 +109,7 @@ export interface StoreFilterParams {
   location?: string;
   store_type?: "CENTRAL" | "LOCATION" | "";
   is_active?: boolean;
+  /** every office's stores (a state office's list shows its own); for transfer destinations */
+  all?: boolean;
   enabled?: boolean;
 }

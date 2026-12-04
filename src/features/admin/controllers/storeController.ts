@@ -23,10 +23,11 @@ export const useGetAllStores = ({
   location = "",
   store_type = "",
   is_active,
+  all,
   enabled = true,
 }: StoreFilterParams = {}) => {
   return useQuery<StorePaginatedResponse<TStorePaginatedData>>({
-    queryKey: ["stores", page, size, search, location, store_type, is_active],
+    queryKey: ["stores", page, size, search, location, store_type, is_active, all],
     queryFn: async () => {
       try {
         const params: any = {
@@ -39,6 +40,7 @@ export const useGetAllStores = ({
         if (location) params.location = location;
         if (store_type) params.store_type = store_type;
         if (is_active !== undefined) params.is_active = is_active;
+        if (all) params.all = true;
 
         const response = await AxiosWithToken.get(BASE_URL, { params });
         return response.data;

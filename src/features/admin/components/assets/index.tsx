@@ -9,12 +9,14 @@ import Card from "@/components/Card";
 import { useState } from "react";
 import { assetColumn } from "@/features/admin/components/table-columns/inventory-management/asset";
 import { useGetAllItemsQuery } from "@/features/modules/controllers/config/itemController";
-import AssetBulkUploadDialog from "./BulkUploadDialog";
+import { useGetAllLocationsQuery } from "@/features/modules/controllers/config/locationController";
 
 export default function AssetHomePage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [bulkUploadOpen, setBulkUploadOpen] = useState(false);
+  const [office, setOffice] = useState("");
+  const { data: locations } = useGetAllLocationsQuery({ page: 1, size: 200 } as any);
+  const offices: any[] = (locations as any)?.data?.results || (locations as any)?.results || [];
 
   const { data: asset, isLoading } = useGetAllItemsQuery({
     page,
@@ -23,29 +25,32 @@ export default function AssetHomePage() {
     // Assets = items with an asset code (wherever they are filed, e.g. AC units under Consumables)
     // or under the Assets category (Vehicles, IT Equipment...). Was a fixed category id only.
     is_asset: true,
+    ...(office ? { location: office } : {}),
     // Expand all related fields to get full nested objects
     expand: "category,assignee,asset_type,project,donor,asset_condition,location,classification,implementer",
-  });
-
-  // Debug logging
-  console.log('Assets Page Debug:', {
-    page,
-    search,
-    totalCount: asset?.data?.pagination?.count,
-    resultsCount: asset?.data?.results?.length,
-    firstItem: asset?.data?.results?.[0]?.name,
   });
 
   return (
     <div className='space-y-5'>
       <div className='flex justify-end items-center gap-3'>
-        <Button
-          variant="outline"
-          onClick={() => setBulkUploadOpen(true)}
+        <select
+          aria-label="Office"
+          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          value={office}
+          onChange={(e) => { setOffice(e.target.value); setPage(1); }}
+          title="A state office sees its own office's assets; HQ sees every office"
         >
-          <Upload size={20} />
-          Bulk Upload
-        </Button>
+          <option value="">All my offices</option>
+          {offices.map((o) => (
+            <option key={o.id} value={o.id}>{o.name}</option>
+          ))}
+        </select>
+        <Link href="/dashboard/admin/inventory-management/assets/upload">
+          <Button variant="outline">
+            <Upload size={20} />
+            Upload asset register
+          </Button>
+        </Link>
         <Link href='/dashboard/admin/assets/create'>
           <Button>
             <Plus size={20} />
@@ -73,12 +78,6 @@ export default function AssetHomePage() {
           />
         </TableFilters>
       </Card>
-
-      <AssetBulkUploadDialog
-        open={bulkUploadOpen}
-        onOpenChange={setBulkUploadOpen}
-        categoryId="17ca9ee7-603a-43a9-91e8-979652a8231c" // Assets category is correct for bulk upload
-      />
     </div>
   );
 }

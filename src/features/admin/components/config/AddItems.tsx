@@ -67,7 +67,7 @@ const AddItems = () => {
 
   // Get all categories from the API response
   const allCategories = useMemo(() => {
-    return (categories?.results || []) as TCategoryData[];
+    return ((categories as any)?.data?.results || (categories as any)?.results || []) as TCategoryData[];
   }, [categories]);
 
   // Item type options (GOODS, SERVICE, WORK, OTHERS)

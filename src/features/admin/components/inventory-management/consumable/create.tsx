@@ -45,12 +45,15 @@ export default function CreateConsumablePage() {
 
   const { data: item } = useGetSingleItem(consumableId || "", !!consumableId);
 
-  const { data: category } = useGetAllCategories({
+  const { data: categoryData } = useGetAllCategories({
     page: 1,
     size: 1000, // Get all categories
     search: "",
     enabled: true,
   });
+  // the list is wrapped ({status, message, data: {results}}); reading .results directly left every
+  // category dropdown empty, so no consumable could be created
+  const category = { results: ((categoryData as any)?.data?.results ?? (categoryData as any)?.results) as any[] | undefined };
 
   // Item type options (GOODS, SERVICE, WORK)
   const itemTypeOptions = useMemo(
@@ -74,7 +77,9 @@ export default function CreateConsumablePage() {
       selectedItemType as any
     );
 
-    return buildCategoryOptions(topLevelCategories as any);
+    // a consumable sits under Consumables (Vehicles, Assets etc. are not consumables)
+    const consumables = (topLevelCategories as any[]).filter((c) => String(c.name).toLowerCase() === "consumables");
+    return buildCategoryOptions((consumables.length ? consumables : topLevelCategories) as any);
   }, [category, selectedItemType]);
 
   // Final category options (filtered by parent category)
@@ -329,9 +334,10 @@ export default function CreateConsumablePage() {
               <div className='space-y-4'>
                 <div className='bg-blue-50 border border-blue-200 rounded-lg p-4'>
                   <p className='text-sm text-blue-800'>
-                    <strong>Note:</strong> This form edits the item master data only.
-                    To manage store-specific stock levels, quantities, and reorder points,
-                    use the "View Store Stock" option from the consumables list.
+                    <strong>Note:</strong> This form edits the item itself. Stock is held per store:
+                    load a store&apos;s opening stock with &quot;Upload opening stock&quot;, set a store&apos;s
+                    re-order level and buffer stock with &quot;Assign to store&quot;, and change quantities only
+                    through receipts (GRN), issues, transfers or a stock adjustment, so the bin card records them.
                   </p>
                 </div>
 

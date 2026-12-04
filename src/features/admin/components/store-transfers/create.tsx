@@ -57,10 +57,17 @@ export default function CreateStoreTransfer() {
 
   // Fetch data
   const { data: existingTransfer } = useGetSingleStoreTransfer(id || "", isEdit);
+  // source: the stores this user runs (their office); destination: any office's store
   const { data: storesData } = useGetAllStores({
     page: 1,
     size: 1000,
     is_active: true,
+  });
+  const { data: allStoresData } = useGetAllStores({
+    page: 1,
+    size: 1000,
+    is_active: true,
+    all: true,
   });
 
   // Fetch inventory from selected source store (only items available in that store)
@@ -76,13 +83,13 @@ export default function CreateStoreTransfer() {
   );
 
   // Store options
-  const storeOptions = useMemo(() => {
-    if (!storesData?.data?.results) return [];
-    return storesData.data.results.map((store: any) => ({
+  const toOptions = (data: any) =>
+    (data?.data?.results || []).map((store: any) => ({
       label: `${store.name} (${store.code}) - ${store.store_type === "CENTRAL" ? "Central" : "Location"}`,
       value: store.id,
     }));
-  }, [storesData]);
+  const storeOptions = useMemo(() => toOptions(storesData), [storesData]);
+  const destinationOptions = useMemo(() => toOptions(allStoresData), [allStoresData]);
 
   // Item options - only show items available in selected source store
   const itemOptions = useMemo(() => {
@@ -257,7 +264,7 @@ export default function CreateStoreTransfer() {
                   name="destination_store" info={adminFormHelp.transferDestinationStore}
                   placeholder="Select destination store"
                   required
-                  options={storeOptions}
+                  options={destinationOptions}
                 />
               </div>
             </div>

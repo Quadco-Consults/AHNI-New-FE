@@ -128,6 +128,25 @@ export default function StoreInspectionDetail() {
       : me.id && (me.id === r.inspected_by || me.id === r.witnessed_by)
       ? "The inspector and the witness can't review their own count."
       : busy;
+  const postReason =
+    r.status !== "REVIEWED"
+      ? "Variances go on the bin cards after the inspection is reviewed."
+      : (r as any).variances_posted
+      ? "Already on the bin cards."
+      : !withVariance
+      ? "The count agrees with the system; nothing to adjust."
+      : me.id && (me.id === r.inspected_by || me.id === r.witnessed_by)
+      ? "The inspector and the witness can't adjust stock for their own count."
+      : busy;
+  const onPost = async () => {
+    setProblems([]);
+    try {
+      const res = await act.mutateAsync({ id, action: "post-variances" });
+      toast.success(res.message || "Bin cards adjusted.");
+    } catch (e) {
+      setProblems(problemsOf(e));
+    }
+  };
   const lines = onlyVariance ? r.lines.filter((l) => (variance(l) ?? 0) !== 0) : r.lines;
   const set = (item: string, patch: Partial<Edit>) => {
     setEdits((e) => ({ ...e, [item]: { ...e[item], ...patch } }));
@@ -208,6 +227,9 @@ export default function StoreInspectionDetail() {
               </ReasonButton>
               <ReasonButton variant="outline" disabledReason={reviewReason} onClick={() => setReviewOpen(true)}>
                 Review
+              </ReasonButton>
+              <ReasonButton variant="outline" disabledReason={postReason} onClick={onPost}>
+                Post variances to the bin cards
               </ReasonButton>
             </div>
           </SectionCard>

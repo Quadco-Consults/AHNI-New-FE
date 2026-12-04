@@ -523,6 +523,26 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
+            name: "Bin Card",
+            path: "/dashboard/admin/inventory-management/bin-card",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_itemrequisition"]
+              }
+            ]
+          },
+          {
+            name: "Opening Stock Upload",
+            path: "/dashboard/admin/inventory-management/opening-stock",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_itemrequisition"]
+              }
+            ]
+          },
+          {
             name: "Item Requisition",
             path: "/dashboard/admin/inventory-management/item-requisition",
             permissions: [

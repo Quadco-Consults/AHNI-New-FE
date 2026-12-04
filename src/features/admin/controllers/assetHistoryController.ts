@@ -84,7 +84,8 @@ export const useGetAssetHistory = ({
       try {
         const response = await AxiosWithToken.get(BASE_URL, {
           params: {
-            asset_id,
+            // the backend filters on "asset" (asset_id was ignored: every asset's history came back)
+            asset: asset_id,
             page,
             size,
             ...(search && { search }),
