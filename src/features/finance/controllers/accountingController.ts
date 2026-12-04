@@ -473,18 +473,19 @@ export const usePostJournalEntry = () => {
   });
 };
 
-// Unpost journal entry
-export const useUnpostJournalEntry = () => {
+// Reverse a posted journal entry. Posted entries are never unposted: a reversing entry (debits and
+// credits swapped) is posted and linked to the original through reversal_of.
+export const useReverseJournalEntry = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({ id, reason, entry_date }: { id: string; reason: string; entry_date?: string }) => {
       try {
-        const response = await AxiosWithToken.post(`finance/journal-entries/${id}/unpost_entry/`);
+        const response = await AxiosWithToken.post(`finance/journal-entries/${id}/reverse/`, { reason, entry_date });
         return response.data;
       } catch (error) {
-        const axiosError = error as AxiosError;
-        throw new Error("Failed to unpost journal entry: " + (axiosError.response?.data as any)?.message);
+        const d = (error as AxiosError).response?.data as any;
+        throw new Error(d?.detail || d?.message || "Failed to reverse journal entry");
       }
     },
     onSuccess: () => {

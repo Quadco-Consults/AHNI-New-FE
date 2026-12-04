@@ -39,6 +39,25 @@ export const unwrap = <T = any>(body: any): T => {
   return body as T;
 };
 
+/** Peel every {status, message, data} envelope (some actions are wrapped twice). */
+export const unwrapAll = <T = any>(body: any): T => {
+  let cur = body;
+  for (let i = 0; i < 3; i++) {
+    if (cur && typeof cur === "object" && !Array.isArray(cur) && "data" in cur && ("status" in cur || "message" in cur)
+        && cur.data && typeof cur.data === "object") {
+      cur = cur.data;
+    } else break;
+  }
+  return cur as T;
+};
+
+/** The success message of an action response, from the innermost envelope that has one. */
+export const okMessage = (body: any, fallback = "Done"): string => {
+  const inner = body?.data;
+  if (inner && typeof inner === "object" && typeof inner.message === "string" && inner.message) return inner.message;
+  return (typeof body?.message === "string" && body.message) || fallback;
+};
+
 /** Rows from a list response: {data: {results}}, {results}, {data: []} or []. */
 export const listRows = (body: any): any[] => {
   if (!body) return [];
