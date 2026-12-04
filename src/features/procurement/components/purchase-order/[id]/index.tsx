@@ -14,6 +14,7 @@ import { jsPDF } from "jspdf";
 import { toWords } from "number-to-words";
 import { CheckCircle2, Download, ArrowLeft, User, FileText, List, File, Info } from 'lucide-react';
 import { Icon } from "@iconify/react";
+import PurchaseOrderCompliancePanel from "@/features/procurement/components/compliance/purchase-order/PurchaseOrderCompliancePanel";
 
 /**
  * The purchase order document. Staff pages fetch it themselves; the vendor portal passes the
@@ -22,7 +23,8 @@ import { Icon } from "@iconify/react";
 const KEY_TERMS = [
   "Payment, less withholding tax, is made by bank transfer within 10 working days of AHNi's acceptance of the goods and receipt of the supplier's invoice.",
   "All items are subject to inspection and acceptance by AHNi before payment.",
-  "This order is valid for 60 days from issue unless extended in writing by AHNi.",
+  "This order is valid for 60 days from issue (see 'Valid until') unless extended in writing by AHNi.",
+  "Late delivery attracts liquidated damages of 1% of the contract sum for each 5 working days of delay, deducted from payment.",
   "Any change to the scope must be agreed in writing and signed by both parties.",
   "The supplier may not publicise its relationship with AHNi or use AHNi's name, logo or seal.",
   "AHNi does not do business with any person or entity involved in fraud, corruption, terrorism, child abuse or human trafficking.",
@@ -184,6 +186,9 @@ const Order = ({
         </div>
       </div>
 
+      {/* Staff only: validity, delivery extension, liquidated damages, due diligence (Manual 4.11 - 4.21) */}
+      {!poData && purchaseOrderId && <PurchaseOrderCompliancePanel poId={purchaseOrderId} />}
+
       {/* Printable Content */}
       <div id='purchase-order-content' className='mx-auto max-w-[900px] bg-white text-[#1f2937] shadow-sm ring-1 ring-gray-200 print:shadow-none print:ring-0'>
         <div className='h-1.5 bg-[#FD4A36]' />
@@ -220,6 +225,12 @@ const Order = ({
                 {po?.solicitation_detail?.rfq_id && (<><dt className='text-gray-500'>RFQ</dt><dd>{po.solicitation_detail.rfq_id}</dd></>)}
                 <dt className='text-gray-500'>Deliver to</dt><dd>{po?.location_detail?.name || '-'}</dd>
                 {po?.delivery_lead_time && (<><dt className='text-gray-500'>Delivery</dt><dd>{po.delivery_lead_time}</dd></>)}
+                {(po?.revised_delivery_date || po?.delivery_date) && (
+                  <><dt className='text-gray-500'>Delivery due</dt><dd>{fmt(po.revised_delivery_date || po.delivery_date)}{po?.revised_delivery_date && po?.delivery_date ? ` (extended from ${fmt(po.delivery_date)})` : ''}</dd></>
+                )}
+                <dt className='text-gray-500'>Valid until</dt><dd>{po?.validity_end_date ? fmt(po.validity_end_date) : '60 days from issue'}</dd>
+                {po?.is_supplementary && (<><dt className='text-gray-500'>Supplementary to</dt><dd>{po?.original_purchase_order_number || 'the original order'}</dd></>)}
+                {Number(po?.advance_payment_percent || 0) > 0 && (<><dt className='text-gray-500'>Advance payment</dt><dd>{Number(po.advance_payment_percent)}% ({money(po.advance_payment_amount)}), against a bank guarantee</dd></>)}
                 <dt className='text-gray-500'>Payment terms</dt><dd>{po?.payment_terms || '-'}</dd>
                 {(po?.assignee_detail?.name || po?.assignee_detail?.full_name) && (<><dt className='text-gray-500'>Procurement officer</dt><dd>{po.assignee_detail.name || po.assignee_detail.full_name}</dd></>)}
               </dl>

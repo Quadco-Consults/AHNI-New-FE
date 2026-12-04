@@ -30,7 +30,16 @@ import FormButton from "@/components/FormButton";
 import LongArrowRight from "@/components/icons/LongArrowRight";
 import BreadcrumbCard from "@/components/Breadcrumb";
 import { useGetAllDepartments } from "@/features/modules/controllers/config/departmentController";
-// import { toast } from "sonner";
+import { toast } from "sonner";
+import { createPurchaseOrderWithPolicy, problemsOf } from "@/features/procurement/controllers/complianceController";
+import { PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
+import PurchaseOrderPolicyFields, {
+  EMPTY_PO_POLICY,
+  PurchaseOrderPolicyValue,
+  poPolicyPayload,
+  poPolicyProblems,
+} from "@/features/procurement/components/compliance/purchase-order/PurchaseOrderPolicyFields";
+import { SupplierDueDiligenceSummary } from "@/features/procurement/components/compliance/due-diligence/DueDiligenceList";
 import { useCreatePurchaseOrder } from "@/features/procurement/controllers/purchaseOrderController";
 import { RouteEnum } from "@/constants/RouterConstants";
 // import { useGetAllGrades } from "@/features/modules/controllers/config/gradeController";
@@ -194,6 +203,11 @@ const PurchaseOrderNew = () => {
   const approverUsers = withSavedApprover(approvalPeople.approvers, form.watch("approved_by" as any));
 
   const { setValue, control, handleSubmit, watch, trigger } = form;
+
+  // Manual 4.11 / 4.12 / 4.17 fields and the policy problems of a refused order
+  const [policy, setPolicy] = useState<PurchaseOrderPolicyValue>(EMPTY_PO_POLICY);
+  const [policyProblems, setPolicyProblems] = useState<string[]>([]);
+  const [savingOrder, setSavingOrder] = useState(false);
 
   // Initialize useFieldArray early so replace is available in all useEffects
   const { fields, remove, append, replace } = useFieldArray({
@@ -698,15 +712,28 @@ const PurchaseOrderNew = () => {
     console.log("Sending form data:", formData);
     console.log("NOTE: Approval workflow fields NOT included - PO will be created with status PENDING");
 
-    try {
-      const res = await createPurchcaseOrderMutation(formData);
-      console.log("API Response:", res);
+    // Manual 4.11 / 4.12 / 4.17: what the form can tell before posting
+    const before = poPolicyProblems(policy);
+    if (before.length) {
+      setPolicyProblems(before);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
 
-      if (res?.data || res?.status === "success") {
-        router.push(RouteEnum.PURCHASE_ORDER);
-      }
+    setPolicyProblems([]);
+    setSavingOrder(true);
+    try {
+      // posted directly so a refusal keeps the procurement policy problems (CBA, due diligence, ...)
+      const res = await createPurchaseOrderWithPolicy({ ...formData, ...poPolicyPayload(policy) });
+      console.log("API Response:", res);
+      toast.success("Purchase order created.");
+      router.push(RouteEnum.PURCHASE_ORDER);
     } catch (error) {
       console.error("Form submission error:", error);
+      setPolicyProblems(problemsOf(error));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } finally {
+      setSavingOrder(false);
     }
   };
 
@@ -772,6 +799,12 @@ const PurchaseOrderNew = () => {
             }
           });
         })} className="space-y-5">
+          <PolicyProblems
+            problems={policyProblems}
+            title="The purchase order was not created: the procurement policy does not allow it yet"
+            onDismiss={() => setPolicyProblems([])}
+          />
+
           {/* Display validation errors at the top */}
           {Object.keys(form.formState.errors).length > 0 && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -1104,6 +1137,25 @@ const PurchaseOrderNew = () => {
               )}
             </div>
           </div>
+
+          <PurchaseOrderPolicyFields
+            value={policy}
+            onChange={setPolicy}
+            purchaseRequestId={watch("purchase_request") || null}
+            contractSum={(watch("items") || []).reduce(
+              (sum: number, it: any) => sum + (parseFloat(String(it?.unit_cost || 0)) || 0) * (parseFloat(String(it?.quantity || 0)) || 0),
+              0
+            )}
+          />
+
+          {(watch("vendor") || vendorValue) && (watch("purchase_request") || cbaId || solicitationId) && (
+            <SupplierDueDiligenceSummary
+              vendor={watch("vendor") || vendorValue}
+              cba={cbaId}
+              solicitation={solicitationId ? String(solicitationId) : null}
+              purchaseRequest={watch("purchase_request") || null}
+            />
+          )}
 
           <div className="mt-10">
             <div>
@@ -1589,7 +1641,7 @@ const PurchaseOrderNew = () => {
 
           <div className="flex items-center justify-end mt-6 gap-4">
             <FormButton
-              loading={creatingOrder}
+              loading={creatingOrder || savingOrder}
               disabled={creatingOrder}
               type="submit"
               className="flex items-center justify-center gap-2"
