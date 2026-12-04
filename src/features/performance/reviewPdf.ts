@@ -8,8 +8,8 @@ import { format } from 'date-fns';
 import { AhniPdf, fileSafe } from '@/utils/ahniPdf';
 import { answers, fmtDate, type Appraisal, type Evaluator, type Section } from './api';
 
-const GROUP_FILL: [number, number, number] = [229, 231, 235];
-const LABEL_FILL: [number, number, number] = [219, 234, 254];
+const GROUP_FILL: [number, number, number] = [242, 242, 242]; // a faint grey for group rows only
+const LABEL_FILL: [number, number, number] = [255, 255, 255]; // plain, as on the AHNi forms
 const r1 = (v: number | null | undefined) => (v == null ? '' : String(Number(v)));
 const r2 = (v: number | null | undefined) => (v == null ? '—' : Number(v).toFixed(2));
 const w1 = (v: number) => Number(v || 0).toFixed(1);

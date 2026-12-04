@@ -4,15 +4,12 @@ import { localISODate } from "@/utils/localDate";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useRef, useState, useMemo } from "react";
 import BackNavigation from "@/components/BackNavigation";
-import Card from "@/components/Card";
 import { LoadingSpinner } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
 import { useGetSingleConsultancyReport, useApproveConsultancyReport } from "@/features/contracts-grants/controllers/consultancyReportController";
-import { Download, Printer, CheckCircle, FileText } from "lucide-react";
+import { Download, Printer, CheckCircle } from "lucide-react";
 import { useReactToPrint } from "react-to-print";
-import Image from "next/image";
-import logoImg from "@/assets/imgs/logo.png";
 import { toast } from "sonner";
 import { useGetAllConsultancyApplicants } from "@/features/contracts-grants/controllers/consultancyApplicantsController";
 import { useGetAllConsultantManagements } from "@/features/contracts-grants/controllers/consultantManagementController";
@@ -20,6 +17,16 @@ import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useGetAllProjects } from "@/features/projects/controllers/projectController";
 import { useQueryClient } from "@tanstack/react-query";
 
+import {
+  DocFields,
+  DocSection,
+  DocTextBlock,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+} from "@/components/documents/DocumentShell";
 export default function ConsultancyReportDetails() {
     const { id } = useParams();
     const printRef = useRef<HTMLDivElement>(null);
@@ -397,216 +404,48 @@ export default function ConsultancyReportDetails() {
             </div>
 
             {/* Printable Report Content */}
-            <Card className="bg-white">
-                <div ref={printRef} id="printable-report" className="p-8 bg-white">
-                    {/* Header with Logo */}
-                    <div className="border-b-4 border-red-600 pb-6 mb-8">
-                        <div className="text-center mb-4">
-                            <div className="flex justify-center mb-4">
-                                <Image
-                                    src={logoImg}
-                                    alt="AHNi Logo"
-                                    width={150}
-                                    height={60}
-                                />
-                            </div>
-                            <h2 className="text-sm font-semibold text-gray-700">
-                                Achieving Health Nigeria Initiative (AHNi)
-                            </h2>
-                            <p className="text-xs text-gray-600 mt-1">
-                                30 Anthony Enahoro Street, Utako District, Abuja, Nigeria
-                            </p>
-                            <p className="text-xs text-gray-600">
-                                No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria<br/>
-                                Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: AHNiOperations@ahnigeria.org
-                            </p>
-                            <div className="flex justify-center mt-4">
-                                <div className="bg-red-600 text-white px-4 py-2 rounded-lg">
-                                    <p className="text-xs font-semibold">Report Date</p>
-                                    <p className="text-sm font-bold">{report?.report_date || 'N/A'}</p>
-                                </div>
-                            </div>
-                        </div>
+            <div ref={printRef} id="printable-report">
+                <DocumentPage>
+                    <DocumentHeader
+                        title="Consultancy Report"
+                        date={report?.report_date}
+                        dateLabel="Report Date"
+                        meta={report?.status ? [["Status", report.status === "APPROVED" ? "Approved" : report.status]] : undefined}
+                    />
 
-                        <div className="text-center mt-6">
-                            <h1 className="text-3xl font-bold text-gray-900 uppercase tracking-wide">
-                                Consultancy Report
-                            </h1>
-                            <div className="h-1 w-32 bg-red-600 mx-auto mt-3"></div>
-                            {report?.status === "APPROVED" && (
-                                <div className="mt-4 inline-block bg-green-100 border-2 border-green-500 text-green-700 px-6 py-2 rounded-full">
-                                    <div className="flex items-center gap-2">
-                                        <CheckCircle className="h-5 w-5" />
-                                        <span className="font-bold uppercase text-sm">Approved Report</span>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                    <DocFields
+                        rows={[
+                            ["Project", projectTitle],
+                            ["Consultant", consultantName],
+                            ["Supervisor", supervisorName],
+                            ["Consultancy Period", `${docDate(report?.consultancy_start_date)} to ${docDate(report?.consultancy_end_date)}`],
+                            ["Duration", `${report?.consultancy_duration || 'N/A'} ${report?.consultancy_duration && parseInt(report.consultancy_duration) > 1 ? 'days' : 'day'}`],
+                        ]}
+                    />
 
-                    {/* Report Information Grid */}
-                    <div className="grid grid-cols-2 gap-6 mb-8 bg-gray-50 p-6 rounded-lg border border-gray-200">
-                        <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Project
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
-                                {projectTitle}
-                            </p>
-                        </div>
+                    <DocTextBlock label="1. Purpose">{report?.purpose || 'N/A'}</DocTextBlock>
+                    <DocTextBlock label="2. Executive Summary">{report?.executive_summary || 'N/A'}</DocTextBlock>
+                    <DocTextBlock label="3. Activities, Accomplishments, & Deliverables">{report?.achievements || 'N/A'}</DocTextBlock>
+                    <DocTextBlock label="4. Challenges and Recommendations">{report?.challenges_recommendations || 'N/A'}</DocTextBlock>
 
-                        <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Consultant
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
-                                {consultantName}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Supervisor
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
-                                {supervisorName}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Consultancy Period
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
-                                {report?.consultancy_start_date} to {report?.consultancy_end_date}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                                Duration
-                            </p>
-                            <p className="text-sm font-medium text-gray-900">
-                                {report?.consultancy_duration || 'N/A'} {report?.consultancy_duration && parseInt(report.consultancy_duration) > 1 ? 'days' : 'day'}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Purpose Section */}
-                    <div className="mb-6">
-                        <div className="bg-red-600 text-white px-4 py-2 rounded-t-lg">
-                            <h2 className="text-lg font-bold uppercase">1. Purpose</h2>
-                        </div>
-                        <div className="border border-gray-200 border-t-0 rounded-b-lg p-4">
-                            <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
-                                {report?.purpose || 'N/A'}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Executive Summary Section */}
-                    <div className="mb-6">
-                        <div className="bg-red-600 text-white px-4 py-2 rounded-t-lg">
-                            <h2 className="text-lg font-bold uppercase">2. Executive Summary</h2>
-                        </div>
-                        <div className="border border-gray-200 border-t-0 rounded-b-lg p-4">
-                            <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
-                                {report?.executive_summary || 'N/A'}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Activities Section */}
-                    <div className="mb-6">
-                        <div className="bg-red-600 text-white px-4 py-2 rounded-t-lg">
-                            <h2 className="text-lg font-bold uppercase">
-                                3. Activities, Accomplishments, & Deliverables
-                            </h2>
-                        </div>
-                        <div className="border border-gray-200 border-t-0 rounded-b-lg p-4">
-                            <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
-                                {report?.achievements || 'N/A'}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Challenges Section */}
-                    <div className="mb-8">
-                        <div className="bg-red-600 text-white px-4 py-2 rounded-t-lg">
-                            <h2 className="text-lg font-bold uppercase">
-                                4. Challenges and Recommendations
-                            </h2>
-                        </div>
-                        <div className="border border-gray-200 border-t-0 rounded-b-lg p-4">
-                            <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
-                                {report?.challenges_recommendations || 'N/A'}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Supporting Document Section */}
                     {report?.document && (
-                        <div className="mb-8">
-                            <div className="bg-red-600 text-white px-4 py-2 rounded-t-lg">
-                                <h2 className="text-lg font-bold uppercase">
-                                    5. Supporting Document
-                                </h2>
-                            </div>
-                            <div className="border border-gray-200 border-t-0 rounded-b-lg p-4">
-                                <div className="flex items-center gap-3">
-                                    <FileText className="h-6 w-6 text-green-600" />
-                                    <a
-                                        href={report.document}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-green-600 hover:text-green-700 font-medium hover:underline text-sm"
-                                    >
-                                        View/Download Document
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
+                        <DocSection title="5. Supporting Document">
+                            <a href={report.document} target="_blank" rel="noopener noreferrer" className="underline">
+                                View/Download Document
+                            </a>
+                        </DocSection>
                     )}
 
-                    {/* Footer */}
-                    <div className="border-t-2 border-gray-300 pt-6 mt-8">
-                        <div className="grid grid-cols-2 gap-8">
-                            <div>
-                                <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
-                                    Prepared By
-                                </p>
-                                <div className="border-t border-gray-400 pt-2 mt-8">
-                                    <p className="text-sm font-medium text-gray-900">{consultantName}</p>
-                                    <p className="text-xs text-gray-600">Consultant</p>
-                                </div>
-                            </div>
+                    <SignatureBlock
+                        signatories={[
+                            { label: "Prepared by", name: consultantName, position: "Consultant", date: (report as any)?.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
+                            { label: "Reviewed by", name: supervisorName, position: "Supervisor", date: (report as any)?.approved_datetime, done: report?.status === "APPROVED" },
+                        ]}
+                    />
 
-                            <div>
-                                <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
-                                    Reviewed By
-                                </p>
-                                <div className="border-t border-gray-400 pt-2 mt-8">
-                                    <p className="text-sm font-medium text-gray-900">{supervisorName}</p>
-                                    <p className="text-xs text-gray-600">Supervisor</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="text-center mt-8 pt-6 border-t border-gray-200">
-                            <p className="text-xs text-gray-500">
-                                This is a confidential document prepared by Achieving Health Nigeria Initiative (AHNi)
-                            </p>
-                            <p className="text-xs text-gray-500 mt-1">
-                                Generated on {new Date().toLocaleDateString('en-US', {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric'
-                                })}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </Card>
+                    <DocumentFooter note="This is a confidential document prepared by Achieving Health Nigeria Initiative (AHNi). Tel: +234-09-4615555 / +234-09-461500 | Email: AHNiOperations@ahnigeria.org" />
+                </DocumentPage>
+            </div>
         </section>
         </>
     );

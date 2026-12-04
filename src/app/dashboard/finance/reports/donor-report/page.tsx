@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocFields, DocSection, DocumentFooter, DocumentHeader, DocumentPage, docDate, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import {
   Select,
   SelectContent,
@@ -261,199 +262,94 @@ export default function DonorReportPage() {
         </Popover>
       </div>
 
-      {/* Print Header */}
-      <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
-        <h2 className="text-xl font-semibold mt-2">{reportData?.report_type}</h2>
-        <p className="text-gray-600 mt-1">{reportData?.report_date}</p>
-      </div>
+      {/* Donor financial report (screen and print) */}
+      <DocumentPage>
+        <DocumentHeader
+          title={reportData?.report_type || "Donor Financial Report"}
+          subtitle={executiveSummary?.period_covered}
+          date={reportData?.report_date || new Date()}
+          dateLabel="Report date"
+        />
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 print:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600 flex items-center gap-2">
-              <DollarSign className="w-4 h-4" />
-              Total Award
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
-              ₦{executiveSummary?.total_award?.toLocaleString("en-NG")}
-            </div>
-          </CardContent>
-        </Card>
+        <DocSection title="Key figures">
+          <DocFields
+            rows={[
+              ["Total award", docMoney(executiveSummary?.total_award, "NGN ")],
+              ["Funds spent", `${docMoney(executiveSummary?.funds_spent, "NGN ")}${executiveSummary?.utilization_rate !== undefined ? ` (${Number(executiveSummary.utilization_rate).toFixed(1)}% utilised)` : ""}`],
+              ["Remaining balance (award not yet spent)", docMoney(executiveSummary?.remaining_balance, "NGN ")],
+              ["Project health", executiveSummary?.project_health],
+              ...(executiveSummary?.cash_on_hand !== undefined
+                ? ([
+                    ["Cash on hand", docMoney(executiveSummary.cash_on_hand, "NGN ")],
+                    ["Funds received", docMoney(executiveSummary?.funds_received || 0, "NGN ")],
+                  ] as [string, string][])
+                : []),
+            ]}
+          />
+        </DocSection>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" />
-              Funds Spent
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              ₦{executiveSummary?.funds_spent?.toLocaleString("en-NG")}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {executiveSummary?.utilization_rate?.toFixed(1)}% utilized
-            </p>
-          </CardContent>
-        </Card>
+        <DocSection title="Executive summary">
+          <DocFields
+            columns={1}
+            rows={[
+              ["Reporting period", executiveSummary?.period_covered],
+              ["Revenue recognised", docMoney(executiveSummary?.revenue_recognized, "NGN ")],
+              ["Expenses incurred", docMoney(executiveSummary?.expenses_incurred, "NGN ")],
+              [<span key="np" className="font-bold">Net position</span>, <span key="npv" className="font-bold">{docMoney(executiveSummary?.net_position, "NGN ")}</span>],
+            ]}
+          />
+        </DocSection>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600 flex items-center gap-2">
-              <Activity className="w-4 h-4" />
-              Remaining Balance
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
-              ₦{executiveSummary?.remaining_balance?.toLocaleString("en-NG")}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">
-              Award not yet spent
-              {executiveSummary?.cash_on_hand !== undefined &&
-                ` · Cash on hand ₦${Number(executiveSummary.cash_on_hand).toLocaleString("en-NG")} (received ₦${Number(executiveSummary?.funds_received || 0).toLocaleString("en-NG")})`}
-            </p>
-          </CardContent>
-        </Card>
+        <DocSection title="Financial metrics">
+          <table className={docTable}>
+            <thead>
+              <tr>
+                <th className={docTh}>Measure</th>
+                <th className={docThRight}>Amount (NGN)</th>
+                <th className={docThRight}>% of total award</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td className={docTd}>Obligations</td><td className={docTdRight}>{docMoney(financialMetrics?.total_obligations)}</td><td className={docTdRight}>{financialMetrics?.obligation_rate}%</td></tr>
+              <tr><td className={docTd}>Disbursements</td><td className={docTdRight}>{docMoney(financialMetrics?.total_disbursements)}</td><td className={docTdRight}>{financialMetrics?.disbursement_rate}%</td></tr>
+              <tr><td className={docTd}>Expenditures</td><td className={docTdRight}>{docMoney(financialMetrics?.total_expenditures)}</td><td className={docTdRight}>{financialMetrics?.expenditure_rate}%</td></tr>
+            </tbody>
+          </table>
+        </DocSection>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600 flex items-center gap-2">
-              <Target className="w-4 h-4" />
-              Project Health
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={`text-lg font-bold ${
-              executiveSummary?.project_health === "On Track" ? "text-green-600" :
-              executiveSummary?.project_health?.includes("High") ? "text-orange-600" :
-              "text-red-600"
-            }`}>
-              {executiveSummary?.project_health}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        {reportData?.donor_information && reportData.donor_information.length > 0 && (
+          <DocSection title="Donor information">
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={docTh}>Donor</th>
+                  <th className={docTh}>Contact</th>
+                  <th className={docTh}>Email</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reportData.donor_information.map((donor: any, index: number) => (
+                  <tr key={index}>
+                    <td className={docTd}>{donor.name}</td>
+                    <td className={docTd}>{donor.contact_person || "-"}</td>
+                    <td className={docTd}>{donor.email || "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DocSection>
+        )}
 
-      {/* Executive Summary */}
-      <Card>
-        <CardHeader className="bg-blue-50">
-          <CardTitle className="text-2xl">Executive Summary</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <h3 className="font-semibold mb-3">Reporting Period</h3>
-              <p className="text-sm text-gray-600">
-                {executiveSummary?.period_covered}
-              </p>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-3">Financial Performance</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span>Revenue Recognized:</span>
-                  <span className="font-mono">
-                    ₦{executiveSummary?.revenue_recognized?.toLocaleString("en-NG")}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Expenses Incurred:</span>
-                  <span className="font-mono">
-                    ₦{executiveSummary?.expenses_incurred?.toLocaleString("en-NG")}
-                  </span>
-                </div>
-                <div className="flex justify-between font-bold">
-                  <span>Net Position:</span>
-                  <span className="font-mono">
-                    ₦{executiveSummary?.net_position?.toLocaleString("en-NG")}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Financial Metrics */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Financial Metrics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <h4 className="font-semibold mb-2">Obligations</h4>
-              <p className="text-2xl font-bold">
-                ₦{financialMetrics?.total_obligations?.toLocaleString("en-NG")}
-              </p>
-              <p className="text-sm text-gray-600">
-                {financialMetrics?.obligation_rate}% of total award
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-2">Disbursements</h4>
-              <p className="text-2xl font-bold">
-                ₦{financialMetrics?.total_disbursements?.toLocaleString("en-NG")}
-              </p>
-              <p className="text-sm text-gray-600">
-                {financialMetrics?.disbursement_rate}% of total award
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-2">Expenditures</h4>
-              <p className="text-2xl font-bold">
-                ₦{financialMetrics?.total_expenditures?.toLocaleString("en-NG")}
-              </p>
-              <p className="text-sm text-gray-600">
-                {financialMetrics?.expenditure_rate}% of total award
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Donor Information */}
-      {reportData?.donor_information && reportData.donor_information.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Donor Information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {reportData.donor_information.map((donor: any, index: number) => (
-              <div key={index} className="mb-4 last:mb-0">
-                <h4 className="font-semibold">{donor.name}</h4>
-                {donor.contact_person && (
-                  <p className="text-sm text-gray-600">
-                    Contact: {donor.contact_person}
-                  </p>
-                )}
-                {donor.email && (
-                  <p className="text-sm text-gray-600">Email: {donor.email}</p>
-                )}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Note */}
-      <Card className="bg-blue-50 border-blue-200 print:break-before-page">
-        <CardContent className="pt-4">
-          <p className="text-sm text-blue-900">
-            <strong>Report Generated:</strong> {reportData?.report_date}
-            <br />
-            <strong>System:</strong> AHNi ERP Financial Management System
-            <br />
-            This report provides a comprehensive financial summary for the specified project and period.
-            For detailed financial statements, please refer to the Balance Sheet and Income Statement sections.
-          </p>
-        </CardContent>
-      </Card>
+        <DocumentFooter
+          note={
+            <>
+              Report generated: {docDate(reportData?.report_date)}. System: AHNi ERP Financial Management System. This report provides a
+              comprehensive financial summary for the specified project and period. For detailed financial statements, please refer to the
+              Balance Sheet and Income Statement sections.
+            </>
+          }
+        />
+      </DocumentPage>
     </div>
   );
 }

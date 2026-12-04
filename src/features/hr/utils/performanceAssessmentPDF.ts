@@ -10,8 +10,8 @@ interface PDFData {
   evaluatorRatings?: any[];
 }
 
-const LABEL_FILL: [number, number, number] = [219, 234, 254];
-const GROUP_FILL: [number, number, number] = [243, 244, 246];
+const LABEL_FILL: [number, number, number] = [255, 255, 255]; // plain, as on the AHNi forms
+const GROUP_FILL: [number, number, number] = [242, 242, 242]; // a faint grey for group rows only
 
 const refFor = (assessment: any) =>
   assessment?.id ? `PA/${String(assessment.id).slice(0, 8).toUpperCase()}` : `PA/${format(new Date(), 'yyyyMMdd')}`;
@@ -109,7 +109,7 @@ export const generatePerformanceAssessmentPDF = async (data: PDFData) => {
           content:
             'Note: No evaluations have been completed yet. Ratings will appear here once evaluators submit their assessments.',
           colSpan: span,
-          styles: { fontStyle: 'italic', fillColor: [255, 248, 220], textColor: [180, 120, 0] },
+          styles: { fontStyle: 'italic' },
         },
       ]);
     }

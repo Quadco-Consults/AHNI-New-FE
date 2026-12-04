@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -14,6 +13,7 @@ import { Calendar as CalendarIcon, Download, Printer, FileText, TrendingUp, Aler
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useTrialBalance } from "../hooks/useFinancialStatements";
+import { DocumentFooter, DocumentHeader, DocumentPage, docDate, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 
 export default function TrialBalancePage() {
@@ -186,7 +186,7 @@ export default function TrialBalancePage() {
       {trialBalance && (
         <>
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 print:grid-cols-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 print:hidden">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-gray-600">Total Debits</CardTitle>
@@ -307,94 +307,55 @@ export default function TrialBalancePage() {
             </Card>
           </div>
 
-          {/* Trial Balance Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Trial Balance Detail</CardTitle>
-              <CardDescription>
-                As of {format(new Date(trialBalance.as_of_date), "MMMM dd, yyyy")}
-                {trialBalance.project && ` • Project: ${trialBalance.project}`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[120px]">Account Code</TableHead>
-                      <TableHead>Account Name</TableHead>
-                      <TableHead className="text-center">Account Type</TableHead>
-                      <TableHead className="text-right">Debit Balance</TableHead>
-                      <TableHead className="text-right">Credit Balance</TableHead>
-                      <TableHead className="text-center print:hidden">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {trialBalance.accounts.map((account, index) => (
-                      <TableRow key={index} className={!account.is_active ? "text-gray-400" : ""}>
-                        <TableCell className="font-mono">{account.account_code}</TableCell>
-                        <TableCell className="font-medium">{account.account_name}</TableCell>
-                        <TableCell className="text-center">
-                          <Badge variant="outline">{account.account_type}</Badge>
-                        </TableCell>
-                        <TableCell className="text-right font-mono">
-                          {account.debit_balance > 0
-                            ? `₦${account.debit_balance.toLocaleString("en-NG", { minimumFractionDigits: 2 })}`
-                            : "-"}
-                        </TableCell>
-                        <TableCell className="text-right font-mono">
-                          {account.credit_balance > 0
-                            ? `₦${account.credit_balance.toLocaleString("en-NG", { minimumFractionDigits: 2 })}`
-                            : "-"}
-                        </TableCell>
-                        <TableCell className="text-center print:hidden">
-                          {account.is_active ? (
-                            <Badge className="bg-green-100 text-green-800">Active</Badge>
-                          ) : (
-                            <Badge className="bg-gray-100 text-gray-800">Inactive</Badge>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                    {/* Totals Row */}
-                    <TableRow className="bg-gray-50 font-bold">
-                      <TableCell colSpan={3} className="text-right">
-                        TOTALS
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        ₦{trialBalance.total_debits.toLocaleString("en-NG", { minimumFractionDigits: 2 })}
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        ₦{trialBalance.total_credits.toLocaleString("en-NG", { minimumFractionDigits: 2 })}
-                      </TableCell>
-                      <TableCell className="print:hidden"></TableCell>
-                    </TableRow>
-                    {!trialBalance.is_balanced && (
-                      <TableRow className="bg-red-50 font-bold text-red-600">
-                        <TableCell colSpan={3} className="text-right">
-                          DIFFERENCE (OUT OF BALANCE)
-                        </TableCell>
-                        <TableCell colSpan={3} className="text-right font-mono">
-                          ₦{Math.abs(trialBalance.difference).toLocaleString("en-NG", { minimumFractionDigits: 2 })}
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Print Header (only visible when printing) */}
-          <div className="hidden print:block">
-            <div className="text-center mb-8">
-              <h1 className="text-2xl font-bold">Trial Balance</h1>
-              <p className="text-gray-600">
-                As of {format(new Date(trialBalance.as_of_date), "MMMM dd, yyyy")}
-              </p>
-              {trialBalance.project && <p className="text-gray-600">Project: {trialBalance.project}</p>}
-            </div>
-          </div>
+          {/* Trial Balance document (screen and print) */}
+          <DocumentPage wide>
+            <DocumentHeader
+              title="Trial Balance"
+              subtitle={`As of ${docDate(trialBalance.as_of_date)}${trialBalance.project ? `, Project: ${trialBalance.project}` : ""}`}
+              date={new Date()}
+            />
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={`${docTh} w-[120px]`}>Account Code</th>
+                  <th className={docTh}>Account Name</th>
+                  <th className={docTh}>Account Type</th>
+                  <th className={docThRight}>Debit Balance (NGN)</th>
+                  <th className={docThRight}>Credit Balance (NGN)</th>
+                  <th className={`${docTh} print:hidden`}>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trialBalance.accounts.map((account, index) => (
+                  <tr key={index}>
+                    <td className={docTd}>{account.account_code}</td>
+                    <td className={docTd}>{account.account_name}</td>
+                    <td className={docTd}>{account.account_type}</td>
+                    <td className={docTdRight}>{account.debit_balance > 0 ? docMoney(account.debit_balance) : "-"}</td>
+                    <td className={docTdRight}>{account.credit_balance > 0 ? docMoney(account.credit_balance) : "-"}</td>
+                    <td className={`${docTd} print:hidden`}>{account.is_active ? "Active" : "Inactive"}</td>
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-black font-bold">
+                  <td colSpan={3} className={`${docTd} text-right`}>Totals</td>
+                  <td className={docTdRight}>{docMoney(trialBalance.total_debits)}</td>
+                  <td className={docTdRight}>{docMoney(trialBalance.total_credits)}</td>
+                  <td className={`${docTd} print:hidden`}></td>
+                </tr>
+                {!trialBalance.is_balanced && (
+                  <tr className="font-bold">
+                    <td colSpan={3} className={`${docTd} text-right`}>Difference (out of balance)</td>
+                    <td colSpan={2} className={docTdRight}>{docMoney(Math.abs(trialBalance.difference))}</td>
+                    <td className={`${docTd} print:hidden`}></td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            <p className="mt-3">
+              <span className="font-bold">Balance status:</span> {trialBalance.is_balanced ? "Balanced" : "Out of balance"}
+            </p>
+            <DocumentFooter />
+          </DocumentPage>
         </>
       )}
     </div>

@@ -21,6 +21,21 @@ import {
 } from "lucide-react";
 import { useTimesheetDetail } from "@/features/consultant-portal/controllers/timesheetController";
 import { LoadingSpinner } from "@/components/Loading";
+import {
+  DocFields,
+  DocSection,
+  DocTextBlock,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+  docThRight,
+} from "@/components/documents/DocumentShell";
 import { useReactToPrint } from "react-to-print";
 
 export default function TimesheetDetailPage() {
@@ -140,16 +155,6 @@ export default function TimesheetDetailPage() {
         </div>
       </div>
 
-      {/* Printable Content */}
-      <div ref={printRef}>
-        {/* Organization Header - Visible in Print */}
-        <div className="mb-6 text-center border-b-2 pb-4 print:block hidden">
-          <h1 className="text-2xl font-bold text-gray-900">Achieving Health Nigeria Initiative (AHNi)</h1>
-          <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p className="text-xs text-gray-600">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-          <h2 className="text-xl font-semibold text-gray-800 mt-3">CONSULTANT TIMESHEET</h2>
-        </div>
-
         {/* Status Card */}
         <Card className="mb-6 no-print">
           <CardContent className="pt-6">
@@ -188,104 +193,74 @@ export default function TimesheetDetailPage() {
           </Alert>
         )}
 
-        {/* Period Information */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Period
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <p className="text-sm text-gray-600">Start Date</p>
-                <p className="font-semibold text-lg">{formatDate(timesheet.start_date)}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">End Date</p>
-                <p className="font-semibold text-lg">{formatDate(timesheet.end_date)}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Printable Content */}
+      <div ref={printRef}>
+        <DocumentPage>
+          <DocumentHeader title="Consultant Timesheet" />
 
-        {/* Work Summary */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              Work Performed
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Clock className="h-5 w-5 text-blue-500" />
-                <span className="text-sm text-gray-600">Total Hours:</span>
-                <span className="font-bold text-2xl text-blue-600">{timesheet.total_hours}</span>
-              </div>
-            </div>
+          <DocFields
+            rows={[
+              ["Start Date", docDate(timesheet.start_date)],
+              ["End Date", docDate(timesheet.end_date)],
+              ["Total Hours", timesheet.total_hours],
+              ["Status", timesheet.status],
+              ...(timesheet.submitted_datetime ? ([["Submitted On", docDate(timesheet.submitted_datetime)]] as [string, string][]) : []),
+              ...(timesheet.approved_datetime ? ([["Approved On", docDate(timesheet.approved_datetime)]] as [string, string][]) : []),
+            ]}
+          />
 
+          <DocSection title="Work Performed">
             {timesheet.entries && timesheet.entries.length > 0 ? (
-              <div className="space-y-3 mt-4">
-                {timesheet.entries.map((entry, index) => (
-                  <div key={entry.id} className="border-l-4 border-green-500 pl-4 py-2">
-                    <div className="font-semibold text-lg mb-1">{entry.activity_name}</div>
-                    {entry.description && (
-                      <p className="text-gray-700 whitespace-pre-wrap">{entry.description}</p>
-                    )}
-                    <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
-                      <span>Hours: {entry.hours_worked}</span>
-                      {entry.date && <span>Date: {formatDate(entry.date)}</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <table className={docTable}>
+                <thead>
+                  <tr>
+                    <th className={`${docTh} w-10`}>S/N</th>
+                    <th className={docTh}>Activity</th>
+                    <th className={`${docTh} w-40`}>Date</th>
+                    <th className={`${docThRight} w-20`}>Hours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {timesheet.entries.map((entry, index) => (
+                    <tr key={entry.id}>
+                      <td className={docTd}>{index + 1}</td>
+                      <td className={docTd}>
+                        <p className="font-bold">{entry.activity_name}</p>
+                        {entry.description && <p className="whitespace-pre-wrap">{entry.description}</p>}
+                      </td>
+                      <td className={docTd}>{entry.date ? docDate(entry.date) : ""}</td>
+                      <td className={docTdRight}>{entry.hours_worked}</td>
+                    </tr>
+                  ))}
+                  <tr className="font-bold">
+                    <td colSpan={3} className={`${docTd} text-right`}>Total Hours</td>
+                    <td className={docTdRight}>{timesheet.total_hours}</td>
+                  </tr>
+                </tbody>
+              </table>
             ) : (
-              <p className="text-gray-600 italic">No activity details available</p>
+              <p className="italic">No activity details available</p>
             )}
-          </CardContent>
-        </Card>
+          </DocSection>
 
-        {/* Approver Information */}
-        {timesheet.approver && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                Supervisor/Approver
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600">Name</p>
-                  <p className="font-semibold">{timesheet.approver.name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-600">Email</p>
-                  <p className="font-semibold">{timesheet.approver.email}</p>
-                </div>
-              </div>
-              {timesheet.approved_by && timesheet.approved_datetime && (
-                <div className="mt-4 pt-4 border-t">
-                  <p className="text-sm text-gray-600">Approved By</p>
-                  <p className="font-semibold">{timesheet.approved_by.name}</p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    on {formatDate(timesheet.approved_datetime)}
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
+          {timesheet.status === "rejected" && timesheet.rejection_reason && (
+            <DocTextBlock label="Rejection reason">{timesheet.rejection_reason}</DocTextBlock>
+          )}
 
-        {/* Footer - Visible in Print */}
-        <div className="mt-8 pt-4 border-t text-center text-xs text-gray-500 print:block hidden">
-          <p>This is a computer-generated document. Generated on {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-          <p className="mt-1">Achieving Health Nigeria Initiative - Consultant Portal</p>
-        </div>
+          <SignatureBlock
+            signatories={[
+              {
+                label: "Supervisor / Approver",
+                name: timesheet.approved_by?.name || timesheet.approver?.name,
+                position: timesheet.approver?.email ? `Email: ${timesheet.approver.email}` : undefined,
+                date: timesheet.approved_datetime,
+                done: !!(timesheet.approved_by && timesheet.approved_datetime),
+              },
+            ]}
+          />
+
+          <DocumentFooter note="Achieving Health Nigeria Initiative - Consultant Portal. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng" />
+        </DocumentPage>
       </div>
 
       {/* Action Buttons */}

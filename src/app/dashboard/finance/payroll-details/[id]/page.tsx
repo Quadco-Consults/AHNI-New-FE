@@ -31,6 +31,7 @@ import {
 } from "@/features/finance/controllers/payrollPaymentController";
 import PayslipViewer from "@/features/hr/components/payslip/PayslipViewer";
 import PayrollVoucherCard from "@/features/finance/components/payments/PayrollVoucherCard";
+import { DocFields, DocSection, DocumentFooter, DocumentHeader, DocumentPage, docDate, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 
 export default function PayrollDetailsPage() {
   const params = useParams();
@@ -113,219 +114,88 @@ export default function PayrollDetailsPage() {
         <div className="space-y-6">
           <PayrollVoucherCard payroll={payroll} />
 
-          {/* Payroll Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Payroll Summary</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <Calendar className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Period</p>
-                    <p className="font-semibold">{formatPayrollMonth(payroll.month)}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-100 rounded-lg">
-                    <Users className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Employees</p>
-                    <p className="font-semibold">{payroll.total_employees}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-yellow-100 rounded-lg">
-                    <DollarSign className="h-5 w-5 text-yellow-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Status</p>
-                    <Badge variant="warning">{payroll.status}</Badge>
-                  </div>
-                </div>
-                {payroll.project && (
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-purple-100 rounded-lg">
-                      <FileText className="h-5 w-5 text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Project</p>
-                      <p className="font-semibold text-sm">{payroll.project.project_id}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
+          {/* Payroll summary document (screen and print) */}
+          <DocumentPage wide>
+            <DocumentHeader
+              title="Payroll Summary"
+              subtitle={`${formatPayrollMonth(payroll.month)} - ${payroll.total_employees} Employees`}
+              date={new Date()}
+            />
+            <DocFields
+              rows={[
+                ["Period", formatPayrollMonth(payroll.month)],
+                ["Employees", payroll.total_employees],
+                ["Status", payroll.status],
+                ...(payroll.project ? ([["Charged to (project)", payroll.project.project_id]] as [string, string][]) : []),
+                ["Gross payment", docMoney(payroll.total_gross_payment, "NGN ")],
+                ["Total deductions", docMoney(payroll.total_deductions, "NGN ")],
+                [<span key="n" className="font-bold">Net payment</span>, <span key="nv" className="font-bold">{docMoney(payroll.total_net_payment, "NGN ")}</span>],
+              ]}
+            />
 
-              <div className="space-y-3 pt-4 border-t">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Gross Payment:</span>
-                  <span className="font-semibold text-lg">{formatCurrency(payroll.total_gross_payment)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Total Deductions:</span>
-                  <span className="font-semibold text-lg text-red-600">
-                    -{formatCurrency(payroll.total_deductions)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center pt-3 border-t">
-                  <span className="font-semibold text-lg">Net Payment:</span>
-                  <span className="font-bold text-2xl text-green-600">
-                    {formatCurrency(payroll.total_net_payment)}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Employee Records */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle>Employee Records</CardTitle>
-                  {payroll.total_records > (payroll.records_sample?.length || 0) && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Showing first {payroll.records_sample?.length || 0} of {payroll.total_records} records
-                    </p>
-                  )}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {payroll.records_sample && payroll.records_sample.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Employee Number</TableHead>
-                        <TableHead>Employee Name</TableHead>
-                        <TableHead className="text-right">Gross Salary</TableHead>
-                        <TableHead className="text-right">Deductions</TableHead>
-                        <TableHead className="text-right">Net Salary</TableHead>
-                        <TableHead>Project Allocations</TableHead>
-                        <TableHead className="print:hidden">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {payroll.records_sample.map((record: any, index: number) => (
-                        <TableRow key={index}>
-                          <TableCell>
-                            <span className="font-medium text-sm">
-                              {record.employee_number || "N/A"}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <span className="font-medium">
-                              {record.employee_name || "N/A"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="text-right font-medium">
-                            {formatCurrency(record.gross_salary)}
-                          </TableCell>
-                          <TableCell className="text-right font-medium text-red-600">
-                            {formatCurrency(record.total_deductions)}
-                          </TableCell>
-                          <TableCell className="text-right font-semibold text-green-600">
-                            {formatCurrency(record.net_salary)}
-                          </TableCell>
-                          <TableCell>
-                            {record.project_allocations &&
-                             Array.isArray(record.project_allocations) &&
-                             record.project_allocations.length > 0 ? (
-                              <div className="flex flex-wrap gap-1">
-                                {record.project_allocations.map(
-                                  (allocation: any) => (
-                                    <Badge key={allocation.project_id} variant="secondary" className="text-xs">
-                                      {allocation.project_code}: {allocation.percentage}%
-                                    </Badge>
-                                  )
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">
-                                No allocation
-                              </span>
-                            )}
-                          </TableCell>
-                          <TableCell className="print:hidden">
-                            {record.id && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleViewPayslip(record.id)}
-                                className="whitespace-nowrap"
-                              >
-                                <FileText className="h-4 w-4 mr-2" />
-                                View Payslip
-                              </Button>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              ) : (
-                <div className="text-center py-12 text-muted-foreground">
-                  <Users className="h-16 w-16 mx-auto mb-4 opacity-50" />
-                  <p className="text-lg">No employee records found</p>
-                </div>
+            <DocSection title="Employee records">
+              {payroll.total_records > (payroll.records_sample?.length || 0) && (
+                <p className="mb-1 text-[13px]">
+                  Showing first {payroll.records_sample?.length || 0} of {payroll.total_records} records
+                </p>
               )}
-            </CardContent>
-          </Card>
+              {payroll.records_sample && payroll.records_sample.length > 0 ? (
+                <table className={docTable}>
+                  <thead>
+                    <tr>
+                      <th className={docTh}>Employee Number</th>
+                      <th className={docTh}>Employee Name</th>
+                      <th className={docThRight}>Gross Salary (NGN)</th>
+                      <th className={docThRight}>Deductions (NGN)</th>
+                      <th className={docThRight}>Net Salary (NGN)</th>
+                      <th className={docTh}>Project Allocations</th>
+                      <th className={`${docTh} print:hidden`}>Payslip</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payroll.records_sample.map((record: any, index: number) => (
+                      <tr key={index}>
+                        <td className={docTd}>{record.employee_number || "N/A"}</td>
+                        <td className={docTd}>{record.employee_name || "N/A"}</td>
+                        <td className={docTdRight}>{docMoney(record.gross_salary)}</td>
+                        <td className={docTdRight}>{docMoney(record.total_deductions)}</td>
+                        <td className={docTdRight}>{docMoney(record.net_salary)}</td>
+                        <td className={docTd}>
+                          {record.project_allocations && Array.isArray(record.project_allocations) && record.project_allocations.length > 0
+                            ? record.project_allocations.map((a: any) => `${a.project_code}: ${a.percentage}%`).join(", ")
+                            : "No allocation"}
+                        </td>
+                        <td className={`${docTd} print:hidden`}>
+                          {record.id && (
+                            <button type="button" className="whitespace-nowrap underline" onClick={() => handleViewPayslip(record.id)}>
+                              View payslip
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="py-6 text-center">No employee records found</p>
+              )}
+            </DocSection>
 
-          {/* Payment Information (if paid) */}
-          {payroll.payment_date && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Payment Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-sm text-muted-foreground">Payment Date:</span>
-                  <span className="font-medium">
-                    {new Date(payroll.payment_date).toLocaleDateString('en-NG', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </span>
-                </div>
-                {payroll.paid_by && (
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Paid By:</span>
-                    <span className="font-medium">{payroll.paid_by}</span>
-                  </div>
-                )}
-                {payroll.payment_reference && (
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Reference:</span>
-                    <span className="font-medium">{payroll.payment_reference}</span>
-                  </div>
-                )}
-                {payroll.bank_account && (
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Bank Account:</span>
-                    <span className="font-medium">
-                      {payroll.bank_account.bank_name} - {payroll.bank_account.account_number}
-                    </span>
-                  </div>
-                )}
-                {payroll.disbursement && (
-                  <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Disbursement:</span>
-                    <span className="font-medium">
-                      {payroll.disbursement.disbursement_number}
-                    </span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
+            {payroll.payment_date && (
+              <DocSection title="Payment information">
+                <DocFields
+                  rows={[
+                    ["Payment date", docDate(payroll.payment_date)],
+                    ...(payroll.paid_by ? ([["Paid by", payroll.paid_by]] as [string, string][]) : []),
+                    ...(payroll.payment_reference ? ([["Reference", payroll.payment_reference]] as [string, string][]) : []),
+                    ...(payroll.bank_account ? ([["Bank account", `${payroll.bank_account.bank_name} - ${payroll.bank_account.account_number}`]] as [string, string][]) : []),
+                    ...(payroll.disbursement ? ([["Disbursement", payroll.disbursement.disbursement_number]] as [string, string][]) : []),
+                  ]}
+                />
+              </DocSection>
+            )}
+            <DocumentFooter />
+          </DocumentPage>
         </div>
       ) : null}
 

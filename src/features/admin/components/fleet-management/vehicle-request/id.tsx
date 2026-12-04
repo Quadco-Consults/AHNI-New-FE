@@ -8,14 +8,24 @@ import DeleteIcon from "@/components/icons/DeleteIcon";
 import DescriptionCard from "@/components/DescriptionCard";
 import { LoadingSpinner } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { format } from "date-fns";
 import { PlusIcon, Download } from "lucide-react";
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useState, type ReactNode } from "react";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import Image from "next/image";
-import logoPng from "@/assets/imgs/logo-bg.png";
+import {
+  DocFields,
+  DocSection,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+  docDateTime,
+  docTable,
+  docTd,
+  docTh,
+} from "@/components/documents/DocumentShell";
 import { FormProvider, useForm, useFieldArray } from "react-hook-form";
 import { useParams, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +42,9 @@ import {
 } from "@/features/admin/types/fleet-management/vehicle-request";
 import { useGetAllItemsQuery } from "@/features/modules/controllers";
 import { usePermissions } from "@/hooks/usePermissions";
+
+const staffName = (p?: any) =>
+  `${p?.first_name || ""} ${p?.last_name || ""}`.trim();
 
 export default function VehicleRequestDetails() {
   const params = useParams();
@@ -375,352 +388,111 @@ export default function VehicleRequestDetails() {
         )}
       </div>
 
-      <Card className='p-6 mx-auto space-y-5' id="vehicle-request-content">
+      <div className='mx-auto space-y-5' id="vehicle-request-content">
         {isLoading ? (
           <LoadingSpinner />
         ) : (
           data && (
             <>
-              {/* Document Header - Professional Format */}
-              <div className="border-2 border-black mb-6">
-                <div className="bg-white p-4 flex items-center justify-between">
-                  {/* Logo */}
-                  <div className="w-32">
-                    <Image
-                      src={logoPng}
-                      alt="AHNi Logo"
-                      width={120}
-                      height={40}
-                      className="object-contain"
-                    />
-                  </div>
+              {/* Printable vehicle request form */}
+              <DocumentPage>
+                <DocumentHeader title='Vehicle Request Form' reference={`VR/${id.slice(0, 8).toUpperCase()}`} date={new Date()} />
 
-                  {/* Title */}
-                  <div className="flex-1 text-center">
-                    <h1 className="text-xl font-bold text-gray-800 print:text-2xl">
-                      ACHIEVING HEALTH NIGERIA INITIATIVE
-                    </h1>
-                    <h2 className="text-lg font-bold text-gray-800 mt-2 print:text-xl">
-                      VEHICLE REQUEST FORM
-                    </h2>
-                  </div>
+                <DocFields
+                  rows={[
+                    ["Request date", docDate(data?.data.created_datetime)],
+                    ["Status", data?.data?.status?.toUpperCase() || "PENDING"],
+                    ["Requesting staff", <>{staffName(data?.data?.requesting_staff)}<br />{renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation)}<br />{renderValue(data?.data?.requesting_staff?.department)}</>],
+                    ["Supervisor", <>{staffName(data?.data?.supervisor)}<br />{renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation)}<br />{renderValue(data?.data?.supervisor?.department)}</>],
+                    ["Location", data?.data.location.name],
+                    ["Purpose of travel", data?.data.purpose_of_travel || "General travel"],
+                  ]}
+                />
 
-                  {/* Reference */}
-                  <div className="w-32 text-right text-sm">
-                    <p className="font-bold">Ref: VR/{id.slice(0, 8).toUpperCase()}</p>
-                    <p className="text-xs mt-1">
-                      {format(new Date(), "dd/MM/yyyy")}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                <DocSection title='Travel details'>
+                  <DocFields
+                    rows={[
+                      ["Travel destination", data?.data.travel_destination],
+                      ["Departure point", data?.data.departure_point],
+                      ["Departure date and time", docDateTime(data?.data.departure_datetime)],
+                      ["Return date and time", docDateTime(data?.data.return_datetime)],
+                      ...(data?.data.recommendations ? ([["Recommendations", data?.data.recommendations]] as [ReactNode, ReactNode][]) : []),
+                    ]}
+                  />
+                </DocSection>
 
-              {/* Request Details Table */}
-              <table className='w-full border-collapse text-base print:text-sm mb-6'>
-                <tbody>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                      Request Date:
-                    </td>
-                    <td className='p-4 border-r border-black'>
-                      {format(new Date(data?.data.created_datetime), "dd MMM yyyy")}
-                    </td>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                      Status:
-                    </td>
-                    <td className='p-4'>
-                      <span className={`px-2 py-1 rounded text-sm font-bold ${
-                        data?.data?.status?.toLowerCase() === 'approved'
-                          ? 'bg-green-200 text-green-800'
-                          : data?.data?.status?.toLowerCase() === 'rejected'
-                          ? 'bg-red-200 text-red-800'
-                          : 'bg-yellow-200 text-yellow-800'
-                      }`}>
-                        {data?.data?.status?.toUpperCase() || 'PENDING'}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                      Requesting Staff:
-                    </td>
-                    <td className='p-4 border-r border-black'>
-                      <div>
-                        <div className="font-medium">{`${data?.data?.requesting_staff?.first_name || ""} ${data?.data?.requesting_staff?.last_name || ""}`}</div>
-                        <div className="text-sm text-gray-600">{renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation)}</div>
-                        <div className="text-sm text-gray-600">{renderValue(data?.data?.requesting_staff?.department)}</div>
-                      </div>
-                    </td>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                      Supervisor:
-                    </td>
-                    <td className='p-4'>
-                      <div>
-                        <div className="font-medium">{`${data?.data?.supervisor?.first_name || ""} ${data?.data?.supervisor?.last_name || ""}`}</div>
-                        <div className="text-sm text-gray-600">{renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation)}</div>
-                        <div className="text-sm text-gray-600">{renderValue(data?.data?.supervisor?.department)}</div>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                      Location:
-                    </td>
-                    <td className='p-4 border-r border-black'>
-                      {data?.data.location.name}
-                    </td>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                      Purpose of Travel:
-                    </td>
-                    <td className='p-4'>
-                      {data?.data.purpose_of_travel || 'General travel'}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              {/* Travel Details Table */}
-              <table className='w-full border-collapse text-base print:text-sm mb-6'>
-                <thead>
-                  <tr>
-                    <th colSpan={4} className='bg-orange-200 p-3 text-center font-bold border border-black'>
-                      TRAVEL DETAILS
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                      Travel Destination:
-                    </td>
-                    <td className='p-4 border-r border-black'>
-                      {data?.data.travel_destination}
-                    </td>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                      Departure Point:
-                    </td>
-                    <td className='p-4'>
-                      {data?.data.departure_point}
-                    </td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                      Departure Date & Time:
-                    </td>
-                    <td className='p-4 border-r border-black'>
-                      {format(new Date(data?.data.departure_datetime), "dd MMM yyyy, hh:mm aa")}
-                    </td>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                      Return Date & Time:
-                    </td>
-                    <td className='p-4'>
-                      {format(new Date(data?.data.return_datetime), "dd MMM yyyy, hh:mm aa")}
-                    </td>
-                  </tr>
-                  {data?.data.recommendations && (
-                    <tr className='border-b border-black'>
-                      <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                        Recommendations:
-                      </td>
-                      <td className='p-4' colSpan={3}>
-                        {data?.data.recommendations}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-
-              {/* Travel Team Members Table */}
-              <table className='w-full border-collapse text-base print:text-sm mb-6'>
-                <thead>
-                  <tr>
-                    <th colSpan={5} className='bg-orange-200 p-3 text-center font-bold border border-black'>
-                      TRAVEL TEAM MEMBERS ({data?.data.travel_team_members.length} Travelers)
-                    </th>
-                  </tr>
-                  <tr>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center'>S/N</th>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Name</th>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Position</th>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Department</th>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Contact</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data?.data.travel_team_members.map((member, index) => {
-                    // Handle multiple name field possibilities
-                    const memberName = member.full_name ||
-                                      (member.first_name && member.last_name ? `${member.first_name} ${member.last_name}` : "") ||
-                                      member.name ||
-                                      member.username ||
-                                      "N/A";
-
-                    return (
-                      <tr key={member.id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                        <td className='p-3 border border-black text-center font-medium'>
-                          {(index + 1).toString().padStart(2, '0')}
-                        </td>
-                        <td className='p-3 border border-black'>
-                          <div className="font-medium">{memberName}</div>
-                          <div className="text-sm text-gray-600">{member.email || "N/A"}</div>
-                        </td>
-                        <td className='p-3 border border-black'>
-                          {renderValue(member.position) || renderValue(member.designation) || renderValue(member.job_title)}
-                        </td>
-                        <td className='p-3 border border-black'>
-                          {renderValue(member.department)}
-                        </td>
-                        <td className='p-3 border border-black'>
-                          <div>{member.mobile_number || member.phone || member.mobile || "N/A"}</div>
-                          {member.location && (
-                            <div className="text-sm text-gray-600">{renderValue(member.location)}</div>
-                          )}
-                        </td>
+                <DocSection title={`Travel team members (${data?.data.travel_team_members.length} travellers)`}>
+                  <table className={docTable}>
+                    <thead>
+                      <tr>
+                        <th className={`${docTh} w-10`}>S/N</th>
+                        <th className={docTh}>Name</th>
+                        <th className={docTh}>Position</th>
+                        <th className={docTh}>Department</th>
+                        <th className={docTh}>Contact</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody>
+                      {data?.data.travel_team_members.map((member, index) => {
+                        const memberName = member.full_name ||
+                                          (member.first_name && member.last_name ? `${member.first_name} ${member.last_name}` : "") ||
+                                          member.name ||
+                                          member.username ||
+                                          "N/A";
+                        return (
+                          <tr key={member.id}>
+                            <td className={docTd}>{index + 1}</td>
+                            <td className={docTd}>{memberName}<br />{member.email || "N/A"}</td>
+                            <td className={docTd}>{renderValue(member.position) || renderValue(member.designation) || renderValue(member.job_title)}</td>
+                            <td className={docTd}>{renderValue(member.department)}</td>
+                            <td className={docTd}>
+                              {member.mobile_number || member.phone || member.mobile || "N/A"}
+                              {member.location && <><br />{renderValue(member.location)}</>}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </DocSection>
 
-              {/* Vehicle Assignments Table - Show for approved requests */}
-              {data?.data?.vehicle_assignments && data.data.vehicle_assignments.length > 0 && (
-                <table className='w-full border-collapse text-base print:text-sm mb-6'>
-                  <thead>
-                    <tr>
-                      <th colSpan={4} className='bg-green-200 p-3 text-center font-bold border border-black'>
-                        VEHICLE ASSIGNMENTS (APPROVED)
-                      </th>
-                    </tr>
-                    <tr>
-                      <th className='bg-blue-100 p-3 border border-black font-bold text-center'>S/N</th>
-                      <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Vehicle</th>
-                      <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Assigned Driver</th>
-                      <th className='bg-blue-100 p-3 border border-black font-bold text-center'>Assignment Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.data.vehicle_assignments.map((assignment: any, index: number) => (
-                      <tr key={index} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                        <td className='p-3 border border-black text-center font-medium'>
-                          {(index + 1).toString().padStart(2, '0')}
-                        </td>
-                        <td className='p-3 border border-black'>
-                          <div className="font-medium">{assignment.vehicle_name || 'N/A'}</div>
-                        </td>
-                        <td className='p-3 border border-black'>
-                          <div className="font-medium">{assignment.driver_name || 'N/A'}</div>
-                        </td>
-                        <td className='p-3 border border-black text-center'>
-                          {data?.data?.approved_datetime
-                            ? format(new Date(data.data.approved_datetime), "dd MMM yyyy")
-                            : "N/A"
-                          }
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+                {data?.data?.vehicle_assignments && data.data.vehicle_assignments.length > 0 && (
+                  <DocSection title='Vehicle assignments (approved)'>
+                    <table className={docTable}>
+                      <thead>
+                        <tr>
+                          <th className={`${docTh} w-10`}>S/N</th>
+                          <th className={docTh}>Vehicle</th>
+                          <th className={docTh}>Assigned driver</th>
+                          <th className={docTh}>Assignment date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.data.vehicle_assignments.map((assignment: any, index: number) => (
+                          <tr key={index}>
+                            <td className={docTd}>{index + 1}</td>
+                            <td className={docTd}>{assignment.vehicle_name || "N/A"}</td>
+                            <td className={docTd}>{assignment.driver_name || "N/A"}</td>
+                            <td className={docTd}>{docDate(data?.data?.approved_datetime) || "N/A"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </DocSection>
+                )}
 
-              {/* Approval Section */}
-              <table className='w-full border-collapse text-base print:text-sm mb-6'>
-                <thead>
-                  <tr>
-                    <th colSpan={3} className='bg-gray-200 p-3 text-center font-bold border border-black'>
-                      APPROVAL TRAIL
-                    </th>
-                  </tr>
-                  <tr>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center w-1/3'>
-                      Requested By
-                    </th>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center w-1/3'>
-                      Reviewed By (Supervisor)
-                    </th>
-                    <th className='bg-blue-100 p-3 border border-black font-bold text-center w-1/3'>
-                      Approved By
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {/* Names Row */}
-                  <tr>
-                    <td className='p-3 border border-black text-center'>
-                      <div className="font-medium">
-                        {`${data?.data?.requesting_staff?.first_name || ""} ${data?.data?.requesting_staff?.last_name || ""}`}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        {renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation)}
-                      </div>
-                    </td>
-                    <td className='p-3 border border-black text-center'>
-                      <div className="font-medium">
-                        {`${data?.data?.supervisor?.first_name || ""} ${data?.data?.supervisor?.last_name || ""}`}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        {renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation)}
-                      </div>
-                    </td>
-                    <td className='p-3 border border-black text-center'>
-                      <div className="font-medium">
-                        {data?.data?.approved_by ? "Fleet Manager" : "Pending Approval"}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        Fleet Management Unit
-                      </div>
-                    </td>
-                  </tr>
+                <SignatureBlock
+                  columns={3}
+                  title='Approvals'
+                  signatories={[
+                    { label: "Requested by", name: staffName(data?.data?.requesting_staff), position: renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation), date: data?.data?.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
+                    { label: "Reviewed by (Supervisor)", name: staffName(data?.data?.supervisor), position: renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation), date: data?.data?.updated_datetime },
+                    { label: "Approved by", name: data?.data?.approved_by ? "Fleet Manager" : "Pending Approval", position: "Fleet Management Unit", date: data?.data?.approved_datetime, done: !!data?.data?.approved_by },
+                  ]}
+                />
 
-                  {/* Sign & Date Headers */}
-                  <tr>
-                    <td className='p-2 border border-black bg-blue-50 font-semibold text-center'>
-                      Sign & Date:
-                    </td>
-                    <td className='p-2 border border-black bg-blue-50 font-semibold text-center'>
-                      Sign & Date:
-                    </td>
-                    <td className='p-2 border border-black bg-blue-50 font-semibold text-center'>
-                      Sign & Date:
-                    </td>
-                  </tr>
-
-                  {/* Signature Space & Dates */}
-                  <tr className='h-20'>
-                    <td className='p-3 border border-black align-bottom'>
-                      <div className="border-b border-gray-400 mb-2 h-12"></div>
-                      <div className="text-xs text-gray-600 text-center">
-                        {format(new Date(data?.data?.created_datetime), "dd/MM/yyyy")}
-                      </div>
-                    </td>
-                    <td className='p-3 border border-black align-bottom'>
-                      <div className="border-b border-gray-400 mb-2 h-12"></div>
-                      <div className="text-xs text-gray-600 text-center">
-                        {data?.data?.updated_datetime
-                          ? format(new Date(data?.data?.updated_datetime), "dd/MM/yyyy")
-                          : "___________"
-                        }
-                      </div>
-                    </td>
-                    <td className='p-3 border border-black align-bottom'>
-                      <div className="border-b border-gray-400 mb-2 h-12"></div>
-                      <div className="text-xs text-gray-600 text-center">
-                        {data?.data?.approved_datetime
-                          ? format(new Date(data?.data?.approved_datetime), "dd/MM/yyyy")
-                          : "___________"
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              {/* Footer */}
-              <div className="mt-8 pt-4 border-t border-gray-300 text-center text-xs text-gray-500 space-y-2">
-                <p className="font-semibold text-gray-700">Achieving Health Nigeria Initiative (AHNi)</p>
-                <p>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-                <p>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-                <p className="mt-2">This is a computer-generated document. Generated on {format(new Date(), "dd MMMM yyyy 'at' hh:mm aa")}</p>
-              </div>
+                <DocumentFooter note='Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng. Computer-generated document.' />
+              </DocumentPage>
 
               {/* Vehicle Assignment Section - Only for Approvers (Hidden in PDF) */}
               <div className="action-buttons">
@@ -952,7 +724,7 @@ export default function VehicleRequestDetails() {
             </>
           )
         )}
-      </Card>
+      </div>
 
       {/* Print Styles for Professional PDF Output */}
       <style jsx global>{`

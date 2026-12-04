@@ -7,8 +7,21 @@ import { toast } from "sonner";
 import { Download } from "lucide-react";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import Image from "next/image";
-import logoPng from "@/assets/imgs/logo-bg.png";
+import {
+  DocFields,
+  DocSection,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docDate,
+  docMoney,
+  docNumber,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+} from "@/components/documents/DocumentShell";
 import BackNavigation from "@/components/BackNavigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -254,6 +267,12 @@ export default function FuelConsumptionDetail() {
 
   const data = fuelConsumption.data;
   const isPending = data.status === "PENDING";
+  const driverName = data.assigned_driver
+    ? (typeof data.assigned_driver === "string"
+        ? data.assigned_driver
+        : data.assigned_driver?.full_name ||
+          `${data.assigned_driver?.first_name || ""} ${data.assigned_driver?.last_name || ""}`.trim()) || ""
+    : "";
 
   return (
     <div className="space-y-6">
@@ -310,280 +329,54 @@ export default function FuelConsumptionDetail() {
         </div>
       </div>
 
-      {/* MAIN PDF Content Container - FIRST PRIORITY */}
-      <div id="fuel-consumption-pdf-document" className="w-full bg-white print:shadow-none" style={{ isolation: 'isolate' }}>
-        {/* Document Header - Professional Format */}
-        <div className="border-2 border-black mb-6">
-          <div className="bg-white p-4 flex items-center justify-between">
-            {/* Logo */}
-            <div className="w-32">
-              <Image
-                src={logoPng}
-                alt="AHNi Logo"
-                width={120}
-                height={40}
-                className="object-contain"
-              />
-            </div>
+      {/* Printable fuel consumption record */}
+      <DocumentPage id="fuel-consumption-pdf-document">
+        <DocumentHeader
+          title="Fuel Consumption Record"
+          reference={`FC/${(id as string).slice(0, 8).toUpperCase()}`}
+          date={new Date()}
+        />
 
-            {/* Title */}
-            <div className="flex-1 text-center">
-              <h1 className="text-xl font-bold text-gray-800 print:text-2xl">
-                ACHIEVING HEALTH NIGERIA INITIATIVE
-              </h1>
-              <h2 className="text-lg font-bold text-gray-800 mt-2 print:text-xl">
-                FUEL CONSUMPTION RECORD
-              </h2>
-            </div>
+        <DocFields
+          rows={[
+            ["Request date", docDate(data.date)],
+            ["Status", data.status],
+            ["Vehicle/asset", <>{data.asset?.name || "N/A"}<br />{data.asset?.category?.name || "N/A"}</>],
+            ["Assigned driver", driverName || "N/A"],
+            ["Location", data.location?.name || "N/A"],
+            ["Vendor", data.vendor?.company_name || "N/A"],
+          ]}
+        />
 
-            {/* Reference */}
-            <div className="w-32 text-right text-sm">
-              <p className="font-bold">Ref: FC/{(id as string).slice(0, 8).toUpperCase()}</p>
-              <p className="text-xs mt-1">
-                {format(new Date(), "dd/MM/yyyy")}
-              </p>
-            </div>
-          </div>
-        </div>
+        <DocSection title="Charged to">
+          <DocFields rows={[["FCO number", data.fco?.name || "N/A"]]} columns={1} />
+        </DocSection>
 
-        {/* Fuel Request Details Table */}
-        <table className='w-full border-collapse text-base print:text-sm mb-6'>
-          <tbody>
-            <tr className='border-b border-black'>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                Request Date:
-              </td>
-              <td className='p-4 border-r border-black'>
-                {format(new Date(data.date), "dd MMM yyyy")}
-              </td>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                Status:
-              </td>
-              <td className='p-4'>
-                <span className={`px-2 py-1 rounded text-sm font-bold ${
-                  data.status === 'APPROVED'
-                    ? 'bg-green-200 text-green-800'
-                    : data.status === 'REJECTED'
-                    ? 'bg-red-200 text-red-800'
-                    : 'bg-yellow-200 text-yellow-800'
-                }`}>
-                  {data.status}
-                </span>
-              </td>
-            </tr>
-            <tr className='border-b border-black'>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Vehicle/Asset:
-              </td>
-              <td className='p-4 border-r border-black'>
-                <div>
-                  <div className="font-medium">{data.asset?.name || "N/A"}</div>
-                  <div className="text-sm text-gray-600">{data.asset?.category?.name || "N/A"}</div>
-                </div>
-              </td>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Assigned Driver:
-              </td>
-              <td className='p-4'>
-                {data.assigned_driver ?
-                  (typeof data.assigned_driver === 'string' ?
-                    data.assigned_driver :
-                    data.assigned_driver?.full_name ||
-                    `${data.assigned_driver?.first_name || ''} ${data.assigned_driver?.last_name || ''}`.trim()
-                  ) || "N/A" :
-                  "N/A"
-                }
-              </td>
-            </tr>
-            <tr className='border-b border-black'>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Location:
-              </td>
-              <td className='p-4 border-r border-black'>
-                {data.location?.name || "N/A"}
-              </td>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Vendor:
-              </td>
-              <td className='p-4'>
-                {data.vendor?.company_name || "N/A"}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <DocSection title="Fuel consumption details">
+          <table className={docTable}>
+            <tbody>
+              <tr><th className={`${docTh} w-[40%]`}>Fuel coupon</th><td className={docTd}>{data.fuel_coupon}</td></tr>
+              <tr><th className={docTh}>Odometer reading (km)</th><td className={docTdRight}>{docNumber(data.odometer || 0)}</td></tr>
+              <tr><th className={docTh}>Distance covered (km)</th><td className={docTdRight}>{docNumber(data.distance_covered || 0)}</td></tr>
+              <tr><th className={docTh}>Quantity (litres)</th><td className={docTdRight}>{docNumber(data.quantity || 0)}</td></tr>
+              <tr><th className={docTh}>Price per litre (NGN)</th><td className={docTdRight}>{docMoney(data.price_per_litre)}</td></tr>
+              <tr className="font-bold"><th className={docTh}>Total amount (NGN)</th><td className={docTdRight}>{docMoney(data.amount)}</td></tr>
+            </tbody>
+          </table>
+        </DocSection>
 
-        {/* Fuel Consumption Details Table */}
-        <table className='w-full border-collapse text-base print:text-sm mb-6'>
-          <thead>
-            <tr>
-              <th colSpan={4} className='bg-orange-200 p-3 text-center font-bold border border-black'>
-                FUEL CONSUMPTION DETAILS
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className='border-b border-black'>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                Fuel Coupon:
-              </td>
-              <td className='p-4 border-r border-black'>
-                <span className="font-medium">{data.fuel_coupon}</span>
-              </td>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/4'>
-                FCO Number:
-              </td>
-              <td className='p-4'>
-                {data.fco?.name || "N/A"}
-              </td>
-            </tr>
-            <tr className='border-b border-black'>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Odometer Reading:
-              </td>
-              <td className='p-4 border-r border-black'>
-                {data.odometer ? data.odometer.toLocaleString() : 0} km
-              </td>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Distance Covered:
-              </td>
-              <td className='p-4'>
-                {data.distance_covered ? data.distance_covered.toLocaleString() : 0} km
-              </td>
-            </tr>
-            <tr className='border-b border-black'>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Quantity:
-              </td>
-              <td className='p-4 border-r border-black'>
-                <span className="font-medium">{data.quantity ? data.quantity.toLocaleString() : 0} Litres</span>
-              </td>
-              <td className='border-r border-black p-4 bg-blue-100 font-semibold'>
-                Price per Litre:
-              </td>
-              <td className='p-4'>
-                ₦{data.price_per_litre ? parseFloat(data.price_per_litre).toLocaleString() : '0'}
-              </td>
-            </tr>
-            <tr className='border-b border-black bg-green-50'>
-              <td className='border-r border-black p-4 bg-green-100 font-semibold'>
-                Total Amount:
-              </td>
-              <td className='p-4' colSpan={3}>
-                <span className="text-lg font-bold text-green-800">
-                  ₦{data.amount ? parseFloat(data.amount).toLocaleString() : '0'}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <SignatureBlock
+          columns={3}
+          title="Approvals"
+          signatories={[
+            { label: "Requested by", name: driverName || "Driver/Staff", position: "Driver/Requesting Staff", date: data.date },
+            { label: "Verified by", name: "Fleet Supervisor", position: "Fleet Management Unit", date: data.updated_datetime },
+            { label: "Approved by", name: data.status === "APPROVED" ? "Fleet Manager" : "Pending Approval", position: "Fleet Management Unit", date: data.approved_datetime, done: data.status === "APPROVED" },
+          ]}
+        />
 
-        {/* Approval Section */}
-        <table className='w-full border-collapse text-base print:text-sm mb-6'>
-          <thead>
-            <tr>
-              <th colSpan={3} className='bg-gray-200 p-3 text-center font-bold border border-black'>
-                APPROVAL TRAIL
-              </th>
-            </tr>
-            <tr>
-              <th className='bg-blue-100 p-3 border border-black font-bold text-center w-1/3'>
-                Requested By
-              </th>
-              <th className='bg-blue-100 p-3 border border-black font-bold text-center w-1/3'>
-                Verified By
-              </th>
-              <th className='bg-blue-100 p-3 border border-black font-bold text-center w-1/3'>
-                Approved By
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* Names Row */}
-            <tr>
-              <td className='p-3 border border-black text-center'>
-                <div className="font-medium">
-                  {data.assigned_driver ?
-                    (typeof data.assigned_driver === 'string' ?
-                      data.assigned_driver :
-                      data.assigned_driver?.full_name ||
-                      `${data.assigned_driver?.first_name || ''} ${data.assigned_driver?.last_name || ''}`.trim()
-                    ) || "Driver/Staff" :
-                    "Driver/Staff"
-                  }
-                </div>
-                <div className="text-sm text-gray-600">
-                  Driver/Requesting Staff
-                </div>
-              </td>
-              <td className='p-3 border border-black text-center'>
-                <div className="font-medium">
-                  Fleet Supervisor
-                </div>
-                <div className="text-sm text-gray-600">
-                  Fleet Management Unit
-                </div>
-              </td>
-              <td className='p-3 border border-black text-center'>
-                <div className="font-medium">
-                  {data.status === 'APPROVED' ? "Fleet Manager" : "Pending Approval"}
-                </div>
-                <div className="text-sm text-gray-600">
-                  Fleet Management Unit
-                </div>
-              </td>
-            </tr>
-
-            {/* Sign & Date Headers */}
-            <tr>
-              <td className='p-2 border border-black bg-blue-50 font-semibold text-center'>
-                Sign & Date:
-              </td>
-              <td className='p-2 border border-black bg-blue-50 font-semibold text-center'>
-                Sign & Date:
-              </td>
-              <td className='p-2 border border-black bg-blue-50 font-semibold text-center'>
-                Sign & Date:
-              </td>
-            </tr>
-
-            {/* Signature Space & Dates */}
-            <tr className='h-20'>
-              <td className='p-3 border border-black align-bottom'>
-                <div className="border-b border-gray-400 mb-2 h-12"></div>
-                <div className="text-xs text-gray-600 text-center">
-                  {format(new Date(data.date), "dd/MM/yyyy")}
-                </div>
-              </td>
-              <td className='p-3 border border-black align-bottom'>
-                <div className="border-b border-gray-400 mb-2 h-12"></div>
-                <div className="text-xs text-gray-600 text-center">
-                  {data.updated_datetime
-                    ? format(new Date(data.updated_datetime), "dd/MM/yyyy")
-                    : "___________"
-                  }
-                </div>
-              </td>
-              <td className='p-3 border border-black align-bottom'>
-                <div className="border-b border-gray-400 mb-2 h-12"></div>
-                <div className="text-xs text-gray-600 text-center">
-                  {data.approved_datetime
-                    ? format(new Date(data.approved_datetime), "dd/MM/yyyy")
-                    : "___________"
-                  }
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        {/* Footer */}
-        <div className="mt-8 pt-4 border-t border-gray-300 text-center text-xs text-gray-500 space-y-2">
-          <p className="font-semibold text-gray-700">Achieving Health Nigeria Initiative (AHNi)</p>
-          <p>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-          <p className="mt-2">This is a computer-generated document. Generated on {format(new Date(), "dd MMMM yyyy 'at' hh:mm aa")}</p>
-        </div>
-      </div>
+        <DocumentFooter note="Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng. Computer-generated document." />
+      </DocumentPage>
 
       {/* Action Tabs Section (Hidden in PDF) */}
       <div className="action-buttons hide-in-pdf">

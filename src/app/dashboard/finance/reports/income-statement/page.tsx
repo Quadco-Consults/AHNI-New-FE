@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocSection, DocumentFooter, DocumentHeader, DocumentPage, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import {
   Select,
   SelectContent,
@@ -256,130 +257,82 @@ export default function IncomeStatementPage() {
         </div>
       )}
 
-      {/* Print Header - only show on print */}
-      <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
-        <h2 className="text-xl font-semibold mt-2">{data?.statement_name}</h2>
-        <p className="text-gray-600 mt-1">{data?.period}</p>
-      </div>
+      {/* Statement of activities (screen and print) */}
+      <DocumentPage>
+        <DocumentHeader
+          title={data?.statement_name || "Income Statement"}
+          subtitle={data?.period}
+          date={new Date()}
+        />
+        {([
+          ["Revenue", data?.revenue?.accounts, "Total Revenue", totalRevenue, "No revenue recorded for this period"],
+          ["Expenses", data?.expenses?.accounts, "Total Expenses", data?.total_expenses || 0, "No expenses recorded for this period"],
+        ] as [string, any[] | undefined, string, number, string][]).map(([title, accounts, totalLabel, total, empty]) => (
+          <DocSection key={title} title={title}>
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={`${docTh} w-[120px]`}>Account Code</th>
+                  <th className={docTh}>Account Name</th>
+                  <th className={`${docThRight} w-[180px]`}>Amount (NGN)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {accounts && accounts.length > 0 ? (
+                  accounts.map((account: any) => (
+                    <tr key={account.account_code}>
+                      <td className={docTd}>{account.account_code}</td>
+                      <td className={docTd}>{account.account_name}</td>
+                      <td className={docTdRight}>{account.formatted}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3} className={`${docTd} text-center`}>{empty}</td>
+                  </tr>
+                )}
+                {accounts && accounts.length > 0 && (
+                  <tr className="border-t-2 border-black font-bold">
+                    <td colSpan={2} className={`${docTd} text-right`}>{totalLabel}</td>
+                    <td className={docTdRight}>{docMoney(total)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </DocSection>
+        ))}
 
-      {/* Revenue Section */}
-      <Card>
-        <CardHeader className="bg-green-50">
-          <CardTitle className="text-2xl text-green-900 flex items-center gap-2">
-            <TrendingUp className="w-6 h-6" />
-            REVENUE
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.revenue?.accounts && data.revenue.accounts.length > 0 ? (
-            <>
-              {data.revenue.accounts.map((account) => (
-                <div
-                  key={account.account_code}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">
-                    {account.account_code} - {account.account_name}
-                  </span>
-                  <span className="font-mono font-semibold text-green-700">
-                    {account.formatted}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-green-600 font-bold text-lg text-green-900 mt-4">
-                <span>TOTAL REVENUE</span>
-                <span className="font-mono">
-                  ₦{totalRevenue.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No revenue recorded for this period</p>
+        <DocSection title="Summary">
+          <table className={docTable}>
+            <tbody>
+              <tr>
+                <td className={docTd}>Total Revenue</td>
+                <td className={`${docTdRight} w-[180px]`}>{docMoney(totalRevenue)}</td>
+              </tr>
+              <tr>
+                <td className={docTd}>Total Expenses</td>
+                <td className={docTdRight}>{docMoney(data?.total_expenses || 0)}</td>
+              </tr>
+              <tr className="border-t-2 border-black font-bold">
+                <td className={docTd}>Net {netSurplus >= 0 ? "Surplus" : "Deficit"}</td>
+                <td className={docTdRight}>{docMoney(Math.abs(netSurplus))}</td>
+              </tr>
+            </tbody>
+          </table>
+          {totalRevenue > 0 && (
+            <p className="mt-2 text-[13px]">
+              Profit margin: {margin.toFixed(2)}%. {netSurplus >= 0 ? "Surplus" : "Deficit"} per NGN 1 revenue: NGN {(netSurplus / totalRevenue).toFixed(4)}.
+            </p>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Expenses Section */}
-      <Card>
-        <CardHeader className="bg-red-50">
-          <CardTitle className="text-2xl text-red-900 flex items-center gap-2">
-            <TrendingDown className="w-6 h-6" />
-            EXPENSES
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.expenses?.accounts && data.expenses.accounts.length > 0 ? (
-            <>
-              {data.expenses.accounts.map((account) => (
-                <div
-                  key={account.account_code}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">
-                    {account.account_code} - {account.account_name}
-                  </span>
-                  <span className="font-mono font-semibold text-red-700">
-                    {account.formatted}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-red-600 font-bold text-lg text-red-900 mt-4">
-                <span>TOTAL EXPENSES</span>
-                <span className="font-mono">
-                  ₦{(data.total_expenses || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No expenses recorded for this period</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Net Surplus / Deficit */}
-      <Card className={netSurplus >= 0 ? "bg-green-50" : "bg-red-50"}>
-        <CardContent className="pt-6">
-          <div className="space-y-4">
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Revenue:</span>
-              <span className="font-mono text-green-700">
-                ₦{totalRevenue.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Expenses:</span>
-              <span className="font-mono text-red-700">
-                ₦{(data?.total_expenses || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className={`flex justify-between text-2xl font-bold border-t-2 pt-4 ${netSurplus >= 0 ? 'text-green-700 border-green-600' : 'text-red-700 border-red-600'}`}>
-              <span>NET {netSurplus >= 0 ? 'SURPLUS' : 'DEFICIT'}:</span>
-              <span className="font-mono">
-                ₦{Math.abs(netSurplus).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            {totalRevenue > 0 && (
-              <div className="text-center text-sm text-gray-600">
-                Profit Margin: {margin.toFixed(2)}% |
-                {netSurplus >= 0 ? ' Surplus' : ' Deficit'} per ₦1 Revenue: ₦{(netSurplus / totalRevenue).toFixed(4)}
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* NGO Note */}
-      {Math.abs(netSurplus) < 1000 && (
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="pt-4">
-            <p className="text-sm text-blue-900">
-              <strong>NGO Accounting Note:</strong> As an NGO, AHNi operates on a zero net surplus model where grant revenue equals expenses.
+          {Math.abs(netSurplus) < 1000 && (
+            <p className="mt-2 text-[13px]">
+              <span className="font-bold">NGO accounting note:</span> As an NGO, AHNi operates on a zero net surplus model where grant revenue equals expenses.
               The near-zero surplus indicates proper grant-based accounting where income recognition matches expenditure.
             </p>
-          </CardContent>
-        </Card>
-      )}
+          )}
+        </DocSection>
+        <DocumentFooter />
+      </DocumentPage>
     </div>
   );
 }

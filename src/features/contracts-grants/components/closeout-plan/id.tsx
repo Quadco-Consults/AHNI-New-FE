@@ -3,7 +3,6 @@
 import { skipToken } from "@reduxjs/toolkit/query";
 import BackNavigation from "@/components/BackNavigation";
 import Card from "@/components/Card";
-import DescriptionCard from "@/components/DescriptionCard";
 import { LoadingSpinner } from "@/components/Loading";
 import { useParams } from "next/navigation";
 import { useGetSingleCloseOutPlan, useUpdateTaskStatus } from "@/features/contracts-grants/controllers/closeoutPlanController";
@@ -13,10 +12,19 @@ import { Icon } from "@iconify/react";
 import { toast } from "sonner";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import Image from "next/image";
-import logoPng from "@/assets/svgs/logo-bg.svg";
 import { useState } from "react";
 
+import {
+  DocFields,
+  DocSection,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  docDate,
+  docTable,
+  docTd,
+  docTh,
+} from "@/components/documents/DocumentShell";
 export default function CloseOutPlan() {
     const { id } = useParams();
 
@@ -81,6 +89,10 @@ export default function CloseOutPlan() {
                 allowTaint: true,
                 backgroundColor: '#ffffff',
                 logging: false,
+                // show the plain status text in place of the on-screen dropdowns
+                onclone: (doc) => {
+                    doc.querySelectorAll<HTMLElement>('.doc-static').forEach((el) => { el.style.display = 'inline'; });
+                },
             });
 
             // Restore action buttons
@@ -197,213 +209,95 @@ export default function CloseOutPlan() {
                 </Button>
             </div>
 
-            <div id="closeout-plan-content">
-                <Card className="space-y-10">
-                    {/* Header with Logo */}
-                    <div className="flex flex-col items-center space-y-4 border-b pb-6">
-                        <Image
-                            src={logoPng}
-                            alt="Company Logo"
-                            width={120}
-                            height={120}
-                            className="object-contain"
-                        />
-                        <div className="text-center">
-                            <h1 className="text-2xl font-bold text-gray-900">Achieving Health Nigeria Initiative (AHNi)</h1>
-                            <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-                            <p className="text-xs text-gray-600 mb-3">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-                            <h2 className="text-xl font-bold text-red-600 mt-3">Close-Out Plan</h2>
-                            <p className="text-gray-600 mt-2">Pre Closeout and Close Out Activities</p>
-                        </div>
-                    </div>
-                {/* Project Details */}
-                <div className="grid grid-cols-2 gap-5">
-                    <DescriptionCard
-                        label="Project"
-                        description={projectTitle || 'N/A'}
-                    />
+            <DocumentPage id="closeout-plan-content" wide>
+                <DocumentHeader
+                    title="Close-Out Plan"
+                    subtitle="Pre Closeout and Close Out Activities"
+                    date={closeoutPlan.created_datetime}
+                    dateLabel="Created"
+                />
 
-                    <DescriptionCard
-                        label="Location"
-                        description={locationName || 'N/A'}
-                    />
+                <DocFields
+                    rows={[
+                        ["Project", projectTitle || 'N/A'],
+                        ["Location", locationName || 'N/A'],
+                        ["Department", departmentName || 'N/A'],
+                        ["Created Date", docDate(closeoutPlan.created_datetime) || 'N/A'],
+                    ]}
+                />
 
-                    <DescriptionCard
-                        label="Department"
-                        description={departmentName || 'N/A'}
-                    />
-
-                    <DescriptionCard
-                        label="Created Date"
-                        description={closeoutPlan.created_datetime
-                            ? new Date(closeoutPlan.created_datetime).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric'
-                            })
-                            : 'N/A'
-                        }
-                    />
-                </div>
-
-                {/* Close-Out Plan Table */}
-                <div className="space-y-5">
-                    <div className="flex justify-between items-center">
-                        <h3 className="text-xl font-bold text-red-600">Pre Closeout and Close Out Activities</h3>
-                        {closeoutPlan.key_task && (
-                            <span className="text-sm text-gray-600 font-semibold">
-                                Section: {closeoutPlan.key_task}
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="overflow-x-auto border border-gray-300 rounded-lg">
-                        <table className="w-full border-collapse">
-                            <thead>
-                                <tr className="bg-red-50 border-b-2 border-red-600">
-                                    <th className="border border-gray-300 px-4 py-3 text-left font-bold text-sm w-20 text-red-700">
-                                        TASK NO
-                                    </th>
-                                    <th className="border border-gray-300 px-4 py-3 text-left font-bold text-sm text-red-700">
-                                        KEY TASKS
-                                    </th>
-                                    <th className="border border-gray-300 px-4 py-3 text-left font-bold text-sm w-40 text-red-700">
-                                        Responsible (R)
-                                    </th>
-                                    <th className="border border-gray-300 px-4 py-3 text-left font-bold text-sm w-48 text-red-700">
-                                        Timeline
-                                    </th>
-                                    <th className="border border-gray-300 px-4 py-3 text-left font-bold text-sm w-32 text-red-700">
-                                        STATUS
-                                    </th>
-                                    <th className="border border-gray-300 px-4 py-3 text-left font-bold text-sm w-48 text-red-700">
-                                        REMARKS
-                                    </th>
+                <DocSection title={`Pre Closeout and Close Out Activities${closeoutPlan.key_task ? ` - Section: ${closeoutPlan.key_task}` : ''}`}>
+                    <table className={docTable}>
+                        <thead>
+                            <tr>
+                                <th className={`${docTh} w-16`}>Task No</th>
+                                <th className={docTh}>Key Tasks</th>
+                                <th className={`${docTh} w-36`}>Responsible (R) / Designation</th>
+                                <th className={`${docTh} w-32`}>Start Date</th>
+                                <th className={`${docTh} w-32`}>End Date</th>
+                                <th className={`${docTh} w-32`}>Status</th>
+                                <th className={`${docTh} w-44`}>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {closeoutPlan.key_task && (
+                                <tr>
+                                    <td className={`${docTd} font-bold`} colSpan={7}>{closeoutPlan.key_task}</td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {/* Main Header Row */}
-                                {closeoutPlan.key_task && (
-                                    <tr className="bg-red-100">
-                                        <td className="border border-gray-300 px-4 py-2" colSpan={6}>
-                                            <div className="font-bold text-base text-red-800">{closeoutPlan.key_task}</div>
-                                        </td>
-                                    </tr>
-                                )}
+                            )}
 
-                                {/* Column Headers Row */}
-                                <tr className="bg-white">
-                                    <td className="border border-gray-300 px-4 py-2"></td>
-                                    <td className="border border-gray-300 px-4 py-2"></td>
-                                    <td className="border border-gray-300 px-4 py-2 font-semibold text-sm">
-                                        DESIGNATION
-                                    </td>
-                                    <td className="border border-gray-300 px-4 py-2">
-                                        <div className="flex justify-between">
-                                            <span className="font-semibold text-sm">START DATE</span>
-                                            <span className="font-semibold text-sm">END DATE</span>
-                                        </div>
-                                    </td>
-                                    <td className="border border-gray-300 px-4 py-2"></td>
-                                    <td className="border border-gray-300 px-4 py-2"></td>
-                                </tr>
+                            {closeoutPlan.tasks && closeoutPlan.tasks.length > 0 ? (
+                                closeoutPlan.tasks.map((task: any, index: number) => {
+                                    // a section header has a description but no dates or designation
+                                    const isSectionHeader = task.description && !task.start_date && !task.end_date && !task.designation;
 
-                                {/* Activity Rows */}
-                                {closeoutPlan.tasks && closeoutPlan.tasks.length > 0 ? (
-                                    closeoutPlan.tasks.map((task: any, index: number) => {
-                                        // Check if this is a section header (has description but no dates/designation)
-                                        const isSectionHeader = task.description && !task.start_date && !task.end_date && !task.designation;
-
-                                        if (isSectionHeader) {
-                                            return (
-                                                <tr key={task.id || index} className="bg-gray-50">
-                                                    <td className="border border-gray-300 px-4 py-2"></td>
-                                                    <td className="border border-gray-300 px-4 py-3 font-bold" colSpan={5}>
-                                                        {task.description}
-                                                    </td>
-                                                </tr>
-                                            );
-                                        }
-
-                                        // Regular activity row
+                                    if (isSectionHeader) {
                                         return (
-                                            <tr key={task.id || index} className="hover:bg-gray-50">
-                                                <td className="border border-gray-300 px-4 py-2 text-center">
-                                                    {index + 1}
-                                                </td>
-                                                <td className="border border-gray-300 px-4 py-2 text-sm">
-                                                    {task.description || '-'}
-                                                </td>
-                                                <td className="border border-gray-300 px-4 py-2 text-sm">
-                                                    {task.designation || '-'}
-                                                </td>
-                                                <td className="border border-gray-300 px-4 py-2">
-                                                    {task.start_date || task.end_date ? (
-                                                        <div className="flex justify-between text-sm">
-                                                            <span>{task.start_date ? new Date(task.start_date).toLocaleDateString() : '-'}</span>
-                                                            <span>{task.end_date ? new Date(task.end_date).toLocaleDateString() : '-'}</span>
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-sm">-</span>
-                                                    )}
-                                                </td>
-                                                <td className="border border-gray-300 px-4 py-2">
-                                                    {/* Interactive dropdown for screen */}
-                                                    <select
-                                                        value={task.status || "Pending"}
-                                                        onChange={(e) => handleStatusChange(task.id, e.target.value)}
-                                                        disabled={updatingTaskId === task.id}
-                                                        className={`print:hidden w-full px-2 py-1 rounded text-xs font-medium border-0 cursor-pointer focus:ring-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed ${
-                                                            task.status === "Completed" || task.status === "COMPLETED"
-                                                                ? "bg-green-100 text-green-800" :
-                                                            task.status === "In Progress" || task.status === "IN_PROGRESS"
-                                                                ? "bg-blue-100 text-blue-800" :
-                                                            task.status === "On Hold" || task.status === "ON_HOLD"
-                                                                ? "bg-yellow-100 text-yellow-800" :
-                                                            task.status === "Pending" || task.status === "PENDING"
-                                                                ? "bg-yellow-100 text-yellow-800" :
-                                                            "bg-gray-100 text-gray-800"
-                                                        }`}
-                                                    >
-                                                        <option value="Pending">Pending</option>
-                                                        <option value="In Progress">In Progress</option>
-                                                        <option value="Completed">Completed</option>
-                                                        <option value="On Hold">On Hold</option>
-                                                    </select>
-                                                    {/* Static badge for PDF */}
-                                                    <span className={`hidden print:inline-block px-2 py-1 rounded text-xs font-medium ${
-                                                        task.status === "Completed" || task.status === "COMPLETED"
-                                                            ? "bg-green-100 text-green-800" :
-                                                        task.status === "In Progress" || task.status === "IN_PROGRESS"
-                                                            ? "bg-blue-100 text-blue-800" :
-                                                        task.status === "On Hold" || task.status === "ON_HOLD"
-                                                            ? "bg-yellow-100 text-yellow-800" :
-                                                        task.status === "Pending" || task.status === "PENDING"
-                                                            ? "bg-yellow-100 text-yellow-800" :
-                                                        "bg-gray-100 text-gray-800"
-                                                    }`}>
-                                                        {task.status || "Pending"}
-                                                    </span>
-                                                </td>
-                                                <td className="border border-gray-300 px-4 py-2 text-sm">
-                                                    {task.remarks || "-"}
-                                                </td>
+                                            <tr key={task.id || index}>
+                                                <td className={docTd}></td>
+                                                <td className={`${docTd} font-bold`} colSpan={6}>{task.description}</td>
                                             </tr>
                                         );
-                                    })
-                                ) : (
-                                    <tr>
-                                        <td colSpan={6} className="border border-gray-300 px-4 py-8 text-center text-gray-500">
-                                            No activities found
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                </Card>
-            </div>
+                                    }
+
+                                    return (
+                                        <tr key={task.id || index}>
+                                            <td className={docTd}>{index + 1}</td>
+                                            <td className={docTd}>{task.description || '-'}</td>
+                                            <td className={docTd}>{task.designation || '-'}</td>
+                                            <td className={docTd}>{task.start_date ? docDate(task.start_date) : '-'}</td>
+                                            <td className={docTd}>{task.end_date ? docDate(task.end_date) : '-'}</td>
+                                            <td className={docTd}>
+                                                {/* dropdown on screen; plain text in print and in the PDF */}
+                                                <select
+                                                    data-html2canvas-ignore
+                                                    value={task.status || "Pending"}
+                                                    onChange={(e) => handleStatusChange(task.id, e.target.value)}
+                                                    disabled={updatingTaskId === task.id}
+                                                    className="w-full border border-gray-300 bg-white px-1 py-0.5 text-[13px] print:hidden disabled:opacity-50"
+                                                >
+                                                    <option value="Pending">Pending</option>
+                                                    <option value="In Progress">In Progress</option>
+                                                    <option value="Completed">Completed</option>
+                                                    <option value="On Hold">On Hold</option>
+                                                </select>
+                                                <span className="doc-static hidden print:inline">{task.status || "Pending"}</span>
+                                            </td>
+                                            <td className={docTd}>{task.remarks || "-"}</td>
+                                        </tr>
+                                    );
+                                })
+                            ) : (
+                                <tr>
+                                    <td colSpan={7} className={`${docTd} py-6 text-center`}>No activities found</td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </DocSection>
+
+                <DocumentFooter note="Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng" />
+            </DocumentPage>
         </main>
     );
 }

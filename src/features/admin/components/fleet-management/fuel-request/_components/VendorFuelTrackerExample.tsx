@@ -157,269 +157,107 @@ export default function VendorFuelTrackerExample() {
       return;
     }
 
+    const esc = (v: unknown) =>
+      String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const money = (v: unknown) =>
+      (parseFloat(String(v ?? 0)) || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
     const html = `
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Fuel Tracker - ${vendorName}</title>
+          <title>Fuel Tracker - ${esc(vendorName)}</title>
           <meta charset="UTF-8">
           <style>
-            @page { size: A4 landscape; margin: 15mm; }
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            body {
-              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-              color: #1F2937;
-              background: white;
-            }
-            .page-wrapper { padding: 15px; }
-            .header {
-              background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
-              padding: 20px;
-              border-radius: 10px;
-              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-              margin-bottom: 20px;
-            }
-            .header-content {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            }
-            .logo-section {
-              background: white;
-              padding: 8px;
-              border-radius: 8px;
-            }
-            .logo { width: 70px; height: auto; }
-            .company-info {
-              flex: 1;
-              text-align: center;
-              padding: 0 15px;
-            }
-            .company-name {
-              font-size: 20px;
-              font-weight: 700;
-              color: white;
-              letter-spacing: 1.5px;
-              text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-            }
-            .company-tagline {
-              font-size: 10px;
-              color: #FEE2E2;
-              margin-top: 3px;
-            }
-            .vendor-badge {
-              background: white;
-              padding: 10px 15px;
-              border-radius: 20px;
-              font-weight: 700;
-              font-size: 12px;
-              color: #DC2626;
-            }
-            .document-title {
-              text-align: center;
-              font-size: 16px;
-              font-weight: 700;
-              margin: 15px 0;
-              padding: 10px;
-              background: linear-gradient(to right, #FEE2E2, #FECACA, #FEE2E2);
-              color: #991B1B;
-              border-radius: 6px;
-              text-transform: uppercase;
-              letter-spacing: 1.5px;
-            }
-            .info-bar {
-              display: flex;
-              justify-content: space-between;
-              padding: 12px 15px;
-              background: #F0F9FF;
-              border: 1px solid #BFDBFE;
-              border-radius: 6px;
-              margin-bottom: 15px;
-            }
-            .info-item {
-              text-align: center;
-            }
-            .info-label {
-              font-size: 10px;
-              color: #6B7280;
-              text-transform: uppercase;
-              font-weight: 600;
-            }
-            .info-value {
-              font-size: 14px;
-              font-weight: 700;
-              color: #1F2937;
-              margin-top: 3px;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin: 15px 0;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            }
-            thead {
-              background: linear-gradient(135deg, #DC2626, #B91C1C);
-              color: white;
-            }
-            th {
-              padding: 10px 6px;
-              text-align: center;
-              font-size: 11px;
-              font-weight: 700;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-            }
-            tbody tr {
-              border-bottom: 1px solid #E5E7EB;
-            }
-            tbody tr:nth-child(even) {
-              background: #F9FAFB;
-            }
-            tbody tr:hover {
-              background: #FEE2E2;
-            }
-            td {
-              padding: 8px 6px;
-              text-align: center;
-              font-size: 11px;
-              color: #374151;
-            }
-            .totals-row {
-              background: linear-gradient(to right, #FEF3C7, #FDE68A) !important;
-              font-weight: 700;
-              font-size: 12px;
-              color: #92400E;
-            }
-            .totals-row td {
-              border-top: 2px solid #F59E0B;
-              padding: 12px 6px;
-            }
-            .footer {
-              margin-top: 20px;
-              padding: 15px;
-              background: linear-gradient(to right, #FEE2E2, #FECACA, #FEE2E2);
-              border-top: 3px solid #DC2626;
-              border-radius: 6px;
-              text-align: center;
-            }
-            .footer-text {
-              font-size: 10px;
-              color: #991B1B;
-              font-weight: 600;
-              margin: 3px 0;
-            }
-            .print-date {
-              text-align: center;
-              font-size: 9px;
-              color: #9CA3AF;
-              margin-top: 10px;
-              padding: 6px;
-              background: #F9FAFB;
-              border-radius: 4px;
-            }
-            @media print {
-              body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-            }
+            @page { size: A4 landscape; margin: 12mm 12mm 16mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; } }
+            * { box-sizing: border-box; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 13px; color: #000; background: #fff; margin: 0; }
+            .top { display: flex; justify-content: space-between; align-items: flex-start; }
+            .org { font-weight: bold; font-size: 13px; margin: 6px 0 0; }
+            .addr { font-size: 12px; margin: 0; }
+            .meta { font-size: 13px; border-collapse: collapse; }
+            .meta th { text-align: left; padding: 0 6px 0 0; }
+            .meta td { text-align: left; }
+            h1 { text-align: center; font-size: 17px; text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 0; padding-bottom: 6px; border-bottom: 1px solid #000; }
+            table.t { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+            table.t th, table.t td { border: 1px solid #000; padding: 3px 6px; text-align: left; vertical-align: top; }
+            table.t thead { display: table-header-group; }
+            table.t tr { break-inside: avoid; }
+            .num { text-align: right !important; }
+            footer { margin-top: 24px; border-top: 1px solid #000; padding-top: 4px; font-size: 11px; }
+            footer p { margin: 0; }
           </style>
         </head>
         <body>
-          <div class="page-wrapper">
-            <div class="header">
-              <div class="header-content">
-                <div class="logo-section">
-                  <img src="/imgs/logo.png" alt="AHNi Logo" class="logo" />
-                </div>
-                <div class="company-info">
-                  <h1 class="company-name">ACHIEVING HEALTH NIGERIA INITIATIVE</h1>
-                  <p class="company-tagline">(AHNi) - Excellence in Healthcare Delivery</p>
-                </div>
-                <div class="vendor-badge">Vendor Report</div>
-              </div>
+          <div class="top">
+            <div>
+              <img src="/imgs/logo.png" alt="AHNi" width="130" />
+              <p class="org">Achieving Health Nigeria Initiative (AHNi)</p>
+              <p class="addr">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
             </div>
-
-            <h2 class="document-title">Fuel Consumption Tracker - ${location}</h2>
-
-            <div class="info-bar">
-              <div class="info-item">
-                <div class="info-label">Vendor</div>
-                <div class="info-value">${vendorName}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Total Records</div>
-                <div class="info-value">${fuelPurchases.length}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Total Quantity</div>
-                <div class="info-value">${totalQuantity.toLocaleString()} L</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Total Amount</div>
-                <div class="info-value">${formatNumberCurrency(totalAmount, 'NGN')}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Generated</div>
-                <div class="info-value">${format(new Date(), 'dd-MMM-yyyy')}</div>
-              </div>
-            </div>
-
-            <table>
-              <thead>
-                <tr>
-                  <th>S/No</th>
-                  <th>Date</th>
-                  <th>Vehicle No.</th>
-                  <th>Driver</th>
-                  <th>Coupon No.</th>
-                  <th>Last Odo (KM)</th>
-                  <th>Current Odo (KM)</th>
-                  <th>Qty (L)</th>
-                  <th>Price/L (₦)</th>
-                  <th>Amount (₦)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${fuelPurchases.length > 0 ? fuelPurchases.map((record, index) => {
-                  const previousOdo = record.odometer - (record.distance_covered || 0);
-                  return `
-                    <tr>
-                      <td>${index + 1}</td>
-                      <td>${format(new Date(record.date), 'dd/MM/yyyy')}</td>
-                      <td>${typeof record.asset === 'string' ? record.asset : (record.asset?.plate_number || record.asset?.name || 'N/A')}</td>
-                      <td>${typeof record.assigned_driver === 'string' ? record.assigned_driver : (record.assigned_driver?.first_name && record.assigned_driver?.last_name ?
-                        `${record.assigned_driver.first_name} ${record.assigned_driver.last_name}` :
-                        record.assigned_driver?.full_name || 'N/A')}</td>
-                      <td>${record.fuel_coupon || 'N/A'}</td>
-                      <td>${previousOdo > 0 ? previousOdo.toLocaleString() : 'N/A'}</td>
-                      <td>${record.odometer?.toLocaleString() || 'N/A'}</td>
-                      <td>${record.quantity || 0}</td>
-                      <td>${parseFloat(record.price_per_litre || 0).toLocaleString()}</td>
-                      <td>${parseFloat(record.amount || 0).toLocaleString()}</td>
-                    </tr>
-                  `;
-                }).join('') : '<tr><td colspan="10" style="padding: 20px; text-align: center; color: #9CA3AF;">No fuel records found</td></tr>'}
-                ${fuelPurchases.length > 0 ? `
-                  <tr class="totals-row">
-                    <td colspan="7" style="text-align: right; padding-right: 15px;">TOTAL:</td>
-                    <td>${totalQuantity.toLocaleString()}</td>
-                    <td></td>
-                    <td>${totalAmount.toLocaleString()}</td>
-                  </tr>
-                ` : ''}
-              </tbody>
+            <table class="meta">
+              <tr><th>Vendor:</th><td>${esc(vendorName)}</td></tr>
+              <tr><th>Date:</th><td>${format(new Date(), "d MMMM yyyy")}</td></tr>
+              <tr><th>Total records:</th><td>${fuelPurchases.length}</td></tr>
+              <tr><th>Total quantity:</th><td>${totalQuantity.toLocaleString()} L</td></tr>
+              <tr><th>Total amount:</th><td>${esc(formatNumberCurrency(totalAmount, "NGN"))}</td></tr>
             </table>
-
-            <div class="footer">
-              <p class="footer-text" style="font-size: 12px; font-weight: 700;">Achieving Health Nigeria Initiative (AHNi)</p>
-              <p class="footer-text" style="font-size: 10px; margin: 3px 0;">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-              <p class="footer-text" style="font-size: 10px; margin: 3px 0 8px 0;">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-              <p class="footer-text">Fleet Management System - Vendor Fuel Consumption Report</p>
-              <p class="footer-text" style="font-style: italic;">This is a computer-generated document and does not require a signature.</p>
-            </div>
-
-            <div class="print-date">
-              <strong>Generated on:</strong> ${format(new Date(), 'dd-MMM-yyyy HH:mm:ss')}
-            </div>
           </div>
+
+          <h1>Fuel Consumption Tracker - ${esc(location)}</h1>
+          <p style="text-align:center; margin: 4px 0 0;">Vendor Report</p>
+
+          <table class="t">
+            <thead>
+              <tr>
+                <th>S/No</th>
+                <th>Date</th>
+                <th>Vehicle No.</th>
+                <th>Driver</th>
+                <th>Coupon No.</th>
+                <th class="num">Last Odo (km)</th>
+                <th class="num">Current Odo (km)</th>
+                <th class="num">Qty (L)</th>
+                <th class="num">Price/L (NGN)</th>
+                <th class="num">Amount (NGN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${fuelPurchases.length > 0 ? fuelPurchases.map((record, index) => {
+                const previousOdo = record.odometer - (record.distance_covered || 0);
+                return `
+                  <tr>
+                    <td>${index + 1}</td>
+                    <td>${format(new Date(record.date), "d MMMM yyyy")}</td>
+                    <td>${esc(typeof record.asset === 'string' ? record.asset : (record.asset?.plate_number || record.asset?.name || 'N/A'))}</td>
+                    <td>${esc(typeof record.assigned_driver === 'string' ? record.assigned_driver : (record.assigned_driver?.first_name && record.assigned_driver?.last_name ?
+                      `${record.assigned_driver.first_name} ${record.assigned_driver.last_name}` :
+                      record.assigned_driver?.full_name || 'N/A'))}</td>
+                    <td>${esc(record.fuel_coupon || 'N/A')}</td>
+                    <td class="num">${previousOdo > 0 ? previousOdo.toLocaleString() : 'N/A'}</td>
+                    <td class="num">${record.odometer?.toLocaleString() || 'N/A'}</td>
+                    <td class="num">${(record.quantity || 0).toLocaleString()}</td>
+                    <td class="num">${money(record.price_per_litre)}</td>
+                    <td class="num">${money(record.amount)}</td>
+                  </tr>
+                `;
+              }).join('') : '<tr><td colspan="10" style="text-align: center;">No fuel records found</td></tr>'}
+              ${fuelPurchases.length > 0 ? `
+                <tr style="font-weight: bold;">
+                  <td colspan="7" class="num">Total</td>
+                  <td class="num">${totalQuantity.toLocaleString()}</td>
+                  <td></td>
+                  <td class="num">${money(totalAmount)}</td>
+                </tr>
+              ` : ''}
+            </tbody>
+          </table>
+
+          <footer>
+            <p>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
+            <p>Fleet Management - Vendor Fuel Consumption Report. This is a computer-generated document and does not require a signature.</p>
+            <p>Generated from AHNi ERP on ${format(new Date(), "d MMMM yyyy, HH:mm")}.</p>
+          </footer>
 
           <script>
             window.onload = function() {

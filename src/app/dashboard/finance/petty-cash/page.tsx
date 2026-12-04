@@ -1,5 +1,7 @@
 "use client";
 
+import { AmountInWords, DocFields, DocSection, DocumentFooter, DocumentHeader, DocumentPage, SignatureBlock, docMoney } from "@/components/documents/DocumentShell";
+
 import { FieldLabel } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
@@ -850,93 +852,56 @@ export default function PettyCashPage() {
         <Dialog open={showCertificateView} onOpenChange={setShowCertificateView}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="text-center text-lg font-bold">
-                ACHIEVING HEALTH NIGERIA INITIATIVE [AHNi]<br />
-                HONOUR CERTIFICATE
-              </DialogTitle>
+              <DialogTitle className="sr-only">Honour Certificate</DialogTitle>
             </DialogHeader>
 
-            <div className="space-y-6 p-6 bg-white border rounded-lg font-mono text-sm">
-              {/* Date */}
-              <div className="text-right">
-                <span>Date: {selectedRequest.date}</span>
-              </div>
-
-              {/* Certificate Content */}
-              <div className="space-y-4">
-                <div className="flex">
-                  <span className="min-w-[120px]">Name of Payee:</span>
-                  <span className="border-b border-dotted border-gray-400 flex-1 px-2">
-                    {selectedRequest.payeeName}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex">
-                    <span className="min-w-[120px]">Purpose:</span>
-                    <span className="border-b border-dotted border-gray-400 flex-1 px-2">
-                      {selectedRequest.purpose}
-                    </span>
-                  </div>
-                  <div className="border-b border-dotted border-gray-400 w-full h-4"></div>
-                </div>
-
-                <div className="flex">
-                  <span className="min-w-[140px]">Amount (Words):</span>
-                  <span className="border-b border-dotted border-gray-400 flex-1 px-2">
-                    {selectedRequest.amountWords}
-                  </span>
-                </div>
-
-                <div className="flex">
-                  <span className="min-w-[120px]">Amount</span>
-                  <span className="border-b border-dotted border-gray-400 flex-1 px-2 text-center font-bold">
-                    {formatCurrency(selectedRequest.amountFigures, selectedRequest.currency)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Signature Section */}
-              <div className="grid grid-cols-2 gap-8 mt-12">
-                <div className="space-y-2">
-                  <div className="border-b border-dotted border-gray-400 h-6"></div>
-                  <div className="text-center text-xs">
-                    Authorized by (Name & Sign)
-                  </div>
-                  {selectedRequest.authorizedBy && (
-                    <div className="text-center text-xs text-gray-600">
-                      {selectedRequest.authorizedBy.name}<br />
-                      {selectedRequest.authorizedBy.date}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <div className="border-b border-dotted border-gray-400 h-6"></div>
-                  <div className="text-center text-xs">
-                    Payee (Name & Sign)
-                  </div>
-                  {selectedRequest.payeeSignature && (
-                    <div className="text-center text-xs text-gray-600">
-                      {selectedRequest.payeeSignature.name}<br />
-                      {selectedRequest.payeeSignature.date}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Additional Info */}
-              <div className="text-xs text-gray-500 border-t pt-4">
-                <div className="grid grid-cols-3 gap-4">
-                  <div>Certificate #: {selectedRequest.certificateNumber}</div>
-                  <div>Project: {selectedRequest.project}</div>
-                  <div>Department: {selectedRequest.department}</div>
-                </div>
+            <DocumentPage className="!px-6 !py-5">
+              <DocumentHeader
+                title="Honour Certificate"
+                subtitle="Petty Cash"
+                reference={selectedRequest.certificateNumber}
+                referenceLabel="Certificate No"
+                date={selectedRequest.date}
+              />
+              <DocFields
+                columns={1}
+                rows={[
+                  ["Name of payee", selectedRequest.payeeName],
+                  ["Purpose", selectedRequest.purpose],
+                  ["Amount", docMoney(selectedRequest.amountFigures, selectedRequest.currency === "USD" ? "USD " : "NGN ")],
+                ]}
+              />
+              <AmountInWords label="Amount in words">{selectedRequest.amountWords}</AmountInWords>
+              <DocSection title="Charged to">
+                <DocFields
+                  rows={[
+                    ["Project", selectedRequest.project],
+                    ["Department", selectedRequest.department],
+                  ]}
+                />
                 <DocumentClass className="mt-2 print:hidden" document="petty_cash" id={selectedRequest.id}
                                projectId={(selectedRequest as any).project} label={(selectedRequest as any).charge_class_label}
                                classId={(selectedRequest as any).charge_class} onChanged={() => refetch()} />
-              </div>
-            </div>
+              </DocSection>
+              <SignatureBlock
+                signatories={[
+                  {
+                    label: "Authorised by",
+                    name: selectedRequest.authorizedBy?.name,
+                    date: selectedRequest.authorizedBy?.date,
+                    done: !!selectedRequest.authorizedBy,
+                  },
+                  {
+                    label: "Payee",
+                    name: selectedRequest.payeeSignature?.name || selectedRequest.payeeName,
+                    date: selectedRequest.payeeSignature?.date,
+                    done: !!selectedRequest.payeeSignature,
+                    doneText: "Signed",
+                  },
+                ]}
+              />
+              <DocumentFooter />
+            </DocumentPage>
 
             <DialogFooter className="flex justify-between">
               <div className="flex space-x-2">

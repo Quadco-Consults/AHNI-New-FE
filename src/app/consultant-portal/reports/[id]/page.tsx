@@ -13,6 +13,16 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import FileUploadManager from "@/components/FileUploadManager";
 import { CardDescription } from "@/components/ui/card";
+import {
+    DocFields,
+    DocSection,
+    DocTextBlock,
+    DocumentFooter,
+    DocumentHeader,
+    DocumentPage,
+    SignatureBlock,
+    docDate,
+} from "@/components/documents/DocumentShell";
 
 export default function ConsultantReportDetailPage() {
     const params = useParams();
@@ -138,18 +148,8 @@ export default function ConsultantReportDetailPage() {
                 </div>
             </div>
 
-            {/* Report Content - Printable */}
-            <div ref={printRef}>
-                {/* Organization Header - Visible in Print */}
-                <div className="mb-6 text-center border-b-2 pb-4 print:block hidden">
-                    <h1 className="text-2xl font-bold text-gray-900">Achieving Health Nigeria Initiative (AHNi)</h1>
-                    <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-                    <p className="text-xs text-gray-600">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-                    <h2 className="text-xl font-semibold text-gray-800 mt-3">CONSULTANCY REPORT</h2>
-                </div>
-
                 {/* Status Card */}
-                <Card className="mb-6 no-print">
+                <Card className="no-print">
                     <CardContent className="pt-6">
                         <div className="flex items-center justify-between">
                             <div>
@@ -172,98 +172,59 @@ export default function ConsultantReportDetailPage() {
                     </CardContent>
                 </Card>
 
-                {/* Basic Information */}
-                <Card className="mb-6">
-                    <CardHeader>
-                        <CardTitle>Basic Information</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <p className="text-sm text-gray-600">Consultant</p>
-                                <p className="font-medium">{consultantName}</p>
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-600">Supervisor</p>
-                                <p className="font-medium">{supervisorName}</p>
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-600">Project</p>
-                                <p className="font-medium">{projectTitle}</p>
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-600">Report Date</p>
-                                <p className="font-medium">{formatDate(report.report_date)}</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+            {/* Report Content - Printable */}
+            <div ref={printRef}>
+                <DocumentPage>
+                    <DocumentHeader
+                        title="Consultancy Report"
+                        date={report.report_date}
+                        dateLabel="Report Date"
+                    />
 
-                {/* Consultancy Period */}
-                <Card className="mb-6">
-                    <CardHeader>
-                        <CardTitle>Consultancy Period</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <p className="text-sm text-gray-600">Start Date</p>
-                                <p className="font-medium">{formatDate(report.consultancy_start_date)}</p>
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-600">End Date</p>
-                                <p className="font-medium">{formatDate(report.consultancy_end_date)}</p>
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-600">Duration</p>
-                                <p className="font-medium">{report.consultancy_duration} days</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+                    <DocFields
+                        rows={[
+                            ["Consultant", consultantName],
+                            ["Supervisor", supervisorName],
+                            ["Project", projectTitle],
+                            ["Report Date", docDate(report.report_date)],
+                            ["Start Date", docDate(report.consultancy_start_date)],
+                            ["End Date", docDate(report.consultancy_end_date)],
+                            ["Duration", `${report.consultancy_duration} days`],
+                            ["Status", report.status],
+                        ]}
+                    />
 
-                {/* Purpose */}
-                <Card className="mb-6">
-                    <CardHeader>
-                        <CardTitle>Purpose</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="whitespace-pre-wrap">{report.purpose}</p>
-                    </CardContent>
-                </Card>
+                    <DocTextBlock label="Purpose">{report.purpose}</DocTextBlock>
+                    <DocTextBlock label="Executive Summary">{report.executive_summary}</DocTextBlock>
+                    <DocTextBlock label="Activities, Accomplishments, & Deliverables">{report.achievements}</DocTextBlock>
+                    <DocTextBlock label="Challenges and Recommendations">{report.challenges_recommendations}</DocTextBlock>
 
-                {/* Executive Summary */}
-                <Card className="mb-6">
-                    <CardHeader>
-                        <CardTitle>Executive Summary</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="whitespace-pre-wrap">{report.executive_summary}</p>
-                    </CardContent>
-                </Card>
+                    <DocSection title="Submission Information">
+                        <DocFields
+                            rows={[
+                                ["Submitted On", docDate(report.created_datetime)],
+                                ...(report.updated_datetime && report.updated_datetime !== report.created_datetime
+                                    ? ([["Last Updated", docDate(report.updated_datetime)]] as [string, string][])
+                                    : []),
+                                ...(report.approved_datetime ? ([["Approved On", docDate(report.approved_datetime)]] as [string, string][]) : []),
+                                ...(report.rejected_datetime ? ([["Rejected On", docDate(report.rejected_datetime)]] as [string, string][]) : []),
+                            ]}
+                        />
+                    </DocSection>
 
-                {/* Activities & Achievements */}
-                <Card className="mb-6">
-                    <CardHeader>
-                        <CardTitle>Activities, Accomplishments, & Deliverables</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="whitespace-pre-wrap">{report.achievements}</p>
-                    </CardContent>
-                </Card>
+                    <SignatureBlock
+                        signatories={[
+                            { label: "Submitted by (Consultant)", name: consultantName, date: report.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
+                            { label: "Approved by (Supervisor)", name: supervisorName, date: report.approved_datetime, done: !!report.approved_datetime },
+                        ]}
+                    />
 
-                {/* Challenges & Recommendations */}
-                <Card className="mb-6">
-                    <CardHeader>
-                        <CardTitle>Challenges and Recommendations</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="whitespace-pre-wrap">{report.challenges_recommendations}</p>
-                    </CardContent>
-                </Card>
+                    <DocumentFooter note="Achieving Health Nigeria Initiative - Consultant Portal. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng" />
+                </DocumentPage>
+            </div>
 
                 {/* Supporting Documents */}
-                <Card className="mb-6 no-print">
+                <Card className="no-print">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <FileText className="h-5 w-5" />
@@ -308,34 +269,6 @@ export default function ConsultantReportDetailPage() {
                         />
                     </CardContent>
                 </Card>
-
-                {/* Submission Info */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Submission Information</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <p className="text-sm text-gray-600">Submitted On</p>
-                                <p className="font-medium">{formatDate(report.created_datetime)}</p>
-                            </div>
-                            {report.updated_datetime && report.updated_datetime !== report.created_datetime && (
-                                <div>
-                                    <p className="text-sm text-gray-600">Last Updated</p>
-                                    <p className="font-medium">{formatDate(report.updated_datetime)}</p>
-                                </div>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Footer - Visible in Print */}
-                <div className="mt-8 pt-4 border-t text-center text-xs text-gray-500 print:block hidden">
-                    <p>This is a computer-generated document. Generated on {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                    <p className="mt-1">Achieving Health Nigeria Initiative - Consultant Portal</p>
-                </div>
-            </div>
 
             {/* Action Buttons */}
             <div className="flex justify-end gap-2 no-print">
