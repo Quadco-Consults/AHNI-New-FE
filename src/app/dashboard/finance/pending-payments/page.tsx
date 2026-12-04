@@ -188,7 +188,7 @@ export default function PendingPaymentsPage() {
       header: "Payment voucher",
       id: "voucher",
       cell: ({ row }: any) => {
-        const pv = vouchersByMonth[row.original.month];
+        const pv = row.original.payment_voucher ?? vouchersByMonth[row.original.month];
         if (!pv || pv.status === "CANCELLED") {
           return <span className="text-xs text-muted-foreground">{pv ? `${pv.pv_number} cancelled` : "Not prepared"}</span>;
         }
@@ -207,7 +207,7 @@ export default function PendingPaymentsPage() {
       header: "Actions",
       id: "actions",
       cell: ({ row }: any) => {
-        const pv = vouchersByMonth[row.original.month];
+        const pv = row.original.payment_voucher ?? vouchersByMonth[row.original.month];
         const needsVoucher = !pv || pv.status === "CANCELLED";
         return (
           <div className="flex items-start gap-2">

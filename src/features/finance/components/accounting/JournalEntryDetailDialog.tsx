@@ -68,16 +68,8 @@ export default function JournalEntryDetailDialog({
     enabled: open && !!entryId,
     refetchOnWindowFocus: false,
   });
-  // The entry that reverses this one, if any (it carries reference REV-<entry number>)
-  const { data: reversedBy } = useQuery<any>({
-    queryKey: ["journal-entry-reversal", entry?.entry_number],
-    queryFn: async () => {
-      const r = await AxiosWithToken.get("finance/journal-entries/", { params: { search: `REV-${entry.entry_number}`, size: 5 } });
-      return listRows(r.data?.data ?? r.data).find((e: any) => sameId(e.reversal_of, entry.id)) || null;
-    },
-    enabled: open && !!entry?.is_posted && !!entry?.entry_number,
-    refetchOnWindowFocus: false,
-  });
+  // The entry that reverses this one, if any (the server returns it as reversed_by_entry)
+  const reversedBy: any = entry?.reversed_by_entry || null;
 
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<"" | "submit" | "reject" | "reverse">("");

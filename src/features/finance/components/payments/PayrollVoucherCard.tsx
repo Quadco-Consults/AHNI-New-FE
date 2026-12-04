@@ -12,7 +12,7 @@ export default function PayrollVoucherCard({ payroll }: { payroll: any }) {
   const { data: byMonth = {}, refetch } = usePayrollVouchers();
   const [open, setOpen] = useState(false);
   if (!payroll) return null;
-  const pv = byMonth[payroll.month];
+  const pv = byMonth[payroll.month] ?? payroll.payment_voucher;
   const live = pv && pv.status !== "CANCELLED";
   const blocked = payroll.status === "paid" ? null : payrollPayBlockedReason(pv);
 

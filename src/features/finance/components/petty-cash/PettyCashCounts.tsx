@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusPill } from "@/components/ui/status-pill";
 import GuardedButton from "@/features/finance/components/common/GuardedButton";
-import { apiMessage, getMe, listRows, naira, okMessage, shortDate } from "@/features/finance/utils/financeApi";
+import { apiMessage, getMe, listRows, naira, okMessage, sameId, shortDate } from "@/features/finance/utils/financeApi";
 import { localISODate } from "@/utils/localDate";
 
 const KIND_LABEL: Record<string, string> = { month_end: "Month-end", surprise: "Surprise" };
@@ -131,7 +131,7 @@ export default function PettyCashCounts() {
               </TableRow>
             ) : counts.map((c: any) => {
               const diff = Number(c.difference || 0);
-              const mine = !!me.name && c.counted_by === me.name;
+              const mine = c.counted_by_id ? sameId(c.counted_by_id, me.id) : !!me.name && c.counted_by === me.name;
               return (
                 <TableRow key={c.id}>
                   <TableCell>{shortDate(c.count_date)}</TableCell>
