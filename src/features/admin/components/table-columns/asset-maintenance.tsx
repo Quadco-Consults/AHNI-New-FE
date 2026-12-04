@@ -18,6 +18,11 @@ import { cn } from "@/lib/utils";
 export const assetMaintenanceColumn: ColumnDef<IAssetMaintenancePaginatedData>[] =
   [
     {
+      header: "Ticket No.",
+      id: "ticket_number",
+      cell: ({ row }) => (row.original as any).ticket_number || "-",
+    },
+    {
       header: "Asset",
       id: "asset",
       accessorKey: "asset",

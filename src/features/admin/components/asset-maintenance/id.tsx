@@ -202,7 +202,7 @@ export default function AssetMaintenanceDetailsPage() {
                       {getStatusBadge(currentStatus || "")}
                     </div>
                     <p className="text-body-sm text-gray-text">
-                      Ticket ID: <span className="font-mono font-medium">{assetMaintenance.data.id?.substring(0, 8).toUpperCase()}</span>
+                      Ticket no.: <span className="font-mono font-medium">{(assetMaintenance.data as any).ticket_number || assetMaintenance.data.id?.substring(0, 8).toUpperCase()}</span>
                     </p>
                   </div>
                   <div className="text-right space-y-3">

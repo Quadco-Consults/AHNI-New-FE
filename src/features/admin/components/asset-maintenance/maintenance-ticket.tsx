@@ -68,7 +68,7 @@ export default function MaintenanceTicket() {
       <DocumentToolbar onBack={() => router.back()} onPrint={handlePrint} onDownload={handleDownload} downloadLabel='Save as PDF' />
 
       <DocumentPage>
-        <DocumentHeader title='Asset Maintenance Ticket' reference={maintenance.id.substring(0, 8).toUpperCase()} date={maintenance.created_datetime} dateLabel='Created' />
+        <DocumentHeader title='Asset Maintenance Ticket' reference={(maintenance as any).ticket_number || maintenance.id.substring(0, 8).toUpperCase()} date={maintenance.created_datetime} dateLabel='Created' />
 
         <DocFields
           rows={[
