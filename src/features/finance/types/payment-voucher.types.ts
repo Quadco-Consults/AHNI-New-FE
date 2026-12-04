@@ -60,6 +60,7 @@ export interface PaymentVoucher {
   total_paye: number;
   total_pension: number;
   total_nhis: number;
+  total_other_deductions?: number;
   total_stamp_duty?: number;
   net_amount: number;
   total_deductions: number;

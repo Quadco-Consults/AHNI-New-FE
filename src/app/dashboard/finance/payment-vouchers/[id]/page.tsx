@@ -178,6 +178,7 @@ export default function PaymentVoucherDetailPage({
     const ded: [string, string, string][] = [
       ['total_wht', '201030', 'WHT'], ['total_stamp_duty', '201040', 'Stamp Duty'], ['total_pension', '200220', 'Pension'],
       ['total_nhis', '200260', 'NHIS'], ['total_paye', '200230', 'PAYE'], ['total_vat', '201020', 'VAT'],
+      ['total_other_deductions', '2100', 'Other deductions'],
     ];
     ded.forEach(([field, code, label]) => {
       const amt = num(pv[field]);
