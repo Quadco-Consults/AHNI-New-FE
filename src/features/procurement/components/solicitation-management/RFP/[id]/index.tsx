@@ -1,5 +1,6 @@
 "use client";
 
+import SolicitationCompliancePanel from "@/features/procurement/components/compliance/solicitation/SolicitationCompliancePanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useParams } from "next/navigation";
 
@@ -102,6 +103,12 @@ const RFPDetails = () => {
         </TabsList>
         <TabsContent value='rfp-details'>
           {data && <DetailsContent {...data?.data} />}
+          {data?.data && (
+            <div className="mt-6">
+              {/* Manual 4.22 band, locked criteria (4.7) and justifications */}
+              <SolicitationCompliancePanel solicitation={data.data} />
+            </div>
+          )}
         </TabsContent>
         <TabsContent value='vendor-evaluation'>
           <EOIVendorSubmission status='Pending' />

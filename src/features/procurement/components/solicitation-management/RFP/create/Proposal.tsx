@@ -20,6 +20,11 @@ import { useCreateSolicitation } from "@/features/procurement/controllers/solici
 import { LoadingSpinner } from "@/components/Loading";
 import { useQueryClient } from "@tanstack/react-query";
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
+import { useGetPurchaseRequests } from "@/features/procurement/controllers/purchaseRequestController";
+import { createSolicitationWithPolicy, problemsOf } from "@/features/procurement/controllers/complianceController";
+import { PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
+import SolicitationPolicyFields from "@/features/procurement/components/compliance/solicitation/SolicitationPolicyFields";
+import RfpScoringFields, { rfpScoringProblems } from "@/features/procurement/components/compliance/solicitation/RfpScoringFields";
 
 // Schema for RFP Proposal matching backend requirements
 const RFPProposalFormSchema = z.object({
@@ -33,7 +38,16 @@ const RFPProposalFormSchema = z.object({
   categories: z.array(z.string()).optional(),
   procurement_type: z.string().min(1, "Procurement type is required"),
   opening_date: z.string().optional(),
-  closing_date: z.string().optional(),
+  closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period (Manual 4.22)"),
+  // Manual 4.22 / 4.9.2 / 4.10.6
+  purchase_request: z.string().optional(),
+  procuring_office: z.string().optional(),
+  technical_weight: z.string().optional(),
+  financial_weight: z.string().optional(),
+  minimum_technical_score: z.string().optional(),
+  criteria_rows: z
+    .array(z.object({ criteria: z.string(), title: z.string().optional(), description: z.string().optional(), weight: z.string() }))
+    .optional(),
 
   // Document requirements
   documents: z.array(z.object({
@@ -74,8 +88,14 @@ const Proposal = () => {
       eoi_tender: "",
       categories: [],
       procurement_type: "PROCUREMENT",
-      opening_date: "",
+      opening_date: new Date().toISOString().slice(0, 10),
       closing_date: "",
+      purchase_request: "",
+      procuring_office: "",
+      technical_weight: "70",
+      financial_weight: "30",
+      minimum_technical_score: "",
+      criteria_rows: [],
       project_scope: "",
       objectives: "",
       deliverables: "",
@@ -126,8 +146,12 @@ const Proposal = () => {
 
   // No field array needed - single RFP form
 
-  // Get purchase request ID from quotation data
-  const purchaseRequestId = quotationData?.purchase_request;
+  // Purchase request: chosen on this form, else carried from the quotation step
+  const watchedPr = form.watch("purchase_request");
+  const purchaseRequestId = watchedPr || quotationData?.purchase_request;
+  const { data: prList } = useGetPurchaseRequests({ page: 1, size: 500 });
+  const [policyProblems, setPolicyProblems] = useState<string[]>([]);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   // Fetch purchase request data if ID exists
   const { data: purchaseRequestData, isLoading: isPRLoading } = useGetPurchaseRequestById(
@@ -202,14 +226,32 @@ const Proposal = () => {
           qualification_criteria: data.qualification_criteria,
         },
 
-        // Dates
+        // Dates (the closing date is a date-time on the server)
         opening_date: data.opening_date || quotationData?.opening_date || null,
-        closing_date: data.closing_date || quotationData?.closing_date || null,
+        closing_date: data.closing_date
+          ? (data.closing_date.length === 10 ? `${data.closing_date}T17:00` : data.closing_date)
+          : quotationData?.closing_date || null,
+
+        // Manual 4.22: procuring office; 4.9.2 / 4.10.6: weights announced with the RFP
+        purchase_request: purchaseRequestId || null,
+        procuring_office: data.procuring_office || null,
+        technical_weight: data.technical_weight === "" ? null : data.technical_weight,
+        financial_weight: data.financial_weight === "" ? null : data.financial_weight,
+        minimum_technical_score: data.minimum_technical_score ? data.minimum_technical_score : null,
 
         // RFP typically doesn't have specific items like RFQ
         solicitation_items: [],
-        solicitation_evaluations: [],
+        solicitation_evaluations: (data.criteria_rows || [])
+          .filter((r) => r.criteria)
+          .map((r) => ({ criteria: r.criteria, title: r.title || null, description: r.description || null, weight: r.weight })),
       };
+
+      const scoring = rfpScoringProblems(data);
+      if (scoring.length) {
+        setPolicyProblems(scoring);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
 
       console.log("Creating RFP with Django REST API format:", finalData);
 
@@ -221,8 +263,20 @@ const Proposal = () => {
         throw new Error("RFP background/description is required");
       }
 
-      // Create RFP using the API
-      const result = await createSolicitation(finalData);
+      // Create RFP directly so a refusal keeps the procurement policy problems
+      setPolicyProblems([]);
+      let result: any = null;
+      try {
+        setIsPublishing(true);
+        result = await createSolicitationWithPolicy(finalData);
+      } catch (e) {
+        setPolicyProblems(problemsOf(e));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast.error("The RFP was not published: see the procurement policy problems at the top of the page.");
+        return;
+      } finally {
+        setIsPublishing(false);
+      }
 
       console.log("RFP Creation Result:", result);
 
@@ -275,6 +329,13 @@ const Proposal = () => {
           <p className="text-gray-600 text-sm mt-2">
             Define the project or service requirements for vendors to submit document-based proposals
           </p>
+
+          <PolicyProblems
+            className="mt-4"
+            problems={policyProblems}
+            title="The RFP was not published: the procurement policy does not allow it yet"
+            onDismiss={() => setPolicyProblems([])}
+          />
 
           {quotationData && (
             <div className="mt-4 space-y-2">
@@ -368,19 +429,22 @@ const Proposal = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormInput
-                  name="opening_date"
-                  label="Opening Date (Optional)"
-                  type="date"
-                />
-                <FormInput
-                  name="closing_date"
-                  label="Closing Date (Optional)"
-                  type="date"
-                />
-              </div>
+              <FormSelect name="purchase_request" label="Purchase Request" placeholder="Choose the purchase request (if any)">
+                <SelectContent>
+                  {((prList as any)?.data?.results || []).map((pr: any) => (
+                    <SelectItem key={pr.id} value={pr.id}>
+                      {pr.ref_number || pr.id}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </FormSelect>
+
+              {/* Manual 4.22: procuring office, response period and the band of the purchase */}
+              <SolicitationPolicyFields purchaseRequestId={purchaseRequestId || null} tenderType={form.watch("tender_type")} />
             </div>
+
+            {/* Manual 4.9.2 / 4.10.6: weights announced with the RFP */}
+            <RfpScoringFields />
 
             {/* Project Scope and Requirements */}
             <div className="border border-gray-200 rounded-lg p-6 space-y-6">
@@ -498,8 +562,8 @@ const Proposal = () => {
               >
                 Back
               </Button>
-              <FormButton type="submit" disabled={isCreating || isPRLoading}>
-                {isCreating ? "Creating RFP..." : "Create RFP"}
+              <FormButton type="submit" disabled={isCreating || isPublishing || isPRLoading}>
+                {isCreating || isPublishing ? "Creating RFP..." : "Create RFP"}
               </FormButton>
             </div>
           </form>

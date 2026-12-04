@@ -62,6 +62,7 @@ import { CategoryResultsData } from "@/features/admin/types/configs-types/catego
 import Image from "next/image";
 import { FieldLabel } from '@/components/ui/info-tip';
 import { procurementFormHelp } from '@/content/fieldHelp/procurement';
+import SolicitationPolicyFields from "@/features/procurement/components/compliance/solicitation/SolicitationPolicyFields";
 
 const Quotation = () => {
   const [categorySearchParams, setCategorySearchParams] = useState("");
@@ -105,6 +106,9 @@ const Quotation = () => {
       eoi_tender: "",
       categories: [],
       documents: [],
+      procuring_office: "",
+      opening_date: new Date().toISOString().slice(0, 10),
+      closing_date: "",
     },
   });
 
@@ -508,6 +512,12 @@ const Quotation = () => {
                 </SelectContent>
               </FormSelect>
             </div>
+
+            {/* Manual 4.22: procuring office, response period and the band of the purchase */}
+            <SolicitationPolicyFields
+              purchaseRequestId={form.watch("purchase_request") || null}
+              tenderType={tender_type}
+            />
 
             <div className="grid grid-cols-2 gap-6">
               <FormSelect
