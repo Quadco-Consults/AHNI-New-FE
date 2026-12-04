@@ -27,10 +27,16 @@ const n = (v: number) => Number(v || 0).toLocaleString("en-NG");
 
 function SignLine({ label, who }: { label: string; who: { name: string; date?: string | null; done: boolean } }) {
   return (
-    <div className="grid grid-cols-[1.6fr_1fr_0.9fr] items-end gap-3 py-2 text-[13px]">
-      <p>{label} <span className="inline-block min-w-[150px] border-b border-black px-1 font-medium">{who.name || " "}</span></p>
-      <p>Sign <span className="inline-block min-w-[100px] border-b border-black px-1 text-[11px] italic text-gray-600">{who.done ? "confirmed in AHNi ERP" : " "}</span></p>
-      <p>Date <span className="inline-block min-w-[80px] border-b border-black px-1">{d(who.date) || " "}</span></p>
+    <div className="grid grid-cols-[1fr_190px_130px] items-end gap-4 py-2 text-[13px]">
+      <p className="flex items-end gap-1 whitespace-nowrap">{label}
+        <span className="min-w-0 flex-1 truncate border-b border-black px-1 font-medium">{who.name || "\u00a0"}</span>
+      </p>
+      <p className="flex items-end gap-1">Sign
+        <span className="flex-1 border-b border-black px-1 text-[11px] italic text-gray-600">{who.done ? "confirmed in AHNi ERP" : "\u00a0"}</span>
+      </p>
+      <p className="flex items-end gap-1">Date
+        <span className="flex-1 border-b border-black px-1">{d(who.date) || "\u00a0"}</span>
+      </p>
     </div>
   );
 }
