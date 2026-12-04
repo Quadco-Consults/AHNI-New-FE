@@ -108,6 +108,41 @@ export default function FinancePage() {
       icon: BarChart,
       color: "bg-orange-500",
     },
+    {
+      title: "Payroll Payments",
+      description: "Prepare the payroll voucher and pay approved payrolls",
+      href: "/dashboard/finance/pending-payments",
+      icon: Users,
+      color: "bg-green-600",
+    },
+    {
+      title: "Petty Cash",
+      description: "Requests, the float and cash counts",
+      href: "/dashboard/finance/petty-cash",
+      icon: Wallet,
+      color: "bg-amber-500",
+    },
+    {
+      title: "Cost Rules",
+      description: "Allowable, prior-approval and unallowable costs",
+      href: "/dashboard/finance/cost-rules",
+      icon: FileCheck,
+      color: "bg-slate-500",
+    },
+    {
+      title: "Prior Approvals",
+      description: "Request and decide prior approval for restricted costs",
+      href: "/dashboard/finance/prior-approvals",
+      icon: FileCheck,
+      color: "bg-teal-600",
+    },
+    {
+      title: "Advance Aging",
+      description: "Unretired advances and delinquent ones",
+      href: "/dashboard/finance/reports/advance-aging",
+      icon: TrendingUp,
+      color: "bg-red-500",
+    },
   ];
 
   return (

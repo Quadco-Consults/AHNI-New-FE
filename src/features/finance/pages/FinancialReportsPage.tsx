@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { localISODate } from "@/utils/localDate";
 import { useState } from "react";
@@ -236,6 +237,11 @@ export default function FinancialReportsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Financial Reports</h1>
           <p className="text-gray-600">
             Generate and export financial statements and analysis reports
+          </p>
+          <p className="text-sm">
+            Also:{" "}
+            <Link href="/dashboard/finance/reports/advance-aging" className="underline">Advance aging</Link>
+            {" "}(unretired advances and delinquent ones)
           </p>
         </div>
         <Button onClick={() => exportReport('pdf')}>

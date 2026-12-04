@@ -30,6 +30,7 @@ import {
   formatCurrency,
 } from "@/features/finance/controllers/payrollPaymentController";
 import PayslipViewer from "@/features/hr/components/payslip/PayslipViewer";
+import PayrollVoucherCard from "@/features/finance/components/payments/PayrollVoucherCard";
 
 export default function PayrollDetailsPage() {
   const params = useParams();
@@ -110,6 +111,8 @@ export default function PayrollDetailsPage() {
         </div>
       ) : payroll ? (
         <div className="space-y-6">
+          <PayrollVoucherCard payroll={payroll} />
+
           {/* Payroll Summary */}
           <Card>
             <CardHeader>

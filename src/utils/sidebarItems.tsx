@@ -1860,6 +1860,26 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
+            name: "Cost Rules",
+            path: "/dashboard/finance/cost-rules",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
+          },
+          {
+            name: "Prior Approvals",
+            path: "/dashboard/finance/prior-approvals",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_chartofaccounts"]
+              }
+            ]
+          },
+          {
             name: "Fixed Assets & Depreciation",
             path: "/dashboard/finance/fixed-assets",
             permissions: [
@@ -1943,6 +1963,16 @@ export const departmentalLinks: SidebarItem[] = [
           {
             name: "Donor Financial Report (SFR)",
             path: "/dashboard/finance/reports/sfr",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
+          },
+          {
+            name: "Advance Aging",
+            path: "/dashboard/finance/reports/advance-aging",
             permissions: [
               {
                 module: "finance",

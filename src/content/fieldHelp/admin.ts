@@ -687,23 +687,23 @@ export const adminFormHelp = {
 
   // ----- Configuration dialogs (opened on /dashboard/modules/*) -----
   thresholdTransactionType: {
-    text: 'The kind of transaction this approval threshold applies to.',
-    rules: ['Purchase Request, Payment Request, Purchase Order, Expense Authorization or Travel Expense Report'],
+    text: 'The kind of transaction this approval limit applies to.',
+    rules: ['Purchase Request, Payment Request, Purchase Order, Expense Authorization, Travel Expense Report, Payment Voucher, Agreement, Fund Request or Petty Cash'],
   },
   thresholdApprovalLevel: {
-    text: 'The approval level required for amounts in this range.',
-    rules: ['State Head (STO), Director or Managing Director'],
+    text: 'The Delegation of Authority level this position holds.',
+    rules: ['State Team Lead / SPM / Operations Director, Chief of Party / Project Director, Managing Director, or Board'],
   },
   thresholdPosition: {
     text: 'The job position that approves at this level.',
   },
   thresholdMinAmount: {
-    text: 'Lowest amount (₦) this rule covers.',
+    text: 'Where this limit starts (₦). Normally 0: a position approves every amount up to its ceiling.',
     rules: ['Required.'],
   },
   thresholdMaxAmount: {
-    text: 'Highest amount (₦) this rule covers. Leave empty for no upper limit.',
-    rules: ['Must be greater than the minimum amount.'],
+    text: 'The most (₦) this position can approve. Leave empty for no ceiling (Board concurrence).',
+    rules: ['Can\'t be below the starting amount.'],
   },
   thresholdLocation: {
     text: 'Limit this rule to one location, or leave as System-wide to apply everywhere.',

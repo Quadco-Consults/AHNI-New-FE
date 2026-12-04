@@ -281,9 +281,10 @@ export interface JobCategoryResponse {
 // Approval Threshold types
 export interface ApprovalThresholdData {
   id: string;
-  transaction_type: 'PURCHASE_REQUEST' | 'PAYMENT_REQUEST' | 'PURCHASE_ORDER' | 'EXPENSE_AUTHORIZATION' | 'TRAVEL_EXPENSE';
+  transaction_type: 'PURCHASE_REQUEST' | 'PAYMENT_REQUEST' | 'PURCHASE_ORDER' | 'EXPENSE_AUTHORIZATION' | 'TRAVEL_EXPENSE'
+    | 'PAYMENT_VOUCHER' | 'AGREEMENT' | 'FUND_REQUEST' | 'PETTY_CASH';
   transaction_type_display: string;
-  approval_level: 'STATE_HEAD' | 'DIRECTOR' | 'MD';
+  approval_level: 'STATE_HEAD' | 'DIRECTOR' | 'MD' | 'BOARD';
   approval_level_display: string;
   position: string;  // UUID
   position_name: string;

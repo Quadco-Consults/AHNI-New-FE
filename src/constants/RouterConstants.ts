@@ -736,4 +736,10 @@ export const FINANCE_ROUTES = {
 
   // Integration
   INTEGRATION_DASHBOARD: "/dashboard/finance/integration-dashboard",
+
+  // Finance controls
+  PENDING_PAYMENTS: "/dashboard/finance/pending-payments",
+  COST_RULES: "/dashboard/finance/cost-rules",
+  PRIOR_APPROVALS: "/dashboard/finance/prior-approvals",
+  ADVANCE_AGING: "/dashboard/finance/reports/advance-aging",
 }

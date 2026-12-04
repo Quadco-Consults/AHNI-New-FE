@@ -58,6 +58,8 @@ export interface BudgetLine {
   // Related fields from backend
   modules?: string[]; // Array of Module IDs
   intervention_areas?: string[]; // Array of Intervention Area IDs
+  // Cost rule that applies to this line (finance manual 3.17); null = not tagged
+  allowability_rule?: string | null;
 }
 
 // Form data types for creation/editing
@@ -102,6 +104,7 @@ export interface BudgetLineFormData {
   account_code?: string;
   gl_account?: string;
   is_active: boolean;
+  allowability_rule?: string | null;
 }
 
 // API Response types

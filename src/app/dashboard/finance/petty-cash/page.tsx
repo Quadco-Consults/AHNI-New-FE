@@ -5,6 +5,8 @@ import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCashFloatCard";
+import PettyCashPaymentSteps from "@/features/finance/components/petty-cash/PettyCashPaymentSteps";
+import PettyCashCounts from "@/features/finance/components/petty-cash/PettyCashCounts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -75,7 +77,9 @@ import { CreatePettyCashRequest, AHNI_PROJECTS, AHNI_DEPARTMENTS, AHNI_LOCATIONS
 const PettyCashFormSchema = z.object({
   payeeName: z.string().min(1, "Payee name is required"),
   purpose: z.string().min(10, "Purpose must be at least 10 characters"),
-  amountFigures: z.number().min(1, "Amount must be greater than 0"),
+  // Manual md 575, 607: petty cash pays at most N10,000 at a time, and a payment can't be split
+  amountFigures: z.number().min(1, "Amount must be greater than 0")
+    .max(10000, "Petty cash pays at most ₦10,000 at a time. Raise a payment request for a larger amount."),
   currency: z.enum(["NGN", "USD"]).default("NGN"),
   project: z.string().min(1, "Project is required"),
   department: z.string().min(1, "Department is required"),
@@ -361,17 +365,6 @@ export default function PettyCashPage() {
     }
   };
 
-  // Pay from the petty cash float: posts Dr expense (its FCO) / Cr float and the grant revenue
-  const handleMarkPaid = async (request: LegacyPettyCashRequest) => {
-    try {
-      const r = await AxiosWithToken.post(`finance/petty-cash/${request.id}/mark-paid/`, {});
-      toast.success(r.data?.message || "Paid");
-      refetch();
-    } catch (error: any) {
-      toast.error(apiError(error, "Failed to mark as paid"));
-    }
-  };
-
   // Download certificate
   const handleDownloadCertificate = async (request: LegacyPettyCashRequest) => {
     try {
@@ -438,6 +431,8 @@ export default function PettyCashPage() {
       </div>
 
       <PettyCashFloatCard onChange={refetch} />
+
+      <PettyCashCounts />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -676,10 +671,7 @@ export default function PettyCashPage() {
                       )}
 
                       {request.status === "approved" && (
-                        <Button size="sm" variant="outline" onClick={() => handleMarkPaid(request)}
-                          title="Pay from the petty cash float">
-                          Mark paid
-                        </Button>
+                        <PettyCashPaymentSteps requestId={request.id} amount={request.amountFigures} onChange={refetch} />
                       )}
                     </div>
                   </TableCell>
@@ -1012,7 +1004,7 @@ export default function PettyCashPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="amountFigures">Amount (₦) *</Label>
+                <Label htmlFor="amountFigures">Amount (₦, at most ₦10,000) *</Label>
                 <Input
                   id="amountFigures"
                   type="number"
@@ -1029,8 +1021,13 @@ export default function PettyCashPage() {
                     }
                   }}
                 />
-                {form.formState.errors.amountFigures && (
+                {form.formState.errors.amountFigures ? (
                   <p className="text-sm text-red-600">{form.formState.errors.amountFigures.message}</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Petty cash pays up to ₦10,000 per payment. Don&apos;t split a larger payment into several requests
+                    (your requests on the same day are added together); raise a payment request instead.
+                  </p>
                 )}
               </div>
               <div>

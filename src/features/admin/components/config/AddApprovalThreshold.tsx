@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { closeDialog, dialogSelector } from "@/store/ui";
 import {
+  APPROVAL_LEVELS,
+  APPROVAL_TRANSACTION_TYPES,
   ApprovalThresholdSchema,
   TApprovalThresholdFormValues,
 } from "@/features/admin/types/config/approval-threshold";
@@ -39,7 +41,7 @@ const AddApprovalThreshold = () => {
       transaction_type: data?.transaction_type ?? "",
       approval_level: data?.approval_level ?? "",
       position: data?.position ?? "",
-      min_amount: data?.min_amount ?? "",
+      min_amount: data?.min_amount ?? "0",
       max_amount: data?.max_amount ?? "",
       location: data?.location ?? "",
       priority: data?.priority ?? 1,
@@ -52,21 +54,9 @@ const AddApprovalThreshold = () => {
   const [addThreshold, { isLoading: isAddLoading }] = useAddApprovalThresholdMutation();
   const [updateThreshold, { isLoading: isUpdateLoading }] = useUpdateApprovalThresholdMutation();
 
-  // Transaction type options
-  const transactionTypeOptions = [
-    { label: "Purchase Request", value: "PURCHASE_REQUEST" },
-    { label: "Payment Request", value: "PAYMENT_REQUEST" },
-    { label: "Purchase Order", value: "PURCHASE_ORDER" },
-    { label: "Expense Authorization", value: "EXPENSE_AUTHORIZATION" },
-    { label: "Travel Expense Report", value: "TRAVEL_EXPENSE" },
-  ];
-
-  // Approval level options
-  const approvalLevelOptions = [
-    { label: "State Head (STO)", value: "STATE_HEAD" },
-    { label: "Director", value: "DIRECTOR" },
-    { label: "Managing Director", value: "MD" },
-  ];
+  // Transaction type and level options (all the server accepts, including Board)
+  const transactionTypeOptions = APPROVAL_TRANSACTION_TYPES;
+  const approvalLevelOptions = APPROVAL_LEVELS;
 
   // Position options from API
   const positionOptions = useMemo(() => {
@@ -148,18 +138,18 @@ const AddApprovalThreshold = () => {
         />
 
         <FormInput
-          label="Minimum Amount (₦)"
+          label="From (₦)"
           name="min_amount" info={adminFormHelp.thresholdMinAmount}
           type="number"
-          placeholder="Enter minimum amount"
+          placeholder="0"
           required
         />
 
         <FormInput
-          label="Maximum Amount (₦)"
+          label="Approves up to (₦)"
           name="max_amount" info={adminFormHelp.thresholdMaxAmount}
           type="number"
-          placeholder="Leave empty for unlimited"
+          placeholder="Leave empty for no ceiling (Board)"
         />
 
         <FormSelect
