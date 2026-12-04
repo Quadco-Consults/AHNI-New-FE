@@ -39,7 +39,7 @@ function SignLine({ label, who }: { label: string; who: { name: string; date?: s
 export default function GrnForm({ data }: { data: GrnFormData }) {
   const rows = [...data.items, ...Array.from({ length: Math.max(0, 6 - data.items.length) }, () => null)];
   return (
-    <div className="mx-auto w-full max-w-[760px] bg-white px-8 py-7 font-serif text-black print:max-w-full print:px-4 print:py-2">
+    <div className="mx-auto w-full max-w-[760px] bg-white px-8 py-7 text-black print:max-w-full print:px-4 print:py-2" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
       <img src={(logoPng as any).src || logoPng} alt="AHNi" width={130} />
       <h1 className="mt-2 text-center text-lg font-bold tracking-wide">GOODS RECEIVED NOTE</h1>
 
