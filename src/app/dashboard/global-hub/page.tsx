@@ -3,8 +3,7 @@
 import { useState, useEffect } from "react";
 import { useAppSelector } from "@/store/hooks";
 import { globalHubLinks, globalHubCategories } from "@/utils/sidebarItems";
-import { useDepartmentFeatures } from "@/hooks/useDepartmentFeatures";
-import { usePermissions } from "@/hooks/usePermissions";
+import { useGlobalHubItems } from "@/hooks/useGlobalHubItems";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,43 +23,14 @@ export default function GlobalHubPage() {
   const { user } = authState;
   const [isHydrated, setIsHydrated] = useState(false);
 
-  const { hasPermission, hasAnyPermission, user: currentUser } = usePermissions();
-  const {
-    canAccessAdminFeatures,
-    canAccessProcurementFeatures,
-    canAccessFinanceFeatures,
-    canAccessContractsGrantsFeatures,
-    canAccessProgramsFeatures
-  } = useDepartmentFeatures();
+  const visibleItems = useGlobalHubItems();
 
   useEffect(() => {
     setIsHydrated(true);
   }, []);
 
-  // Filter Global Hub items based on user permissions
-  const getAccessibleItems = () => {
-    if (!isHydrated) return [];
-
-    return globalHubLinks.filter((item: any) => {
-      // Universal access items (no permissions required)
-      if (!item.permissions || item.permissions.length === 0) {
-        return true;
-      }
-
-      // For staff users and superusers, grant access to everything
-      if (user?.is_staff || user?.is_superuser) {
-        return true;
-      }
-
-      // Check item-specific permissions
-      // Since we don't have hasPermissionByCodename, we'll use a simpler check
-      // This allows all authenticated users to see Global Hub items for now
-      // TODO: Implement proper granular permission checking if needed
-      const hasItemPermission = item.permissions.length === 0 || user !== null;
-
-      return hasItemPermission;
-    });
-  };
+  // Same visibility rules as the sidebar (src/hooks/useGlobalHubItems.ts)
+  const getAccessibleItems = () => (isHydrated ? visibleItems : []);
 
   // Group items by category
   const getGroupedItems = () => {
@@ -183,7 +153,8 @@ export default function GlobalHubPage() {
       <div className="space-y-6">
         <h2 className="text-2xl font-bold text-gray-900">All Services</h2>
 
-        {Object.entries(groupedItems).map(([categoryKey, items]) => {
+        {Object.keys(globalHubCategories).map((categoryKey) => {
+          const items = groupedItems[categoryKey] || [];
           const category = globalHubCategories[categoryKey as keyof typeof globalHubCategories];
 
           if (!category || items.length === 0) return null;
@@ -197,17 +168,10 @@ export default function GlobalHubPage() {
                   <Badge variant="outline">{items.length}</Badge>
                 </CardTitle>
                 <CardDescription>
-                  {categoryKey === 'communication' && "Stay connected with company-wide updates and announcements"}
-                  {categoryKey === 'organization' && "Access organizational information and directories"}
-                  {categoryKey === 'programs' && "Manage and track program activities"}
-                  {categoryKey === 'procurement' && "Handle purchasing and procurement processes"}
-                  {categoryKey === 'inventory' && "Manage inventory and asset tracking"}
-                  {categoryKey === 'fleet' && "Vehicle and transportation management"}
-                  {categoryKey === 'maintenance' && "Facility and asset maintenance requests"}
-                  {categoryKey === 'financial' && "Financial services and expense management"}
-                  {categoryKey === 'contracts' && "Contract management and reporting"}
-                  {categoryKey === 'hr' && "Human resources and self-service tools"}
-                  {categoryKey === 'support' && "Technical support and help desk services"}
+                  {categoryKey === 'me' && "Your own records: profile, pay, leave, time, appraisals, advances and expenses"}
+                  {categoryKey === 'requests' && "Raise and track your requests"}
+                  {categoryKey === 'approvals' && "Items waiting on you and your notifications"}
+                  {categoryKey === 'organisation' && "Announcements, colleagues, calendar, vacancies and policies"}
                 </CardDescription>
               </CardHeader>
               <CardContent>

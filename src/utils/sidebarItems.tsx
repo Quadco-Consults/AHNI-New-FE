@@ -25,7 +25,18 @@ import {
   CheckSquare,
   BarChart3,
   Target,
-  Award
+  Award,
+  User,
+  Receipt,
+  Wallet,
+  CalendarPlus,
+  ListChecks,
+  Bell,
+  Megaphone,
+  Contact,
+  Network,
+  BookOpen,
+  Building2
 } from "lucide-react";
 import ProgramsIcon from "@/components/icons/sidebar-icons/ProgramsIcon";
 import ProcurementManagementIcon from "@/components/icons/sidebar-icons/ProcurementManagementIcon";
@@ -48,12 +59,23 @@ export interface SidebarItem {
   children?: SidebarItem[];
 }
 
+export type HubDepartment = "hr" | "finance" | "admin" | "procurement" | "programs" | "cg";
+
+// Who may see a restricted Global Hub entry (any matching rule is enough)
+export interface GlobalHubAccess {
+  departments?: HubDepartment[];
+  managers?: boolean; // supervisors / managers / directors
+  consultants?: boolean; // CONSULTANT user accounts
+}
+
 export interface GlobalHubItem {
   label: string;
   path: string;
   icon: React.ReactNode;
   category: string;
+  description?: string;
   permissions?: PermissionRequirement[];
+  access?: GlobalHubAccess;
 }
 
 
@@ -2035,358 +2057,89 @@ export const departmentalLinks: SidebarItem[] = [
 ];
 
 // ==================== GLOBAL HUB LINKS ====================
-// POLICY: ALL Global Hub items are universally accessible to ALL authenticated AHNi employees
-// regardless of department, role, permissions, or position level.
-// This includes both organizational items (Calendar, Directory, etc.) and departmental items
-// (Purchase Requests, Travel Expenses, etc.) - everyone can see and access everything in Global Hub.
+// The staff self-service part of the sidebar, in four groups: Me, Requests, Approvals & Tasks,
+// Organisation. An entry with no `permissions` and no `access` is for every signed-in staff member
+// (ordinary staff hold almost no permission codenames, so self-service entries must not need any).
+// An entry with rules is shown when any rule matches (see src/hooks/useGlobalHubItems.ts).
+// Manager / officer screens live in their department menus, not here.
+const MANAGER_ROLES: GlobalHubAccess = { managers: true, departments: ["hr"] };
+
 export const globalHubLinks: GlobalHubItem[] = [
-  // ==================== UNIVERSAL ACCESS ITEMS ====================
-  // These items are available to ALL authenticated users regardless of department
-
+  // ==================== ME ====================
+  { label: "My Profile", path: "/dashboard/account", icon: <User className="w-4 h-4" />, category: "me" },
+  { label: "My Payslips", path: "/dashboard/global-hub/my-payslips", icon: <Receipt className="w-4 h-4" />, category: "me" },
+  { label: "My Leave", path: "/dashboard/leave/my-leave", icon: <Calendar className="w-4 h-4" />, category: "me" },
+  { label: "Apply for Leave", path: "/dashboard/leave/apply", icon: <CalendarPlus className="w-4 h-4" />, category: "me" },
+  { label: "My Timesheet", path: "/dashboard/time-management", icon: <Clock className="w-4 h-4" />, category: "me" },
+  { label: "My Appraisals", path: "/dashboard/performance/my-reviews", icon: <Award className="w-4 h-4" />, category: "me" },
+  { label: "My Advances", path: "/dashboard/global-hub/my-advances", icon: <Wallet className="w-4 h-4" />, category: "me" },
+  { label: "My Travel Expenses", path: "/dashboard/hr/travel-expenses", icon: <Plane className="w-4 h-4" />, category: "me" },
   {
-    label: "Announcements",
-    path: "/dashboard/global-hub/announcements",
-    icon: <FileBarChart className="w-4 h-4" />,
-    category: "communication"
-    // No permissions = universal access
-  },
-
-  {
-    label: "Messages",
-    path: "/dashboard/global-hub/messages",
-    icon: <MessageSquare className="w-4 h-4" />,
-    category: "communication"
-    // No permissions = universal access
-  },
-
-  {
-    label: "Tasks",
-    path: "/dashboard/global-hub/tasks",
-    icon: <CheckSquare className="w-4 h-4" />,
-    category: "communication"
-    // No permissions = universal access
-  },
-
-  {
-    label: "Organization Chart",
-    path: "/dashboard/global-hub/org-chart",
-    icon: <Users className="w-4 h-4" />,
-    category: "organization"
-    // No permissions = universal access
-  },
-
-  {
-    label: "Calendar",
-    path: "/dashboard/global-hub/calendar",
-    icon: <Calendar className="w-4 h-4" />,
-    category: "organization"
-    // No permissions = universal access
-  },
-
-  {
-    label: "Directory",
-    path: "/dashboard/global-hub/directory",
-    icon: <MapPin className="w-4 h-4" />,
-    category: "organization"
-    // No permissions = universal access
-  },
-
-  // ==================== DEPARTMENT-SPECIFIC ITEMS ====================
-
-  // Procurement & Purchasing
-  {
-    label: "Purchase Requests",
-    path: "/dashboard/procurement/purchase-request",
-    icon: <ShoppingCart className="w-4 h-4" />,
-    category: "procurement",
-    permissions: [
-      {
-        module: "procurements",
-        codenames: ["view_purchaserequest"]
-      }
-    ]
-  },
-  {
-    label: "Activity Memo",
-    path: "/dashboard/procurement/activity-memo",
-    icon: <FileText className="w-4 h-4" />,
-    category: "procurement",
-    permissions: [
-      {
-        module: "procurements",
-        codenames: ["view_purchaserequest"]
-      }
-    ]
-  },
-
-  // Inventory Management
-  {
-    label: "Item Requisition",
-    path: "/dashboard/admin/inventory-management/item-requisition",
-    icon: <FileText className="w-4 h-4" />,
-    category: "inventory",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_itemrequisition"]
-      }
-    ]
-  },
-
-  // Fleet & Transport
-  {
-    label: "Vehicle Request",
-    path: "/dashboard/admin/fleet-management/vehicle-request",
-    icon: <Car className="w-4 h-4" />,
-    category: "fleet",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_vehiclerequest"]
-      }
-    ]
-  },
-  {
-    label: "Fuel Request",
-    path: "/dashboard/admin/fleet-management/fuel-request",
-    icon: <Droplet className="w-4 h-4" />,
-    category: "fleet",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_fuelconsumptionrecord"]
-      }
-    ]
-  },
-
-  // Maintenance
-  {
-    label: "Facility Maintenance",
-    path: "/dashboard/admin/facility-management/facility-maintenance",
-    icon: <Wrench className="w-4 h-4" />,
-    category: "maintenance",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_facilitymaintenanceticket"]
-      }
-    ]
-  },
-  {
-    label: "Asset Maintenance",
-    path: "/dashboard/admin/asset-maintenance",
-    icon: <Hammer className="w-4 h-4" />,
-    category: "maintenance",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_assetmaintenance"]
-      }
-    ]
-  },
-
-  // Financial Services
-  {
-    label: "Payment Request",
-    path: "/dashboard/admin/payment-request",
-    icon: <CreditCard className="w-4 h-4" />,
-    category: "financial",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_paymentrequest"]
-      }
-    ]
-  },
-  {
-    label: "Expense Authorization",
-    path: "/dashboard/admin/expense-authorization",
-    icon: <DollarSign className="w-4 h-4" />,
-    category: "financial",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_expenseauthorization"]
-      }
-    ]
-  },
-  {
-    label: "Travel Expense Report",
-    path: "/dashboard/admin/travel-expenses-report",
-    icon: <Plane className="w-4 h-4" />,
-    category: "financial",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_travelexpensereport"]
-      }
-    ]
-  },
-  {
-    label: "Travel Reconciliation",
-    path: "/dashboard/hr/travel-expenses",
-    icon: <CheckSquare className="w-4 h-4" />,
-    category: "financial",
-    permissions: [
-      {
-        module: "adminapp",
-        codenames: ["view_travelexpensereport"]
-      }
-    ]
-  },
-
-  // Contracts & Reports
-  {
-    label: "Contract Request",
-    path: "/dashboard/c-and-g/contract-request",
-    icon: <ScrollText className="w-4 h-4" />,
-    category: "contracts",
-    permissions: [
-      {
-        module: "contract_grants",
-        codenames: ["view_contractrequest"]
-      }
-    ]
-  },
-  {
-    label: "Consultancy Report",
-    path: "/dashboard/c-and-g/consultancy-report",
-    icon: <FileBarChart className="w-4 h-4" />,
-    category: "contracts",
-    permissions: [
-      {
-        module: "contract_grants",
-        codenames: ["view_consultancyreport"]
-      }
-    ]
-  },
-  {
-    label: "Deliverables",
-    path: "/dashboard/c-and-g/deliverables",
+    label: "My Deliverables",
+    path: "/dashboard/my-deliverables",
     icon: <ClipboardList className="w-4 h-4" />,
-    category: "contracts",
-    permissions: [
-      {
-        module: "contract_grants",
-        codenames: ["view_deliverable"]
-      }
-    ]
+    category: "me",
+    access: { consultants: true }
   },
 
-  // HR - Staff Self-Service
-  {
-    label: "My Timesheet",
-    path: "/dashboard/time-management",
-    icon: <Clock className="w-4 h-4" />,
-    category: "hr",
-    permissions: [
-      {
-        module: "hr",
-        codenames: ["view_timesheet"]
-      }
-    ]
-  },
-  {
-    label: "Apply for Leave",
-    path: "/dashboard/leave/apply",
-    icon: <Calendar className="w-4 h-4" />,
-    category: "hr",
-    permissions: [
-      {
-        module: "hr",
-        codenames: ["view_leaverequest"]
-      }
-    ]
-  },
-  {
-    label: "My Leave Dashboard",
-    path: "/dashboard/leave",
-    icon: <Calendar className="w-4 h-4" />,
-    category: "hr",
-    permissions: [
-      {
-        module: "hr",
-        codenames: ["view_leaverequest"]
-      }
-    ]
-  },
-  {
-    label: "Adhoc Staff Requisition",
-    path: "/dashboard/hr/adhoc/requisitions",
-    icon: <Users className="w-4 h-4" />,
-    category: "hr",
-    permissions: [
-      {
-        module: "adhoc_requisitions",
-        codenames: ["view_adhocrequisition"]
-      }
-    ]
-  },
-  {
-    label: "Internal Vacancies",
-    path: "/dashboard/global-hub/vacancies",
-    icon: <Briefcase className="w-4 h-4" />,
-    category: "hr"
-    // Open AHNi positions staff can apply for. No permissions = every staff member
-    // (policy 5.2.1: vacancies are always advertised internally).
-  },
+  // ==================== REQUESTS ====================
+  { label: "Purchase Request", path: "/dashboard/procurement/purchase-request", icon: <ShoppingCart className="w-4 h-4" />, category: "requests" },
+  { label: "Activity Memo", path: "/dashboard/procurement/activity-memo", icon: <FileText className="w-4 h-4" />, category: "requests" },
+  { label: "Payment Request", path: "/dashboard/admin/payment-request", icon: <CreditCard className="w-4 h-4" />, category: "requests" },
+  { label: "Fund Request", path: "/dashboard/programs/fund-request", icon: <DollarSign className="w-4 h-4" />, category: "requests" },
+  { label: "Expense Authorization", path: "/dashboard/admin/expense-authorization", icon: <DollarSign className="w-4 h-4" />, category: "requests" },
+  { label: "Travel Request", path: "/dashboard/programs/plan/site-visit", icon: <MapPin className="w-4 h-4" />, category: "requests" },
+  { label: "Vehicle Request", path: "/dashboard/admin/fleet-management/vehicle-request", icon: <Car className="w-4 h-4" />, category: "requests" },
+  { label: "Item Requisition", path: "/dashboard/admin/inventory-management/item-requisition", icon: <Package className="w-4 h-4" />, category: "requests" },
+  { label: "Asset Request", path: "/dashboard/admin/asset-request", icon: <Package className="w-4 h-4" />, category: "requests" },
+  { label: "Facility Maintenance", path: "/dashboard/admin/facility-management/facility-maintenance", icon: <Wrench className="w-4 h-4" />, category: "requests" },
+  { label: "Contract Request", path: "/dashboard/c-and-g/contract-request", icon: <ScrollText className="w-4 h-4" />, category: "requests" },
+  { label: "Support Tickets", path: "/dashboard/support", icon: <HeartHandshake className="w-4 h-4" />, category: "requests" },
+  // Raised by managers; HR's own lists are in the HR menu
   {
     label: "Staff Requisition",
     path: "/dashboard/global-hub/staff-requisition",
     icon: <UserPlus className="w-4 h-4" />,
-    category: "hr",
-    description: "Request new staff positions"
-    // No permissions = accessible to all managers/staff
+    category: "requests",
+    access: MANAGER_ROLES
   },
+  {
+    label: "My Adhoc Requisitions",
+    path: "/dashboard/adhoc-requisition/my-requisitions",
+    icon: <Users className="w-4 h-4" />,
+    category: "requests",
+    permissions: [{ module: "adhoc_requisitions", codenames: ["add_adhocrequisition"] }],
+    access: MANAGER_ROLES
+  },
+
+  // ==================== APPROVALS & TASKS ====================
+  { label: "Approvals and Tasks", path: "/dashboard/global-hub/tasks", icon: <CheckSquare className="w-4 h-4" />, category: "approvals" },
   {
     label: "Pending Exit Clearances",
     path: "/dashboard/global-hub/pending-exit-clearances",
-    icon: <CheckSquare className="w-4 h-4" />,
-    category: "hr"
-    // No permissions = accessible to all staff for clearing exiting employees
+    icon: <ListChecks className="w-4 h-4" />,
+    category: "approvals",
+    // Leavers are cleared by their supervisor, HR, Finance and Admin/IT
+    permissions: [{ module: "hr", codenames: ["change_employeeseparation", "change_separationchecklistitem"] }],
+    access: { managers: true, departments: ["hr", "finance", "admin"] }
   },
-
-  // Programs & Plans
-  {
-    label: "Annual Supervision Plan",
-    path: "/dashboard/programs/plan/annual-supervision",
-    icon: <Calendar className="w-4 h-4" />,
-    category: "programs"
-  },
-  {
-    label: "Travel Request",
-    path: "/dashboard/programs/plan/site-visit",
-    icon: <MapPin className="w-4 h-4" />,
-    category: "programs"
-  },
-  {
-    label: "Supervision Evaluation",
-    path: "/dashboard/programs/plan/supervision-evaluation",
-    icon: <ClipboardList className="w-4 h-4" />,
-    category: "programs"
-  },
-
-  // Support
-  {
-    label: "Support",
-    path: "/dashboard/support",
-    icon: <HeartHandshake className="w-4 h-4" />,
-    category: "support",
-    permissions: [
-      {
-        module: "support",
-        codenames: ["view_ticket"]
-      }
-    ]
-  },
-  // My Recruitments - Cross-departmental feature for hiring managers
-  // No permission check - visibility controlled by API (shows empty state if no recruitments)
   {
     label: "My Recruitments",
     path: "/dashboard/my-recruitments",
-    icon: <Users className="w-4 h-4" />,
-    category: "recruitment"
-  }
+    icon: <Briefcase className="w-4 h-4" />,
+    category: "approvals",
+    access: MANAGER_ROLES
+  },
+  { label: "Notifications", path: "/dashboard/notifications", icon: <Bell className="w-4 h-4" />, category: "approvals" },
+
+  // ==================== ORGANISATION ====================
+  { label: "Announcements", path: "/dashboard/global-hub/announcements", icon: <Megaphone className="w-4 h-4" />, category: "organisation" },
+  { label: "Directory", path: "/dashboard/global-hub/directory", icon: <Contact className="w-4 h-4" />, category: "organisation" },
+  { label: "Organization Chart", path: "/dashboard/global-hub/org-chart", icon: <Network className="w-4 h-4" />, category: "organisation" },
+  { label: "Calendar", path: "/dashboard/global-hub/calendar", icon: <Calendar className="w-4 h-4" />, category: "organisation" },
+  { label: "Internal Vacancies", path: "/dashboard/global-hub/vacancies", icon: <Briefcase className="w-4 h-4" />, category: "organisation" },
+  { label: "Policies & Handbook", path: "/dashboard/global-hub/policies", icon: <BookOpen className="w-4 h-4" />, category: "organisation" },
+  { label: "Messages", path: "/dashboard/global-hub/messages", icon: <MessageSquare className="w-4 h-4" />, category: "organisation" }
 ];
 
 // ==================== MODULE/SETTINGS LINKS ====================
@@ -2544,21 +2297,10 @@ export const moduleLinks: SidebarItem[] = [
   }
 ];
 
-// Category definitions for Global Hub UI
+// Category definitions for Global Hub UI (in display order)
 export const globalHubCategories = {
-  // Universal categories available to all users
-  communication: { label: "Communication", icon: <FileBarChart className="w-4 h-4" /> },
-  organization: { label: "Organization", icon: <Users className="w-4 h-4" /> },
-
-  // Department-specific categories
-  programs: { label: "Programs & Planning", icon: <MapPin className="w-4 h-4" /> },
-  procurement: { label: "Procurement & Purchasing", icon: <ShoppingCart className="w-4 h-4" /> },
-  inventory: { label: "Inventory Management", icon: <Package className="w-4 h-4" /> },
-  fleet: { label: "Fleet & Transport", icon: <Car className="w-4 h-4" /> },
-  maintenance: { label: "Maintenance", icon: <Wrench className="w-4 h-4" /> },
-  financial: { label: "Financial Services", icon: <DollarSign className="w-4 h-4" /> },
-  contracts: { label: "Contracts & Reports", icon: <FileText className="w-4 h-4" /> },
-  hr: { label: "Staff Self-Service", icon: <Users className="w-4 h-4" /> },
-  support: { label: "Support", icon: <HeartHandshake className="w-4 h-4" /> },
-  recruitment: { label: "Recruitment", icon: <UserPlus className="w-4 h-4" /> }
+  me: { label: "Me", icon: <User className="w-4 h-4" /> },
+  requests: { label: "Requests", icon: <FileText className="w-4 h-4" /> },
+  approvals: { label: "Approvals & Tasks", icon: <CheckSquare className="w-4 h-4" /> },
+  organisation: { label: "Organisation", icon: <Building2 className="w-4 h-4" /> }
 };

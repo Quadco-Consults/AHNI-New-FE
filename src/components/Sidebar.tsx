@@ -15,7 +15,7 @@ import ProjectsIcon from "@/components/icons/sidebar-icons/ProjectsIcon";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import { 
   departmentalLinks, 
-  globalHubLinks, 
+
   moduleLinks,
   globalHubCategories,
   SidebarItem 
@@ -27,6 +27,7 @@ import {
 import { useUnifiedPermissions } from "@/hooks/useUnifiedPermissions";
 import { useDepartmentFeatures } from "@/hooks/useDepartmentFeatures";
 import { useAppSelector } from "@/store/hooks";
+import { useGlobalHubItems } from "@/hooks/useGlobalHubItems";
 
 type SidebarProps = {
   sidebarWidth: boolean;
@@ -686,156 +687,10 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
     return filtered;
   }, [isHydrated, permissionsLoading, authState.isAuthenticated, moduleLinks, hasPermission, user?.is_superuser, userDepartment]);
 
-  const filteredGlobalHubItems = useMemo(() => {
-    const hasBasicAuth = authState.isAuthenticated && !!user;
-    const canShowLinks = isHydrated && hasBasicAuth;
-
-    if (!canShowLinks) {
-      return [];
-    }
-
-    // UNIVERSAL GLOBAL HUB - All authenticated users get Global Hub access immediately
-    // This implements proper ERP user lifecycle: Create User → Global Hub → Role Assignment → Departmental Access
-    const mapped = globalHubLinks.map(item => ({
-      ...item,
-      // Convert GlobalHubItem to match expected format
-      permissions: item.permissions || undefined
-    }));
-
-    const filtered = mapped.filter(item => {
-      // Admin and superuser access to everything
-      if (isAdmin) {
-        return true;
-      }
-
-      // Universal items that all authenticated users can access (no permissions required)
-      const universalItems = [
-        'Announcements',
-        'Organization Chart',
-        'Calendar',
-        'Directory',
-        'Annual Supervision Plan',
-        'Site Visit Application',
-        'Site Visit Management',
-        'Supervision Evaluation'
-      ];
-
-      if (universalItems.includes(item.label)) {
-        return true;
-      }
-
-      // If item has no permissions defined, it's universal access
-      if (!item.permissions || item.permissions.length === 0) {
-        return true;
-      }
-
-      // PERMISSION-BASED ACCESS for Global Hub items with proper role filtering
-      // Global Hub is accessible to all, but content is filtered based on user permissions and roles
-      const itemPermissions = item.permissions;
-      if (itemPermissions && itemPermissions.length > 0) {
-        // Super admins can see everything
-        if (user?.is_superuser) {
-          return true;
-        }
-
-        // For regular staff and officers, check specific permissions
-        const hasPermissionAccess = itemPermissions.some(permission => {
-          if (!permission.codenames || permission.codenames.length === 0) {
-            return true; // No specific permissions required
-          }
-
-          // Check if user has the required permissions
-          const hasAnyCodename = permission.codenames.some(codename =>
-            hasPermissionByCodename(permission.module, codename)
-          );
-
-          return hasAnyCodename;
-        });
-
-        // Global Hub should be accessible to ALL authenticated users with full visibility
-        // Staff members, officers, and departmental managers get broader access to Global Hub items
-        if (user?.is_staff || user?.is_superuser ||
-            canAccessAdminFeatures || canAccessProcurementFeatures || canAccessFinanceFeatures ||
-            canAccessContractsGrantsFeatures || canAccessProgramsFeatures || canAccessHRFeatures) {
-          return hasPermissionAccess || true; // Departmental users get access to most Global Hub items
-        }
-
-        // For regular employees, check department relevance
-        const isDepartmentRelevant =
-          canAccessAdminFeatures && (item.category === 'inventory' || item.category === 'fleet' || item.category === 'maintenance' || item.category === 'financial') ||
-          canAccessProcurementFeatures && item.category === 'procurement' ||
-          canAccessFinanceFeatures && item.category === 'financial' ||
-          canAccessContractsGrantsFeatures && item.category === 'contracts' ||
-          canAccessProgramsFeatures && item.category === 'programs' ||
-          canAccessHRFeatures && item.category === 'hr' || // HR items only for HR department users
-          item.category === 'communication' || // Universal communication items
-          item.category === 'organization'; // Universal organization items
-
-        return hasPermissionAccess || isDepartmentRelevant;
-      }
-
-      return true; // Items without permissions (universal access items)
-    });
-
-    // Debug logging (development only)
-    if (process.env.NODE_ENV === 'development') {
-      // Special debug for Finance Manager users
-      if (user?.email?.toLowerCase().includes('finance') ||
-          user?.position?.title?.toLowerCase().includes('finance')) {
-        console.log('FINANCE MANAGER GLOBAL HUB DEBUG:', {
-          userEmail: user?.email,
-          userPosition: user?.position?.title,
-          isStaff: user?.is_staff,
-          isSuperuser: user?.is_superuser,
-          canAccessFinanceFeatures,
-          originalGlobalHubCount: globalHubLinks.length,
-          filteredCount: filtered.length,
-          filteredItems: filtered.map(item => ({
-            label: item.label,
-            category: item.category,
-            hasPermissions: !!(item.permissions && item.permissions.length > 0)
-          })),
-          departmentAccess: {
-            procurement: canAccessProcurementFeatures,
-            admin: canAccessAdminFeatures,
-            finance: canAccessFinanceFeatures,
-            contractsGrants: canAccessContractsGrantsFeatures,
-            programs: canAccessProgramsFeatures,
-            hr: canAccessHRFeatures
-          }
-        });
-      }
-
-      console.log('GLOBAL HUB ROLE-BASED ACCESS (ENHANCED FOR MANAGERS):', {
-        policy: 'Global Hub accessible to all, but content filtered by department and permissions',
-        originalCount: globalHubLinks.length,
-        visibleItemsCount: filtered.length,
-        accessLevel: 'Universal Access for All Authenticated Users',
-        userType: isAdmin ? 'Admin' : user?.is_staff ? 'Staff Officer' : 'Regular Employee',
-        isStaff: user?.is_staff,
-        isAdmin: isAdmin,
-        isSuperuser: user?.is_superuser,
-        universalItems: filtered.filter(item => !item.permissions || item.permissions.length === 0).length,
-        permissionBasedItems: filtered.filter(item => item.permissions && item.permissions.length > 0).length,
-        departmentAccess: {
-          procurement: canAccessProcurementFeatures,
-          admin: canAccessAdminFeatures,
-          finance: canAccessFinanceFeatures,
-          contractsGrants: canAccessContractsGrantsFeatures,
-          programs: canAccessProgramsFeatures,
-          hr: canAccessHRFeatures
-        },
-        visibleItems: filtered.map(item => ({
-          label: item.label,
-          category: item.category,
-          hasPermissions: !!(item.permissions && item.permissions.length > 0),
-          isUniversal: !item.permissions || item.permissions.length === 0
-        }))
-      });
-    }
-
-    return filtered;
-  }, [isHydrated, permissionsLoading, authState.isAuthenticated, globalHubLinks, hasPermission, hasPermissionByCodename, user, isAdmin, canAccessProcurementFeatures, canAccessAdminFeatures, canAccessFinanceFeatures, canAccessContractsGrantsFeatures, canAccessProgramsFeatures, canAccessHRFeatures]);
+  // Global Hub entries this user may see: self-service entries for everyone, restricted entries by
+  // permission / department / manager role (src/hooks/useGlobalHubItems.ts)
+  const visibleGlobalHubItems = useGlobalHubItems();
+  const filteredGlobalHubItems = isHydrated ? visibleGlobalHubItems : [];
 
   const groupedGlobalHubMenu = useMemo(() => {
     const grouped = groupGlobalHubByCategory(filteredGlobalHubItems, globalHubCategories);
