@@ -603,7 +603,8 @@ export async function validateOnServer(
       holidayWorkedDate: input.holidayWorkedDate || null,
       returnIntentionConfirmed: !!input.returnIntentionConfirmed,
     });
-    const d = res.data || {};
+    // The API wraps the result ({status, message, data: {valid, errors, ...}})
+    const d = unwrap(res.data) || {};
     return {
       valid: !!d.valid,
       errors: Array.isArray(d.errors) ? d.errors.map(String) : [],
