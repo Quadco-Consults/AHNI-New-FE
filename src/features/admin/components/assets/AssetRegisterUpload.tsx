@@ -27,6 +27,9 @@ type AssetRow = {
   asset_code: string;
   name: string;
   category: string;
+  asset_type: string | null;
+  asset_type_new?: boolean;
+  classification: string | null;
   serial_number: string;
   project: string;
   donor: string;
@@ -41,6 +44,8 @@ const COLUMNS: [string, string][] = [
   ["asset_code", "Required. The tag on the asset; unique."],
   ["name", "Required. What the asset is (e.g. Dell Latitude 5420 laptop)."],
   ["category", "Required. A category under Assets (IT Equipment, Office Furniture...)."],
+  ["asset_type", "Optional. What the asset is (Laptop, Printer, Generator); a new type is added to the list."],
+  ["classification", "Optional. Left blank, it is the category (the asset class)."],
   ["serial_number", "Optional. Manufacturer's serial or chassis number."],
   ["model / manufacturer", "Optional."],
   ["project / donor", "Optional. Project ID or title; funder name."],
@@ -132,7 +137,7 @@ export default function AssetRegisterUpload() {
                   <td className={`${td} font-mono text-xs`}>{r.asset_code || "-"}</td>
                   <td className={td}>
                     <div className="font-medium text-gray-900">{r.name || "-"}</div>
-                    <div className="text-xs text-gray-500">{[r.category, r.serial_number].filter(Boolean).join(", ")}</div>
+                    <div className="text-xs text-gray-500">{[r.category, r.asset_type && `type ${r.asset_type}${r.asset_type_new ? " (new)" : ""}`, r.classification && `class ${r.classification}`, r.serial_number].filter(Boolean).join(", ")}</div>
                   </td>
                   <td className={td}>
                     <div>{r.office || "-"}</div>

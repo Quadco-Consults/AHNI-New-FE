@@ -2,8 +2,9 @@
 
 /**
  * Store requisition (AHNi "Store Consumables Check"): a staff member asks a store for items.
- * Their approver (supervisor) approves it; the store keeper then issues the items, which leave
- * the store's stock and appear on each item's bin card.
+ * Someone in the Admin department approves it (never the requester); approval holds the quantities in
+ * the store, and the store keeper then issues the items, which leave the store's stock and appear on
+ * each item's bin card.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -25,9 +26,8 @@ import {
 import { apiCall, problemsOf } from "@/lib/apiResource";
 import { useGetAllStores } from "@/features/admin/controllers/storeController";
 import { useGetStoreInventory } from "@/features/admin/controllers/itemStoreStockController";
-import { useGetSingleItemRequisitionQuery } from "@/features/admin/controllers/itemRequisitionController";
+import { useGetRequisitionApprovers, useGetSingleItemRequisitionQuery } from "@/features/admin/controllers/itemRequisitionController";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
-import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 type Line = { item: string; quantity: string };
 
@@ -67,8 +67,10 @@ export default function CreateItemRequisition() {
   const stock: any[] = ((inventory as any)?.data?.results || []).filter((s: any) => Number(s.available_quantity) > 0);
   const stockOf = (itemId: string) => stock.find((s) => String(s.item) === itemId);
 
-  const people = useApprovalPeople();
-  const approverOptions = withSavedApprovalOptions(people.approverOptions, [approver]).filter((o) => o.value !== String(me?.id));
+  const { data: approverList, isLoading: approversLoading } = useGetRequisitionApprovers();
+  const approverOptions = (approverList || [])
+    .filter((u) => u.id !== String(me?.id))
+    .map((u) => ({ value: u.id, label: [u.name, u.position, u.office].filter(Boolean).join(" - ") }));
 
   const lineProblem = (l: Line) => {
     if (!l.item) return null;
@@ -90,7 +92,7 @@ export default function CreateItemRequisition() {
         : dup
           ? "An item is listed twice; put the total on one line."
           : !approver
-            ? "Choose who approves it (your supervisor)."
+            ? "Choose who approves it (someone in the Admin department)."
             : saving
               ? "Saving..."
               : null;
@@ -129,7 +131,7 @@ export default function CreateItemRequisition() {
         title={id ? "Edit store requisition" : "New store requisition"}
         backHref={AdminRoutes.ITEM_REQUISITION}
         backLabel="Item requisitions"
-        subtitle="Ask the store for consumables. Your approver approves it, then the store keeper issues the items."
+        subtitle="Ask the store for consumables. Admin approves it (the quantities are then held for you), then the store keeper issues the items."
       />
       <ServerProblems problems={problems} onDismiss={() => setProblems([])} />
 
@@ -154,6 +156,9 @@ export default function CreateItemRequisition() {
 
       <SectionCard title="Items" subtitle="Only items the store has in stock are listed.">
         {store && !stock.length && <InfoNote>This store has nothing available right now. Ask the store keeper.</InfoNote>}
+        {store && !!stock.length && (
+          <InfoNote>Available = what the store holds minus what is already approved for others and not yet issued.</InfoNote>
+        )}
         <div className="space-y-3">
           {lines.map((l, i) => {
             const p = lineProblem(l);
@@ -206,9 +211,17 @@ export default function CreateItemRequisition() {
 
       <SectionCard title="Approval">
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Approved by" required help="Your supervisor. You can't approve your own requisition.">
+          <Field
+            label="Approved by"
+            required
+            help={
+              !approversLoading && !approverOptions.length
+                ? "No one in the Admin department can be chosen yet. Ask HR to set staff departments."
+                : "Someone in the Admin department. Nobody approves their own requisition."
+            }
+          >
             <select aria-label="Approver" className={inputClass} value={approver} onChange={(e) => setApprover(e.target.value)}>
-              <option value="">Choose the approver</option>
+              <option value="">{approversLoading ? "Loading Admin staff..." : "Choose the Admin approver"}</option>
               {approverOptions.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}

@@ -191,16 +191,63 @@ export default function FixedAssetDetailPage() {
             </Link>
           </Button>
           {asset.status !== "DISPOSED" && (
-            <Button
-              variant="destructive"
-              onClick={() => setIsDisposeDialogOpen(true)}
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              Dispose
-            </Button>
+            <div className="flex flex-col items-end">
+              <Button
+                variant="destructive"
+                onClick={() => setIsDisposeDialogOpen(true)}
+                disabled={!(asset as any).disposal_request?.can_dispose}
+                title={(asset as any).disposal_request?.reason || undefined}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Dispose
+              </Button>
+              {(asset as any).disposal_request?.reason && (
+                <p className="text-xs text-muted-foreground mt-1 max-w-xs text-right">
+                  {(asset as any).disposal_request.reason}
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>
+
+      {/* Disposal request: donor approval attached, then management approval, then Finance disposes */}
+      {(asset as any).disposal_request?.id && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Disposal request</CardTitle>
+            <CardDescription>
+              Disposal needs the donor&apos;s approval attached and management&apos;s approval; Finance then disposes and posts the journal.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:grid-cols-4 text-sm">
+            <div>
+              <p className="text-muted-foreground">Status</p>
+              <p className="font-medium">{(asset as any).disposal_request.status}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Donor approval</p>
+              {(asset as any).disposal_request.donor_approval_url ? (
+                <a className="text-blue-700 underline" href={(asset as any).disposal_request.donor_approval_url} target="_blank" rel="noreferrer">
+                  {(asset as any).disposal_request.donor_approval_reference || "Open the document"}
+                </a>
+              ) : (
+                <p className="font-medium text-red-700">Not attached</p>
+              )}
+            </div>
+            <div>
+              <p className="text-muted-foreground">Justification</p>
+              <p className="font-medium">{(asset as any).disposal_request.justification || "-"}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Request</p>
+              <Link className="text-blue-700 underline" href={`/dashboard/admin/asset-request/${(asset as any).disposal_request.id}?id=${(asset as any).disposal_request.id}`}>
+                Open the disposal request
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Overview Cards */}
       <div className="grid gap-4 md:grid-cols-4">

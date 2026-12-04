@@ -264,3 +264,15 @@ export const useApproveItemRequisitionMutation = useApproveItemRequisition;
 export const useRejectItemRequisitionMutation = useRejectItemRequisition;
 export const useIssueItemRequisitionMutation = useIssueItemRequisition;
 export const useDeleteItemRequisitionMutation = useDeleteItemRequisition;
+
+// Who can be chosen to approve a store requisition: Admin department staff (never the requester)
+export type TRequisitionApprover = { id: string; name: string; email: string; department?: string | null; office?: string | null; position?: string | null };
+export const useGetRequisitionApprovers = () =>
+  useQuery<TRequisitionApprover[]>({
+    queryKey: ["itemRequisitionApprovers"],
+    queryFn: async () => {
+      const response = await AxiosWithToken.get(`${BASE_URL}approvers/`);
+      return (response.data?.data ?? response.data ?? []) as TRequisitionApprover[];
+    },
+    refetchOnWindowFocus: false,
+  });

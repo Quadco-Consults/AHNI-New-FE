@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
+import MaintenanceWorkflow from "./MaintenanceWorkflow";
 
 export default function AssetMaintenanceDetailsPage() {
   const { id } = useParams() as { id: string };
@@ -44,12 +45,6 @@ export default function AssetMaintenanceDetailsPage() {
   const [approvalAction, setApprovalAction] = useState<
     "review" | "authorize" | "approve" | null
   >(null);
-
-  console.log('ASSET MAINTENANCE PERMISSIONS:', {
-    canManageApprovals,
-    ticketId: id,
-    context: 'asset_maintenance_detail'
-  });
 
   const {
     data: assetMaintenance,
@@ -130,6 +125,8 @@ export default function AssetMaintenanceDetailsPage() {
       Reviewed: { color: "bg-blue-100 text-blue-800 border-blue-200", icon: CheckCircleIcon },
       Authorized: { color: "bg-purple-100 text-purple-800 border-purple-200", icon: CheckCircleIcon },
       Approved: { color: "bg-green-100 text-green-800 border-green-200", icon: CheckCircleIcon },
+      Completed: { color: "bg-emerald-100 text-emerald-800 border-emerald-200", icon: CheckCircleIcon },
+      Rejected: { color: "bg-red-100 text-red-800 border-red-200", icon: XCircleIcon },
     };
 
     const config = statusConfig[status] || { color: "bg-gray-100 text-gray-800 border-gray-200", icon: ClockIcon };
@@ -216,7 +213,7 @@ export default function AssetMaintenanceDetailsPage() {
                       <p className="text-body-sm text-gray-text mt-1">Total Cost Estimate</p>
                     </div>
                     {/* Generate Maintenance Ticket Button - Only show when APPROVED */}
-                    {currentStatus === "Approved" && (
+                    {(currentStatus === "Approved" || currentStatus === "Completed") && (
                       <Link href={`/dashboard/admin/asset-maintenance/${id}/maintenance-ticket`}>
                         <Button className="bg-orange-600 hover:bg-orange-700 w-full">
                           <FileDownIcon className="w-4 h-4 mr-2" />
@@ -328,7 +325,7 @@ export default function AssetMaintenanceDetailsPage() {
                     <WrenchIcon className="w-5 h-5 text-gray-400 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-xs text-gray-600">Asset Name</p>
-                      <p className="font-medium text-gray-900">{assetMaintenance.data.asset?.name || "N/A"}</p>
+                      <p className="font-medium text-gray-900">{assetMaintenance.data.asset?.name || "N/A"}{(assetMaintenance.data.asset as any)?.asset_code ? ` (${(assetMaintenance.data.asset as any).asset_code})` : ""}</p>
                     </div>
                   </div>
 
@@ -484,91 +481,12 @@ export default function AssetMaintenanceDetailsPage() {
               </Card>
             )}
 
-            {/* Approval Actions - Only visible to users with approval management permissions */}
-            {canManageApprovals && nextAction && (
-              <Card className="border-l-4 border-l-amber-500">
-                <CardHeader className="bg-amber-50">
-                  <h3 className="text-xl font-semibold text-gray-900">
-                    Approval Action Required
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    This maintenance ticket requires your {nextAction.label.toLowerCase()}
-                  </p>
-                </CardHeader>
-                <Separator />
-                <CardContent className="pt-6">
-                  <Button
-                    onClick={() => openApprovalForm(nextAction.action as any)}
-                    className={`${nextAction.color} text-white`}
-                    size="lg"
-                  >
-                    <CheckCircleIcon className="w-4 h-4 mr-2" />
-                    {nextAction.label} Ticket
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-
-            {currentStatus === "Approved" && (
-              <Card className="border-l-4 border-l-green-500">
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-green-100 rounded-full">
-                      <CheckCircleIcon className="w-6 h-6 text-green-600" />
-                    </div>
-                    <p className="text-green-700 font-medium">
-                      This maintenance ticket has been fully approved and can proceed to execution.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Approval Form Modal - Only accessible to users with approval management permissions */}
-            {canManageApprovals && showApprovalForm && (
-              <div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50'>
-                <Card className='p-6 w-96 max-w-md'>
-                  <h3 className='text-lg font-semibold mb-4'>
-                    {approvalAction === "review" && "Review Ticket"}
-                    {approvalAction === "authorize" && "Authorize Ticket"}
-                    {approvalAction === "approve" && "Approve Ticket"}
-                  </h3>
-
-                  <div className='space-y-4'>
-                    <div>
-                      <label className='block text-sm font-medium text-gray-700 mb-2'>
-                        Comments *
-                      </label>
-                      <Textarea
-                        value={comments}
-                        onChange={(e) => setComments(e.target.value)}
-                        placeholder='Enter your approval comments...'
-                        rows={4}
-                        className='w-full'
-                      />
-                    </div>
-
-                    <div className='flex gap-3 justify-end'>
-                      <Button
-                        variant='outline'
-                        onClick={closeApprovalForm}
-                        disabled={isReviewing || isAuthorizing || isApproving}
-                      >
-                        Cancel
-                      </Button>
-                      <FormButton
-                        onClick={handleApproval}
-                        loading={isReviewing || isAuthorizing || isApproving}
-                        disabled={!comments.trim()}
-                        className={nextAction?.color}
-                      >
-                        Confirm {nextAction?.label}
-                      </FormButton>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-            )}
+            <MaintenanceWorkflow
+              id={id}
+              statusCode={(assetMaintenance.data as any).status_code || ""}
+              actions={(assetMaintenance.data as any).actions}
+              repair={(assetMaintenance.data as any).repair}
+            />
           </>
         )
       )}

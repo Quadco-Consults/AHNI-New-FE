@@ -17,6 +17,9 @@ import {
   AssetHistoryData,
 } from "@/features/admin/controllers/assetHistoryController";
 import { useState, useMemo } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
 export default function AssetDetails() {
   const params = useSearchParams();
@@ -107,7 +110,7 @@ export default function AssetDetails() {
                     asset?.data?.assignee?.first_name &&
                     asset?.data?.assignee?.last_name
                       ? `${asset?.data?.assignee?.first_name} ${asset?.data?.assignee?.last_name}`
-                      : asset?.data?.assignee?.name || "N/A"
+                      : asset?.data?.assignee?.full_name || asset?.data?.assignee?.name || "Not assigned"
                   }
                 />
 
@@ -127,7 +130,7 @@ export default function AssetDetails() {
                 />
                 <DescriptionCard
                   label='Serial Number'
-                  description={asset?.data?.asset_type?.serial_number || "N/A"}
+                  description={asset?.data?.serial_number || asset?.data?.asset_type?.serial_number || "N/A"}
                 />
                 <DescriptionCard
                   label='Funding Source'
@@ -171,10 +174,16 @@ export default function AssetDetails() {
                   }
                 />
 
-                <DescriptionCard
-                  label='Location'
-                  description={asset?.data?.location?.name || "N/A"}
-                />
+                <div>
+                  <DescriptionCard
+                    label='Location'
+                    description={asset?.data?.location?.name || "N/A"}
+                  />
+                  <p className='text-xs text-gray-500 mt-1'>
+                    Office and custodian change only through an approved asset movement request.{" "}
+                    <Link className='text-blue-700 underline' href='/dashboard/admin/asset-request/create'>Request a movement</Link>
+                  </p>
+                </div>
 
                 <DescriptionCard
                   label='Life of Project'
@@ -396,7 +405,10 @@ export default function AssetDetails() {
 
               <CardHeader className='font-bold text-lg'>
                 <Separator className='my-4' />
-                Asset History Movement
+                Asset history
+                <p className='text-sm font-normal text-gray-600'>
+                  Moves and reassignments, repairs, receipt, disposal approval and disposal.
+                </p>
               </CardHeader>
 
               <div className='px-5 pb-6'>
@@ -406,8 +418,8 @@ export default function AssetDetails() {
                   </div>
                 ) : filteredAssetHistory.length === 0 ? (
                   <div className='text-center py-8 text-gray-500'>
-                    <p className='text-sm'>No asset history movements found for this asset.</p>
-                    <p className='text-xs mt-2'>Asset movements will appear here once they are recorded.</p>
+                    <p className='text-sm'>Nothing recorded for this asset yet.</p>
+                    <p className='text-xs mt-2'>Approved movements, repairs, receipts and disposals appear here.</p>
                   </div>
                 ) : (
                   <TableFilters>
@@ -416,13 +428,21 @@ export default function AssetDetails() {
                       columns={columns}
                       isLoading={false}
                       pagination={{
-                        total: filteredAssetHistory.length,
+                        total: assetHistory?.data?.pagination?.count ?? filteredAssetHistory.length,
                         pageSize: assetHistory?.data.pagination.page_size ?? 10,
                         onChange: (page: number) => setHistoryPage(page),
                       }}
                     />
                   </TableFilters>
                 )}
+              </div>
+
+              <CardHeader className='font-bold text-lg'>
+                <Separator className='my-4' />
+                Maintenance history
+              </CardHeader>
+              <div className='px-5 pb-6'>
+                <MaintenanceHistory assetId={assetId || ""} />
               </div>
             </>
           )
@@ -432,95 +452,138 @@ export default function AssetDetails() {
   );
 }
 
+const personName = (u: any): string | null => {
+  if (!u) return null;
+  if (typeof u === "string") return null; // a bare id (not nested)
+  return u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || u.email || null;
+};
+
+const TYPE_LABEL: Record<string, string> = {
+  MOVEMENT: "Moved / reassigned",
+  DISPOSAL: "Disposal approved",
+  DISPOSED: "Disposed (Finance)",
+  MAINTENANCE: "Repaired",
+  RECEIVED: "Received (GRN)",
+  REGISTERED: "Added to the register",
+};
+
+const TYPE_COLOUR: Record<string, string> = {
+  MOVEMENT: "bg-blue-100 text-blue-800",
+  DISPOSAL: "bg-orange-100 text-orange-800",
+  DISPOSED: "bg-red-100 text-red-800",
+  MAINTENANCE: "bg-yellow-100 text-yellow-800",
+  RECEIVED: "bg-green-100 text-green-800",
+  REGISTERED: "bg-gray-100 text-gray-800",
+};
+
+const naira = (v: any) =>
+  v == null || v === "" ? "-" : new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(Number(v));
+
 const columns: ColumnDef<any>[] = [
   {
     header: "Date",
     accessorKey: "created_datetime",
     cell: ({ row }) => {
-      const dateValue = row.original.created_datetime;
-      if (!dateValue) return "N/A";
-
-      const date = new Date(dateValue);
-      if (isNaN(date.getTime())) return "Invalid Date";
-
-      return date.toLocaleDateString("en-US", {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+      const d = new Date(row.original.created_datetime);
+      return isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" });
     },
   },
   {
-    header: "Asset Name",
-    accessorKey: "asset.name",
-    cell: ({ row }) => row.original.asset?.name || "N/A",
-  },
-  {
-    header: "Action Type",
+    header: "What happened",
     accessorKey: "type",
     cell: ({ row }) => {
-      const actionType = row.original.type;
-      const badgeColor =
-        {
-          MOVEMENT: "bg-blue-100 text-blue-800",
-          DISPOSAL: "bg-red-100 text-red-800",
-          ASSIGNMENT: "bg-green-100 text-green-800",
-          MAINTENANCE: "bg-yellow-100 text-yellow-800",
-          OTHER: "bg-gray-100 text-gray-800",
-        }[actionType] || "bg-gray-100 text-gray-800";
-
+      const t = row.original.type;
       return (
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${badgeColor}`}
-        >
-          {actionType}
+        <span className={`px-2 py-1 rounded-full text-xs font-medium ${TYPE_COLOUR[t] || "bg-gray-100 text-gray-800"}`}>
+          {TYPE_LABEL[t] || t}
         </span>
       );
     },
   },
   {
-    header: "Status",
-    accessorKey: "status",
+    header: "Office",
+    id: "office",
     cell: ({ row }) => {
-      const status = row.original.status;
-      const badgeColor = {
-        APPROVED: "bg-green-100 text-green-800",
-        IN_TRANSIT: "bg-yellow-100 text-yellow-800",
-        DELIVERED: "bg-blue-100 text-blue-800",
-        PENDING: "bg-gray-100 text-gray-800",
-        CANCELLED: "bg-red-100 text-red-800",
-      }[status] || "bg-gray-100 text-gray-800";
-
-      return (
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${badgeColor}`}
-        >
-          {status}
-        </span>
-      );
+      const f = row.original.from_location?.name;
+      const t = row.original.to_location?.name;
+      if (f && t && f !== t) return `${f} to ${t}`;
+      return t || f || "-";
     },
   },
   {
-    header: "From Location",
-    accessorKey: "from_location.name",
-    cell: ({ row }) => row.original.from_location?.name || "N/A",
-  },
-  {
-    header: "To Location",
-    accessorKey: "to_location.name",
-    cell: ({ row }) => row.original.to_location?.name || "N/A",
-  },
-  {
-    header: "Assignee",
-    accessorKey: "assignee",
+    header: "Custodian",
+    id: "custodian",
     cell: ({ row }) => {
-      const assignee = row.original.assignee;
-      if (assignee?.first_name && assignee?.last_name) {
-        return `${assignee.first_name} ${assignee.last_name}`;
-      }
-      return "N/A";
+      const before = personName(row.original.from_assignee);
+      const now = personName(row.original.assignee);
+      if (before && now && before !== now) return `${before} to ${now}`;
+      return now || before || "-";
     },
+  },
+  {
+    header: "Details",
+    id: "note",
+    cell: ({ row }) => <span className='text-sm'>{row.original.note || "-"}</span>,
+    size: 280,
+  },
+  {
+    header: "Reference",
+    accessorKey: "reference",
+    cell: ({ row }) => row.original.reference || "-",
+  },
+  {
+    header: "Amount",
+    accessorKey: "amount",
+    cell: ({ row }) => (row.original.amount != null ? naira(row.original.amount) : "-"),
   },
 ];
+
+function MaintenanceHistory({ assetId }: { assetId: string }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["asset-maintenance", "for-asset", assetId],
+    queryFn: async () => (await AxiosWithToken.get("/admins/assets/maintenance/", { params: { asset: assetId, size: 50 } })).data,
+    enabled: !!assetId,
+    refetchOnWindowFocus: false,
+  });
+  const rows: any[] = (data as any)?.data?.results || (data as any)?.results || [];
+  if (isLoading) return <div className='flex justify-center py-6'><LoadingSpinner /></div>;
+  if (!rows.length) {
+    return (
+      <div className='text-center py-6 text-gray-500 text-sm'>
+        No maintenance recorded for this asset. Repairs are requested and recorded under Admin &gt; Asset Maintenance.
+      </div>
+    );
+  }
+  return (
+    <div className='overflow-x-auto'>
+      <table className='w-full text-sm'>
+        <thead>
+          <tr className='text-left text-gray-600 border-b'>
+            <th className='py-2 pr-4'>Requested</th>
+            <th className='py-2 pr-4'>Type</th>
+            <th className='py-2 pr-4'>Status</th>
+            <th className='py-2 pr-4'>Repaired by</th>
+            <th className='py-2 pr-4'>Date repaired</th>
+            <th className='py-2 pr-4 text-right'>Estimate</th>
+            <th className='py-2 pr-4 text-right'>Actual cost</th>
+            <th className='py-2'></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((m) => (
+            <tr key={m.id} className='border-b last:border-0'>
+              <td className='py-2 pr-4'>{m.maintenance_datetime ? new Date(m.maintenance_datetime).toLocaleDateString("en-GB") : "-"}</td>
+              <td className='py-2 pr-4'>{m.maintenance_type || "-"}</td>
+              <td className='py-2 pr-4'>{m.status === "COMPLETED" ? "Completed (repaired)" : m.status}</td>
+              <td className='py-2 pr-4'>{m.repair?.vendor || "-"}</td>
+              <td className='py-2 pr-4'>{m.repair?.completed_date || "-"}</td>
+              <td className='py-2 pr-4 text-right'>{naira(m.total_cost_estimate)}</td>
+              <td className='py-2 pr-4 text-right'>{m.repair?.actual_cost != null ? naira(m.repair.actual_cost) : "-"}</td>
+              <td className='py-2'><Link className='text-blue-700 underline' href={`/dashboard/admin/asset-maintenance/${m.id}`}>Open</Link></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

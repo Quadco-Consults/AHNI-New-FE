@@ -3,7 +3,7 @@
 import DataTable from "@/components/Table/DataTable";
 import TableFilters from "@/components/Table/TableFilters";
 import { Button } from "@/components/ui/button";
-import { Plus, Upload } from "lucide-react";
+import { FileText, Plus, Upload } from "lucide-react";
 import Link from "next/link";
 import Card from "@/components/Card";
 import { useState } from "react";
@@ -45,6 +45,12 @@ export default function AssetHomePage() {
             <option key={o.id} value={o.id}>{o.name}</option>
           ))}
         </select>
+        <Link href="/dashboard/admin/assets/register">
+          <Button variant="outline">
+            <FileText size={20} />
+            Print asset register
+          </Button>
+        </Link>
         <Link href="/dashboard/admin/inventory-management/assets/upload">
           <Button variant="outline">
             <Upload size={20} />

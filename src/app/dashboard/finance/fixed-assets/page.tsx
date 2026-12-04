@@ -378,11 +378,11 @@ export default function FixedAssetsPage() {
                   <TableRow>
                     <TableHead>Asset Code</TableHead>
                     <TableHead>Asset Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Location</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Office</TableHead>
                     <TableHead className="text-right">Acquisition Cost</TableHead>
-                    <TableHead className="text-right">Book Value</TableHead>
-                    <TableHead className="text-right">Depreciation</TableHead>
+                    <TableHead className="text-right">Accumulated Depreciation</TableHead>
+                    <TableHead className="text-right">Net Book Value</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -401,13 +401,13 @@ export default function FixedAssetsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{asset.asset_type || "-"}</TableCell>
+                      <TableCell>
+                        <div>{(asset as any).category_name || "-"}</div>
+                        {asset.asset_type && <div className="text-xs text-gray-500">{asset.asset_type}</div>}
+                      </TableCell>
                       <TableCell>{asset.location_name || "-"}</TableCell>
                       <TableCell className="text-right font-mono">
                         {formatCurrency(asset.acquisition_cost, asset.currency)}
-                      </TableCell>
-                      <TableCell className="text-right font-mono font-semibold">
-                        {formatCurrency(asset.net_book_value, asset.currency)}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="text-sm">
@@ -416,8 +416,12 @@ export default function FixedAssetsPage() {
                           </div>
                           <div className="text-xs text-gray-500">
                             {asset.depreciation_percentage}%
+                            {(asset as any).last_depreciation_date ? ` to ${format(new Date((asset as any).last_depreciation_date), "MMM yyyy")}` : " (not depreciated yet)"}
                           </div>
                         </div>
+                      </TableCell>
+                      <TableCell className="text-right font-mono font-semibold">
+                        {formatCurrency(asset.net_book_value, asset.currency)}
                       </TableCell>
                       <TableCell>{getStatusBadge(asset.status)}</TableCell>
                       <TableCell className="text-right">

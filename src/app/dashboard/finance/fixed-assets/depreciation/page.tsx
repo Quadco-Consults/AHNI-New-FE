@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -52,12 +51,15 @@ export default function DepreciationDashboardPage() {
   const currentYear = currentDate.getFullYear();
   const currentMonth = currentDate.getMonth() + 1;
 
+  // depreciation is posted up to a month once it has ended: default to the last complete month
+  const lastYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+  const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
   const [isRunDialogOpen, setIsRunDialogOpen] = useState(false);
   const [runConfig, setRunConfig] = useState({
-    year: currentYear,
-    month: currentMonth,
-    auto_post: false,
+    year: lastYear,
+    month: lastMonth,
   });
+  const [lastResult, setLastResult] = useState<any>(null);
   const [filterYear, setFilterYear] = useState<number | undefined>(undefined);
   const [filterMonth, setFilterMonth] = useState<number | undefined>(undefined);
 
@@ -76,14 +78,10 @@ export default function DepreciationDashboardPage() {
 
   const handleRunDepreciation = async () => {
     try {
-      await runDepreciationMutation.mutateAsync(runConfig);
+      const result = await runDepreciationMutation.mutateAsync(runConfig as any);
+      setLastResult(result);
       setIsRunDialogOpen(false);
-      // Reset to current month
-      setRunConfig({
-        year: currentYear,
-        month: currentMonth,
-        auto_post: false,
-      });
+      setRunConfig({ year: lastYear, month: lastMonth });
     } catch (error) {
       // Error handled by mutation
     }
@@ -185,7 +183,7 @@ export default function DepreciationDashboardPage() {
           <div>
             <h1 className="text-3xl font-bold">Depreciation Dashboard</h1>
             <p className="text-muted-foreground mt-1">
-              Run and manage monthly asset depreciation
+              Monthly straight-line depreciation of the fixed asset register
             </p>
           </div>
         </div>
@@ -194,6 +192,68 @@ export default function DepreciationDashboardPage() {
           Run Depreciation
         </Button>
       </div>
+
+      <Card>
+        <CardContent className="pt-6 text-sm space-y-2">
+          <p className="font-medium">Depreciation runs by itself on the 1st of each month for the month just ended.</p>
+          <ul className="list-disc pl-5 text-muted-foreground space-y-1">
+            <li>Straight line from the month the asset was acquired: (cost - residual value) / useful life in months.</li>
+            <li>Months missed are caught up (an uploaded historic asset gets its depreciation to date on the first run, in one journal).</li>
+            <li>Never twice for the same asset and month: running again posts nothing new.</li>
+            <li>It stops when the asset reaches its cost minus residual value.</li>
+            <li>Each run posts the journal: Dr Depreciation Expense / Cr Accumulated Depreciation, charged to the asset&apos;s project.</li>
+          </ul>
+          <p className="text-muted-foreground">Use &quot;Run Depreciation&quot; only to post now (for example after loading assets) or up to an earlier month.</p>
+        </CardContent>
+      </Card>
+
+      {lastResult && (
+        <Card className={(lastResult?.summary?.errors_count || 0) > 0 ? "border-red-300" : "border-green-300"}>
+          <CardHeader>
+            <CardTitle className="text-base">Last run</CardTitle>
+            <CardDescription>{lastResult.message}</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm space-y-3">
+            <div className="grid grid-cols-3 gap-4">
+              <div><p className="text-muted-foreground">Assets depreciated</p><p className="font-semibold">{lastResult?.summary?.assets_processed ?? 0}</p></div>
+              <div><p className="text-muted-foreground">Months posted</p><p className="font-semibold">{lastResult?.summary?.months_posted ?? 0}</p></div>
+              <div><p className="text-muted-foreground">Total posted</p><p className="font-semibold">{formatCurrency(lastResult?.summary?.total_depreciation || "0")}</p></div>
+            </div>
+            {(lastResult?.summary?.assets || []).length > 0 && (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Asset</TableHead>
+                    <TableHead>Tag</TableHead>
+                    <TableHead className="text-right">Months</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>Journal</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(lastResult.summary.assets as any[]).map((a, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{a.asset}</TableCell>
+                      <TableCell className="font-mono">{a.asset_code || "-"}</TableCell>
+                      <TableCell className="text-right">{a.months}</TableCell>
+                      <TableCell className="text-right font-mono">{formatCurrency(a.amount)}</TableCell>
+                      <TableCell className="font-mono">{a.journal_entry || "-"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+            {(lastResult?.summary?.errors || []).length > 0 && (
+              <div className="rounded-md bg-red-50 p-3 text-red-800">
+                <p className="font-medium">Not depreciated:</p>
+                <ul className="list-disc pl-5">
+                  {(lastResult.summary.errors as string[]).map((e, i) => <li key={i}>{e}</li>)}
+                </ul>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-4">
@@ -392,9 +452,9 @@ export default function DepreciationDashboardPage() {
       <Dialog open={isRunDialogOpen} onOpenChange={setIsRunDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Run Monthly Depreciation</DialogTitle>
+            <DialogTitle>Run depreciation now</DialogTitle>
             <DialogDescription>
-              Calculate and optionally post depreciation for all active assets for a specific period.
+              Depreciate and post up to the end of a month (by default the last complete month).
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -440,21 +500,6 @@ export default function DepreciationDashboardPage() {
                 </Select>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="auto_post"
-                checked={runConfig.auto_post}
-                onCheckedChange={(checked) =>
-                  setRunConfig({ ...runConfig, auto_post: checked as boolean })
-                }
-              />
-              <label
-                htmlFor="auto_post"
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >
-                Automatically post depreciation to journal
-              </label>
-            </div>
             <div className="rounded-md bg-blue-50 p-4">
               <div className="flex">
                 <div className="flex-shrink-0">
@@ -464,10 +509,9 @@ export default function DepreciationDashboardPage() {
                   <h3 className="text-sm font-medium text-blue-800">Note</h3>
                   <div className="mt-2 text-sm text-blue-700">
                     <p>
-                      This will process all active assets with auto-depreciation enabled.
-                      {runConfig.auto_post
-                        ? " Journal entries will be created and posted automatically."
-                        : " You can post journal entries manually later."}
+                      Every active asset is depreciated up to the end of the month chosen, catching up any
+                      months not yet posted, and the journals are posted. Months already posted are skipped.
+                      The month must have ended and its accounting period must be open.
                     </p>
                   </div>
                 </div>

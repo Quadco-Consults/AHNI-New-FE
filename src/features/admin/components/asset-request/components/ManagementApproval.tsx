@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Button } from "@/components/ui/button";
+import RequestRulesPanel from "./RequestRulesPanel";
 
 export default function ManagementApproval() {
   const form = useForm<{ comment: string }>();
@@ -65,7 +66,7 @@ export default function ManagementApproval() {
       form.reset();
       await refetch();
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to process approval action');
+      toast.error(error?.response?.data?.message || error?.message || 'Failed to process approval action');
     }
   };
 
@@ -119,6 +120,11 @@ export default function ManagementApproval() {
 
   const nextAction = getNextAction(assetRequest?.data?.status || '');
   const isLoading = isReviewLoading || isAuthorizeLoading || isApproveLoading;
+  const req: any = assetRequest?.data;
+  // a disposal is approved only once the donor's approval is attached
+  const blockedReason = nextAction === 'approve' && req?.type === 'DISPOSAL' && !req?.donor_approval?.attached
+    ? "Attach the donor's approval first; management approves after the donor has."
+    : null;
 
   return (
     <Card>
@@ -209,6 +215,7 @@ export default function ManagementApproval() {
             </div>
 
             <div className='space-y-4'>
+              <RequestRulesPanel request={req} onChanged={() => refetch()} />
               <div className='p-4 bg-gray-50 rounded-lg'>
                 <p className='text-sm font-medium text-gray-700'>
                   Current Status: <span className='text-blue-600'>{assetRequest?.data?.status || 'PENDING'}</span>
@@ -238,13 +245,15 @@ export default function ManagementApproval() {
                       type='submit' 
                       className='bg-green-500'
                       loading={isLoading}
+                      disabled={!!blockedReason}
                     >
                       {getActionLabel(nextAction)}
                     </FormButton>
                     <Button type='button' size='lg' variant='outline' className='ml-3 border-red-500 text-red-600'
                       disabled={isRejecting || isLoading} onClick={handleReject}>
-                      {isRejecting ? 'Rejecting…' : 'Reject'}
+                      {isRejecting ? 'Rejecting...' : 'Reject'}
                     </Button>
+                    {blockedReason && <p className='text-sm text-red-700'>{blockedReason}</p>}
                   </form>
                 </FormProvider>
               ) : (

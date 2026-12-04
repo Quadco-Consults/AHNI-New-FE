@@ -41,6 +41,22 @@ import { useState } from "react";
 
 import { adminFormHelp } from "@/content/fieldHelp/admin";
 
+/** Office and custodian of an existing asset: shown, not edited - they change through an approved movement request. */
+function MovedByRequest({ label, value }: { label: string; value: string }) {
+  return (
+    <div className='space-y-1'>
+      <p className='text-sm font-medium text-gray-700'>{label}</p>
+      <p className='rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800'>{value}</p>
+      <p className='text-xs text-gray-600'>
+        Changed only through an approved asset movement request.{" "}
+        <a className='text-blue-700 underline' href='/dashboard/admin/asset-request/create'>
+          Raise a movement request
+        </a>
+      </p>
+    </div>
+  );
+}
+
 export default function CreateAsset() {
   // State for cascading category selection
   const [selectedItemType, setSelectedItemType] = useState<string>("");
@@ -364,6 +380,9 @@ export default function CreateAsset() {
       }, {} as Partial<TAssetFormValues>);
 
       if (assetId) {
+        // office and custodian change only through an approved movement request (the server refuses them here)
+        delete (filteredData as any).location;
+        delete (filteredData as any).assignee;
         await editItem(filteredData as any);
       } else {
         await createItem(filteredData as any);
@@ -371,7 +390,9 @@ export default function CreateAsset() {
 
       router.push(AdminRoutes.ASSETS);
     } catch (error: any) {
-      toast.error(error?.data?.message ?? "Something went wrong");
+      const d = error?.data ?? error?.response?.data;
+      const field = d && typeof d === "object" ? Object.values(d.errors || d).flat().find((v) => typeof v === "string") : null;
+      toast.error(d?.message ?? (field as string) ?? "Something went wrong");
     }
   };
 
@@ -474,13 +495,20 @@ export default function CreateAsset() {
                 options={projectOptions}
               />
 
-              <FormSelect
-                label='Assignee'
-                name='assignee'
-                placeholder='Select Assignee'
-                options={userOptions}
-                required
-              />
+              {assetId ? (
+                <MovedByRequest
+                  label='Custodian (assignee)'
+                  value={asset?.data?.assignee ? `${(asset.data.assignee as any).full_name || [(asset.data.assignee as any).first_name, (asset.data.assignee as any).last_name].filter(Boolean).join(" ")}` : "Unassigned"}
+                />
+              ) : (
+                <FormSelect
+                  label='Assignee'
+                  name='assignee'
+                  placeholder='Select Assignee'
+                  options={userOptions}
+                  required
+                />
+              )}
 
               <FormInput
                 label='Asset Code'
@@ -760,13 +788,17 @@ export default function CreateAsset() {
                 options={assetConditionOptions}
               />
 
-              <FormSelect
-                label='Location'
-                name='location' info={adminFormHelp.assetLocation}
-                placeholder='Select Location'
-                required
-                options={locationOptions}
-              />
+              {assetId ? (
+                <MovedByRequest label='Location (office)' value={(asset?.data?.location as any)?.name || "Not set"} />
+              ) : (
+                <FormSelect
+                  label='Location'
+                  name='location' info={adminFormHelp.assetLocation}
+                  placeholder='Select Location'
+                  required
+                  options={locationOptions}
+                />
+              )}
 
               <FormInput
                 label='Life of the Project'

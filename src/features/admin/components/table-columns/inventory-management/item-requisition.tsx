@@ -25,6 +25,19 @@ import { cn } from "@/lib/utils";
 export const itemRequisitionColumns: ColumnDef<TItemRequisitionPaginatedData>[] =
   [
     {
+      header: "Requisition No.",
+      id: "requisition_number",
+      cell: ({ row }) => {
+        const r: any = row.original;
+        return (
+          <Link className="font-medium text-blue-700 hover:underline" href={`/dashboard/admin/item-requisition/${r.id}`}>
+            {r.requisition_number || String(r.id).slice(0, 8).toUpperCase()}
+          </Link>
+        );
+      },
+      size: 150,
+    },
+    {
       header: "Employee ID Number",
       id: "employee_id",
       accessorFn: ({ created_by }) => {
@@ -116,6 +129,7 @@ export const itemRequisitionColumns: ColumnDef<TItemRequisitionPaginatedData>[] 
               getValue() === "REJECTED" && "bg-red-200 text-red-600",
               getValue() === "PENDING" && "bg-yellow-200 text-yellow-600",
               getValue() === "ISSUED" && "bg-blue-200 text-blue-600",
+              getValue() === "CANCELLED" && "bg-gray-200 text-gray-700",
               getValue() === "In Progress" && "bg-purple-200 text-purple-600"
             )}
           >

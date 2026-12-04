@@ -23,6 +23,11 @@ export const assetMaintenanceColumn: ColumnDef<IAssetMaintenancePaginatedData>[]
       accessorKey: "asset",
     },
     {
+      header: "Tag",
+      id: "asset_code",
+      accessorFn: (row) => (row as any).asset_code || "Not tagged",
+    },
+    {
       header: "Classification",
       id: "asset_classification",
       accessorKey: "asset_classification",
@@ -60,13 +65,16 @@ export const assetMaintenanceColumn: ColumnDef<IAssetMaintenancePaginatedData>[]
                 "bg-purple-100 text-purple-800 border-purple-200",
               status === "APPROVED" &&
                 "bg-green-100 text-green-800 border-green-200",
+              status === "COMPLETED" &&
+                "bg-emerald-100 text-emerald-800 border-emerald-200",
+              status === "REJECTED" && "bg-red-100 text-red-800 border-red-200",
               status === "IN_PROGRESS" && "bg-green-200 text-green-700",
               status === "CLOSED" && "bg-red-100 text-red-800 border-red-200",
               status === "ON_HOLD" &&
                 "bg-gray-100 text-gray-700 border-gray-200"
             )}
           >
-            {status}
+            {status === "COMPLETED" ? "COMPLETED (repaired)" : status}
           </Badge>
         );
       },

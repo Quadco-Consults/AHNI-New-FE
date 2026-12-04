@@ -30,6 +30,7 @@ const STATUS: Record<string, string> = {
   APPROVED: "Approved, waiting to be issued",
   ISSUED: "Issued",
   REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
 };
 
 export default function ItemRequisitionDocument() {
@@ -51,7 +52,7 @@ export default function ItemRequisitionDocument() {
           <DocumentHeader
             title="Store Consumables Check"
             subtitle="Store requisition"
-            reference={String(r.id).slice(0, 8).toUpperCase()}
+            reference={r.requisition_number || String(r.id).slice(0, 8).toUpperCase()}
             referenceLabel="Requisition no."
             date={r.created_datetime}
           />

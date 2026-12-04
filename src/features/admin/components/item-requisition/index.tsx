@@ -13,10 +13,12 @@ import { AdminRoutes } from "@/constants/RouterConstants";
 
 export default function ItemRequisitionHomePage() {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
 
   const { data: itemRequisition, isFetching } = useGetAllItemRequisitionsQuery({
     page,
     size: 10,
+    search,
   });
 
   return (
@@ -31,7 +33,12 @@ export default function ItemRequisitionHomePage() {
       </div>
 
       <Card>
-        <TableFilters>
+        <TableFilters
+          onSearchChange={(e: any) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+        >
           <DataTable
             data={itemRequisition?.data.results || []}
             columns={itemRequisitionColumns}
