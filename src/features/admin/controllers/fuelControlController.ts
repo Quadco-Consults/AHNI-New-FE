@@ -107,6 +107,8 @@ export type FuelRequest = {
   purpose: string;
   project?: string | null;
   project_name?: string | null;
+  vehicle_project?: { id: string; name: string } | null;
+  issued_by_name?: string | null;
   location: string;
   vendor?: string | null;
   vendor_name?: string | null;
@@ -213,6 +215,8 @@ export type VehicleOption = {
   plate?: string | null;
   tank?: number | null;
   location?: string | null;
+  project?: string | null;
+  project_name?: string | null;
   label: string;
 };
 export const useVehicleOptions = () => {
@@ -230,6 +234,8 @@ export const useVehicleOptions = () => {
       plate: v.plate_number,
       tank: tank && isFinite(tank) ? tank : null,
       location: typeof v.location === "object" ? v.location?.id : v.location,
+      project: v.project && typeof v.project === "object" ? String(v.project.id) : v.project ? String(v.project) : null,
+      project_name: v.project && typeof v.project === "object" ? v.project.name || v.project.title || null : null,
       label: [v.name, v.plate_number ? `(${v.plate_number})` : ""].filter(Boolean).join(" "),
     };
   });

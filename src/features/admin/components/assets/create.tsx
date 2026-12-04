@@ -354,7 +354,9 @@ export default function CreateAsset() {
           value !== null &&
           value !== undefined &&
           value !== "" &&
-          String(value).trim() !== ""
+          !(typeof value === "number" && Number.isNaN(value)) &&
+          String(value).trim() !== "" &&
+          !["NaN", "null", "undefined"].includes(String(value))
         ) {
           acc[key as keyof TAssetFormValues] = value;
         }

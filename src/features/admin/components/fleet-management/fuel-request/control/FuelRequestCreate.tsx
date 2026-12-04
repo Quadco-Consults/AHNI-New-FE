@@ -97,7 +97,7 @@ export default function FuelRequestCreate() {
           driver,
           vehicle_request: trip || null,
           purpose: purpose.trim(),
-          project: project || null,
+          project: v?.project || project || null,
           location,
           vendor: vendor || null,
           litres_requested: litresNeeded,
@@ -204,9 +204,24 @@ export default function FuelRequestCreate() {
               ))}
             </select>
           </Field>
-          <Field label="Project" help="Optional. The fuel is charged to this project's fuel line.">
-            <select className={inputClass} value={project} onChange={(e) => setProject(e.target.value)}>
+          <Field
+            label="Project"
+            help={
+              v?.project
+                ? "This vehicle belongs to this project, so its fuel is charged there."
+                : "This vehicle has no project (pool vehicle): choose the project the trip is for."
+            }
+          >
+            <select
+              className={inputClass}
+              value={v?.project || project}
+              disabled={!!v?.project}
+              onChange={(e) => setProject(e.target.value)}
+            >
               <option value="">Not charged to a project</option>
+              {v?.project && !projects.some((p) => String(p.id) === v.project) && (
+                <option value={v.project}>{v.project_name || "The vehicle's project"}</option>
+              )}
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

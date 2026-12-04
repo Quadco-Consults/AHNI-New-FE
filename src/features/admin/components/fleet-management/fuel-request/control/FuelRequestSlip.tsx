@@ -72,7 +72,12 @@ export default function FuelRequestSlip() {
               { label: "Requested by", name: r.created_by_name, date: r.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
               { label: "Approved by (admin / transport officer)", name: approved ? r.approved_by_name : "", date: r.approved_at, done: approved },
               // the API does not name who issued the coupon: signed on paper
-              { label: "Coupon issued by", done: false },
+              {
+                label: "Coupon issued by",
+                name: (r as any).issued_by_name || undefined,
+                done: issued && !!(r as any).issued_by_name,
+                date: (r as any).coupon?.issued_at || undefined,
+              },
               {
                 label: "Coupon received by (driver)",
                 name: r.driver_name,
