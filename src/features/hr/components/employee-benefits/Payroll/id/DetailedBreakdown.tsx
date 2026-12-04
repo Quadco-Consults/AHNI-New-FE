@@ -78,7 +78,16 @@ const BreakDown: React.FC<BreakDownPropsWithPayroll> = ({ employees = [], payrol
       header: "Full name",
       accessorKey: "employee_name",
       size: 300,
-      cell: ({ row }) => <p>{row?.original?.employee_name || 'N/A'}</p>,
+      cell: ({ row }) => (
+        <div>
+          <p>{row?.original?.employee_name || 'N/A'}</p>
+          {(row?.original?.flags?.length ?? 0) > 0 && (
+            <p className="text-xs text-amber-700" title={row.original.flags.join('\n')}>
+              {row.original.flags.length} issue{row.original.flags.length === 1 ? '' : 's'} to clear
+            </p>
+          )}
+        </div>
+      ),
     },
     {
       header: "Position",
@@ -99,7 +108,7 @@ const BreakDown: React.FC<BreakDownPropsWithPayroll> = ({ employees = [], payrol
       size: 200,
       cell: ({ row }) => {
         const allowances = row?.original?.allowances || {};
-        const total = (allowances.housing || 0) + (allowances.transport || 0) + (allowances.meal || 0) + (allowances.miscellaneous || 0);
+        const total = (allowances.housing || 0) + (allowances.transport || 0) + (allowances.meal || 0) + (allowances.miscellaneous || 0) + (allowances.acting_allowance || 0);
         return <p>₦{total.toLocaleString()}</p>;
       },
     },

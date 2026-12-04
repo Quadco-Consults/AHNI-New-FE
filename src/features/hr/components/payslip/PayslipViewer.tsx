@@ -15,6 +15,7 @@ import {
   PayslipData,
 } from "@/features/hr/controllers/payslipController";
 import { toast } from "sonner";
+import { TaxBreakdownPanel, fmtPayDate } from "@/features/hr/components/employee-benefits/Payroll/PayrollPolicy";
 
 interface PayslipViewerProps {
   open: boolean;
@@ -347,6 +348,12 @@ export default function PayslipViewer({
                   <span className="font-semibold w-40">Period:</span>
                   <span>{payslip.period_display}</span>
                 </div>
+                {payslip.pay_date && (
+                  <div className="flex" title="The 25th, or the last working day before it (Manual 5.3.3)">
+                    <span className="font-semibold w-40">Pay Date:</span>
+                    <span>{fmtPayDate(payslip.pay_date)}</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -594,6 +601,16 @@ export default function PayslipViewer({
                 </tbody>
               </table>
             </div>
+
+            {/* How PAYE was worked out (Manual 5.3.4) */}
+            {payslip.tax_breakdown && Object.keys(payslip.tax_breakdown).length > 0 && (
+              <div className="mt-2">
+                <TaxBreakdownPanel
+                  breakdown={payslip.tax_breakdown}
+                  monthlyTax={payslip.deduction_items.find((d) => d.name === "TAX")?.current}
+                />
+              </div>
+            )}
 
             {/* Footer */}
             <div className="text-center text-xs text-gray-600 mt-2 pt-2 border-t">

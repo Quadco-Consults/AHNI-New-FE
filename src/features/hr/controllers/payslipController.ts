@@ -84,6 +84,12 @@ export interface PayslipData {
   payroll_batch_id: string;
   payment_status: string;
   payment_date: string | null;
+  /** The 25th, or the last working day before it (Manual 5.3.3). */
+  pay_date?: string | null;
+  /** How PAYE was worked out (Manual 5.3.4). */
+  tax_breakdown?: import("@/features/hr/components/employee-benefits/Payroll/PayrollPolicy").TaxBreakdown;
+  /** AHNi's 10% pension contribution, on top of salary (Manual 5.4.2). */
+  employer_pension?: number;
 }
 
 // Fetch payslip data

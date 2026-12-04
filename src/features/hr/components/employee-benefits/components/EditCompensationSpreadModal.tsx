@@ -11,6 +11,8 @@ import FormButton from "@/components/FormButton";
 import { Button } from "@/components/ui/button";
 import { useUpdateCompensationSpread } from "@/features/hr/controllers/hrCompensationSpreadController";
 import { CompensationSpreadItem } from "@/features/hr/types/compensation-spread";
+import { PayrollCalculatedNote } from "./CompensationSpreadNotes";
+import { payrollError } from "../Payroll/payrollApi";
 
 type PropsType = {
   isOpen: boolean;
@@ -50,6 +52,8 @@ const EditCompensationSpreadModal = (props: PropsType) => {
       total_allowance: "",
       thirteenth_month: "",
       gross_total: "",
+      nhis: "",
+      nhf: "",
     },
   });
 
@@ -69,6 +73,8 @@ const EditCompensationSpreadModal = (props: PropsType) => {
         total_allowance: String(data.totalAllowance || "0"),
         thirteenth_month: String(data.thirteenthMonth || "0"),
         gross_total: String(data.grossTotal || "0"),
+        nhis: String(data.nhis || "0"),
+        nhf: String(data.nhf || "0"),
       });
     }
   }, [props.compensationSpread, reset]);
@@ -108,6 +114,8 @@ const EditCompensationSpreadModal = (props: PropsType) => {
       total_allowance: parseFloat(data.total_allowance) || 0,
       thirteenth_month: parseFloat(data.thirteenth_month) || 0,
       gross_total: parseFloat(data.gross_total) || 0,
+      nhis: parseFloat(data.nhis) || 0,
+      nhf: parseFloat(data.nhf) || 0,
     };
 
     try {
@@ -117,7 +125,7 @@ const EditCompensationSpreadModal = (props: PropsType) => {
       props.onCancel();
       reset();
     } catch (error) {
-      toast.error("Failed to update employee compensation");
+      toast.error(payrollError(error, "Failed to update employee compensation"));
     }
   };
 
@@ -183,31 +191,31 @@ const EditCompensationSpreadModal = (props: PropsType) => {
               <h3 className="text-md font-semibold mb-4">Compensation Details</h3>
               <div className="grid grid-cols-2 gap-6">
                 <FormInput
-                  label="Basic Salary"
+                  label="Basic Salary (annual, ₦)"
                   name="basic"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Housing"
+                  label="Housing (monthly, ₦)"
                   name="housing"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Transport"
+                  label="Transport (monthly, ₦)"
                   name="transport"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Meal"
+                  label="Meal (monthly, ₦)"
                   name="meal"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Miscellaneous"
+                  label="Miscellaneous (monthly, ₦)"
                   name="miscellaneous"
                   type="number"
                   placeholder="0.00"
@@ -219,6 +227,21 @@ const EditCompensationSpreadModal = (props: PropsType) => {
                   placeholder="0.00"
                 />
               </div>
+            </div>
+
+            <div className="border-t pt-4">
+              <h3 className="text-md font-semibold mb-4">Deductions</h3>
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <FormInput label="NHIS (monthly, ₦)" name="nhis" type="number" placeholder="0.00" min="0" step="0.01" />
+                  <p className="mt-1 text-xs text-gray-500">National Health Insurance contribution. Tax-exempt for PAYE.</p>
+                </div>
+                <div>
+                  <FormInput label="NHF (monthly, ₦)" name="nhf" type="number" placeholder="0.00" min="0" step="0.01" />
+                  <p className="mt-1 text-xs text-gray-500">National Housing Fund contribution. Tax-exempt for PAYE.</p>
+                </div>
+              </div>
+              <PayrollCalculatedNote tax={props.compensationSpread?.tax} pension={props.compensationSpread?.pension} />
             </div>
 
             <div className="border-t pt-4">

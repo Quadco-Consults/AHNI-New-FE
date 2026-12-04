@@ -17,6 +17,7 @@ import Summary from "./Summary";
 import BreakDown from "./DetailedBreakdown";
 import { STATUS_STYLE, monthLabel, payrollError, usePayrollActions, usePayrollRun } from "../payrollApi";
 import { downloadPayrollReport } from "../payrollPdf";
+import { PayDateNote, PayrollFlags } from "../PayrollPolicy";
 
 const PayRollDetails = () => {
   const id = (useParams<{ id: string }>()?.id ?? '') as string;
@@ -81,6 +82,12 @@ const PayRollDetails = () => {
           </div>
         </div>
         {run.notes && <p className="mt-3 text-sm text-gray-600">Notes: {run.notes}</p>}
+        <PayDateNote payDate={run.pay_date} className="mt-3" />
+        {!!run.flags?.length && (
+          <div className="mt-3">
+            <PayrollFlags flags={run.flags} />
+          </div>
+        )}
         <TabsContent value="payroll-summary">
           <Summary {...run} />
         </TabsContent>
@@ -94,7 +101,8 @@ const PayRollDetails = () => {
         title={confirm === "approve" ? `Approve the ${monthLabel(run.month)} payroll?` : "Delete this draft payroll?"}
         description={
           confirm === "approve"
-            ? `${run.total_employees} employee(s). Once approved it can't be changed or deleted, and Finance can process payment.`
+            ? `${run.total_employees} employee(s). Once approved it can't be changed or deleted, salary withholdings are recorded as recovered, and Finance can process payment.` +
+              (run.flags?.length ? ` ${run.flags.length} employee(s) still have timesheet or compensation issues listed on this page.` : "")
             : "The draft will be removed. You can generate it again."
         }
         loading={approve.isPending || remove.isPending}

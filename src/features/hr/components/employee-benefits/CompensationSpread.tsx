@@ -122,31 +122,31 @@ const Compensation: React.FC = () => {
       size: 130
     },
     {
-      header: "Basic",
+      header: "Basic (annual)",
       accessorKey: "basic",
       cell: ({ row }) => <p>{parseFloat(String(row?.original?.basic || "0")).toLocaleString()}</p>,
       size: 100
     },
     {
-      header: "Housing",
+      header: "Housing (monthly)",
       accessorKey: "housing",
       cell: ({ row }) => <p>{parseFloat(String(row?.original?.housing || "0")).toLocaleString()}</p>,
       size: 100
     },
     {
-      header: "Transport",
+      header: "Transport (monthly)",
       accessorKey: "transport",
       cell: ({ row }) => <p>{parseFloat(String(row?.original?.transport || "0")).toLocaleString()}</p>,
       size: 100
     },
     {
-      header: "Meal",
+      header: "Meal (monthly)",
       accessorKey: "meal",
       cell: ({ row }) => <p>{parseFloat(String(row?.original?.meal || "0")).toLocaleString()}</p>,
       size: 100
     },
     {
-      header: "Miscellaneous",
+      header: "Miscellaneous (monthly)",
       accessorKey: "miscellaneous",
       cell: ({ row }) => <p>{parseFloat(String(row?.original?.miscellaneous || "0")).toLocaleString()}</p>,
       size: 130
@@ -161,6 +161,18 @@ const Compensation: React.FC = () => {
       header: "13th Month",
       accessorKey: "thirteenthMonth",
       cell: ({ row }) => <p>{parseFloat(String(row?.original?.thirteenthMonth || "0")).toLocaleString()}</p>,
+      size: 120
+    },
+    {
+      header: "NHIS (monthly)",
+      accessorKey: "nhis",
+      cell: ({ row }) => <p>{parseFloat(String(row?.original?.nhis || "0")).toLocaleString()}</p>,
+      size: 120
+    },
+    {
+      header: "NHF (monthly)",
+      accessorKey: "nhf",
+      cell: ({ row }) => <p>{parseFloat(String(row?.original?.nhf || "0")).toLocaleString()}</p>,
       size: 120
     },
     {
@@ -253,6 +265,12 @@ const Compensation: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      <p className='w-full text-xs text-gray-600'>
+        Basic is the annual salary (payroll pays basic / 12 each month); allowances, NHIS and NHF are monthly amounts.
+        Tax and pension are calculated by payroll: PAYE under the Nigeria tax bands (Manual 5.3.4); pension 8% employee /
+        10% employer of basic + housing + transport (5.4.2).
+      </p>
 
       <div className='w-full'>
         <DataTable

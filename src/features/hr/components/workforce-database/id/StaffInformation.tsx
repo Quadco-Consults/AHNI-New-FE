@@ -4,6 +4,7 @@ import { pdfjs, Document, Page } from "react-pdf";
 
 import DescriptionCard from "@/components/DescriptionCard";
 import { Separator } from "@/components/ui/separator";
+import { StatusPill, type PillTone } from "@/components/ui/status-pill";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
 import {
@@ -40,6 +41,72 @@ const cleanImageUrl = (url: string | undefined | null): string | null => {
 
   return url;
 };
+
+const PROBATION: Record<string, [string, PillTone]> = {
+  on_probation: ["On probation", "amber"],
+  extended: ["Probation extended", "orange"],
+  confirmed: ["Confirmed", "green"],
+  terminated: ["Not confirmed (terminated)", "red"],
+};
+
+const fmtDay = (d?: string | null) =>
+  d ? new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+
+/** Probation end, status and assessment due date (Manual 5.6.1.1). */
+function ProbationDetails({ data }: { data: any }) {
+  const end: string | null = data?.probation_end_date || null;
+  const status: string | null = data?.probation_status || null;
+  let due: string | null = data?.probation_assessment_due_date || null;
+  if (!due && end) {
+    const d = new Date(`${end.slice(0, 10)}T00:00:00`);
+    d.setDate(d.getDate() + 14);
+    due = d.toISOString().slice(0, 10);
+  }
+  const open = status === "on_probation" || status === "extended";
+  const today = new Date().toISOString().slice(0, 10);
+  const overdue = open && !!due && due < today;
+  const p = status ? PROBATION[status] : undefined;
+  return (
+    <>
+      <DescriptionCard
+        label='Date of Hire'
+        description={fmtDay(data?.date_of_hire) || "---"}
+      />
+      <DescriptionCard
+        label='Probation End Date'
+        description={
+          end ? (
+            <span>
+              {fmtDay(end)}
+              <span className='block text-xs text-gray-500'>3 months from the date of hire, moved if probation is extended (5.6.1.1).</span>
+            </span>
+          ) : (
+            <span className='text-gray-500'>Not set. Enter the date of hire to work it out.</span>
+          )
+        }
+      />
+      <DescriptionCard
+        label='Probation Status'
+        description={p ? <StatusPill label={p[0]} tone={p[1]} /> : "---"}
+      />
+      <DescriptionCard
+        label='Probation Assessment Due'
+        description={
+          due ? (
+            <span>
+              {fmtDay(due)}{" "}
+              {overdue && <StatusPill label='Overdue' tone='red' className='ml-1' />}
+              {!open && status && <span className='text-xs text-gray-500'>(assessment recorded)</span>}
+              <span className='block text-xs text-gray-500'>Within two weeks after probation ends (5.6.1.1).</span>
+            </span>
+          ) : (
+            "---"
+          )
+        }
+      />
+    </>
+  );
+}
 
 const StaffInformation = ({ info }: { info: EmployeeOnboarding }) => {
   // const [data, setData] = useState<EmployeeOnboarding | {}>({});
@@ -352,6 +419,7 @@ const StaffInformation = ({ info }: { info: EmployeeOnboarding }) => {
           label='Employment Status'
           description={data?.employment_status || data?.user?.employment_status || "---"}
         />
+        <ProbationDetails data={data} />
       </div>
 
       <div className='card-wrapper space-y-6'>

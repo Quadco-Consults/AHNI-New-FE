@@ -99,6 +99,11 @@ export interface EmployeeOnboarding {
   address?: string;
   date_of_birth?: string;
   date_of_hire?: string;
+  /** Last day of the 3-month probation (Manual 5.6.1.1); moved if probation is extended. */
+  probation_end_date?: string | null;
+  probation_status?: "on_probation" | "extended" | "confirmed" | "terminated" | null;
+  /** Supervisor's assessment is due within two weeks after probation ends (5.6.1.1). */
+  probation_assessment_due_date?: string | null;
   ssnumber?: string;
   ss_number?: string;
   serial_id_code?: string;

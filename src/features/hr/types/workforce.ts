@@ -70,6 +70,9 @@ export type WorkforceResults = {
   employment_type: string;
   employment_status: string;
   date_of_hire: string;
+  probation_end_date?: string | null;
+  probation_status?: "on_probation" | "extended" | "confirmed" | "terminated" | null;
+  probation_assessment_due_date?: string | null;
   date_of_leaving: string;
   signature: string;
   passport: string;

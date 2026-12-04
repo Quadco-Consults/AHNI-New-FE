@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { ChevronRight } from "lucide-react";
 import Modal from "react-modal";
 import { Form } from "@/components/ui/form";
+import { PayrollCalculatedNote } from "./CompensationSpreadNotes";
+import { payrollError } from "../Payroll/payrollApi";
 import FormInput from "@/components/FormInput";
 import FormSelect from "@/components/FormSelectField";
 import FormButton from "@/components/FormButton";
@@ -73,9 +75,8 @@ const AddCompensationSpreadModal = (props: PropsType) => {
       total_allowance: "",
       thirteenth_month: "",
       gross_total: "",
-      tax: "",
-      pension: "",
       nhis: "",
+      nhf: "",
     },
   });
 
@@ -178,9 +179,11 @@ const AddCompensationSpreadModal = (props: PropsType) => {
       total_allowance: parseFloat(data.total_allowance) || 0,
       thirteenth_month: parseFloat(data.thirteenth_month) || 0,
       gross_total: parseFloat(data.gross_total) || 0,
-      tax: parseFloat(data.tax) || 0,
-      pension: parseFloat(data.pension) || 0,
+      // PAYE and pension are worked out by payroll (Manual 5.3.4, 5.4.2), so they are not entered here.
+      tax: 0,
+      pension: 0,
       nhis: parseFloat(data.nhis) || 0,
+      nhf: parseFloat(data.nhf) || 0,
     };
 
     try {
@@ -190,7 +193,7 @@ const AddCompensationSpreadModal = (props: PropsType) => {
       props.onCancel();
       reset();
     } catch (error) {
-      toast.error("Failed to create compensation spread");
+      toast.error(payrollError(error, "Failed to create compensation spread"));
     }
   };
 
@@ -277,31 +280,31 @@ const AddCompensationSpreadModal = (props: PropsType) => {
               <h3 className="text-md font-semibold mb-4">Compensation Details</h3>
               <div className="grid grid-cols-2 gap-6">
                 <FormInput
-                  label="Basic Salary"
+                  label="Basic Salary (annual, ₦)"
                   name="basic"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Housing"
+                  label="Housing (monthly, ₦)"
                   name="housing"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Transport"
+                  label="Transport (monthly, ₦)"
                   name="transport"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Meal"
+                  label="Meal (monthly, ₦)"
                   name="meal"
                   type="number"
                   placeholder="0.00"
                 />
                 <FormInput
-                  label="Miscellaneous"
+                  label="Miscellaneous (monthly, ₦)"
                   name="miscellaneous"
                   type="number"
                   placeholder="0.00"
@@ -317,34 +320,17 @@ const AddCompensationSpreadModal = (props: PropsType) => {
 
             <div className="border-t pt-4">
               <h3 className="text-md font-semibold mb-4">Deductions</h3>
-              <div className="grid grid-cols-3 gap-6">
-                <FormInput
-                  label="Tax (%)"
-                  name="tax"
-                  type="number"
-                  placeholder="e.g., 7 for 7%"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                />
-                <FormInput
-                  label="Pension (%)"
-                  name="pension"
-                  type="number"
-                  placeholder="e.g., 8 for 8%"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                />
-                <FormInput
-                  label="NHIS (₦)"
-                  name="nhis"
-                  type="number"
-                  placeholder="Fixed amount"
-                  min="0"
-                  step="0.01"
-                />
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <FormInput label="NHIS (monthly, ₦)" name="nhis" type="number" placeholder="0.00" min="0" step="0.01" />
+                  <p className="mt-1 text-xs text-gray-500">National Health Insurance contribution. Tax-exempt for PAYE.</p>
+                </div>
+                <div>
+                  <FormInput label="NHF (monthly, ₦)" name="nhf" type="number" placeholder="0.00" min="0" step="0.01" />
+                  <p className="mt-1 text-xs text-gray-500">National Housing Fund contribution. Tax-exempt for PAYE.</p>
+                </div>
               </div>
+              <PayrollCalculatedNote />
             </div>
 
             <div className="border-t pt-4">

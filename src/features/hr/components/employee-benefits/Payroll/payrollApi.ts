@@ -6,6 +6,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import AxiosWithToken from '@/constants/api_management/MyHttpHelperWithToken';
+import type { PayrollFlag, TaxBreakdown } from './PayrollPolicy';
 
 const BASE = 'hr/employee-benefits/payroll';
 
@@ -18,8 +19,24 @@ export interface PayrollEmployee {
   employee_number: string;
   position: string | null;
   basic_salary: number;
-  allowances: { housing: number; transport: number; meal: number; miscellaneous: number };
-  deductions: { tax: number; pension: number; nhis: number; loan: number };
+  allowances: {
+    housing: number;
+    transport: number;
+    meal: number;
+    miscellaneous: number;
+    acting_allowance?: number; // from day 61 of an acting appointment (5.6.5)
+    thirteenth_month?: number; // December (5.4.4)
+  };
+  deductions: { tax: number; pension: number; nhis: number; loan: number; nhf: number; leave_without_pay: number; withholding: number };
+  /** AHNi's 10% pension contribution, paid on top of salary (5.4.2). */
+  employer_pension: number;
+  lwop_days: number;
+  lwop_deduction: number;
+  thirteenth_month: number;
+  withholding_deduction: number;
+  withholding_lines: { id: string; reason: string; amount: number }[];
+  tax_breakdown?: TaxBreakdown;
+  flags: string[];
   gross_salary: number;
   total_deductions: number;
   net_salary: number;
@@ -41,6 +58,11 @@ export interface PayrollRun {
   created_datetime?: string;
   payment_date?: string | null;
   payment_reference?: string | null;
+  /** The 25th, or the last working day before it (5.3.3). */
+  pay_date?: string | null;
+  /** Employees with missing / unapproved timesheets or unapproved compensation changes. */
+  flags?: PayrollFlag[];
+  total_employer_pension: number;
   employees: PayrollEmployee[];
   warnings?: string[];
   existing_id?: string | null;
@@ -74,13 +96,31 @@ function toEmployee(r: any): PayrollEmployee {
     employee_number: r.employee_number,
     position: r.position ?? null,
     basic_salary: num(r.basic_salary),
-    allowances: { housing: num(a.housing), transport: num(a.transport), meal: num(a.meal), miscellaneous: num(a.miscellaneous) },
+    allowances: {
+      housing: num(a.housing),
+      transport: num(a.transport),
+      meal: num(a.meal),
+      miscellaneous: num(a.miscellaneous),
+      acting_allowance: num(a.acting_allowance),
+      thirteenth_month: num(a.thirteenth_month),
+    },
     deductions: {
       tax: num(r.paye_tax ?? d.tax),
       pension: num(r.pension_deduction ?? d.pension),
       nhis: num(r.nhis_deduction ?? d.nhis),
       loan: num(r.loan_deduction ?? d.loan),
+      nhf: num(r.nhf_deduction ?? d.nhf),
+      leave_without_pay: num(r.lwop_deduction ?? d.leave_without_pay),
+      withholding: num(r.withholding_deduction ?? d.withholding),
     },
+    employer_pension: num(r.employer_pension),
+    lwop_days: num(r.lwop_days),
+    lwop_deduction: num(r.lwop_deduction),
+    thirteenth_month: num(r.thirteenth_month),
+    withholding_deduction: num(r.withholding_deduction),
+    withholding_lines: Array.isArray(r.withholding_lines) ? r.withholding_lines : [],
+    tax_breakdown: r.tax_breakdown && Object.keys(r.tax_breakdown).length ? r.tax_breakdown : undefined,
+    flags: Array.isArray(r.flags) ? r.flags.map(String) : [],
     gross_salary: num(r.gross_salary),
     total_deductions: num(r.total_deductions),
     net_salary: num(r.net_salary),
@@ -89,14 +129,22 @@ function toEmployee(r: any): PayrollEmployee {
   };
 }
 
+/** Allowances shown in the "Allowances" column (13th month is shown on its own). */
+export const allowanceTotal = (e: PayrollEmployee) =>
+  e.allowances.housing + e.allowances.transport + e.allowances.meal + e.allowances.miscellaneous + (e.allowances.acting_allowance || 0);
+
 function toRun(b: any): PayrollRun {
+  const employees: PayrollEmployee[] = (b.payroll_records || b.employees || []).map(toEmployee);
   return {
     ...b,
+    flags: Array.isArray(b.flags) ? b.flags : [],
+    total_employer_pension:
+      b.total_employer_pension !== undefined ? num(b.total_employer_pension) : employees.reduce((s, e) => s + e.employer_pension, 0),
     total_employees: num(b.total_employees ?? b.records_count),
     total_gross_payment: num(b.total_gross_payment),
     total_deductions: num(b.total_deductions),
     total_net_payment: num(b.total_net_payment),
-    employees: (b.payroll_records || b.employees || []).map(toEmployee),
+    employees,
   };
 }
 
