@@ -326,7 +326,7 @@ const SspReport = () => {
           ]}
         />
 
-        <DocumentFooter note="Supportive Supervision Plan Management System. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng" />
+        <DocumentFooter note="Supportive Supervision Plan Management System." />
        </DocumentPage>
       </div>
     </div>

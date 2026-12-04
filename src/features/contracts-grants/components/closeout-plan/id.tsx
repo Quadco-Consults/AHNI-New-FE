@@ -10,8 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Download } from 'lucide-react';
 import { Icon } from "@iconify/react";
 import { toast } from "sonner";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
+import { downloadDocumentPdf } from "@/components/documents/downloadDocumentPdf";
 import { useState } from "react";
 
 import {
@@ -62,110 +61,14 @@ export default function CloseOutPlan() {
         }
     };
 
-    // Download PDF function
+    // Save as PDF function
     const handleDownloadPDF = async () => {
-        try {
-            toast.info('Generating PDF...');
-
-            const element = document.getElementById('closeout-plan-content');
-            if (!element) {
-                toast.error('Content not found');
-                return;
-            }
-
-            // Hide action buttons before capturing
-            const actionButtons = document.querySelector('.action-buttons') as HTMLElement;
-            const originalDisplay = actionButtons?.style.display;
-            if (actionButtons) {
-                actionButtons.style.display = 'none';
-            }
-
-            // Wait for DOM updates
-            await new Promise(resolve => setTimeout(resolve, 100));
-
-            const canvas = await html2canvas(element, {
-                scale: 2,
-                useCORS: true,
-                allowTaint: true,
-                backgroundColor: '#ffffff',
-                logging: false,
-                // show the plain status text in place of the on-screen dropdowns
-                onclone: (doc) => {
-                    doc.querySelectorAll<HTMLElement>('.doc-static').forEach((el) => { el.style.display = 'inline'; });
-                },
-            });
-
-            // Restore action buttons
-            if (actionButtons) {
-                actionButtons.style.display = originalDisplay || '';
-            }
-
-            if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                toast.error('Failed to capture content for PDF');
-                return;
-            }
-
-            const imgWidth = 210; // A4 width in mm
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-            const pdf = new jsPDF({
-                orientation: 'portrait',
-                unit: 'mm',
-                format: 'a4',
-                compress: true
-            });
-
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
-            const pageHeight = 297; // A4 height in mm
-
-            if (imgHeight <= pageHeight) {
-                // Single page
-                pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-            } else {
-                // Multiple pages
-                let sourceHeight = canvas.height;
-                let position = 0;
-                let pageNumber = 1;
-
-                while (sourceHeight > 0) {
-                    const pageCanvas = document.createElement('canvas');
-                    const pageContext = pageCanvas.getContext('2d');
-
-                    pageCanvas.width = canvas.width;
-                    pageCanvas.height = Math.min(canvas.height * pageHeight / imgHeight, sourceHeight);
-
-                    if (pageContext) {
-                        pageContext.drawImage(
-                            canvas,
-                            0, position,
-                            canvas.width, pageCanvas.height,
-                            0, 0,
-                            pageCanvas.width, pageCanvas.height
-                        );
-
-                        const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
-
-                        if (pageNumber > 1) {
-                            pdf.addPage();
-                        }
-
-                        const pageImgHeight = (pageCanvas.height * imgWidth) / pageCanvas.width;
-                        pdf.addImage(pageImgData, 'JPEG', 0, 0, imgWidth, pageImgHeight);
-
-                        position += pageCanvas.height;
-                        sourceHeight -= pageCanvas.height;
-                        pageNumber++;
-                    }
-                }
-            }
-
-            const fileName = `closeout-plan-${data?.data?.project?.title || 'report'}.pdf`;
-            pdf.save(fileName);
-            toast.success('PDF downloaded successfully!');
-        } catch (error) {
-            console.error('PDF generation error:', error);
-            toast.error('Failed to generate PDF');
-        }
+      try {
+        await downloadDocumentPdf(document.getElementById('closeout-plan-content'), `closeout-plan-${data?.data?.project?.title || 'report'}.pdf`);
+      } catch (error) {
+        console.error('PDF generation error:', error);
+        toast.error('Could not open the document for saving. Please try again.');
+      }
     };
 
     if (isLoading) {
@@ -205,7 +108,7 @@ export default function CloseOutPlan() {
                     className="flex items-center gap-2"
                 >
                     <Download size={16} />
-                    Download PDF
+                    Save as PDF
                 </Button>
             </div>
 
@@ -296,7 +199,7 @@ export default function CloseOutPlan() {
                     </table>
                 </DocSection>
 
-                <DocumentFooter note="Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng" />
+                <DocumentFooter />
             </DocumentPage>
         </main>
     );

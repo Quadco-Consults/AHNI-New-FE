@@ -129,7 +129,7 @@ export default function PayslipViewer({
            <DocumentPage>
             <DocumentHeader
               title="Employee Payslip"
-              subtitle={`Period: ${payslip.payroll_period}`}
+              subtitle={`Period: ${payslip.period_display || payslip.payroll_period}`}
               reference={payslip.employee_number}
               referenceLabel="Employee No"
             />
@@ -267,7 +267,7 @@ export default function PayslipViewer({
             )}
 
             <DocumentFooter
-              note={<>This is a computer-generated payslip and does not require a signature. Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</>}
+              note={<>This is a computer-generated payslip and does not require a signature.</>}
             />
            </DocumentPage>
           </div>

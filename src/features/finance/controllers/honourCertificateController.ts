@@ -379,8 +379,19 @@ export const useDownloadHonourCertificate = () => {
 
       console.log("Certificate downloaded successfully");
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error("Certificate download error:", error);
+      // the error body arrives as a Blob (responseType blob): surface the server's message
+      const body = error?.response?.data;
+      if (body instanceof Blob) {
+        try {
+          const parsed = JSON.parse(await body.text());
+          throw new Error(parsed?.message || parsed?.detail || "Failed to download certificate");
+        } catch (e: any) {
+          if (e instanceof SyntaxError) throw new Error("Failed to download certificate");
+          throw e;
+        }
+      }
       throw error;
     }
   };

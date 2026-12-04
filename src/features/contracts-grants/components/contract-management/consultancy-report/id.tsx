@@ -443,7 +443,7 @@ export default function ConsultancyReportDetails() {
                         ]}
                     />
 
-                    <DocumentFooter note="This is a confidential document prepared by Achieving Health Nigeria Initiative (AHNi). Tel: +234-09-4615555 / +234-09-461500 | Email: AHNiOperations@ahnigeria.org" />
+                    <DocumentFooter note="This is a confidential document prepared by Achieving Health Nigeria Initiative (AHNi)." />
                 </DocumentPage>
             </div>
         </section>

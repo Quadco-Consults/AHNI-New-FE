@@ -31,6 +31,7 @@ import {
   SignatureBlock,
   docDate,
   docMoney,
+  docNumber,
   docTable,
   docTd,
   docTdRight,
@@ -208,7 +209,6 @@ const PurchaseRequesttDetails = () => {
             date={pr?.date_of_request}
             dateLabel='Date of Request'
           />
-          <p className='-mt-3 mb-3 text-center text-[12px]'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511</p>
 
           <DocFields
             rows={[
@@ -263,8 +263,8 @@ const PurchaseRequesttDetails = () => {
                                          projectId={(data?.data as any)?.project} label={row?.charge_class_label} classId={row?.charge_class} />
                         </td>
                         <td className={docTd}>{fcoLabel(row)}</td>
-                        <td className={docTdRight}>{row.num_of_persons || row.quantity || '1'}</td>
-                        <td className={docTdRight}>{row.duration || row.num_of_months || row.num_of_days || '1'}</td>
+                        <td className={docTdRight}>{docNumber(row.num_of_persons || row.quantity || 1)}</td>
+                        <td className={docTdRight}>{docNumber(row.duration || row.num_of_months || row.num_of_days || 1)}</td>
                         <td className={docTdRight}>{docMoney(row.unit_cost)}</td>
                         <td className={docTdRight}>{docMoney(row.amount || row.amaount || row.sub_total_amount || 0)}</td>
                       </tr>
@@ -285,19 +285,21 @@ const PurchaseRequesttDetails = () => {
             signatories={[
               {
                 label: 'Requested by',
-                name: userName(pr?.requested_by_detail) || 'Requester',
+                name: userName(pr?.requested_by_detail),
+                position: pr?.requested_by_detail?.position || '',
                 date: pr?.requested_date || pr?.request_date || pr?.date_of_request,
                 done: !!(pr?.requested_date || pr?.request_date || pr?.date_of_request),
                 doneText: 'Submitted in AHNi ERP',
               },
-              { label: 'Reviewed by', name: userName(pr?.reviewed_by_detail), date: pr?.reviewed_date, done: !!pr?.reviewed_date },
+              { label: 'Reviewed by', name: userName(pr?.reviewed_by_detail), position: pr?.reviewed_by_detail?.position || '', date: pr?.reviewed_date, done: !!pr?.reviewed_date },
               {
                 label: 'Authorised by',
                 name: userName(pr?.authorized_by_detail || pr?.authorised_by_detail),
+                position: (pr?.authorized_by_detail || pr?.authorised_by_detail)?.position || '',
                 date: pr?.authorized_date || pr?.authorised_date,
                 done: !!(pr?.authorized_date || pr?.authorised_date),
               },
-              { label: 'Approved by', name: userName(pr?.approved_by_detail), date: pr?.approved_date, done: !!pr?.approved_date },
+              { label: 'Approved by', name: userName(pr?.approved_by_detail), position: pr?.approved_by_detail?.position || '', date: pr?.approved_date, done: !!pr?.approved_date },
             ]}
           />
 

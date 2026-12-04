@@ -12,8 +12,7 @@ import {
   useAgreeServiceOrder
 } from "@/features/procurement/controllers/serviceOrderController";
 import { toast } from "sonner";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
+import { downloadDocumentPdf } from "@/components/documents/downloadDocumentPdf";
 import { toWords } from "number-to-words";
 import { Download, ArrowLeft, Check } from 'lucide-react';
 import {
@@ -61,102 +60,13 @@ const Order = () => {
   const { approveServiceOrder, isLoading: isApproving } = useApproveServiceOrder(serviceOrderId);
   const { agreeServiceOrder, isLoading: isAgreeing } = useAgreeServiceOrder(serviceOrderId);
 
-  // Download PDF function - Client-side generation
+  // Save as PDF function - Client-side generation
   const handleDownloadPDF = async () => {
     try {
-      toast.info('Generating PDF...');
-
-      const element = document.getElementById('service-order-content');
-      if (!element) {
-        toast.error('Service order content not found');
-        return;
-      }
-
-      const actionButtons = document.querySelector('.action-buttons') as HTMLElement;
-      const originalDisplay = actionButtons?.style.display;
-      if (actionButtons) {
-        actionButtons.style.display = 'none';
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-      });
-
-      if (actionButtons) {
-        actionButtons.style.display = originalDisplay || '';
-      }
-
-      if (!canvas || canvas.width === 0 || canvas.height === 0) {
-        toast.error('Failed to capture content for PDF');
-        return;
-      }
-
-      const imgWidth = 210;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-        compress: true
-      });
-
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const pageHeight = 297;
-
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-      } else {
-        let sourceHeight = canvas.height;
-        let position = 0;
-        let pageNumber = 1;
-
-        while (sourceHeight > 0) {
-          const pageCanvas = document.createElement('canvas');
-          const pageContext = pageCanvas.getContext('2d');
-
-          pageCanvas.width = canvas.width;
-          pageCanvas.height = Math.min(canvas.height * pageHeight / imgHeight, sourceHeight);
-
-          if (pageContext) {
-            pageContext.drawImage(
-              canvas,
-              0, position,
-              canvas.width, pageCanvas.height,
-              0, 0,
-              pageCanvas.width, pageCanvas.height
-            );
-
-            const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
-
-            if (pageNumber > 1) {
-              pdf.addPage();
-            }
-
-            pdf.addImage(pageImgData, 'JPEG', 0, 0, imgWidth, pageHeight);
-          }
-
-          sourceHeight -= pageCanvas.height;
-          position += pageCanvas.height;
-          pageNumber++;
-        }
-      }
-
-      const soNumber = data?.data?.service_order_number || serviceOrderId;
-      const fileName = `SO-${soNumber.replace(/[^a-zA-Z0-9]/g, '-')}.pdf`;
-
-      pdf.save(fileName);
-
-      toast.success('PDF downloaded successfully');
+      await downloadDocumentPdf(document.getElementById('service-order-content'), `SO-${String(data?.data?.service_order_number || serviceOrderId).replace(/[^a-zA-Z0-9]/g, '-')}.pdf`);
     } catch (error) {
       console.error('PDF generation error:', error);
-      toast.error('Failed to generate PDF. Please try again.');
+      toast.error('Could not open the document for saving. Please try again.');
     }
   };
 
@@ -275,7 +185,7 @@ const Order = () => {
             className='flex items-center gap-2 bg-green-600 hover:bg-green-700'
           >
             <Download size={16} />
-            Download PDF
+            Save as PDF
           </Button>
         </div>
       </div>
@@ -289,9 +199,6 @@ const Order = () => {
           date={so?.order_date}
           dateLabel='Order Date'
         />
-        <p className='-mt-3 mb-3 text-center text-[12px]'>
-          Tel: +234-09-4615555 / +234-09-461500 &nbsp;|&nbsp; Fax: +234-09-4615511 &nbsp;|&nbsp; Email: info@ahnigeria.org.ng
-        </p>
 
         <DocSection title='Vendor'>
           <DocFields

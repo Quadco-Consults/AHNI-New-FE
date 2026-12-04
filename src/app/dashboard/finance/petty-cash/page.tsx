@@ -875,7 +875,8 @@ export default function PettyCashPage() {
               <DocSection title="Charged to">
                 <DocFields
                   rows={[
-                    ["Project", selectedRequest.project],
+                    ["Project", (selectedRequest as any).project_name || selectedRequest.project],
+                    ["FCO", (selectedRequest as any).fco_name || ""],
                     ["Department", selectedRequest.department],
                   ]}
                 />
@@ -883,23 +884,40 @@ export default function PettyCashPage() {
                                projectId={(selectedRequest as any).project} label={(selectedRequest as any).charge_class_label}
                                classId={(selectedRequest as any).charge_class} onChanged={() => refetch()} />
               </DocSection>
-              <SignatureBlock
-                signatories={[
+              {(() => {
+                const r: any = selectedRequest;
+                const authorised = ["approved", "paid"].includes(String(r.status)) || !!r.approval_date;
+                const signatories: any[] = [
+                  {
+                    label: "Requested by",
+                    name: r.requestedBy?.name,
+                    date: r.requestedBy?.date,
+                    done: !!r.requestedBy?.name,
+                    doneText: "Requested in AHNi ERP",
+                  },
                   {
                     label: "Authorised by",
-                    name: selectedRequest.authorizedBy?.name,
-                    date: selectedRequest.authorizedBy?.date,
-                    done: !!selectedRequest.authorizedBy,
+                    name: r.authorized_by_name || r.authorizer_details?.name,
+                    position: r.authorizer_details?.designation || "",
+                    date: authorised ? r.approval_date : null,
+                    done: authorised,
                   },
-                  {
-                    label: "Payee",
-                    name: selectedRequest.payeeSignature?.name || selectedRequest.payeeName,
-                    date: selectedRequest.payeeSignature?.date,
-                    done: !!selectedRequest.payeeSignature,
-                    doneText: "Signed",
-                  },
-                ]}
-              />
+                ];
+                if (r.finance_approved_by_name || r.finance_approved_at) signatories.push({
+                  label: "Director of Finance",
+                  name: r.finance_approved_by_name,
+                  date: r.finance_approved_at,
+                  done: true,
+                });
+                signatories.push({
+                  label: "Payee",
+                  name: r.payeeName,
+                  date: r.payee_signature_date,
+                  done: !!r.payee_signature_date,
+                  doneText: "Signed",
+                });
+                return <SignatureBlock signatories={signatories} />;
+              })()}
               <DocumentFooter />
             </DocumentPage>
 
@@ -912,9 +930,9 @@ export default function PettyCashPage() {
                   <Printer className="w-4 h-4 mr-2" />
                   Print
                 </Button>
-                <Button variant="outline" onClick={() => {
-                  toast.success("Certificate exported to PDF");
-                }}>
+                <Button variant="outline" onClick={() => handleDownloadCertificate(selectedRequest)}
+                        disabled={!["approved", "paid"].includes(String(selectedRequest.status))}
+                        title={["approved", "paid"].includes(String(selectedRequest.status)) ? undefined : "Available once the request is approved"}>
                   <FileText className="w-4 h-4 mr-2" />
                   Export PDF
                 </Button>

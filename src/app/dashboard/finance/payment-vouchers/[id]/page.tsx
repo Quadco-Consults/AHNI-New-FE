@@ -186,6 +186,12 @@ export default function PaymentVoucherDetailPage({
         description: field === 'total_wht' && gross > 0 ? `WHT - ${+(amt / gross * 100).toFixed(1)}%` : label,
       });
     });
+    // deductions kept only as a total (e.g. payroll vouchers): show them so the voucher closes at the net paid
+    const net = num(pv.net_amount);
+    const shown = lines.reduce((t, l) => t + num(l.amount), 0);
+    if (net > 0 && shown - net > 0.005) lines.push({
+      fco: '', activity_code: '', account_code: '', is_deduction: true, amount: -(shown - net), description: 'Less: deductions',
+    });
     return lines;
   };
   const lineItems = pv.line_items && pv.line_items.length > 0 ? pv.line_items : fallbackLines();
@@ -284,8 +290,8 @@ export default function PaymentVoucherDetailPage({
               <tbody>
                 {lineItems.map((item: any, index: number) => (
                   <tr key={index}>
-                    <td className={docTd}>{item.fco ?? (index === 0 ? pv.fco || pv.project_details?.project_id || "" : "")}</td>
-                    <td className={docTd}>{item.activity_code ?? (index === 0 ? pv.activity_code || "" : "")}</td>
+                    <td className={docTd}>{item.fco || (index === 0 ? pv.fco || pv.project_details?.project_id || "" : "")}</td>
+                    <td className={docTd}>{item.activity_code || (index === 0 ? pv.activity_code || "" : "")}</td>
                     <td className={docTd}>{item.account_code || ""}</td>
                     <td className={docTd}>{item.description}</td>
                     <td className={docTdRight}>
@@ -304,10 +310,10 @@ export default function PaymentVoucherDetailPage({
 
           <SignatureBlock
             signatories={[
-              { label: "Prepared by", name: pv.prepared_by_details?.name, position: pv.prepared_by_details?.designation || "Senior Accountant", date: pv.prepared_date, done: !!pv.prepared_date },
-              { label: "Reviewed by", name: pv.reviewed_by_details?.name, position: pv.reviewed_by_details?.designation || "Finance Manager", date: pv.reviewed_date, done: !!pv.reviewed_date },
-              { label: "Authorised by", name: pv.authorised_by_details?.name, position: pv.authorised_by_details?.designation || "Director of Finance", date: pv.authorised_date, done: !!pv.authorised_date },
-              { label: "Approved by", name: pv.approved_by_details?.name, position: pv.approved_by_details?.designation || "Managing Director", date: pv.approved_date, done: !!pv.approved_date },
+              { label: "Prepared by", name: pv.prepared_by_details?.name, position: pv.prepared_by_details?.designation || "", date: pv.prepared_date, done: !!pv.prepared_date },
+              { label: "Reviewed by", name: pv.reviewed_by_details?.name, position: pv.reviewed_by_details?.designation || "", date: pv.reviewed_date, done: !!pv.reviewed_date },
+              { label: "Authorised by", name: pv.authorised_by_details?.name, position: pv.authorised_by_details?.designation || "", date: pv.authorised_date, done: !!pv.authorised_date },
+              { label: "Approved by", name: pv.approved_by_details?.name, position: pv.approved_by_details?.designation || "", date: pv.approved_date, done: !!pv.approved_date },
             ]}
           />
 

@@ -2,7 +2,9 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Download, Printer } from "lucide-react";
+import { toast } from "sonner";
+import { useDownloadGoodReceiveNote } from "@/features/admin/controllers/goodReceiveNoteController";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/Loading";
@@ -18,11 +20,22 @@ export default function GrnFormPage() {
     enabled: !!id,
   });
   const form = data?.data ?? data;
+  const { downloadGoodReceiveNote } = useDownloadGoodReceiveNote(id);
+  const download = async () => {
+    try {
+      await downloadGoodReceiveNote("pdf", form?.serial_number);
+    } catch {
+      toast.error("Could not download the goods received note. Please try again.");
+    }
+  };
   return (
     <div className="space-y-4 bg-gray-50 p-4 print:bg-white print:p-0">
       <div className="mx-auto flex max-w-[760px] items-center justify-between print:hidden">
         <Button variant="outline" onClick={() => router.back()}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
-        <Button onClick={() => window.print()} disabled={!form?.serial_number}><Printer className="mr-2 h-4 w-4" />Print or save as PDF</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => window.print()} disabled={!form?.serial_number}><Printer className="mr-2 h-4 w-4" />Print</Button>
+          <Button onClick={download} disabled={!form?.serial_number}><Download className="mr-2 h-4 w-4" />Download PDF</Button>
+        </div>
       </div>
       {isLoading ? (
         <div className="flex justify-center py-20"><LoadingSpinner /></div>
