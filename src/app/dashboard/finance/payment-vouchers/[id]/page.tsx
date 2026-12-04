@@ -14,11 +14,25 @@ import { useReactToPrint } from "react-to-print";
 import SharedCostPanel from "@/features/finance/components/payments/SharedCostPanel";
 import VoucherWorkflowPanel from "@/features/finance/components/payments/VoucherWorkflowPanel";
 import { PaymentRequestDocumentsCard } from "@/features/admin/components/payment-request/SupportingDocuments";
+import {
+  AmountInWords,
+  DocFields,
+  DocSection,
+  DocumentFooter,
+  DocumentHeader,
+  DocumentPage,
+  SignatureBlock,
+  docMoney,
+  docTable,
+  docTd,
+  docTdRight,
+  docTh,
+  docThRight,
+} from "@/components/documents/DocumentShell";
 
 import {
   useGetPaymentVoucher,
   getPaymentVoucherStatusColor,
-  formatCurrencyAmount,
   downloadPaymentVoucherPDF,
 } from "@/features/finance/controllers/paymentVoucherController";
 
@@ -227,176 +241,69 @@ export default function PaymentVoucherDetailPage({
         </div>
       )}
 
-      {/* Printable Payment Voucher Template */}
-      <div ref={printRef} className="bg-white max-w-5xl mx-auto">
-        {/* Header Section */}
-        <div className="border border-gray-300">
-          {/* Logo and Organization Header */}
-          <div className="text-center py-3 border-b border-gray-300">
-            <div className="flex items-center justify-center mb-2">
-              <img src="/imgs/logo.png" alt="AHNi Logo" className="h-16 w-auto" />
-            </div>
-            <div className="font-semibold text-sm">Achieving Health Nigeria Initiative (AHNi)</div>
-            <div className="text-xs text-gray-600">30 Anthony Enahoro Street, Utako, Abuja, Nigeria</div>
-          </div>
+      {/* Printable Payment Voucher (AHNi "CHECK PAYMENT VOUCHER") */}
+      <div ref={printRef}>
+        <DocumentPage>
+          <DocumentHeader
+            title="Check Payment Voucher"
+            reference={pv.pv_number}
+            referenceLabel="Voucher No"
+            date={pv.payment_date}
+            dateLabel="Voucher Date"
+          />
 
-          {/* Title */}
-          <div className="text-center py-2 border-b border-gray-300">
-            <h2 className="text-base font-bold">CHECK PAYMENT VOUCHER</h2>
-          </div>
+          <DocFields
+            rows={[
+              ["Payable to", pv.payee_name],
+              ["Currency", pv.currency || "Naira"],
+              ["Comments", pv.payment_description || pv.notes || "Payment as per approved request"],
+              ["Check no", pv.payment_reference || pv.cheque_number || "-"],
+            ]}
+          />
 
-          {/* Payable To and Voucher Details */}
-          <div className="border-b border-gray-300">
-            <table className="w-full">
-              <tbody>
-                <tr>
-                  <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-medium w-20">Payable to</td>
-                  <td className="bg-green-50 py-1.5 px-2 text-sm font-semibold">{pv.payee_name}</td>
-                  <td className="border-l border-gray-300 py-1.5 px-2 text-xs font-medium w-28">Voucher Date</td>
-                  <td className="border-l border-gray-300 py-1.5 px-2 font-mono text-xs">
-                    {new Date(pv.payment_date).toLocaleDateString('en-GB')}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Comments and Currency/Check No */}
-          <div className="border-b border-gray-300">
-            <table className="w-full">
-              <tbody>
-                <tr>
-                  <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-medium w-20 align-top">Comments</td>
-                  <td className="bg-green-50 py-1.5 px-2 text-xs" rowSpan={2}>
-                    {pv.payment_description || pv.notes || 'Payment as per approved request'}
-                  </td>
-                  <td className="border-l border-gray-300 py-1.5 px-2 text-xs font-medium w-28">Currency</td>
-                  <td className="border-l border-gray-300 py-1.5 px-2 font-mono text-xs">
-                    {pv.currency || 'Naira'}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="border-r border-gray-300"></td>
-                  <td className="border-l border-gray-300 py-1.5 px-2 text-xs font-medium">Check no</td>
-                  <td className="border-l border-gray-300 py-1.5 px-2 font-mono text-xs">
-                    {pv.payment_reference || pv.cheque_number || '-'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Line Items Table */}
-          <div className="border-b border-gray-300">
-            <table className="w-full">
+          <DocSection title="Charged to">
+            <table className={docTable}>
               <thead>
-                <tr className="bg-gray-50">
-                  <th className="border-r border-gray-300 py-1 px-2 text-left text-xs font-semibold w-20">FCO</th>
-                  <th className="border-r border-gray-300 py-1 px-2 text-left text-xs font-semibold w-24">Activity Code</th>
-                  <th className="border-r border-gray-300 py-1 px-2 text-left text-xs font-semibold w-24">Account Code</th>
-                  <th className="border-r border-gray-300 py-1 px-2 text-left text-xs font-semibold">Description</th>
-                  <th className="py-1 px-2 text-right text-xs font-semibold w-28">Amount</th>
+                <tr>
+                  <th className={`${docTh} w-24`}>FCO</th>
+                  <th className={`${docTh} w-28`}>Activity Code</th>
+                  <th className={`${docTh} w-28`}>Account Code</th>
+                  <th className={docTh}>Description</th>
+                  <th className={`${docThRight} w-36`}>Amount</th>
                 </tr>
               </thead>
-              <tbody className="bg-green-50">
-                {lineItems.map((item: any, index: number) => (
-                  <tr key={index} className="border-b border-gray-200">
-                    <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-mono">
-                      {item.fco ?? (index === 0 ? pv.fco || pv.project_details?.project_id || '' : '')}
-                    </td>
-                    <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-mono">
-                      {item.activity_code ?? (index === 0 ? pv.activity_code || '' : '')}
-                    </td>
-                    <td className="border-r border-gray-300 py-1.5 px-2 text-xs font-mono">
-                      {item.account_code || ''}
-                    </td>
-                    <td className="border-r border-gray-300 py-1.5 px-2 text-xs">
-                      {item.description}
-                    </td>
-                    <td className="py-1.5 px-2 text-xs text-right font-mono">
-                      {item.amount < 0 || item.is_deduction
-                        ? `(${formatCurrencyAmount(Math.abs(item.amount)).replace('₦', '')})`
-                        : formatCurrencyAmount(item.amount).replace('₦', '')}
-                    </td>
-                  </tr>
-                ))}
-                {/* Empty rows to match template */}
-                {[...Array(Math.max(0, 6 - lineItems.length))].map((_, i) => (
-                  <tr key={`empty-${i}`} className="border-b border-gray-200">
-                    <td className="border-r border-gray-300 py-2 px-2">&nbsp;</td>
-                    <td className="border-r border-gray-300 py-2 px-2">&nbsp;</td>
-                    <td className="border-r border-gray-300 py-2 px-2">&nbsp;</td>
-                    <td className="border-r border-gray-300 py-2 px-2">&nbsp;</td>
-                    <td className="py-2 px-2">&nbsp;</td>
-                  </tr>
-                ))}
-                {/* Total Row */}
-                <tr className="border-t-2 border-gray-400 font-bold">
-                  <td className="border-r border-gray-300 py-1.5 px-2" colSpan={4}></td>
-                  <td className="py-1.5 px-2 text-right font-mono text-xs">
-                    {formatCurrencyAmount(voucherTotal).replace('₦', '')}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Amount in Words */}
-          <div className="border-b border-gray-300 py-2 px-2 bg-green-50">
-            <span className="text-xs font-semibold italic">Amount in Words: </span>
-            <span className="text-xs italic">
-              {numberToWords(voucherTotal)}
-            </span>
-          </div>
-
-          {/* Signature Section */}
-          <div>
-            <table className="w-full">
               <tbody>
-                <tr>
-                  {/* Prepared By */}
-                  <td className="border-r border-b border-gray-300 py-2 px-2 align-top w-1/2">
-                    <div className="text-xs space-y-0.5">
-                      <div className="font-semibold">Signed:</div>
-                      <div><span className="font-medium">Prepared by:</span> {pv.prepared_by_details?.name || '-'}</div>
-                      <div><span className="font-medium">Designation:</span> {pv.prepared_by_details?.designation || 'Senior Accountant'}</div>
-                      <div><span className="font-medium">Date:</span> {pv.prepared_date ? new Date(pv.prepared_date).toLocaleDateString('en-GB') : '-'}</div>
-                    </div>
-                  </td>
-                  {/* Reviewed By */}
-                  <td className="border-b border-gray-300 py-2 px-2 align-top w-1/2">
-                    <div className="text-xs space-y-0.5">
-                      <div className="font-semibold">Signed:</div>
-                      <div><span className="font-medium">Reviewed by:</span> {pv.reviewed_by_details?.name || '-'}</div>
-                      <div><span className="font-medium">Designation:</span> {pv.reviewed_by_details?.designation || 'Finance Manager'}</div>
-                      <div><span className="font-medium">Date:</span> {pv.reviewed_date ? new Date(pv.reviewed_date).toLocaleDateString('en-GB') : '-'}</div>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  {/* Authorised By */}
-                  <td className="border-r border-gray-300 py-2 px-2 align-top">
-                    <div className="text-xs space-y-0.5">
-                      <div className="font-semibold">Signed:</div>
-                      <div><span className="font-medium">Authorised by:</span> {pv.authorised_by_details?.name || '-'}</div>
-                      <div><span className="font-medium">Designation:</span> {pv.authorised_by_details?.designation || 'Director of Finance'}</div>
-                      <div><span className="font-medium">Date:</span> {pv.authorised_date ? new Date(pv.authorised_date).toLocaleDateString('en-GB') : '-'}</div>
-                    </div>
-                  </td>
-                  {/* Approved By */}
-                  <td className="py-2 px-2 align-top">
-                    <div className="text-xs space-y-0.5">
-                      <div className="font-semibold">Signed:</div>
-                      <div><span className="font-medium">Approved by:</span> {pv.approved_by_details?.name || '-'}</div>
-                      <div><span className="font-medium">Designation:</span> {pv.approved_by_details?.designation || 'Managing Director'}</div>
-                      <div><span className="font-medium">Date:</span> {pv.approved_date ? new Date(pv.approved_date).toLocaleDateString('en-GB') : '-'}</div>
-                    </div>
-                  </td>
+                {lineItems.map((item: any, index: number) => (
+                  <tr key={index}>
+                    <td className={docTd}>{item.fco ?? (index === 0 ? pv.fco || pv.project_details?.project_id || "" : "")}</td>
+                    <td className={docTd}>{item.activity_code ?? (index === 0 ? pv.activity_code || "" : "")}</td>
+                    <td className={docTd}>{item.account_code || ""}</td>
+                    <td className={docTd}>{item.description}</td>
+                    <td className={docTdRight}>
+                      {item.amount < 0 || item.is_deduction ? `(${docMoney(Math.abs(item.amount))})` : docMoney(item.amount)}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="font-bold">
+                  <td className={`${docTd} text-right`} colSpan={4}>Total</td>
+                  <td className={docTdRight}>{docMoney(voucherTotal)}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
+            <AmountInWords>{numberToWords(voucherTotal)}</AmountInWords>
+          </DocSection>
+
+          <SignatureBlock
+            signatories={[
+              { label: "Prepared by", name: pv.prepared_by_details?.name, position: pv.prepared_by_details?.designation || "Senior Accountant", date: pv.prepared_date, done: !!pv.prepared_date },
+              { label: "Reviewed by", name: pv.reviewed_by_details?.name, position: pv.reviewed_by_details?.designation || "Finance Manager", date: pv.reviewed_date, done: !!pv.reviewed_date },
+              { label: "Authorised by", name: pv.authorised_by_details?.name, position: pv.authorised_by_details?.designation || "Director of Finance", date: pv.authorised_date, done: !!pv.authorised_date },
+              { label: "Approved by", name: pv.approved_by_details?.name, position: pv.approved_by_details?.designation || "Managing Director", date: pv.approved_date, done: !!pv.approved_date },
+            ]}
+          />
+
+          <DocumentFooter note={pv.status_display ? `Status: ${pv.status_display}.` : undefined} />
+        </DocumentPage>
       </div>
     </div>
   );
