@@ -216,10 +216,11 @@ export const validatePaymentData = (
   }
 
   // Validate date is not in the future
-  const paymentDate = new Date(data.payment_date);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (paymentDate > today) {
+  // Compare calendar dates in local time: new Date("YYYY-MM-DD") is midnight UTC, which is already
+  // 1 am in Lagos, so today's date was refused as "in the future"
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (data.payment_date && String(data.payment_date).slice(0, 10) > todayIso) {
     errors.push("Payment date cannot be in the future");
   }
 
