@@ -688,8 +688,48 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Fuel Request",
+            name: "Fuel Requests",
             path: "/dashboard/admin/fleet-management/fuel-request",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_fuelconsumptionrecord"]
+              }
+            ]
+          },
+          {
+            name: "Fuel Coupon Register",
+            path: "/dashboard/admin/fleet-management/fuel-coupons",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_fuelconsumptionrecord"]
+              }
+            ]
+          },
+          {
+            name: "Fuel Coupon Replenishments",
+            path: "/dashboard/admin/fleet-management/fuel-coupons/replenishments",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_fuelconsumptionrecord"]
+              }
+            ]
+          },
+          {
+            name: "Fuel Checks",
+            path: "/dashboard/admin/fleet-management/fuel-checks",
+            permissions: [
+              {
+                module: "adminapp",
+                codenames: ["view_fuelconsumptionrecord"]
+              }
+            ]
+          },
+          {
+            name: "Fuel Report",
+            path: "/dashboard/admin/fleet-management/fuel-report",
             permissions: [
               {
                 module: "adminapp",
