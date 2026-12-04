@@ -5,6 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AdminRoutes } from "@/constants/RouterConstants";
+import { useAppSelector } from "@/store/hooks";
+
+/** Fleet staff (who hold the fuel-record permission) manage coupons, fill-ups, checks and the report;
+ * other staff only raise and follow their own fuel requests. */
+export function useIsFleetOfficer(): boolean {
+  const auth = useAppSelector((state: any) => state.auth);
+  const user = auth?.user;
+  if (user?.is_superuser) return true;
+  const perms: any[] = auth?.permissions || user?.permissions || [];
+  return perms.some(
+    (m) => m?.module === "adminapp" && (m.permissions || []).some((p: any) => p?.codename === "view_fuelconsumptionrecord")
+  );
+}
 
 const LINKS = [
   { href: AdminRoutes.FUEL_REQUESTS, label: "Fuel requests" },
@@ -16,6 +29,8 @@ const LINKS = [
 
 export default function FuelNav() {
   const path = usePathname() || "";
+  const fleet = useIsFleetOfficer();
+  if (!fleet) return null; // staff see only their fuel requests
   // the longest matching link is the current one (the register's path is a prefix of the replenishments')
   const current = LINKS.filter((l) => path.startsWith(l.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
