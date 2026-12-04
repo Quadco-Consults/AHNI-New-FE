@@ -142,8 +142,7 @@ export const AdminRoutes = {
   /* STORES POLICY END */
 
   ITEM_REQUISITION: "/dashboard/admin/inventory-management/item-requisition",
-  ITEM_REQUISITION_DETAIL:
-    "/dashboard/admin/inventory-management/item-requisition/:id",
+  ITEM_REQUISITION_DETAIL: "/dashboard/admin/item-requisition/:id",
   CREATE_ITEM_REQUISITION: "/dashboard/admin/item-requisition/create",
   // "/dashboard/admin/inventory-management/item-requisition/create",
 
