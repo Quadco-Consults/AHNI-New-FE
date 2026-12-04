@@ -2,6 +2,7 @@
 
 /** Raise a coupon replenishment (also edits a draft or rejected one with ?id=). */
 import { useEffect, useState } from "react";
+import { useFuelMe } from "./FuelNav";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { AdminRoutes } from "@/constants/RouterConstants";
@@ -19,6 +20,12 @@ export default function CouponBatchCreate() {
   const { data: locations } = useLocationOptions();
   const [vendor, setVendor] = useState("");
   const [location, setLocation] = useState("");
+  // a state office raises fuel for itself only (HQ for any office)
+  const fuelMe = useFuelMe();
+  const ownOffice = !fuelMe.sees_all_offices && fuelMe.office ? String(fuelMe.office.id) : null;
+  useEffect(() => {
+    if (ownOffice && location !== ownOffice) setLocation(ownOffice);
+  }, [ownOffice, location]);
   const [prefix, setPrefix] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -105,7 +112,7 @@ export default function CouponBatchCreate() {
             </select>
           </Field>
           <Field label="Office" required help="The office whose fuel requests the coupons are issued to.">
-            <select className={inputClass} value={location} onChange={(e) => setLocation(e.target.value)}>
+            <select className={inputClass} value={location} disabled={!!ownOffice} onChange={(e) => setLocation(e.target.value)}>
               <option value="">Choose the office</option>
               {locations.map((l) => (
                 <option key={l.id} value={l.id}>

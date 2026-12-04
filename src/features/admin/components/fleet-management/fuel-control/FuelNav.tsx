@@ -5,18 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AdminRoutes } from "@/constants/RouterConstants";
-import { useAppSelector } from "@/store/hooks";
+import { useApiGet } from "@/lib/apiResource";
 
-/** Fleet staff (who hold the fuel-record permission) manage coupons, fill-ups, checks and the report;
+/** Whether the signed-in user is fleet staff (admin / transport / management): asked of the server, so the
+ * screens follow the same rule it enforces. Fleet staff manage coupons, fill-ups, checks and the report;
  * other staff only raise and follow their own fuel requests. */
+export function useFuelMe(): { is_fleet_officer: boolean; sees_all_offices: boolean; office: { id: string | number; name: string } | null } {
+  const q = useApiGet<any>("admins/fleets/fuel-requests/me/", {});
+  const d = (q.data as any)?.data ?? q.data;
+  return { is_fleet_officer: !!d?.is_fleet_officer, sees_all_offices: !!d?.sees_all_offices, office: d?.office ?? null };
+}
+
 export function useIsFleetOfficer(): boolean {
-  const auth = useAppSelector((state: any) => state.auth);
-  const user = auth?.user;
-  if (user?.is_superuser) return true;
-  const perms: any[] = auth?.permissions || user?.permissions || [];
-  return perms.some(
-    (m) => m?.module === "adminapp" && (m.permissions || []).some((p: any) => p?.codename === "view_fuelconsumptionrecord")
-  );
+  return useFuelMe().is_fleet_officer;
 }
 
 const LINKS = [

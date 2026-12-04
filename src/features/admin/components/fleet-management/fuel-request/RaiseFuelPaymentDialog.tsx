@@ -143,7 +143,7 @@ export default function RaiseFuelPaymentDialog({ vendorId, vendorName }: { vendo
                 )}
               </div>
             </div>
-            <p className="text-xs text-gray-500">One payment request is raised per FCO (each project pays for its own vehicles), all quoting this invoice.</p>
+            <p className="text-xs text-gray-500">Each fill-up is charged to its vehicle's project and fuel class; one payment request is raised per project, all quoting this invoice.</p>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
               <Button disabled={busy || !matches || !invoice.number} onClick={submit}>Raise payment</Button>

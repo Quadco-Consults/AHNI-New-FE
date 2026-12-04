@@ -15,7 +15,9 @@ export function summaryTotals(rows: VehicleSummary[]) {
   const km = rows.reduce((s, r) => s + Number(r.km || 0), 0);
   const fills = rows.reduce((s, r) => s + Number(r.fill_ups || 0), 0);
   const flags = rows.reduce((s, r) => s + (r.flags?.length || 0), 0);
-  return { litres, value, km, fills, flags, kmPerLitre: litres && km ? km / litres : null };
+  // km per litre uses the litres behind the km driven (each vehicle's first fill-up fuels the km after it)
+  const litresForKm = rows.reduce((s, r) => s + Number((r as any).litres_after_first ?? r.litres ?? 0), 0);
+  return { litres, value, km, fills, flags, kmPerLitre: litresForKm && km ? km / litresForKm : null };
 }
 
 export default function VehicleSummaryTable({ rows, empty = "No fill-ups in this period." }: { rows: VehicleSummary[]; empty?: string }) {

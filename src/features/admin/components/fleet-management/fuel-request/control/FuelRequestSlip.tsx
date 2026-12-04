@@ -77,6 +77,7 @@ export default function FuelRequestSlip() {
                 name: (r as any).issued_by_name || undefined,
                 done: issued && !!(r as any).issued_by_name,
                 date: (r as any).coupon?.issued_at || undefined,
+                doneText: "Issued in AHNi ERP",
               },
               {
                 label: "Coupon received by (driver)",

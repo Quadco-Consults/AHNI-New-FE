@@ -217,7 +217,14 @@ export default function FuelConsumptionDetail() {
         />
 
         <DocSection title="Charged to">
-          <DocFields rows={[["FCO number", data.fco?.name || "N/A"]]} columns={1} />
+          <DocFields
+            rows={[
+              ["Project", (data as any).project_name || "N/A"],
+              ["Class", (data as any).charge_class_label || "N/A"],
+              ["FCO number", data.fco?.name || "N/A"],
+            ]}
+            columns={1}
+          />
         </DocSection>
 
         <DocSection title="Fuel consumption details">

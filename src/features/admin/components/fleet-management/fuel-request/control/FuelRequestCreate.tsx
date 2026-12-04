@@ -3,6 +3,7 @@
 /** Raise a fuel request before fuelling: vehicle, driver, the approved trip if any, purpose, project,
  * filling station, litres needed (never more than the tank holds) and the odometer now. */
 import { useEffect, useMemo, useState } from "react";
+import { useFuelMe } from "../../fuel-control/FuelNav";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AdminRoutes } from "@/constants/RouterConstants";
@@ -47,6 +48,12 @@ export default function FuelRequestCreate() {
   const [purpose, setPurpose] = useState("");
   const [project, setProject] = useState("");
   const [location, setLocation] = useState("");
+  // a state office raises fuel for itself only (HQ for any office)
+  const fuelMe = useFuelMe();
+  const ownOffice = !fuelMe.sees_all_offices && fuelMe.office ? String(fuelMe.office.id) : null;
+  useEffect(() => {
+    if (ownOffice && location !== ownOffice) setLocation(ownOffice);
+  }, [ownOffice, location]);
   const [vendor, setVendor] = useState("");
   const [litresNeeded, setLitresNeeded] = useState("");
   const [odometer, setOdometer] = useState("");
@@ -230,7 +237,7 @@ export default function FuelRequestCreate() {
             </select>
           </Field>
           <Field label="Office" required help="The coupon is issued from this office's stock.">
-            <select className={inputClass} value={location} onChange={(e) => setLocation(e.target.value)}>
+            <select className={inputClass} value={location} disabled={!!ownOffice} onChange={(e) => setLocation(e.target.value)}>
               <option value="">Choose the office</option>
               {locations.map((l) => (
                 <option key={l.id} value={l.id}>

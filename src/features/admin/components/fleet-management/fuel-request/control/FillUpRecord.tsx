@@ -105,7 +105,7 @@ export default function FillUpRecord() {
     ? "Enter the date."
     : !vendor
     ? "Choose the filling station."
-    : !fco
+    : !fco && !req?.project
     ? "Choose the FCO to charge."
     : save.isPending
     ? "Saving..."
@@ -123,7 +123,7 @@ export default function FillUpRecord() {
           assigned_driver: req.driver,
           project: req.project || null,
           vendor,
-          fco,
+          fco: fco || undefined, // empty: the FCO of the vehicle's project
           quantity: qtyL,
           price_per_litre: price,
           amount: amount.toFixed(2),
@@ -271,9 +271,13 @@ export default function FillUpRecord() {
             </select>
             {req?.vendor && <p className="text-xs text-gray-500">Set by the fuel request.</p>}
           </Field>
-          <Field label="FCO" required help="The FCO the fuel is charged to.">
+          <Field
+            label="FCO"
+            required={!req?.project}
+            help={req?.project ? `Left blank, the FCO of ${req.project_name} (the vehicle's project) is used.` : "The FCO the fuel is charged to."}
+          >
             <select className={inputClass} value={fco} onChange={(e) => setFco(e.target.value)}>
-              <option value="">Choose the FCO</option>
+              <option value="">{req?.project ? "The project's FCO" : "Choose the FCO"}</option>
               {fcos.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}

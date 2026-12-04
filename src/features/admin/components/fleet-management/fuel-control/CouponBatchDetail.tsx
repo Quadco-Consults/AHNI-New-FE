@@ -182,6 +182,27 @@ export default function CouponBatchDetail() {
         )}
       </SectionCard>
       {b.received_at && <p className="text-xs text-gray-500">Received {fmtDateTime(b.received_at)}.</p>}
+      <NoteDialog
+        open={dialog === "approve"}
+        onOpenChange={(o) => setDialog(o ? "approve" : null)}
+        title={`Approve ${b.batch_number}`}
+        description={`${b.count} coupons from ${b.vendor_name} for ${b.location_name}. Admin then receives them into the register.`}
+        label="Comment (optional)"
+        confirmLabel="Approve"
+        busy={act.isPending}
+        onConfirm={(comment) => run("approve", { comment })}
+      />
+      <NoteDialog
+        open={dialog === "reject"}
+        onOpenChange={(o) => setDialog(o ? "reject" : null)}
+        title={`Reject ${b.batch_number}`}
+        description="Say why, so it can be corrected and resubmitted."
+        label="Reason"
+        required
+        confirmLabel="Reject"
+        busy={act.isPending}
+        onConfirm={(comment) => run("reject", { comment })}
+      />
     </div>
   );
 }
