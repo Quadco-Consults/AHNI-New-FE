@@ -406,6 +406,44 @@ export const departmentalLinks: SidebarItem[] = [
         ]
       },
       {
+        // Shared Services manual v1.8, chapter 4
+        name: "Compliance",
+        path: "/dashboard/procurement/compliance/justifications",
+        permissions: [
+          {
+            module: "procurements",
+            codenames: ["view_purchaserequest", "view_vendor", "view_cba"]
+          }
+        ],
+        children: [
+          {
+            name: "Justifications",
+            path: "/dashboard/procurement/compliance/justifications",
+            permissions: [{ module: "procurements", codenames: ["view_purchaserequest"] }]
+          },
+          {
+            name: "Supplier Due Diligence",
+            path: "/dashboard/procurement/compliance/due-diligence",
+            permissions: [{ module: "procurements", codenames: ["view_vendor"] }]
+          },
+          {
+            name: "Vendor Selection Committees",
+            path: "/dashboard/procurement/compliance/vendor-selection-committees",
+            permissions: [{ module: "procurements", codenames: ["view_vendor"] }]
+          },
+          {
+            name: "Prequalified Vendor Lists",
+            path: "/dashboard/procurement/compliance/prequalified-vendor-lists",
+            permissions: [{ module: "procurements", codenames: ["view_vendor"] }]
+          },
+          {
+            name: "Procurement Thresholds",
+            path: "/dashboard/procurement/compliance/thresholds",
+            permissions: [{ module: "procurements", codenames: ["view_purchaserequest"] }]
+          }
+        ]
+      },
+      {
         name: "Procurement Report",
         path: "/dashboard/procurement/procurement-report",
         permissions: [

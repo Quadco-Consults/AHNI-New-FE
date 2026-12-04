@@ -240,6 +240,18 @@ export const RouteEnum = {
   EDIT_PURCHASE_ORDER: "/dashboard/procurement/purchase-order/:id/edit",
   PURCHASE_ORDER_TERMS: "/dashboard/procurement/purchase-order/:id/terms-and-conditions",
 
+  // procurement compliance (Shared Services manual v1.8, chapter 4)
+  PROCUREMENT_JUSTIFICATIONS: "/dashboard/procurement/compliance/justifications",
+  CREATE_PROCUREMENT_JUSTIFICATION: "/dashboard/procurement/compliance/justifications/create",
+  PROCUREMENT_JUSTIFICATION_DETAILS: "/dashboard/procurement/compliance/justifications/:id",
+  EDIT_PROCUREMENT_JUSTIFICATION: "/dashboard/procurement/compliance/justifications/:id/edit",
+  SUPPLIER_DUE_DILIGENCE: "/dashboard/procurement/compliance/due-diligence",
+  CREATE_SUPPLIER_DUE_DILIGENCE: "/dashboard/procurement/compliance/due-diligence/create",
+  SUPPLIER_DUE_DILIGENCE_DETAILS: "/dashboard/procurement/compliance/due-diligence/:id",
+  VENDOR_SELECTION_COMMITTEES: "/dashboard/procurement/compliance/vendor-selection-committees",
+  PREQUALIFIED_VENDOR_LISTS: "/dashboard/procurement/compliance/prequalified-vendor-lists",
+  PROCUREMENT_THRESHOLDS: "/dashboard/procurement/compliance/thresholds",
+
   //service order routes
   SERVICE_ORDERS: "/dashboard/procurement/service-orders",
   SERVICE_ORDER_DETAILS: "/dashboard/procurement/service-orders/:id",
