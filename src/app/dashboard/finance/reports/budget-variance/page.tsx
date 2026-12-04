@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocFields, DocSection, DocumentFooter, DocumentHeader, DocumentPage, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import {
   Select,
   SelectContent,
@@ -319,116 +320,66 @@ export default function BudgetVariancePage() {
         </Card>
       </div>
 
-      {/* Print Header - only show on print */}
-      <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
-        <h2 className="text-xl font-semibold mt-2">Budget Variance Report</h2>
-        <p className="text-gray-600 mt-1">{data?.period}</p>
-      </div>
-
-      {/* Variance Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Budget vs Actual Analysis</CardTitle>
-        </CardHeader>
-        <CardContent>
+      {/* Budget variance report (screen and print) */}
+      <DocumentPage wide>
+        <DocumentHeader title="Budget Variance Report" subtitle={data?.period} date={new Date()} />
+        <DocFields
+          rows={[
+            ["Total budget", docMoney(data?.total_budget || 0)],
+            ["Total actual", docMoney(data?.total_actual || 0)],
+            ["Total variance", docMoney(data?.total_variance || 0)],
+            ["Variance %", `${(data?.variance_percent || 0).toFixed(2)}%`],
+            ["Favourable variances", `${favorableAccounts.length} (budget lines within budget)`],
+            ["Unfavourable variances", `${unfavorableAccounts.length} (over budget or unbudgeted)`],
+          ]}
+        />
+        <DocSection title="Budget vs actual (charged to FCO / cost category)">
           {data?.accounts && data.accounts.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>FCO / Cost category</TableHead>
-                    <TableHead className="text-right">Budget</TableHead>
-                    <TableHead className="text-right">Actual</TableHead>
-                    <TableHead className="text-right">Variance</TableHead>
-                    <TableHead className="text-right">Variance %</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.accounts.map((account, index) => (
-                    <TableRow key={index} className="hover:bg-gray-50">
-                      <TableCell className="font-medium">
-                        <div>{account.account_code}</div>
-                        <div className="text-gray-500 text-sm">{account.account_name}</div>
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        ₦{account.budgeted_amount.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </TableCell>
-                      <TableCell className="text-right font-mono">
-                        ₦{account.actual_amount.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </TableCell>
-                      <TableCell className={`text-right font-mono font-semibold ${account.variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {account.variance >= 0 ? '+' : ''}₦{account.variance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </TableCell>
-                      <TableCell className={`text-right font-mono font-semibold ${account.variance_percent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {account.variance_percent >= 0 ? '+' : ''}{account.variance_percent.toFixed(2)}%
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant={account.is_favorable ? "default" : "destructive"} className={account.is_favorable ? "bg-green-600" : "bg-red-600"}>
-                          {account.is_favorable ? (
-                            <span className="flex items-center gap-1">
-                              <TrendingUp className="w-3 h-3" />
-                              Favorable
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1">
-                              <TrendingDown className="w-3 h-3" />
-                              Unfavorable
-                            </span>
-                          )}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-
-                  {/* Totals Row */}
-                  <TableRow className="bg-gray-100 font-bold border-t-2">
-                    <TableCell>TOTALS</TableCell>
-                    <TableCell className="text-right">
-                      ₦{data.total_budget.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      ₦{data.total_actual.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className={`text-right ${data.total_variance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {data.total_variance >= 0 ? '+' : ''}₦{data.total_variance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className={`text-right ${data.variance_percent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {data.variance_percent >= 0 ? '+' : ''}{data.variance_percent.toFixed(2)}%
-                    </TableCell>
-                    <TableCell></TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </div>
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={docTh}>FCO / Cost category</th>
+                  <th className={docThRight}>Budget (NGN)</th>
+                  <th className={docThRight}>Actual (NGN)</th>
+                  <th className={docThRight}>Variance (NGN)</th>
+                  <th className={docThRight}>Variance %</th>
+                  <th className={docTh}>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.accounts.map((account, index) => (
+                  <tr key={index}>
+                    <td className={docTd}>{account.account_code}<br />{account.account_name}</td>
+                    <td className={docTdRight}>{docMoney(account.budgeted_amount)}</td>
+                    <td className={docTdRight}>{docMoney(account.actual_amount)}</td>
+                    <td className={docTdRight}>{docMoney(account.variance)}</td>
+                    <td className={docTdRight}>{account.variance_percent.toFixed(2)}%</td>
+                    <td className={docTd}>{account.is_favorable ? "Favourable" : "Unfavourable"}</td>
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-black font-bold">
+                  <td className={docTd}>Totals</td>
+                  <td className={docTdRight}>{docMoney(data.total_budget)}</td>
+                  <td className={docTdRight}>{docMoney(data.total_actual)}</td>
+                  <td className={docTdRight}>{docMoney(data.total_variance)}</td>
+                  <td className={docTdRight}>{data.variance_percent.toFixed(2)}%</td>
+                  <td className={docTd}></td>
+                </tr>
+              </tbody>
+            </table>
           ) : (
-            <div className="text-center py-12">
-              <BarChart3 className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg">No budget variance data available</p>
-              <p className="text-gray-400 text-sm mt-2">Ensure budgets are set for the selected period</p>
-            </div>
+            <p className="py-6 text-center">No budget variance data available. Ensure budgets are set for the selected period.</p>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Analysis Notes */}
-      <Card className="bg-blue-50 border-blue-200">
-        <CardHeader>
-          <CardTitle className="text-blue-900">Variance Analysis Notes</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm text-blue-900">
-          <p>
-            <strong>Favorable Variance:</strong> When actual spending is less than budgeted (positive variance), indicating efficient use of resources.
-          </p>
-          <p>
-            <strong>Unfavorable Variance:</strong> When actual spending exceeds the budget (negative variance), which may require management attention and corrective action.
-          </p>
-          <p>
-            <strong>Basis:</strong> each award&apos;s approved budget (its project budget lines, by cost category) against what has been spent to date (paid vouchers), per FCO - the same figures as the donor financial report (SFR). Spending outside any budget line shows as Unallocated, with no budget.
-          </p>
-        </CardContent>
-      </Card>
+        </DocSection>
+        <DocSection title="Notes">
+          <div className="space-y-1 text-[13px]">
+            <p><span className="font-bold">Favourable variance:</span> actual spending is less than budgeted (positive variance), indicating efficient use of resources.</p>
+            <p><span className="font-bold">Unfavourable variance:</span> actual spending exceeds the budget (negative variance), which may require management attention and corrective action.</p>
+            <p><span className="font-bold">Basis:</span> each award&apos;s approved budget (its project budget lines, by cost category) against what has been spent to date (paid vouchers), per FCO - the same figures as the donor financial report (SFR). Spending outside any budget line shows as Unallocated, with no budget.</p>
+          </div>
+        </DocSection>
+        <DocumentFooter />
+      </DocumentPage>
     </div>
   );
 }

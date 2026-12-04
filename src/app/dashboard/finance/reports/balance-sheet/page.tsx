@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocSection, DocumentFooter, DocumentHeader, DocumentPage, docDate, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import {
   Select,
   SelectContent,
@@ -188,140 +188,75 @@ export default function BalanceSheetPage() {
         </div>
       )}
 
-      {/* Print Header - only show on print */}
-      <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
-        <h2 className="text-xl font-semibold mt-2">{data?.statement_name}</h2>
-        <p className="text-gray-600 mt-1">As of {data?.as_of_date}</p>
-      </div>
+      {/* Statement of financial position (screen and print) */}
+      <DocumentPage>
+        <DocumentHeader
+          title={data?.statement_name || "Statement of Financial Position"}
+          subtitle={`As of ${data?.as_of_date ? docDate(data.as_of_date) : docDate(asOfDate)}`}
+          date={new Date()}
+        />
+        {([
+          ["Assets", data?.assets?.accounts, "Total Assets", data?.total_assets, "No asset accounts with balances"],
+          ["Liabilities", data?.liabilities?.accounts, "Total Liabilities", data?.total_liabilities, "No liability accounts with balances"],
+          ["Net Assets (Equity)", data?.equity?.accounts, "Total Net Assets", data?.total_equity, "No equity accounts with balances"],
+        ] as [string, any[] | undefined, string, number | undefined, string][]).map(([title, accounts, totalLabel, total, empty]) => (
+          <DocSection key={title} title={title}>
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={`${docTh} w-[120px]`}>Account Code</th>
+                  <th className={docTh}>Account Name</th>
+                  <th className={`${docThRight} w-[180px]`}>Amount (NGN)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {accounts && accounts.length > 0 ? (
+                  accounts.map((account: any) => (
+                    <tr key={account.account_code}>
+                      <td className={docTd}>{account.account_code}</td>
+                      <td className={docTd}>{account.account_name}</td>
+                      <td className={docTdRight}>{account.formatted}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3} className={`${docTd} text-center`}>{empty}</td>
+                  </tr>
+                )}
+                {accounts && accounts.length > 0 && (
+                  <tr className="border-t-2 border-black font-bold">
+                    <td colSpan={2} className={`${docTd} text-right`}>{totalLabel}</td>
+                    <td className={docTdRight}>{docMoney(total)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </DocSection>
+        ))}
 
-      {/* Assets */}
-      <Card>
-        <CardHeader className="bg-blue-50">
-          <CardTitle className="text-2xl text-blue-900">ASSETS</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.assets?.accounts && data.assets.accounts.length > 0 ? (
-            <>
-              {data.assets.accounts.map((account) => (
-                <div
-                  key={account.account_code}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">
-                    {account.account_code} - {account.account_name}
-                  </span>
-                  <span className="font-mono font-semibold">
-                    {account.formatted}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-blue-600 font-bold text-lg text-blue-900 mt-4">
-                <span>TOTAL ASSETS</span>
-                <span className="font-mono">
-                  ₦{data.total_assets?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No asset accounts with balances</p>
+        <DocSection title="Balance check">
+          <table className={docTable}>
+            <tbody>
+              <tr>
+                <td className={docTd}>Total Assets</td>
+                <td className={`${docTdRight} w-[180px]`}>{docMoney(data?.total_assets)}</td>
+              </tr>
+              <tr>
+                <td className={docTd}>Total Liabilities + Equity</td>
+                <td className={docTdRight}>{docMoney((data?.total_liabilities || 0) + (data?.total_equity || 0))}</td>
+              </tr>
+              <tr className="border-t-2 border-black font-bold">
+                <td className={docTd}>Difference</td>
+                <td className={docTdRight}>{docMoney((data?.total_assets || 0) - ((data?.total_liabilities || 0) + (data?.total_equity || 0)))}</td>
+              </tr>
+            </tbody>
+          </table>
+          {data?.is_balanced !== undefined && (
+            <p className="mt-2">Status: {data.is_balanced ? "Balanced" : "Not balanced"}</p>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Liabilities */}
-      <Card>
-        <CardHeader className="bg-red-50">
-          <CardTitle className="text-2xl text-red-900">LIABILITIES</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.liabilities?.accounts && data.liabilities.accounts.length > 0 ? (
-            <>
-              {data.liabilities.accounts.map((account) => (
-                <div
-                  key={account.account_code}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">
-                    {account.account_code} - {account.account_name}
-                  </span>
-                  <span className="font-mono font-semibold">
-                    {account.formatted}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-red-600 font-bold text-lg text-red-900 mt-4">
-                <span>TOTAL LIABILITIES</span>
-                <span className="font-mono">
-                  ₦{data.total_liabilities?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No liability accounts with balances</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Net Assets / Equity */}
-      <Card>
-        <CardHeader className="bg-green-50">
-          <CardTitle className="text-2xl text-green-900">NET ASSETS (EQUITY)</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.equity?.accounts && data.equity.accounts.length > 0 ? (
-            <>
-              {data.equity.accounts.map((account) => (
-                <div
-                  key={account.account_code}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">
-                    {account.account_code} - {account.account_name}
-                  </span>
-                  <span className="font-mono font-semibold">
-                    {account.formatted}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-green-600 font-bold text-lg text-green-900 mt-4">
-                <span>TOTAL NET ASSETS</span>
-                <span className="font-mono">
-                  ₦{data.total_equity?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No equity accounts with balances</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Balance Check Summary */}
-      <Card className="bg-gray-50">
-        <CardContent className="pt-6">
-          <div className="space-y-2">
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Assets:</span>
-              <span className="font-mono">
-                ₦{data?.total_assets?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Liabilities + Equity:</span>
-              <span className="font-mono">
-                ₦{((data?.total_liabilities || 0) + (data?.total_equity || 0)).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between text-lg font-bold border-t-2 pt-2">
-              <span>Difference:</span>
-              <span className={`font-mono ${data?.is_balanced ? 'text-green-600' : 'text-red-600'}`}>
-                ₦{((data?.total_assets || 0) - ((data?.total_liabilities || 0) + (data?.total_equity || 0))).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+        </DocSection>
+        <DocumentFooter />
+      </DocumentPage>
     </div>
   );
 }

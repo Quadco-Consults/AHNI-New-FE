@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocFields, DocSection, DocumentFooter, DocumentHeader, DocumentPage, docDate, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import {
   Select,
   SelectContent,
@@ -279,151 +280,79 @@ export default function GeneralLedgerPage() {
         </Card>
       </div>
 
-      {/* Print Header - only show on print */}
-      <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
-        <h2 className="text-xl font-semibold mt-2">General Ledger</h2>
-        <p className="text-gray-600 mt-1">
-          {data?.account_name
-            ? `${data.account_code} - ${data.account_name}`
-            : "All Accounts"}
-        </p>
-        <p className="text-gray-600">
-          {format(startDate, "MMMM dd, yyyy")} - {format(endDate, "MMMM dd, yyyy")}
-        </p>
-      </div>
+      {/* General ledger (screen and print) */}
+      <DocumentPage wide>
+        <DocumentHeader
+          title="General Ledger"
+          subtitle={`${data?.account_name ? `${data.account_code} - ${data.account_name}` : "All Accounts"}, ${docDate(startDate)} to ${docDate(endDate)}`}
+          date={new Date()}
+        />
+        {data?.transactions && data.transactions.length > 0 ? (
+          <>
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={docTh}>Date</th>
+                  <th className={docTh}>Reference</th>
+                  <th className={docTh}>Account</th>
+                  <th className={docTh}>Description</th>
+                  <th className={docThRight}>Debit (NGN)</th>
+                  <th className={docThRight}>Credit (NGN)</th>
+                  <th className={docThRight}>Balance (NGN)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.opening_balance !== 0 && (
+                  <tr className="font-bold">
+                    <td className={`${docTd} whitespace-nowrap`}>{docDate(data.start_date)}</td>
+                    <td className={docTd}>-</td>
+                    <td colSpan={2} className={docTd}>Opening Balance</td>
+                    <td className={docTdRight}>-</td>
+                    <td className={docTdRight}>-</td>
+                    <td className={docTdRight}>{docMoney(data.opening_balance)}</td>
+                  </tr>
+                )}
+                {data.transactions.map((txn, index) => (
+                  <tr key={index}>
+                    <td className={`${docTd} whitespace-nowrap`}>{docDate(txn.date)}</td>
+                    <td className={docTd}>{txn.reference}</td>
+                    <td className={docTd}>{txn.account_code}<br />{txn.account_name}</td>
+                    <td className={docTd}>{txn.description}</td>
+                    <td className={docTdRight}>{txn.debit > 0 ? docMoney(txn.debit) : "-"}</td>
+                    <td className={docTdRight}>{txn.credit > 0 ? docMoney(txn.credit) : "-"}</td>
+                    <td className={docTdRight}>{docMoney(txn.running_balance)}</td>
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-black font-bold">
+                  <td colSpan={4} className={`${docTd} text-right`}>Totals</td>
+                  <td className={docTdRight}>{docMoney(data.total_debits)}</td>
+                  <td className={docTdRight}>{docMoney(data.total_credits)}</td>
+                  <td className={docTdRight}>{docMoney(data.closing_balance)}</td>
+                </tr>
+              </tbody>
+            </table>
 
-      {/* Transactions Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Transaction Details</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {data?.transactions && data.transactions.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Reference</TableHead>
-                    <TableHead>Account</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead className="text-right">Debit</TableHead>
-                    <TableHead className="text-right">Credit</TableHead>
-                    <TableHead className="text-right">Balance</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {/* Opening Balance Row */}
-                  {data.opening_balance !== 0 && (
-                    <TableRow className="bg-blue-50 font-semibold">
-                      <TableCell>{data.start_date}</TableCell>
-                      <TableCell>-</TableCell>
-                      <TableCell colSpan={2}>Opening Balance</TableCell>
-                      <TableCell className="text-right">-</TableCell>
-                      <TableCell className="text-right">-</TableCell>
-                      <TableCell className="text-right">
-                        ₦{data.opening_balance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </TableCell>
-                    </TableRow>
-                  )}
-
-                  {/* Transaction Rows */}
-                  {data.transactions.map((txn, index) => (
-                    <TableRow key={index} className="hover:bg-gray-50">
-                      <TableCell className="font-mono text-sm">
-                        {format(new Date(txn.date), "dd/MM/yyyy")}
-                      </TableCell>
-                      <TableCell className="font-mono text-sm">{txn.reference}</TableCell>
-                      <TableCell className="text-sm">
-                        <div>{txn.account_code}</div>
-                        <div className="text-gray-500 text-xs">{txn.account_name}</div>
-                      </TableCell>
-                      <TableCell className="text-sm max-w-xs truncate" title={txn.description}>
-                        {txn.description}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-sm text-green-600">
-                        {txn.debit > 0 ? `₦${txn.debit.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "-"}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-sm text-red-600">
-                        {txn.credit > 0 ? `₦${txn.credit.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "-"}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-sm font-semibold">
-                        ₦{txn.running_balance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-
-                  {/* Totals Row */}
-                  <TableRow className="bg-gray-100 font-bold border-t-2">
-                    <TableCell colSpan={4} className="text-right">TOTALS:</TableCell>
-                    <TableCell className="text-right text-green-600">
-                      ₦{data.total_debits.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className="text-right text-red-600">
-                      ₦{data.total_credits.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      ₦{data.closing_balance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <FileBarChart className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg">No transactions found for the selected period</p>
-              <p className="text-gray-400 text-sm mt-2">Try adjusting your date range or account filters</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Summary Section */}
-      {data?.transactions && data.transactions.length > 0 && (
-        <Card className="bg-gray-50">
-          <CardHeader>
-            <CardTitle>Summary</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Period:</span>
-              <span className="font-mono">
-                {format(new Date(data.start_date), "dd/MM/yyyy")} - {format(new Date(data.end_date), "dd/MM/yyyy")}
-              </span>
-            </div>
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Transactions:</span>
-              <span className="font-mono">{data.transactions.length}</span>
-            </div>
-            <div className="flex justify-between text-lg border-t pt-2">
-              <span className="font-medium">Opening Balance:</span>
-              <span className="font-mono">
-                ₦{data.opening_balance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Debits:</span>
-              <span className="font-mono text-green-600">
-                ₦{data.total_debits.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between text-lg">
-              <span className="font-medium">Total Credits:</span>
-              <span className="font-mono text-red-600">
-                ₦{data.total_credits.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="flex justify-between text-xl font-bold border-t-2 pt-2">
-              <span>Closing Balance:</span>
-              <span className="font-mono text-blue-900">
-                ₦{data.closing_balance.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+            <DocSection title="Summary">
+              <DocFields
+                rows={[
+                  ["Period", `${docDate(data.start_date)} to ${docDate(data.end_date)}`],
+                  ["Total transactions", data.transactions.length],
+                  ["Opening balance", docMoney(data.opening_balance)],
+                  ["Total debits", docMoney(data.total_debits)],
+                  ["Total credits", docMoney(data.total_credits)],
+                  ["Closing balance", docMoney(data.closing_balance)],
+                ]}
+              />
+            </DocSection>
+          </>
+        ) : (
+          <p className="py-8 text-center">
+            No transactions found for the selected period.
+            <span className="print:hidden"> Try adjusting your date range or account filters.</span>
+          </p>
+        )}
+        <DocumentFooter />
+      </DocumentPage>
     </div>
   );
 }

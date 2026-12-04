@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocSection, DocumentFooter, DocumentHeader, DocumentPage, docMoney, docTable, docTd, docTdRight, docTh, docThRight } from "@/components/documents/DocumentShell";
 import {
   Select,
   SelectContent,
@@ -221,180 +222,75 @@ export default function CashFlowPage() {
         </Card>
       </div>
 
-      {/* Print Header - only show on print */}
-      <div className="hidden print:block text-center mb-8">
-        <h1 className="text-2xl font-bold">AHNi (Action Health Incorporated)</h1>
-        <h2 className="text-xl font-semibold mt-2">{data?.statement_name}</h2>
-        <p className="text-gray-600 mt-1">{data?.period}</p>
-      </div>
+      {/* Cash flow statement (screen and print) */}
+      <DocumentPage>
+        <DocumentHeader
+          title={data?.statement_name || "Cash Flow Statement"}
+          subtitle={data?.period}
+          date={new Date()}
+        />
+        <table className={docTable}>
+          <tbody>
+            <tr className="font-bold">
+              <td className={docTd}>Cash at Beginning of Period</td>
+              <td className={`${docTdRight} w-[180px]`}>{docMoney(data?.opening_cash || 0)}</td>
+            </tr>
+          </tbody>
+        </table>
+        {([
+          ["Cash from Operating Activities", data?.operating_activities, "Net Cash from Operating Activities", "No operating activities recorded"],
+          ["Cash from Investing Activities", data?.investing_activities, "Net Cash from Investing Activities", "No investing activities recorded"],
+          ["Cash from Financing Activities", data?.financing_activities, "Net Cash from Financing Activities", "No financing activities recorded"],
+        ] as [string, any, string, string][]).map(([title, section, totalLabel, empty]) => (
+          <DocSection key={title} title={title}>
+            <table className={docTable}>
+              <thead>
+                <tr>
+                  <th className={docTh}>Description</th>
+                  <th className={`${docThRight} w-[180px]`}>Amount (NGN)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {section?.activities && section.activities.length > 0 ? (
+                  <>
+                    {section.activities.map((activity: any, index: number) => (
+                      <tr key={index}>
+                        <td className={docTd}>{activity.description}</td>
+                        <td className={docTdRight}>{docMoney(activity.amount)}</td>
+                      </tr>
+                    ))}
+                    <tr className="border-t-2 border-black font-bold">
+                      <td className={`${docTd} text-right`}>{totalLabel}</td>
+                      <td className={docTdRight}>{docMoney(section.total || 0)}</td>
+                    </tr>
+                  </>
+                ) : (
+                  <tr>
+                    <td colSpan={2} className={`${docTd} text-center`}>{empty}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </DocSection>
+        ))}
 
-      {/* Opening Cash Balance */}
-      <Card className="bg-blue-50">
-        <CardContent className="pt-6">
-          <div className="flex justify-between items-center">
-            <span className="text-lg font-semibold text-blue-900">Cash at Beginning of Period</span>
-            <span className="text-xl font-bold font-mono text-blue-900">
-              ₦{data?.opening_cash?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Operating Activities */}
-      <Card>
-        <CardHeader className="bg-green-50">
-          <CardTitle className="text-2xl text-green-900 flex items-center gap-2">
-            <Activity className="w-6 h-6" />
-            CASH FROM OPERATING ACTIVITIES
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.operating_activities?.activities && data.operating_activities.activities.length > 0 ? (
-            <>
-              {data.operating_activities.activities.map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">{activity.description}</span>
-                  <span className={`font-mono font-semibold ${activity.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {activity.amount >= 0 ? '+' : '-'}₦{Math.abs(activity.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-green-600 font-bold text-lg text-green-900 mt-4">
-                <span>Net Cash from Operating Activities</span>
-                <span className="font-mono">
-                  {data.operating_activities.total >= 0 ? '+' : ''}₦{data.operating_activities.total?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No operating activities recorded</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Investing Activities */}
-      <Card>
-        <CardHeader className="bg-purple-50">
-          <CardTitle className="text-2xl text-purple-900 flex items-center gap-2">
-            <ArrowDownCircle className="w-6 h-6" />
-            CASH FROM INVESTING ACTIVITIES
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.investing_activities?.activities && data.investing_activities.activities.length > 0 ? (
-            <>
-              {data.investing_activities.activities.map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">{activity.description}</span>
-                  <span className={`font-mono font-semibold ${activity.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {activity.amount >= 0 ? '+' : '-'}₦{Math.abs(activity.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-purple-600 font-bold text-lg text-purple-900 mt-4">
-                <span>Net Cash from Investing Activities</span>
-                <span className="font-mono">
-                  {data.investing_activities.total >= 0 ? '+' : ''}₦{data.investing_activities.total?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No investing activities recorded</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Financing Activities */}
-      <Card>
-        <CardHeader className="bg-orange-50">
-          <CardTitle className="text-2xl text-orange-900 flex items-center gap-2">
-            <ArrowUpCircle className="w-6 h-6" />
-            CASH FROM FINANCING ACTIVITIES
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {data?.financing_activities?.activities && data.financing_activities.activities.length > 0 ? (
-            <>
-              {data.financing_activities.activities.map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-gray-700">{activity.description}</span>
-                  <span className={`font-mono font-semibold ${activity.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {activity.amount >= 0 ? '+' : '-'}₦{Math.abs(activity.amount).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-              ))}
-              <div className="flex justify-between py-4 border-t-2 border-orange-600 font-bold text-lg text-orange-900 mt-4">
-                <span>Net Cash from Financing Activities</span>
-                <span className="font-mono">
-                  {data.financing_activities.total >= 0 ? '+' : ''}₦{data.financing_activities.total?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </span>
-              </div>
-            </>
-          ) : (
-            <p className="text-gray-500 text-center py-8">No financing activities recorded</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Net Change and Closing Balance */}
-      <Card className="bg-gray-50 border-2">
-        <CardContent className="pt-6 space-y-4">
-          <div className="flex justify-between text-lg">
-            <span className="font-medium">Net Cash from Operating Activities:</span>
-            <span className="font-mono">
-              ₦{data?.operating_activities?.total?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-          <div className="flex justify-between text-lg">
-            <span className="font-medium">Net Cash from Investing Activities:</span>
-            <span className="font-mono">
-              ₦{data?.investing_activities?.total?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-          <div className="flex justify-between text-lg">
-            <span className="font-medium">Net Cash from Financing Activities:</span>
-            <span className="font-mono">
-              ₦{data?.financing_activities?.total?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-          <div className="flex justify-between text-xl font-bold border-t-2 border-gray-400 pt-4">
-            <span>Net Increase/(Decrease) in Cash:</span>
-            <span className={`font-mono ${isPositiveCashFlow ? 'text-green-600' : 'text-red-600'}`}>
-              {isPositiveCashFlow ? '+' : ''}₦{netCashChange?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-          <div className="flex justify-between text-lg">
-            <span className="font-medium">Cash at Beginning of Period:</span>
-            <span className="font-mono">
-              ₦{data?.opening_cash?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-          <div className="flex justify-between text-2xl font-bold border-t-4 border-blue-600 pt-4">
-            <span className="text-blue-900">Cash at End of Period:</span>
-            <span className="font-mono text-blue-900">
-              ₦{data?.closing_cash?.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || "0.00"}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* NGO Note */}
-      <Card className="bg-yellow-50 border-yellow-200">
-        <CardContent className="pt-6">
-          <p className="text-sm text-yellow-900">
-            <strong>Note for NGO Operations:</strong> This cash flow statement categorizes all cash movements into operating, investing, and financing activities to provide a clear picture of how cash is generated and used in the organization's mission and programs.
+        <DocSection title="Summary">
+          <table className={docTable}>
+            <tbody>
+              <tr><td className={docTd}>Net Cash from Operating Activities</td><td className={`${docTdRight} w-[180px]`}>{docMoney(data?.operating_activities?.total || 0)}</td></tr>
+              <tr><td className={docTd}>Net Cash from Investing Activities</td><td className={docTdRight}>{docMoney(data?.investing_activities?.total || 0)}</td></tr>
+              <tr><td className={docTd}>Net Cash from Financing Activities</td><td className={docTdRight}>{docMoney(data?.financing_activities?.total || 0)}</td></tr>
+              <tr className="border-t-2 border-black font-bold"><td className={docTd}>Net Increase/(Decrease) in Cash</td><td className={docTdRight}>{docMoney(netCashChange)}</td></tr>
+              <tr><td className={docTd}>Cash at Beginning of Period</td><td className={docTdRight}>{docMoney(data?.opening_cash || 0)}</td></tr>
+              <tr className="border-t-2 border-black font-bold"><td className={docTd}>Cash at End of Period</td><td className={docTdRight}>{docMoney(data?.closing_cash || 0)}</td></tr>
+            </tbody>
+          </table>
+          <p className="mt-2 text-[13px]">
+            <span className="font-bold">Note for NGO operations:</span> This cash flow statement categorizes all cash movements into operating, investing, and financing activities to provide a clear picture of how cash is generated and used in the organization&apos;s mission and programs.
           </p>
-        </CardContent>
-      </Card>
+        </DocSection>
+        <DocumentFooter />
+      </DocumentPage>
     </div>
   );
 }
