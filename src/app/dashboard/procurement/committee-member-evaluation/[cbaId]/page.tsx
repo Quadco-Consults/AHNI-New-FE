@@ -1,5 +1,7 @@
 "use client";
 
+import { DeclarationGate } from "@/features/procurement/components/compliance/cba/CbaDeclaration";
+import { extractProblems } from "@/features/procurement/controllers/complianceController";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -45,7 +47,7 @@ interface EvaluationScore {
   documents_comments: string;
 }
 
-export default function CommitteeMemberEvaluationPage() {
+function CommitteeMemberEvaluationPageInner() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -242,7 +244,7 @@ export default function CommitteeMemberEvaluationPage() {
       }
     } catch (error: any) {
       console.error("Error submitting evaluation:", error);
-      toast.error(error.response?.data?.message || "Failed to submit evaluation");
+      toast.error("The evaluation was not saved", { description: extractProblems(error).join(" "), duration: 15000 });
     } finally {
       setIsSaving(false);
     }
@@ -582,5 +584,24 @@ export default function CommitteeMemberEvaluationPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Manual 4.5.1 / 4.14 / 4.22: the member signs the non-disclosure and conflict-of-interest
+ * declaration (and the committee has the size the band requires) before the evaluation opens. */
+export default function CommitteeMemberEvaluationPage() {
+  const params = useParams();
+  return (
+    <DeclarationGateWrapper cbaId={params?.cbaId as string}>
+      <CommitteeMemberEvaluationPageInner />
+    </DeclarationGateWrapper>
+  );
+}
+
+function DeclarationGateWrapper({ cbaId, children }: { cbaId: string; children: React.ReactNode }) {
+  return (
+    <DeclarationGate cbaId={cbaId} className="p-6">
+      {children}
+    </DeclarationGate>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { problemsOf } from "@/features/procurement/controllers/complianceController";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle, XCircle, FileText, Award, MessageSquare, PartyPopper } from "lucide-react";
@@ -78,7 +79,8 @@ export const FinalApproval = ({ cbaId, onApproved, onRejected }: FinalApprovalPr
       }
     } catch (error) {
       console.error("Failed to approve:", error);
-      toast.error("Failed to approve. Please try again.");
+      const problems = problemsOf(error);
+      toast.error("The CBA was not approved", { description: problems.join(" "), duration: 15000 });
     } finally {
       setShowApproveDialog(false);
     }

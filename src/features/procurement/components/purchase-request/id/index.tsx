@@ -1,5 +1,6 @@
 "use client";
 
+import PurchaseRequestCompliancePanel from "@/features/procurement/components/compliance/purchase-request/PurchaseRequestCompliancePanel";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useGetPurchaseRequestById } from "@/features/procurement/controllers/purchaseRequestController";
@@ -209,6 +210,9 @@ const PurchaseRequesttDetails = () => {
           <p className='text-gray-600 mt-1 text-sm'>View purchase request information</p>
         </div>
       </div>
+
+      {/* Procurement plan flag, band and justifications (Manual 4.3, 4.22) - not printed */}
+      {id && <PurchaseRequestCompliancePanel prId={id as string} />}
 
       {/* Printable Content */}
       <div ref={printRef}>

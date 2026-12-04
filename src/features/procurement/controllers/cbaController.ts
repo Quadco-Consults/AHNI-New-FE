@@ -1,5 +1,6 @@
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { postCbaAction } from "./complianceController";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import { z } from "zod";
@@ -119,27 +120,31 @@ export const useSubmitCba = (id: string) => {
 };
 
 // Approve CBA
+// A refusal throws ProblemsError: its `problems` are the procurement manual points the backend
+// found missing (minutes, due diligence, unanimous decision, ...; Manual 4.8 - 4.10, 4.22).
 export const useApproveCba = (id: string) => {
-  const { callApi, isLoading, isSuccess, error, data } = useApiManager<
-    CbaResponse,
-    Error,
-    z.infer<typeof CbaApprovalSchema>
-  >({
-    endpoint: `${BASE_URL}${id}/approve/`,
-    queryKey: ["cbas"],
-    isAuth: true,
-    method: "POST",
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: (details: z.infer<typeof CbaApprovalSchema>) =>
+      postCbaAction(id, "approve", { ...details, comments: (details as any)?.remarks }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cbas"] });
+      queryClient.invalidateQueries({ queryKey: ["cba", id] });
+      queryClient.invalidateQueries({ queryKey: ["cba-compliance", id] });
+    },
   });
 
   const approveCba = async (details: z.infer<typeof CbaApprovalSchema>) => {
-    try {
-      await callApi(details);
-    } catch (error) {
-      console.error("CBA approve error:", error);
-    }
+    await mutation.mutateAsync(details);
   };
 
-  return { approveCba, data, isLoading, isSuccess, error };
+  return {
+    approveCba,
+    data: mutation.data as CbaResponse | undefined,
+    isLoading: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    error: mutation.error,
+  };
 };
 
 // Update CBA (Full Update)

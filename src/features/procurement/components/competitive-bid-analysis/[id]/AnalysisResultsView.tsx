@@ -1,5 +1,6 @@
 "use client";
 
+import { problemsOf } from "@/features/procurement/controllers/complianceController";
 import { localISODate } from "@/utils/localDate";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useState, useMemo } from "react";
@@ -162,7 +163,7 @@ const AnalysisResultsView = () => {
 
       setOpen(false);
     } catch (error) {
-      toast.error("Something went wrong");
+      toast.error("The CBA was not approved", { description: problemsOf(error).join(" "), duration: 15000 });
       console.error(error);
     }
   };

@@ -73,6 +73,9 @@ export const useCreateVendorPrequalification = () => {
       await callApi(details);
     } catch (error) {
       console.error("Vendor prequalification create error:", error);
+      // rethrow: the screen must not report success (e.g. approving without being on an approved
+      // vendor selection committee is refused, Manual 4.19)
+      throw error;
     }
   };
 

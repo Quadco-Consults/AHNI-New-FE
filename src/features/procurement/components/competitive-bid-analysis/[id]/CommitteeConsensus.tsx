@@ -57,7 +57,7 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
 
   const handleMoveToReview = async () => {
     if (!consensus.consensus_reached) {
-      toast.error("Consensus threshold not reached (60% required). Cannot proceed to review.");
+      toast.error("The committee has not decided unanimously. Every member must submit and choose the same bid before the award (Manual 4.10.11).");
       return;
     }
 
@@ -72,6 +72,7 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
       }
     } catch (error) {
       console.error("Failed to move to review:", error);
+      toast.error("Not moved to review", { description: (error as Error)?.message });
     }
   };
 
@@ -204,7 +205,7 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
                 {consensus.agreement_percentage}%
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                {consensus.consensus_reached ? "Threshold met (≥60%)" : "Below threshold (<60%)"}
+                {consensus.consensus_reached ? "Unanimous decision" : "Not unanimous (Manual 4.10.11 requires all members to agree)"}
               </p>
             </div>
           </div>
@@ -334,8 +335,8 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
         <div>
           <p className="text-sm text-slate-600">
             {consensus.consensus_reached
-              ? "Consensus reached. Ready to proceed to review stage."
-              : "Consensus threshold not met. Cannot proceed until ≥60% agreement is reached."}
+              ? "The committee decided unanimously. Ready to proceed to review."
+              : "The award decision must be unanimous: every member submits an evaluation and chooses the same bid (Manual 4.10.11). It cannot be forced."}
           </p>
         </div>
         <Button

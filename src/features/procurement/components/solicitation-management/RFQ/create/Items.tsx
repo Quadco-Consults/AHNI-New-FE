@@ -1,5 +1,7 @@
 "use client";
 
+import { createSolicitationWithPolicy, problemsOf } from "@/features/procurement/controllers/complianceController";
+import { PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
@@ -18,7 +20,6 @@ import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import DeleteIcon from "@/components/icons/DeleteIcon";
 import { toast } from "sonner";
 import { useGetPurchaseRequestById } from "@/features/procurement/controllers/purchaseRequestController";
-import { useCreateSolicitation } from "@/features/procurement/controllers/solicitationController";
 import { useGetAllItems } from "@/features/modules/controllers";
 import { useGetAllLots } from "@/features/procurement/controllers/lotsController";
 import { LoadingSpinner } from "@/components/Loading";
@@ -244,7 +245,8 @@ const Items = () => {
   }, [purchaseRequestData, itemsData]);
 
   // Create solicitation hook
-  const { createSolicitation, isLoading: isCreating } = useCreateSolicitation();
+  const [isCreating, setIsCreating] = useState(false);
+  const [policyProblems, setPolicyProblems] = useState<string[]>([]);
 
   const onSubmit: SubmitHandler<RFQItemsFormData> = async (data) => {
     try {
@@ -307,8 +309,29 @@ const Items = () => {
         }
       }
 
-      // Create RFQ using the API (cast to any to handle extended schema)
-      const result = await createSolicitation(finalData as any);
+      // Manual 4.22 fields: empty office means the purchase request's location; the closing date
+      // is a date-time on the server
+      const policyData: any = { ...finalData };
+      if (!policyData.procuring_office) policyData.procuring_office = null;
+      if (!policyData.opening_date) policyData.opening_date = null;
+      if (policyData.closing_date && String(policyData.closing_date).length === 10) {
+        policyData.closing_date = `${policyData.closing_date}T17:00`;
+      }
+
+      // Create RFQ directly so a refusal keeps the procurement policy problems
+      setPolicyProblems([]);
+      let result: any = null;
+      try {
+        setIsCreating(true);
+        result = await createSolicitationWithPolicy(policyData);
+      } catch (e) {
+        setPolicyProblems(problemsOf(e));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast.error("The RFQ was not published: see the procurement policy problems at the top of the page.");
+        return;
+      } finally {
+        setIsCreating(false);
+      }
 
       if (result) {
         // Show success message
@@ -357,6 +380,18 @@ const Items = () => {
           <p className="text-gray-600 text-sm mt-2">
             Add all items/services you want to request quotations for
           </p>
+
+          <PolicyProblems
+            className="mt-4"
+            problems={policyProblems}
+            title="The RFQ was not published: the procurement policy does not allow it yet"
+            onDismiss={() => setPolicyProblems([])}
+          />
+          {policyProblems.length > 0 && (
+            <p className="mt-2 text-xs text-gray-600">
+              Go back to the first step to change the tender type, procuring office, invited suppliers or closing date.
+            </p>
+          )}
 
           {quotationData && (
             <div className="mt-4 space-y-2">

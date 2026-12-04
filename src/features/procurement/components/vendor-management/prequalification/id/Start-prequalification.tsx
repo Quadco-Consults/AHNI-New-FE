@@ -1,5 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import {
+  VENDOR_SELECTION_COMMITTEE_MIN,
+  cleanMessage,
+  extractProblems,
+  useProcurementRole,
+  useVendorSelectionCommittees,
+} from "@/features/procurement/controllers/complianceController";
+import { InfoNote, PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
 import Card from "@/components/Card";
 import { LoadingSpinner } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
@@ -49,6 +58,13 @@ const StartPrequalification = () => {
   const [smallBusiness, setSmallBusiness] = useState(false);
   const [decision, setDecision] = useState<"approve" | "return" | "reject" | "">("");
   const [decisionNote, setDecisionNote] = useState("");
+  const [decisionProblems, setDecisionProblems] = useState<string[]>([]);
+  // Manual 4.19: approval is reserved to members of a management-approved vendor selection committee
+  const procurementRole = useProcurementRole();
+  const { data: committees = [] } = useVendorSelectionCommittees({ status: "APPROVED" });
+  const onApprovedCommittee = committees.some(
+    (c) => !!procurementRole.userId && c.members?.includes(procurementRole.userId) && (c.members?.length || 0) >= VENDOR_SELECTION_COMMITTEE_MIN
+  );
   const [missingDocs, setMissingDocs] = useState<string[]>([]);
   const [showVendorDetails, setShowVendorDetails] = useState(false);
 
@@ -189,14 +205,11 @@ const StartPrequalification = () => {
     } catch (error: any) {
       console.error("Prequalification submission error:", error);
 
-      // Handle specific error cases
-      if (error?.response?.status === 403) {
-        toast.error("You are not authorized to prequalify this vendor");
-      } else if (error?.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Failed to submit prequalification. Please try again.");
-      }
+      // Show the server's reason (e.g. Manual 4.19: only members of an approved vendor selection
+      // committee approve a supplier's prequalification)
+      const reason = error?.response ? extractProblems(error).join(" ") : cleanMessage(String(error?.message || ""));
+      setDecisionProblems(reason ? [reason] : ["Failed to submit prequalification. Please try again."]);
+      toast.error(reason || "Failed to submit prequalification. Please try again.", { duration: 15000 });
     }
   };
 
@@ -1085,6 +1098,18 @@ const StartPrequalification = () => {
                     </label>
                   ))}
                 </div>
+                {!onApprovedCommittee && (
+                  <InfoNote>
+                    Suppliers are prequalified by the vendor selection committee of at least {VENDOR_SELECTION_COMMITTEE_MIN} staff approved by
+                    management (Manual 4.19). You do not appear on an approved committee
+                    {committees.length === 0 ? " (none is visible to you)" : ""}; approving will be refused unless you are a member. You can
+                    still return or reject the registration.{" "}
+                    <Link className="underline" href="/dashboard/procurement/compliance/vendor-selection-committees">
+                      Vendor selection committees
+                    </Link>
+                  </InfoNote>
+                )}
+                <PolicyProblems problems={decisionProblems} title="The decision was not recorded" onDismiss={() => setDecisionProblems([])} />
                 {decision === "return" && (
                   <div>
                     <p className='text-sm font-semibold text-gray-900'>Documents the supplier must provide</p>

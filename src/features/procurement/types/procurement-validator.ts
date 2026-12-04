@@ -217,6 +217,8 @@ export const PurchaseRequestSchema = z.object({
   role_authorised_by: z.string().optional(),
   // Procurement Plan Tracking Fields
   procurement_plan_reference: z.string().optional(),
+  // Manual 4.3: why the purchase is not on the procurement plan (flagged, not refused)
+  off_plan_justification: z.string().optional(),
   mode_of_procurement: z.enum([
     "LOCAL_PROCUREMENT",
     "INTERNATIONAL_PROCUREMENT",
@@ -387,6 +389,10 @@ export const SolicitationQuotationSchema = z.object({
     // .min(1, "Please select purchase request")
     .nullable()
     .optional(),
+  // Manual 4.22: the office running the procurement and the response period
+  procuring_office: z.string().nullable().optional(),
+  opening_date: z.string().nullable().optional(),
+  closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period (Manual 4.22)"),
 });
 
 export const SolicitationProposalSchema = z.object({
