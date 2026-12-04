@@ -94,11 +94,12 @@ export default function ProcessPayrollPaymentDialog({
     if (open) {
       form.reset({
         payment_date: localISODate(),
-        bank_account_id: "",
+        // the account the approved voucher names
+        bank_account_id: (payroll as any)?.payment_voucher?.bank_account_id || "",
         payment_reference: "",
       });
     }
-  }, [open, form]);
+  }, [open, form, payroll]);
 
   // Handle success
   useEffect(() => {

@@ -410,9 +410,6 @@ export default function PettyCashPage() {
         <div>
           <div className="flex items-center space-x-3">
             <h1 className="text-3xl font-bold tracking-tight">Petty Cash Management</h1>
-            <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-              Syncs to QB as Expenses
-            </Badge>
           </div>
           <p className="text-gray-600">
             ACHIEVING HEALTH NIGERIA INITIATIVE - Petty Cash Requests & Approvals
@@ -1013,7 +1010,8 @@ export default function PettyCashPage() {
                   {...form.register("amountFigures", { valueAsNumber: true })}
                   onChange={(e) => {
                     const amount = parseFloat(e.target.value) || 0;
-                    form.setValue("amountFigures", amount);
+                    // validate as the amount is typed, so the N10,000 cap shows straight away
+                    form.setValue("amountFigures", amount, { shouldValidate: true });
                     // Update amount in words display
                     const wordsElement = document.getElementById("amountWords");
                     if (wordsElement) {

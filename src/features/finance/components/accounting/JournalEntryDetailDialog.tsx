@@ -153,6 +153,7 @@ export default function JournalEntryDetailDialog({
   const rejectBlocked = waitingOn && !sameId(waitingOn, me.id) ? `Only ${nameOf(waitingOn)}, who it is waiting on, can reject it.` : null;
   const reverseBlocked = !entry?.is_posted ? null
     : reversedBy ? `Already reversed by ${reversedBy.entry_number}.`
+    : !me.inFinance && !me.isAdmin ? "Posted entries are reversed by Finance staff."
     : null;
 
   const submitProblem = !submitForm.file && !entry?.supporting_document ? "Attach the journal voucher and its supporting documents."
@@ -237,7 +238,7 @@ export default function JournalEntryDetailDialog({
                       Reject
                     </GuardedButton>
                   )}
-                  {entry.is_posted && (
+                  {entry.is_posted && !entry.reversal_of && (
                     <GuardedButton size="sm" variant="outline" disabled={busy} blockedReason={reverseBlocked} onClick={() => setPanel(panel === "reverse" ? "" : "reverse")}>
                       Reverse
                     </GuardedButton>
@@ -259,8 +260,10 @@ export default function JournalEntryDetailDialog({
                   ) : <p className="text-muted-foreground">Not assigned</p>}
                 </div>
                 <div className="rounded-md bg-muted/40 p-2">
-                  <p className="font-medium">Approver (Managing Director)</p>
-                  {entry.approved_by ? (
+                  <p className="font-medium">{entry.reversal_of ? "Reversal posted by" : "Approver (Managing Director)"}</p>
+                  {entry.reversal_of && entry.approved_by ? (
+                    <p className="text-green-700">{nameOf(entry.approved_by)} {shortDate(entry.approved_at)}, correcting {entry.reversal_of_number || "the original entry"}</p>
+                  ) : entry.approved_by ? (
                     <p className="text-green-700">Approved by {nameOf(entry.approved_by)} {shortDate(entry.approved_at)}</p>
                   ) : entry.approver ? (
                     <p className="text-muted-foreground">Assigned to {nameOf(entry.approver)}</p>

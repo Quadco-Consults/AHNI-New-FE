@@ -68,13 +68,14 @@ export const listRows = (body: any): any[] => {
   return [];
 };
 
-export type Me = { id: string; name: string; isAdmin: boolean };
+export type Me = { id: string; name: string; isAdmin: boolean; inFinance: boolean };
 
 /** The signed-in user (from the login response kept in local storage). */
 export const getMe = (): Me => {
   const u: any = getCurrentUser() || {};
   const name = u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.email || "";
-  return { id: String(u.id || u.user_id || ""), name, isAdmin: !!(u.is_superuser || u.is_staff) };
+  const dept = String((u.department && (u.department.name || u.department)) || "").toUpperCase();
+  return { id: String(u.id || u.user_id || ""), name, isAdmin: !!(u.is_superuser || u.is_staff), inFinance: dept === "FINANCE" };
 };
 
 export const sameId = (a: any, b: any) => !!a && !!b && String(a) === String(b);

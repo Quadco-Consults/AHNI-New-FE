@@ -478,9 +478,6 @@ export default function RecordedExpensesPage() {
         <div>
           <div className="flex items-center space-x-3">
             <h1 className="text-3xl font-bold tracking-tight">Recorded Expenses</h1>
-            <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200">
-              Syncs to QB as Expenses
-            </Badge>
           </div>
           <p className="text-gray-600">
             Actual expenses recorded in accounting books

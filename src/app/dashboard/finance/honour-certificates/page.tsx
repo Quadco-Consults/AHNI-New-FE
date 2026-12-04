@@ -491,9 +491,6 @@ export default function HonourCertificatesPage() {
         <div>
           <div className="flex items-center space-x-3">
             <h1 className="text-3xl font-bold tracking-tight">Honour Certificates</h1>
-            <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
-              Syncs to QB as Vendor Expenses
-            </Badge>
           </div>
           <p className="text-gray-600">
             Facilitator and consultant payment certificates
