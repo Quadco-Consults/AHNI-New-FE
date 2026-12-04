@@ -1141,7 +1141,7 @@ export default function CreatePaymentRequest() {
                             />
                             {paymentType === "PURCHASE_ORDER" && (
                               <p className='text-xs text-gray-500 mt-1'>
-                                Account number must be entered manually
+                                Bank details and TIN are taken from the supplier's record when you save
                               </p>
                             )}
                           </div>
