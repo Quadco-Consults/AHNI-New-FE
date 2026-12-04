@@ -48,6 +48,7 @@ import { toast } from "sonner";
 
 import { formatCurrencyAmount } from "@/features/finance/controllers/paymentDisbursementController";
 import { useCreatePaymentVoucher } from "@/features/finance/controllers/paymentVoucherController";
+import PaymentMethodSelect, { paymentMethodProblem } from "./PaymentMethodSelect";
 import { useGetBankAccounts } from "@/features/finance/controllers/accountingController";
 import { useGetChartOfAccounts } from "@/features/finance/controllers/accountingController";
 import { useGetFCONumbers } from "@/features/finance/controllers/classificationsController";
@@ -55,6 +56,7 @@ import type { PendingPaymentRequest } from "@/features/finance/types/payment-dis
 
 const formSchema = z.object({
   bank_account_id: z.string().min(1, "Bank account is required"),
+  payment_method: z.string().min(1, "Choose how it is paid"),
   chart_account_id: z.string().min(1, "Chart of account is required"),
   // the FCO is the project's charge code: every payment is charged to one
   fco: z.string().optional(),
@@ -113,6 +115,7 @@ export default function ProcessPaymentRequestDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       bank_account_id: "",
+      payment_method: "BANK_TRANSFER",
       chart_account_id: "",
       fco: "",
       confirm_not_duplicate: false,
@@ -127,6 +130,7 @@ export default function ProcessPaymentRequestDialog({
     if (open) {
       form.reset({
         bank_account_id: "",
+        payment_method: "BANK_TRANSFER",
         chart_account_id: "",
         fco: requestFco,
         confirm_not_duplicate: false,
@@ -206,12 +210,18 @@ export default function ProcessPaymentRequestDialog({
         return;
       }
 
+      const methodProblem = paymentMethodProblem(data.payment_method, grossAmount);
+      if (methodProblem) {
+        form.setError("payment_method", { message: methodProblem });
+        return;
+      }
+
       // Create Payment Voucher (starts as DRAFT and goes through approval)
       await createPaymentVoucher({
         payment_request_id: paymentRequest.id,
         // issued today; finance pays it through the bank and then marks it PAID
         payment_date: localISODate(),
-        payment_method: "BANK_TRANSFER",
+        payment_method: data.payment_method as any,
         bank_account_id: data.bank_account_id,
         chart_account_id: data.chart_account_id,
 
@@ -517,6 +527,18 @@ export default function ProcessPaymentRequestDialog({
                     <FormDescription>
                       Select the bank account to debit for this payment
                     </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="payment_method"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Payment method *</FormLabel>
+                    <PaymentMethodSelect value={field.value} onChange={field.onChange} amount={amounts.gross} />
                     <FormMessage />
                   </FormItem>
                 )}

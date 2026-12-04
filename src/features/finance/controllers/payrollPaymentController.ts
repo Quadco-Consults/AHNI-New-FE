@@ -225,3 +225,69 @@ export const validatePaymentData = (
 
   return errors;
 };
+
+// ===== PAYROLL PAYMENT VOUCHERS =====
+
+export interface PayrollVoucherSummary {
+  id: string;
+  pv_number: string;
+  status: string;
+  status_display?: string;
+  net_amount?: string | number;
+  payment_reference?: string;
+}
+
+/**
+ * Payroll vouchers, keyed by payroll month. The payroll list does not say which voucher a batch has,
+ * so they are found by the reference prepare-voucher gives them ("PAYROLL-<month>"). The newest
+ * voucher that is not cancelled wins (a cancelled one can be replaced).
+ */
+export const usePayrollVouchers = () => {
+  return useQuery<Record<string, PayrollVoucherSummary>>({
+    queryKey: ["payment-vouchers", "payroll"],
+    queryFn: async () => {
+      const response = await AxiosWithToken.get("finance/payment-vouchers/", {
+        params: { search: "PAYROLL-", size: 200, ordering: "-created_datetime" },
+      });
+      const rows: any[] = response.data?.data?.results || response.data?.results || [];
+      const byMonth: Record<string, PayrollVoucherSummary> = {};
+      rows.forEach((pv: any) => {
+        const ref = String(pv.payment_reference || "");
+        if (!ref.startsWith("PAYROLL-")) return;
+        const month = ref.slice("PAYROLL-".length);
+        const current = byMonth[month];
+        if (!current || (current.status === "CANCELLED" && pv.status !== "CANCELLED")) byMonth[month] = pv;
+      });
+      return byMonth;
+    },
+    refetchOnWindowFocus: false,
+  });
+};
+
+export interface PreparePayrollVoucherRequest {
+  bank_account_id: string;
+  reviewer_id: string;
+  authorizer_id: string;
+  approver_id: string;
+  payment_date?: string;
+}
+
+export const preparePayrollVoucher = async (batchId: string, body: PreparePayrollVoucherRequest) => {
+  const response = await AxiosWithToken.post(`${BASE_URL}${batchId}/prepare-voucher/`, body);
+  return response.data as {
+    status: string;
+    message: string;
+    data: { id: string; pv_number: string; status: string; net_amount: number; payroll_batch_id: string };
+  };
+};
+
+/** Why the payroll cannot be paid yet, or null when its voucher is approved. */
+export const payrollPayBlockedReason = (voucher?: PayrollVoucherSummary | null): string | null => {
+  if (!voucher || voucher.status === "CANCELLED") {
+    return "Prepare a payment voucher first. It must be reviewed, authorised and approved before the payroll is paid.";
+  }
+  if (voucher.status !== "APPROVED" && voucher.status !== "ISSUED") {
+    return `Voucher ${voucher.pv_number} is ${(voucher.status_display || voucher.status).toLowerCase()}. It must be approved before the payroll is paid.`;
+  }
+  return null;
+};

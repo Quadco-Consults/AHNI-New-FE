@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,12 @@ import {
   useGetPendingPayrolls,
   formatPayrollMonth,
   formatCurrency,
+  usePayrollVouchers,
+  payrollPayBlockedReason,
 } from "@/features/finance/controllers/payrollPaymentController";
+import { StatusPill } from "@/components/ui/status-pill";
+import GuardedButton from "@/features/finance/components/common/GuardedButton";
+import PreparePayrollVoucherDialog from "@/features/finance/components/payments/PreparePayrollVoucherDialog";
 
 // Import dialogs
 import ProcessPayrollPaymentDialog from "@/features/finance/components/payments/ProcessPayrollPaymentDialog";
@@ -39,6 +45,8 @@ export default function PendingPaymentsPage() {
   const [showPayrollDialog, setShowPayrollDialog] = useState(false);
   const [selectedProject, setSelectedProject] = useState<string>("all");
   const [selectedFund, setSelectedFund] = useState<string>("all");
+  const [preparing, setPreparing] = useState<any>(null);
+  const { data: vouchersByMonth = {}, refetch: refetchVouchers } = usePayrollVouchers();
 
   // Fetch data
   const { data: payrollsData, isLoading: isLoadingPayrolls, refetch: refetchPayrolls } =
@@ -177,25 +185,54 @@ export default function PendingPaymentsPage() {
       ),
     },
     {
+      header: "Payment voucher",
+      id: "voucher",
+      cell: ({ row }: any) => {
+        const pv = vouchersByMonth[row.original.month];
+        if (!pv || pv.status === "CANCELLED") {
+          return <span className="text-xs text-muted-foreground">{pv ? `${pv.pv_number} cancelled` : "Not prepared"}</span>;
+        }
+        const tone = pv.status === "APPROVED" || pv.status === "ISSUED" ? "green" : pv.status === "PAID" ? "blue" : "amber";
+        return (
+          <div className="space-y-1">
+            <Link href={`/dashboard/finance/payment-vouchers/${pv.id}`} className="font-mono text-xs underline">
+              {pv.pv_number}
+            </Link>
+            <div><StatusPill label={pv.status_display || pv.status} tone={tone} /></div>
+          </div>
+        );
+      },
+    },
+    {
       header: "Actions",
       id: "actions",
-      cell: ({ row }: any) => (
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handleViewPayroll(row.original)}
-          >
-            View
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => handleProcessPayroll(row.original)}
-          >
-            Process Payment
-          </Button>
-        </div>
-      ),
+      cell: ({ row }: any) => {
+        const pv = vouchersByMonth[row.original.month];
+        const needsVoucher = !pv || pv.status === "CANCELLED";
+        return (
+          <div className="flex items-start gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleViewPayroll(row.original)}
+            >
+              View
+            </Button>
+            {needsVoucher && (
+              <Button size="sm" variant="outline" onClick={() => setPreparing(row.original)}>
+                Prepare payment voucher
+              </Button>
+            )}
+            <GuardedButton
+              size="sm"
+              blockedReason={payrollPayBlockedReason(pv)}
+              onClick={() => handleProcessPayroll(row.original)}
+            >
+              Pay
+            </GuardedButton>
+          </div>
+        );
+      },
     },
   ];
 
@@ -206,7 +243,7 @@ export default function PendingPaymentsPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Pending Payroll Payments</h1>
           <p className="text-muted-foreground">
-            Process approved payroll batches from HR
+            Process approved payroll batches from HR. Each payroll is paid only on an approved payment voucher.
           </p>
         </div>
         <Button
@@ -214,6 +251,7 @@ export default function PendingPaymentsPage() {
           size="sm"
           onClick={() => {
             refetchPayrolls();
+            refetchVouchers();
             toast.success("Data refreshed");
           }}
         >
@@ -362,10 +400,18 @@ export default function PendingPaymentsPage() {
           payroll={selectedPayroll}
           onSuccess={() => {
             refetchPayrolls();
+            refetchVouchers();
             toast.success("Payroll payment processed successfully!");
           }}
         />
       )}
+
+      <PreparePayrollVoucherDialog
+        open={!!preparing}
+        payroll={preparing}
+        onClose={() => setPreparing(null)}
+        onPrepared={() => refetchVouchers()}
+      />
     </div>
   );
 }
