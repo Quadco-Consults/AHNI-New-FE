@@ -70,14 +70,37 @@ export const useAnnouncements = (params?: {
     queryKey: ["announcements", params],
     queryFn: async () => {
       const response = await AxiosWithToken.get("/messaging/announcements/", {
-        params,
+        params: { page_size: 200, ...params },
       });
-      // Handle both response formats
-      if (response.data.results) {
-        return { data: response.data.results };
-      }
-      return response.data;
+      // The list comes back paginated as {status, data: {pagination, results}};
+      // older formats were {results} or a bare array.
+      const body = response.data;
+      const list = Array.isArray(body)
+        ? body
+        : Array.isArray(body?.results)
+          ? body.results
+          : Array.isArray(body?.data?.results)
+            ? body.data.results
+            : Array.isArray(body?.data)
+              ? body.data
+              : [];
+      return { data: list };
     },
+  });
+};
+
+/**
+ * Whether the signed-in user may create / edit / delete announcements
+ * (HR, Admin or Communications staff, or a system admin; decided by the backend).
+ */
+export const useAnnouncementPermissions = () => {
+  return useQuery<{ can_manage: boolean }>({
+    queryKey: ["announcements", "my-permissions"],
+    queryFn: async () => {
+      const response = await AxiosWithToken.get("/messaging/announcements/my-permissions/");
+      return { can_manage: !!response.data?.can_manage };
+    },
+    staleTime: 5 * 60 * 1000,
   });
 };
 
@@ -106,14 +129,14 @@ export const useCreateAnnouncement = () => {
       title: string;
       content: string;
       announcement_type: string;
-      life_event_type?: string;
+      life_event_type?: string | null;
       priority: string;
       department?: string;
-      related_staff_id?: string;
+      related_staff_id?: string | null;
       is_pinned?: boolean;
       is_published?: boolean;
-      expiry_date?: string;
-      event_date?: string;
+      expiry_date?: string | null;
+      event_date?: string | null;
       event_location?: string;
     }) => {
       const response = await AxiosWithToken.post("/messaging/announcements/", data);
@@ -136,7 +159,17 @@ export const useUpdateAnnouncement = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<Announcement> }) => {
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: Partial<Omit<Announcement, "life_event_type" | "expiry_date" | "event_date">> & {
+        life_event_type?: string | null;
+        expiry_date?: string | null;
+        event_date?: string | null;
+      };
+    }) => {
       const response = await AxiosWithToken.patch(`/messaging/announcements/${id}/`, data);
       return response.data;
     },
