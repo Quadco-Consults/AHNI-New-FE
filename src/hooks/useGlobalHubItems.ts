@@ -41,8 +41,13 @@ export function useGlobalHubItems(): GlobalHubItem[] {
       cg: !!canAccessContractsGrantsFeatures,
     };
     const positionTitle: string = u?.position?.title || u?.position?.name || u?.employee?.position?.title || "";
+    // Someone with staff reporting to them (the profile lists direct reports). The position title is only a
+    // fallback while the profile loads: "Programme Manager" can be a post with nobody reporting to it.
+    const supervisesStaff = Array.isArray(u?.direct_reports)
+      ? u.direct_reports.length > 0
+      : MANAGER_TITLE.test(positionTitle);
     const isManager =
-      isSuperuser || !!u?.position?.can_approve || !!u?.position?.can_authorize || MANAGER_TITLE.test(positionTitle);
+      isSuperuser || !!u?.position?.can_approve || !!u?.position?.can_authorize || supervisesStaff;
     const isConsultant = (u?.user_type || "").toUpperCase() === "CONSULTANT";
 
     return globalHubLinks.filter((item) => {

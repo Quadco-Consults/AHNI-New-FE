@@ -62,22 +62,6 @@ export default function Account() {
     errorStatus: (error as any)?.response?.status
   });
 
-  // Check authentication state
-  if (typeof window !== 'undefined') {
-    console.log('Account Component - Authentication check:', {
-      hasToken: !!localStorage.getItem('token'),
-      tokenPreview: localStorage.getItem('token')?.substring(0, 20) + '...',
-      hasAccessToken: !!localStorage.getItem('access_token'),
-      accessTokenPreview: localStorage.getItem('access_token')?.substring(0, 20) + '...',
-      currentURL: window.location.href,
-      authRequired: !localStorage.getItem('token') && !localStorage.getItem('access_token')
-    });
-
-    // If no tokens and we get a 401/403 error, redirect to login
-    if (!localStorage.getItem('token') && !localStorage.getItem('access_token')) {
-      console.log('Account Component - No authentication tokens found, may need to login');
-    }
-  }
   const dispatch = useAppDispatch();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -135,39 +119,6 @@ export default function Account() {
   });
   const [file, setFile] = useState<File>();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Token validation for better user experience
-  useEffect(() => {
-    const validateToken = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) return;
-
-        // Validate token by testing the profile endpoint
-        const response = await fetch('https://127.0.0.1:8000/api/v1/users/profile/', {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        });
-
-        if (!response.ok && response.status === 401) {
-          console.warn('Token expired, redirecting to login');
-          toast.error("Your session has expired. Please log in again to continue.");
-
-          setTimeout(() => {
-            window.location.href = '/auth/login';
-          }, 2000);
-        }
-      } catch (err) {
-        console.error('Token validation error:', err);
-      }
-    };
-
-    // Run token validation after component mounts
-    setTimeout(validateToken, 1000);
-  }, []);
 
   useEffect(() => {
     console.log('Account Component - Profile data:', profile);

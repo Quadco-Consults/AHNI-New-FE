@@ -277,7 +277,32 @@ function useLeaveQueries() {
   const emps = useQuery({
     queryKey: KEYS.employees,
     staleTime: 10 * 60 * 1000,
-    queryFn: async () => listOf(await get('hr/employees/', { size: 1000 })),
+    queryFn: async () => {
+      const rows = listOf(await get('hr/employees/', { size: 1000 }));
+      // Ordinary staff only see their own HR record, so take colleagues (backup person, approver) from
+      // the staff directory, which every staff member can read.
+      try {
+        const known = new Set(rows.map((e: any) => String(e.id)));
+        for (const c of listOf(await get('users/directory/'))) {
+          if (!c?.employee_id || known.has(String(c.employee_id))) continue;
+          known.add(String(c.employee_id));
+          rows.push({
+            id: c.employee_id,
+            user: { id: c.id, staff_id: c.staff_id, email: c.email },
+            first_name: c.first_name,
+            last_name: c.last_name,
+            full_name: c.full_name,
+            email: c.email,
+            designation: c.position,
+            department: c.department,
+            location: c.location,
+          });
+        }
+      } catch {
+        // directory unavailable: keep the HR list
+      }
+      return rows;
+    },
   });
   const types = useQuery({ queryKey: KEYS.types, queryFn: async () => listOf(await get('hr/leave-package/', { size: 200 })) });
   const hols = useQuery({ queryKey: KEYS.holidays, queryFn: async () => listOf(await get('hr/holidays/', { size: 500 })) });
