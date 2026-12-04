@@ -1,7 +1,8 @@
 "use client";
 
-import React, { FormEvent, useState, useEffect } from "react";
+import React, { FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import FormButton from "@/components/FormButton";
 import {
   Select,
@@ -10,11 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useGetAllUsers } from "@/features/auth/controllers/userController";
-import {
-  useUpdatePurchaseRequest,
-  useGetPurchaseRequest
-} from "@/features/procurement/controllers/purchaseRequestController";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { useAppDispatch } from "@/hooks/useStore";
 import { closeDialog } from "@/store/ui";
 
@@ -24,193 +21,75 @@ interface AssignPurchaseRequestModalProps {
   onClose?: () => void;
 }
 
-export default function AssignPurchaseRequestModal({
-  id,
-  assignedTo: prevAssignedTo,
-  onClose
-}: AssignPurchaseRequestModalProps) {
+type Officer = { id: string; name: string; email: string; position: string; department: string };
+
+/**
+ * Assign the procurement officer for an approved purchase request. The officer handles it to the end
+ * (RFQ, bid analysis, purchase order, delivery, payment), is emailed, and is named on the GRN form.
+ */
+export default function AssignPurchaseRequestModal({ id, assignedTo: prevAssignedTo, onClose }: AssignPurchaseRequestModalProps) {
   const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
   const [assignedTo, setAssignedTo] = useState(prevAssignedTo || "");
+  const [saving, setSaving] = useState(false);
 
-  // Disable default success toast since we show a custom one
-  const { updatePurchaseRequest, isLoading: isUpdating, isSuccess } = useUpdatePurchaseRequest(id, false);
-  const { data: purchaseRequestData, isLoading: isFetching, refetch } = useGetPurchaseRequest(id);
-
-  // Close modal when assignment succeeds
-  useEffect(() => {
-    if (isSuccess) {
-      // Small delay to ensure the query cache is updated
-      const timer = setTimeout(() => {
-        dispatch(closeDialog());
-        onClose?.();
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [isSuccess, dispatch, onClose]);
-  // Fetch all users and filter for procurement department on frontend
-  const { data: allUsers, isLoading: isLoadingUsers, error: usersError } = useGetAllUsers({
-    page: 1,
-    size: 10000, // Get all users
-    search: "",
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["procurement-officers"],
+    queryFn: async () => (await AxiosWithToken.get("/procurements/purchase-request/procurement-officers/")).data,
   });
-
-  // Filter users for procurement department or procurement-related roles
-  const procurementUsers = React.useMemo(() => {
-    const results = allUsers?.data?.results || [];
-    return results.filter((user: any) => {
-      // Check if user is from procurement department
-      const isProcurementDept =
-        user.department?.name?.toLowerCase().includes('procurement') ||
-        user.employee?.department?.name?.toLowerCase().includes('procurement') ||
-        user.email?.toLowerCase().includes('procurement');
-
-      // Or if user is admin/staff (they have access to all)
-      const isAdminStaff = user.is_superuser || user.is_staff;
-
-      return isProcurementDept || isAdminStaff;
-    });
-  }, [allUsers]);
-
-  // Debug logging
-  console.log("All Users Data:", allUsers);
-  console.log("Filtered Procurement Users:", procurementUsers.length);
-  console.log("Users structure:", {
-    hasData: !!allUsers,
-    hasDataProp: !!allUsers?.data,
-    hasResults: !!allUsers?.data?.results,
-    totalUsers: allUsers?.data?.results?.length || 0,
-    procurementUsers: procurementUsers.length,
-    error: usersError
-  });
-
-  const isLoading = isUpdating || isFetching || isLoadingUsers;
-
-  const usersOption = procurementUsers?.map((el: any) => ({
-    value: el?.id,
-    label: `${el?.first_name} ${el?.last_name} ${el.department?.name ? `(${el.department.name})` : ''}`,
-  })) || [];
-
-  console.log("Users options:", usersOption);
-
-  const handleChangeAssignedUser = (value: string) => {
-    setAssignedTo(value);
+  const officers: Officer[] = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
+  const close = () => {
+    dispatch(closeDialog());
+    onClose?.();
   };
 
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
     if (!assignedTo) {
-      toast.error("Please select a user to assign");
+      toast.error("Choose the procurement officer.");
       return;
     }
-
-    if (!purchaseRequestData?.data) {
-      toast.error("Purchase request data not loaded");
-      return;
-    }
-
+    setSaving(true);
     try {
-      const currentPR = purchaseRequestData.data;
-
-      // Prepare items array in the format expected by the API
-      const items = currentPR.items.map((item: any) => {
-        // Get FCO numbers and filter out invalid values
-        let fcoNumbers: string[] = [];
-        if (item.fconumber_details && Array.isArray(item.fconumber_details)) {
-          fcoNumbers = item.fconumber_details
-            .map((f: any) => f.id)
-            .filter((id: any) => id && id !== "None" && id !== "null" && id !== "undefined");
-        } else if (item.fco_number && Array.isArray(item.fco_number)) {
-          fcoNumbers = item.fco_number.filter((id: any) => id && id !== "None" && id !== "null" && id !== "undefined");
-        }
-
-        const itemPayload: any = {
-          // Include item's own ID so it updates instead of creating new
-          ...(item.id && { id: item.id }),
-          quantity: item.quantity || item.units,
-          unit_cost: item.unit_cost,
-          amount: item.amount || item.sub_total_amount,
-          item: item.item?.id || item.item,
-        };
-
-        // Only include fco_number if we have valid values
-        if (fcoNumbers.length > 0) {
-          itemPayload.fco_number = fcoNumbers;
-        }
-
-        return itemPayload;
-      });
-
-      // Prepare the full update payload with only the assigned_to field changed
-      const updatePayload = {
-        items,
-        requested_by: currentPR.requested_by?.id || currentPR.requested_by,
-        requesting_department: currentPR.requesting_department_detail?.id || currentPR.requesting_department,
-        location: currentPR.location_detail?.id || currentPR.deliver_to_detail?.id,
-        ref_number: currentPR.ref_number,
-        date_of_request: currentPR.date_of_request,
-        date_required: currentPR.date_required,
-        total_cost: currentPR.total_cost,
-        status: currentPR.status,
-        assigned_to: assignedTo, // This is the field we're updating
-        ...(currentPR.reviewed_by && { reviewed_by: currentPR.reviewed_by_detail?.id || currentPR.reviewed_by }),
-        ...(currentPR.authorized_by && { authorised_by: currentPR.authorized_by_detail?.id || currentPR.authorized_by }),
-        ...(currentPR.approved_by && { approved_by: currentPR.approved_by_detail?.id || currentPR.approved_by }),
-        ...(currentPR.request_memo && { request_memo: currentPR.request_memo }),
-      };
-
-      console.log("Assigning purchase request with payload:", updatePayload);
-
-      await updatePurchaseRequest(updatePayload);
-      toast.success("Purchase Request assigned successfully");
-
-      // Modal will close automatically via useEffect when isSuccess becomes true
-    } catch (error: any) {
-      console.error("Assignment error:", error);
-      toast.error(error?.message || "Failed to assign purchase request");
+      const res = await AxiosWithToken.post(`/procurements/purchase-request/${id}/assign-officer/`, { assigned_to: assignedTo });
+      const body = res.data?.data ?? res.data;
+      toast.success(`${body?.assigned_to?.name || "The officer"} now handles ${body?.ref_number || "this request"} and has been emailed.`);
+      await queryClient.invalidateQueries({ predicate: (q) => JSON.stringify(q.queryKey).toLowerCase().includes("purchase") });
+      close();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || err?.response?.data?.message || "The officer could not be assigned.");
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <form onSubmit={onSubmit} className="w-full space-y-6">
-      <h2 className="text-lg font-bold">Assign Purchase Request</h2>
+    <form onSubmit={onSubmit} className="w-full space-y-5">
+      <div>
+        <h2 className="text-lg font-bold">Assign procurement officer</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          The officer handles this request to the end: RFQ, bid analysis, purchase order, delivery and payment.
+          They are emailed and named on the purchase order and goods received note.
+        </p>
+      </div>
 
-      {isFetching ? (
-        <div className="text-center py-4 text-gray-500">
-          Loading purchase request data...
-        </div>
-      ) : isLoadingUsers ? (
-        <div className="text-center py-4 text-gray-500">
-          Loading procurement officers...
-        </div>
-      ) : usersError ? (
-        <div className="text-center py-4 text-red-500">
-          Error loading users: {(usersError as Error)?.message}
-        </div>
-      ) : usersOption.length === 0 ? (
-        <div className="space-y-2">
-          <div className="text-center py-4 text-amber-600 bg-amber-50 rounded border border-amber-200">
-            No procurement officers found in the system
-          </div>
-          <div className="text-xs text-gray-500">
-            Debug info: {allUsers?.data?.results?.length || 0} total users, {procurementUsers.length} procurement users
-          </div>
-        </div>
+      {isLoading ? (
+        <p className="py-4 text-center text-sm text-gray-500">Loading procurement officers...</p>
+      ) : error ? (
+        <p className="py-4 text-center text-sm text-red-600">The list of procurement officers could not be loaded.</p>
+      ) : officers.length === 0 ? (
+        <p className="rounded border border-amber-200 bg-amber-50 py-4 text-center text-sm text-amber-700">
+          No procurement staff found. Staff appear here when their department, position or role is in procurement.
+        </p>
       ) : (
-        <Select
-          value={assignedTo}
-          defaultValue={assignedTo}
-          onValueChange={handleChangeAssignedUser}
-          disabled={isLoading}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Select User" />
+        <Select value={assignedTo} onValueChange={setAssignedTo} disabled={saving}>
+          <SelectTrigger aria-label="Procurement officer">
+            <SelectValue placeholder="Choose the procurement officer" />
           </SelectTrigger>
-
           <SelectContent className="max-h-[300px] overflow-auto">
-            {usersOption?.map((user: any) => (
-              <SelectItem key={user.value} value={user.value}>
-                {user.label}
+            {officers.map((o) => (
+              <SelectItem key={o.id} value={o.id}>
+                {o.name}{o.position ? ` - ${o.position}` : ""}
               </SelectItem>
             ))}
           </SelectContent>
@@ -218,20 +97,8 @@ export default function AssignPurchaseRequestModal({
       )}
 
       <div className="flex justify-end gap-2">
-        <FormButton
-          type="button"
-          variant="outline"
-          onClick={() => {
-            dispatch(closeDialog());
-            onClose?.();
-          }}
-          disabled={isLoading}
-        >
-          Cancel
-        </FormButton>
-        <FormButton type="submit" loading={isLoading} disabled={isFetching}>
-          Assign
-        </FormButton>
+        <FormButton type="button" variant="outline" onClick={close} disabled={saving}>Cancel</FormButton>
+        <FormButton type="submit" loading={saving} disabled={isLoading || !officers.length}>Assign</FormButton>
       </div>
     </form>
   );

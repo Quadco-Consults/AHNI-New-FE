@@ -221,6 +221,7 @@ const Order = ({
                 <dt className='text-gray-500'>Deliver to</dt><dd>{po?.location_detail?.name || '-'}</dd>
                 {po?.delivery_lead_time && (<><dt className='text-gray-500'>Delivery</dt><dd>{po.delivery_lead_time}</dd></>)}
                 <dt className='text-gray-500'>Payment terms</dt><dd>{po?.payment_terms || '-'}</dd>
+                {(po?.assignee_detail?.name || po?.assignee_detail?.full_name) && (<><dt className='text-gray-500'>Procurement officer</dt><dd>{po.assignee_detail.name || po.assignee_detail.full_name}</dd></>)}
               </dl>
             </div>
           </div>

@@ -88,23 +88,8 @@ function PurchaseRequest({
   const filteredAndSortedResults = data?.data?.results
     ?.slice()
     .filter((item) => {
-      // Check if user is admin/superuser or has admin role
-      const isAdmin = currentUser?.data?.is_superuser ||
-                     currentUser?.data?.is_staff ||
-                     currentUser?.data?.roles?.some((role: any) =>
-                       role.name?.toLowerCase().includes('admin') ||
-                       role.name?.toLowerCase().includes('super')
-                     );
-
-      // If user is admin, skip user filtering - show all data
-      // If not admin, only show items requested by current user
-      if (!isAdmin) {
-        // requested_by comes as the user's id (or, from some endpoints, an object)
-        const requester: any = item.requested_by;
-        const isUserRequested = (typeof requester === "object" ? requester?.id : requester) === currentUser?.data?.id;
-        if (!isUserRequested) return false;
-      }
-
+      // Who sees which requests is decided by the server (requester, approvers, department,
+      // procurement staff for approved requests); here only the tab's status filter applies
       // Then filter by status
       if (status === "pending") {
         // Show pending, under_review, review, or any non-approved status
@@ -332,12 +317,12 @@ function PurchaseRequest({
                     dispatch(
                       openDialog({
                         type: DialogType.AssignPurchaseRequestModal,
-                        dialogProps: { id: data?.id, assignedTo: data?.assigned_to },
+                        dialogProps: { id: data?.id, assignedTo: (data?.assigned_to as any)?.id ?? data?.assigned_to },
                       })
                     );
                   }}
                 >
-                  Assign To
+                  {data?.assigned_to ? "Change procurement officer" : "Assign procurement officer"}
                 </Button>
               )}
 
