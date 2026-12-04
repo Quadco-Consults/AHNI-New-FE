@@ -10,9 +10,11 @@ import { Plus, FileSpreadsheet, Settings } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { useGetAllPaymentRequestsQuery } from "@/features/admin/controllers/paymentRequestController";
+import { useCanManageFinancePayments } from "@/features/admin/components/payment-request/FinanceAccessGuard";
 
 export default function PaymentRequestHome() {
   const [page, setPage] = useState(1);
+  const { allowed: canManageFinancePayments } = useCanManageFinancePayments();
 
   const { data, isLoading, error, isError } = useGetAllPaymentRequestsQuery({
     page,
@@ -64,6 +66,8 @@ export default function PaymentRequestHome() {
     <>
       <div className='flex justify-between items-center'>
         <div className='flex gap-3'>
+          {canManageFinancePayments && (
+          <>
           <Link href='/dashboard/admin/payment-request/bulk'>
             <Button variant='outline'>
               <FileSpreadsheet size={20} className='mr-2' /> Bulk Payment
@@ -74,6 +78,8 @@ export default function PaymentRequestHome() {
               <Settings size={20} className='mr-2' /> Deduction Settings
             </Button>
           </Link>
+          </>
+          )}
         </div>
         <Link href='/dashboard/admin/payment-request/create/'>
           <Button>

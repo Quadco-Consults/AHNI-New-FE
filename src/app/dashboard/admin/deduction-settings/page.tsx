@@ -2,6 +2,7 @@
 
 import { Loading } from "@/components/Loading";
 import dynamic from "next/dynamic";
+import FinanceAccessGuard from "@/features/admin/components/payment-request/FinanceAccessGuard";
 
 const DeductionSettingsHome = dynamic(
   () => import("@/features/admin/components/deduction-settings"),
@@ -12,5 +13,9 @@ const DeductionSettingsHome = dynamic(
 );
 
 export default function DeductionSettingsPage() {
-  return <DeductionSettingsHome />;
+  return (
+    <FinanceAccessGuard featureName="Deduction Settings">
+      <DeductionSettingsHome />
+    </FinanceAccessGuard>
+  );
 }
