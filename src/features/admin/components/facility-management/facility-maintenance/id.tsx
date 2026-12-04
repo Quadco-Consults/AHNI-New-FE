@@ -187,388 +187,105 @@ export default function ViewFacilityMaintenance() {
       return;
     }
 
+    const esc = (v: unknown) =>
+      String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const longDate = (v?: string | null) => (v ? format(new Date(v), "d MMMM yyyy") : "N/A");
+    const row = (k1: string, v1: unknown, k2?: string, v2?: unknown) =>
+      `<tr><th>${k1}</th><td${k2 ? "" : ' colspan="3"'}>${esc(v1) || "N/A"}</td>${k2 ? `<th>${k2}</th><td>${esc(v2) || "N/A"}</td>` : ""}</tr>`;
+    const levelLabel: Record<string, string> = { REVIEW: "Reviewed by", AUTHORIZE: "Authorised by", APPROVE: "Approved by" };
+    const approvals = [...(data.approvals || [])].sort(
+      (a, b) => new Date(a.created_datetime).getTime() - new Date(b.created_datetime).getTime()
+    );
+
     const html = `
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Facility Maintenance Request - ${data.facility?.name || 'N/A'}</title>
+          <title>Facility Maintenance Request - ${esc(data.facility?.name || "N/A")}</title>
           <style>
-            @page { size: A4; margin: 15mm; }
-            * {
-              margin: 0;
-              padding: 0;
-              box-sizing: border-box;
-            }
-            body {
-              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-              line-height: 1.5;
-              color: #1F2937;
-              max-width: 210mm;
-              margin: 0 auto;
-              background: white;
-            }
-            .page-wrapper {
-              padding: 15px;
-              background: white;
-            }
-            .header {
-              background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
-              padding: 25px;
-              border-radius: 10px 10px 0 0;
-              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-              margin-bottom: 25px;
-            }
-            .header-content {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            }
-            .logo-section {
-              background: white;
-              padding: 10px;
-              border-radius: 8px;
-              box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-            .logo {
-              width: 80px;
-              height: auto;
-              display: block;
-            }
-            .company-info {
-              flex: 1;
-              text-align: center;
-              padding: 0 20px;
-            }
-            .company-name {
-              font-size: 22px;
-              font-weight: 700;
-              color: white;
-              margin: 0 0 5px 0;
-              letter-spacing: 1.5px;
-              text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-            }
-            .company-tagline {
-              font-size: 11px;
-              color: #FEE2E2;
-              font-weight: 500;
-              letter-spacing: 0.5px;
-            }
-            .status-badge {
-              background: white;
-              padding: 10px 20px;
-              border-radius: 25px;
-              font-weight: 700;
-              font-size: 13px;
-              box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-              ${data.status === 'Approved' ?
-                'color: #065F46; border: 2px solid #10B981;' :
-                'color: #92400E; border: 2px solid #F59E0B;'
-              }
-            }
-            .document-title {
-              text-align: center;
-              font-size: 18px;
-              font-weight: 700;
-              margin: 20px 0;
-              padding: 12px;
-              background: linear-gradient(to right, #FEE2E2, #FECACA, #FEE2E2);
-              color: #991B1B;
-              border-radius: 6px;
-              text-transform: uppercase;
-              letter-spacing: 2px;
-              border-left: 4px solid #DC2626;
-              border-right: 4px solid #DC2626;
-            }
-            .info-section {
-              margin: 20px 0;
-              border: 1px solid #E5E7EB;
-              border-radius: 8px;
-              overflow: hidden;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            }
-            .section-title {
-              font-size: 14px;
-              font-weight: 700;
-              color: white;
-              background: linear-gradient(135deg, #DC2626, #B91C1C);
-              padding: 10px 15px;
-              margin: 0;
-              text-transform: uppercase;
-              letter-spacing: 1px;
-            }
-            .section-content {
-              padding: 15px;
-              background: white;
-            }
-            .info-grid {
-              display: grid;
-              grid-template-columns: repeat(2, 1fr);
-              gap: 12px;
-            }
-            .info-item {
-              padding: 12px;
-              background: linear-gradient(to bottom, #F9FAFB, #FFFFFF);
-              border: 1px solid #E5E7EB;
-              border-radius: 6px;
-              border-left: 3px solid #DC2626;
-              transition: all 0.2s;
-            }
-            .info-item:hover {
-              box-shadow: 0 2px 4px rgba(220, 38, 38, 0.1);
-              border-left-width: 4px;
-            }
-            .info-label {
-              font-weight: 600;
-              font-size: 11px;
-              color: #6B7280;
-              text-transform: uppercase;
-              letter-spacing: 0.8px;
-              margin-bottom: 6px;
-            }
-            .info-value {
-              font-size: 13px;
-              color: #1F2937;
-              font-weight: 500;
-            }
-            .full-width {
-              grid-column: span 2;
-            }
-            .highlight-item {
-              background: linear-gradient(135deg, #FEF3C7, #FDE68A) !important;
-              border-left-color: #F59E0B !important;
-              border-left-width: 4px !important;
-            }
-            .highlight-item .info-value {
-              font-size: 18px;
-              font-weight: 700;
-              color: #92400E;
-            }
-            .approval-history {
-              margin-top: 20px;
-              border: 1px solid #BFDBFE;
-              border-radius: 8px;
-              overflow: hidden;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            }
-            .approval-header {
-              background: linear-gradient(135deg, #3B82F6, #2563EB);
-              color: white;
-              padding: 10px 15px;
-              font-weight: 700;
-              font-size: 14px;
-              text-transform: uppercase;
-              letter-spacing: 1px;
-            }
-            .approval-content {
-              padding: 15px;
-              background: #F0F9FF;
-            }
-            .approval-item {
-              padding: 15px;
-              background: white;
-              margin-bottom: 12px;
-              border-left: 4px solid #3B82F6;
-              border-radius: 6px;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-            }
-            .approval-level {
-              display: inline-block;
-              padding: 5px 14px;
-              border-radius: 15px;
-              font-size: 10px;
-              font-weight: 700;
-              margin-bottom: 10px;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-            }
-            .level-review { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); color: #1E40AF; border: 1px solid #3B82F6; }
-            .level-authorize { background: linear-gradient(135deg, #E9D5FF, #D8B4FE); color: #6B21A8; border: 1px solid #A855F7; }
-            .level-approve { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); color: #065F46; border: 1px solid #10B981; }
-            .approval-user {
-              font-weight: 600;
-              color: #1F2937;
-              margin-bottom: 5px;
-            }
-            .approval-comments {
-              margin-top: 10px;
-              padding: 10px;
-              background: #F9FAFB;
-              border-radius: 4px;
-              border-left: 2px solid #3B82F6;
-              font-size: 12px;
-              color: #4B5563;
-            }
-            .footer {
-              margin-top: 30px;
-              padding: 20px;
-              background: linear-gradient(to right, #FEE2E2, #FECACA, #FEE2E2);
-              border-top: 3px solid #DC2626;
-              border-radius: 8px;
-              text-align: center;
-            }
-            .footer-text {
-              font-size: 11px;
-              color: #991B1B;
-              font-weight: 600;
-              margin: 5px 0;
-            }
-            .print-date {
-              text-align: center;
-              font-size: 10px;
-              color: #9CA3AF;
-              margin-top: 15px;
-              padding: 8px;
-              background: #F9FAFB;
-              border-radius: 4px;
-            }
-            @media print {
-              body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-              .no-print { display: none; }
-            }
+            @page { size: A4; margin: 14mm 12mm 16mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; } }
+            * { box-sizing: border-box; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 14px; color: #000; background: #fff; margin: 0 auto; max-width: 190mm; }
+            .top { display: flex; justify-content: space-between; align-items: flex-start; }
+            .org { font-weight: bold; font-size: 13px; margin: 6px 0 0; }
+            .addr { font-size: 12px; margin: 0; }
+            .meta { font-size: 13px; border-collapse: collapse; }
+            .meta th { text-align: left; padding: 0 6px 0 0; }
+            h1 { text-align: center; font-size: 17px; text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px solid #000; }
+            h2 { font-size: 14px; text-transform: uppercase; margin: 18px 0 6px; }
+            table.f { width: 100%; border-collapse: collapse; font-size: 13px; }
+            table.f th, table.f td { border: 1px solid #000; padding: 4px 8px; text-align: left; vertical-align: top; }
+            table.f th { width: 22%; }
+            .num { text-align: right !important; }
+            .signs { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px solid #000; border-top: 1px solid #000; margin-top: 6px; }
+            .sign { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; font-size: 13px; break-inside: avoid; }
+            .sign p { margin: 2px 0; }
+            footer { margin-top: 28px; border-top: 1px solid #000; padding-top: 4px; font-size: 11px; }
+            footer p { margin: 0; }
           </style>
         </head>
         <body>
-          <div class="page-wrapper">
-            <div class="header">
-              <div class="header-content">
-                <div class="logo-section">
-                  <img src="/imgs/logo.png" alt="AHNi Logo" class="logo" />
-                </div>
-                <div class="company-info">
-                  <h1 class="company-name">ACHIEVING HEALTH NIGERIA INITIATIVE</h1>
-                  <p class="company-tagline">(AHNi) - Excellence in Healthcare Delivery</p>
-                </div>
-                <div class="status-badge">${data.status || 'Pending'}</div>
-              </div>
+          <div class="top">
+            <div>
+              <img src="/imgs/logo.png" alt="AHNi" width="130" />
+              <p class="org">Achieving Health Nigeria Initiative (AHNi)</p>
+              <p class="addr">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
             </div>
-
-            <h2 class="document-title">Facility Maintenance Request Form</h2>
-
-            <div class="info-section">
-              <h3 class="section-title">Request Information</h3>
-              <div class="section-content">
-                <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Request ID</div>
-                <div class="info-value">${data.id?.substring(0, 8) || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Date Created</div>
-                <div class="info-value">${format(new Date(data.created_datetime), 'dd-MMM-yyyy HH:mm')}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Requested By</div>
-                <div class="info-value">${data.created_by?.full_name || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Department</div>
-                <div class="info-value">${data.department?.name || 'N/A'}</div>
-              </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="info-section">
-              <h3 class="section-title">Facility Details</h3>
-              <div class="section-content">
-                <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Facility Name</div>
-                <div class="info-value">${data.facility?.name || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Location</div>
-                <div class="info-value">${data.location?.name || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Maintenance Type</div>
-                <div class="info-value">${data.maintenance_type || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Maintenance Date</div>
-                <div class="info-value">${data.maintenance_datetime ? format(new Date(data.maintenance_datetime), 'dd-MMM-yyyy') : 'N/A'}</div>
-              </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="info-section">
-              <h3 class="section-title">Cost Information</h3>
-              <div class="section-content">
-                <div class="info-grid">
-                  <div class="info-item">
-                    <div class="info-label">Rate</div>
-                    <div class="info-value">${formatNumberCurrency(data.rate, 'NGN')}</div>
-                  </div>
-                  <div class="info-item">
-                    <div class="info-label">Cost Estimate</div>
-                    <div class="info-value">${formatNumberCurrency(data.cost_estimate, 'NGN')}</div>
-                  </div>
-                  <div class="info-item full-width highlight-item">
-                    <div class="info-label">Total Cost Estimate</div>
-                    <div class="info-value">
-                      ${formatNumberCurrency(data.total_cost_estimate, 'NGN')}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="info-section">
-              <h3 class="section-title">Problem Description</h3>
-              <div class="section-content">
-                <div class="info-item full-width">
-                  <div class="info-label">Type</div>
-                  <div class="info-value">${data.description || 'N/A'}</div>
-                </div>
-                <div class="info-item full-width" style="margin-top: 12px;">
-                  <div class="info-label">Details</div>
-                  <div class="info-value">${data.problem_description || 'N/A'}</div>
-                </div>
-              </div>
-            </div>
-
-            ${data.approvals && data.approvals.length > 0 ? `
-              <div class="approval-history">
-                <h3 class="approval-header">Approval History</h3>
-                <div class="approval-content">
-              ${data.approvals.sort((a, b) =>
-                new Date(a.created_datetime).getTime() - new Date(b.created_datetime).getTime()
-              ).map(approval => `
-                <div class="approval-item">
-                  <span class="approval-level level-${approval.approval_level.toLowerCase()}">
-                    ${approval.approval_level}
-                  </span>
-                  <div class="approval-user">
-                    ${approval.user?.full_name || 'N/A'}
-                    ${approval.user?.email ? `<span style="color: #6B7280; font-weight: 400;"> (${approval.user.email})</span>` : ''}
-                    ${approval.user?.employee_id ? `<span style="color: #6B7280; font-weight: 400;"> - ID: ${approval.user.employee_id}</span>` : ''}
-                  </div>
-                  <div style="font-size: 11px; color: #9CA3AF;">
-                    ${format(new Date(approval.created_datetime), 'dd-MMM-yyyy HH:mm')}
-                  </div>
-                  ${approval.comments ? `
-                    <div class="approval-comments">
-                      <strong style="font-size: 11px; color: #374151;">Comments:</strong>
-                      <p style="margin: 5px 0 0 0;">${approval.comments}</p>
-                    </div>
-                  ` : ''}
-                </div>
-              `).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="footer">
-              <p class="footer-text" style="font-size: 13px; font-weight: 700;">Achieving Health Nigeria Initiative (AHNi)</p>
-              <p class="footer-text">Facility Management System - Maintenance Request Form</p>
-              <p class="footer-text" style="font-style: italic;">This is a computer-generated document and does not require a signature.</p>
-            </div>
-
-            <div class="print-date">
-              <strong>Generated on:</strong> ${format(new Date(), 'dd-MMM-yyyy HH:mm:ss')}
-            </div>
+            <table class="meta">
+              <tr><th>Request ID:</th><td>${esc(data.id?.substring(0, 8) || "N/A")}</td></tr>
+              <tr><th>Date:</th><td>${longDate(data.created_datetime)}</td></tr>
+              <tr><th>Status:</th><td>${esc(data.status || "Pending")}</td></tr>
+            </table>
           </div>
+
+          <h1>Facility Maintenance Request Form</h1>
+
+          <h2>Request information</h2>
+          <table class="f">
+            ${row("Requested by", data.created_by?.full_name, "Department", data.department?.name)}
+            ${row("Date created", data.created_datetime ? format(new Date(data.created_datetime), "d MMMM yyyy, HH:mm") : "N/A")}
+          </table>
+
+          <h2>Facility details</h2>
+          <table class="f">
+            ${row("Facility name", data.facility?.name, "Location", data.location?.name)}
+            ${row("Maintenance type", data.maintenance_type, "Maintenance date", data.maintenance_datetime ? longDate(data.maintenance_datetime) : "N/A")}
+          </table>
+
+          <h2>Cost information</h2>
+          <table class="f">
+            <tr><th style="width:40%">Rate</th><td class="num">${esc(formatNumberCurrency(data.rate, "NGN"))}</td></tr>
+            <tr><th>Cost estimate</th><td class="num">${esc(formatNumberCurrency(data.cost_estimate, "NGN"))}</td></tr>
+            <tr><th>Total cost estimate</th><td class="num"><b>${esc(formatNumberCurrency(data.total_cost_estimate, "NGN"))}</b></td></tr>
+          </table>
+
+          <h2>Problem description</h2>
+          <table class="f">
+            ${row("Type", data.description)}
+            ${row("Details", data.problem_description)}
+          </table>
+
+          ${approvals.length > 0 ? `
+            <h2>Approvals</h2>
+            <div class="signs">
+              ${approvals.map((approval, i) => `
+                <div class="sign">
+                  <p><b>${String.fromCharCode(65 + i)}. ${esc(levelLabel[approval.approval_level] || approval.approval_level)}</b></p>
+                  <p>Name: <b>${esc(approval.user?.full_name || "N/A")}</b></p>
+                  ${approval.user?.email ? `<p>Email: ${esc(approval.user.email)}</p>` : ""}
+                  ${approval.user?.employee_id ? `<p>Staff ID: ${esc(approval.user.employee_id)}</p>` : ""}
+                  <p>Signed: <i>Recorded in AHNi ERP</i></p>
+                  <p>Date: ${format(new Date(approval.created_datetime), "d MMMM yyyy, HH:mm")}</p>
+                  ${approval.comments ? `<p><i>Comments: ${esc(approval.comments)}</i></p>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <footer>
+            <p>Facility Management - Maintenance Request Form. This is a computer-generated document and does not require a signature.</p>
+            <p>Generated from AHNi ERP on ${format(new Date(), "d MMMM yyyy, HH:mm")}.</p>
+          </footer>
 
           <script>
             window.onload = function() {

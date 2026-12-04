@@ -140,262 +140,82 @@ const TableMenu = (fuelData: IFuelRequestPaginatedData) => {
       return;
     }
 
+    const esc = (v: unknown) =>
+      String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const cell = (v: unknown) => (v === null || v === undefined || v === "" ? "N/A" : esc(v));
+    const row = (k1: string, v1: unknown, k2?: string, v2?: unknown) =>
+      `<tr><th>${k1}</th><td${k2 ? "" : ' colspan="3"'}>${cell(v1)}</td>${k2 ? `<th>${k2}</th><td>${cell(v2)}</td>` : ""}</tr>`;
+
     const html = `
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Fuel Request - ${data.fuel_coupon || data.id?.substring(0, 8)}</title>
+          <title>Fuel Request - ${esc(data.fuel_coupon || data.id?.substring(0, 8))}</title>
           <style>
-            @page { size: A4; margin: 15mm; }
-            * {
-              margin: 0;
-              padding: 0;
-              box-sizing: border-box;
-            }
-            body {
-              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-              line-height: 1.5;
-              color: #1F2937;
-              max-width: 210mm;
-              margin: 0 auto;
-              background: white;
-            }
-            .page-wrapper {
-              padding: 15px;
-              background: white;
-            }
-            .header {
-              background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
-              padding: 25px;
-              border-radius: 10px 10px 0 0;
-              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-              margin-bottom: 25px;
-            }
-            .header-content {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            }
-            .logo-section {
-              background: white;
-              padding: 10px;
-              border-radius: 8px;
-              box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-            .logo {
-              width: 80px;
-              height: auto;
-              display: block;
-            }
-            .company-info {
-              flex: 1;
-              text-align: center;
-              padding: 0 20px;
-            }
-            .company-name {
-              font-size: 22px;
-              font-weight: 700;
-              color: white;
-              margin: 0 0 5px 0;
-              letter-spacing: 1.5px;
-              text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-            }
-            .company-tagline {
-              font-size: 11px;
-              color: #FEE2E2;
-              font-weight: 500;
-              letter-spacing: 0.5px;
-            }
-            .status-badge {
-              background: white;
-              padding: 10px 20px;
-              border-radius: 25px;
-              font-weight: 700;
-              font-size: 13px;
-              box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-              ${data.status === 'APPROVED' ?
-                'color: #065F46; border: 2px solid #10B981;' :
-                data.status === 'REJECTED' ?
-                'color: #991B1B; border: 2px solid #EF4444;' :
-                'color: #92400E; border: 2px solid #F59E0B;'
-              }
-            }
-            .document-title {
-              text-align: center;
-              font-size: 18px;
-              font-weight: 700;
-              margin: 20px 0;
-              padding: 12px;
-              background: linear-gradient(to right, #FEE2E2, #FECACA, #FEE2E2);
-              color: #991B1B;
-              border-radius: 6px;
-              text-transform: uppercase;
-              letter-spacing: 2px;
-              border-left: 4px solid #DC2626;
-              border-right: 4px solid #DC2626;
-            }
-            .info-section {
-              margin: 25px 0;
-            }
-            .section-title {
-              font-size: 16px;
-              font-weight: bold;
-              color: #DC2626;
-              margin-bottom: 15px;
-              padding-bottom: 5px;
-              border-bottom: 2px solid #FEE2E2;
-            }
-            .info-grid {
-              display: grid;
-              grid-template-columns: repeat(2, 1fr);
-              gap: 15px;
-              margin-bottom: 15px;
-            }
-            .info-item {
-              padding: 10px;
-              background-color: #F9FAFB;
-              border-left: 3px solid #DC2626;
-            }
-            .info-label {
-              font-weight: bold;
-              font-size: 12px;
-              color: #6B7280;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-            }
-            .info-value {
-              font-size: 14px;
-              color: #1F2937;
-              margin-top: 5px;
-            }
-            .full-width {
-              grid-column: span 2;
-            }
-            .footer {
-              margin-top: 40px;
-              padding-top: 20px;
-              border-top: 2px solid #E5E7EB;
-              text-align: center;
-              font-size: 12px;
-              color: #6B7280;
-            }
-            .print-date {
-              text-align: right;
-              font-size: 11px;
-              color: #9CA3AF;
-              margin-top: 20px;
-            }
-            @media print {
-              body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-              .no-print { display: none; }
-            }
+            @page { size: A4; margin: 14mm 12mm 16mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; } }
+            * { box-sizing: border-box; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 14px; color: #000; background: #fff; margin: 0 auto; max-width: 190mm; }
+            .top { display: flex; justify-content: space-between; align-items: flex-start; }
+            .org { font-weight: bold; font-size: 13px; margin: 6px 0 0; }
+            .addr { font-size: 12px; margin: 0; }
+            .meta { font-size: 13px; border-collapse: collapse; }
+            .meta th { text-align: left; padding: 0 6px 0 0; }
+            h1 { text-align: center; font-size: 17px; text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px solid #000; }
+            h2 { font-size: 14px; text-transform: uppercase; margin: 18px 0 6px; }
+            table.f { width: 100%; border-collapse: collapse; font-size: 13px; }
+            table.f th, table.f td { border: 1px solid #000; padding: 4px 8px; text-align: left; vertical-align: top; }
+            table.f th { width: 22%; }
+            .num { text-align: right !important; }
+            footer { margin-top: 28px; border-top: 1px solid #000; padding-top: 4px; font-size: 11px; }
+            footer p { margin: 0; }
           </style>
         </head>
         <body>
-          <div class="header">
-            <img src="/imgs/logo.png" alt="AHNi Logo" class="logo" />
-            <div class="company-info">
-              <h1 class="company-name">Achieving Health Nigeria Initiative (AHNi)</h1>
-              <p class="company-tagline" style="font-size: 11px; margin: 3px 0;">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-              <p class="company-tagline" style="font-size: 10px; margin: 3px 0;">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
+          <div class="top">
+            <div>
+              <img src="/imgs/logo.png" alt="AHNi" width="130" />
+              <p class="org">Achieving Health Nigeria Initiative (AHNi)</p>
+              <p class="addr">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
             </div>
-            <div class="status-badge">${data.status || 'PENDING'}</div>
+            <table class="meta">
+              <tr><th>Fuel coupon:</th><td>${cell(data.fuel_coupon)}</td></tr>
+              <tr><th>Date:</th><td>${data.date ? format(new Date(data.date), "d MMMM yyyy") : "N/A"}</td></tr>
+              <tr><th>Status:</th><td>${esc(data.status || "PENDING")}</td></tr>
+            </table>
           </div>
 
-          <h2 class="document-title">Fuel Consumption Request Form</h2>
+          <h1>Fuel Consumption Request Form</h1>
 
-          <div class="info-section">
-            <h3 class="section-title">Request Information</h3>
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Fuel Coupon</div>
-                <div class="info-value">${data.fuel_coupon || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Date</div>
-                <div class="info-value">${data.date ? format(new Date(data.date), 'dd-MMM-yyyy') : 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Created By</div>
-                <div class="info-value">${data.created_by?.full_name || data.created_by || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Created Date</div>
-                <div class="info-value">${data.created_datetime ? format(new Date(data.created_datetime), 'dd-MMM-yyyy HH:mm') : 'N/A'}</div>
-              </div>
-            </div>
-          </div>
+          <h2>Request information</h2>
+          <table class="f">
+            ${row("Created by", data.created_by?.full_name || data.created_by, "Created", data.created_datetime ? format(new Date(data.created_datetime), "d MMMM yyyy, HH:mm") : "N/A")}
+          </table>
 
-          <div class="info-section">
-            <h3 class="section-title">Vehicle & Driver Details</h3>
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Vehicle/Asset</div>
-                <div class="info-value">${data.asset?.name || data.asset || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Assigned Driver</div>
-                <div class="info-value">${data.assigned_driver?.full_name || data.assigned_driver || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Location</div>
-                <div class="info-value">${data.location?.name || data.location || 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Vendor</div>
-                <div class="info-value">${data.vendor?.company_name || data.vendor?.name || 'N/A'}</div>
-              </div>
-            </div>
-          </div>
+          <h2>Vehicle and driver details</h2>
+          <table class="f">
+            ${row("Vehicle/asset", data.asset?.name || data.asset, "Assigned driver", data.assigned_driver?.full_name || data.assigned_driver)}
+            ${row("Location", data.location?.name || data.location, "Vendor", data.vendor?.company_name || data.vendor?.name)}
+          </table>
 
-          <div class="info-section">
-            <h3 class="section-title">Fuel & Odometer Information</h3>
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Quantity (Liters)</div>
-                <div class="info-value" style="font-size: 18px; font-weight: bold;">${data.quantity || 0} L</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Price per Liter</div>
-                <div class="info-value">${formatNumberCurrency(data.price_per_litre || 0, 'NGN')}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Odometer Reading</div>
-                <div class="info-value">${data.odometer ? `${data.odometer.toLocaleString()} km` : 'N/A'}</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Distance Covered</div>
-                <div class="info-value">${data.distance_covered ? `${data.distance_covered.toLocaleString()} km` : 'N/A'}</div>
-              </div>
-              <div class="info-item full-width" style="background-color: #FEF3C7; border-left-color: #F59E0B;">
-                <div class="info-label">Total Amount</div>
-                <div class="info-value" style="font-size: 20px; font-weight: bold; color: #92400E;">
-                  ${formatNumberCurrency(data.amount || 0, 'NGN')}
-                </div>
-              </div>
-            </div>
-          </div>
+          <h2>Fuel and odometer information</h2>
+          <table class="f">
+            <tr><th style="width:40%">Quantity (litres)</th><td class="num">${esc(Number(data.quantity || 0).toLocaleString("en-NG"))}</td></tr>
+            <tr><th>Price per litre</th><td class="num">${esc(formatNumberCurrency(data.price_per_litre || 0, "NGN"))}</td></tr>
+            <tr><th>Odometer reading (km)</th><td class="num">${data.odometer ? esc(data.odometer.toLocaleString()) : "N/A"}</td></tr>
+            <tr><th>Distance covered (km)</th><td class="num">${data.distance_covered ? esc(data.distance_covered.toLocaleString()) : "N/A"}</td></tr>
+            <tr><th>Total amount</th><td class="num"><b>${esc(formatNumberCurrency(data.amount || 0, "NGN"))}</b></td></tr>
+          </table>
 
           ${data.comments ? `
-            <div class="info-section">
-              <h3 class="section-title">Comments</h3>
-              <div class="info-item full-width">
-                <div class="info-value">${data.comments}</div>
-              </div>
-            </div>
-          ` : ''}
+            <h2>Comments</h2>
+            <table class="f"><tr><td>${esc(data.comments)}</td></tr></table>
+          ` : ""}
 
-          <div class="footer">
-            <p><strong>Achieving Health Nigeria Initiative (AHNi)</strong></p>
-            <p style="font-size: 10px; margin: 2px 0;">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-            <p style="font-size: 10px; margin: 2px 0 8px 0;">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-            <p>Fleet Management System - Fuel Consumption Request</p>
-            <p>This is a computer-generated document and does not require a signature.</p>
-          </div>
-
-          <div class="print-date">
-            Generated on: ${format(new Date(), 'dd-MMM-yyyy HH:mm:ss')}
-          </div>
+          <footer>
+            <p>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
+            <p>Fleet Management - Fuel Consumption Request. This is a computer-generated document and does not require a signature.</p>
+            <p>Generated from AHNi ERP on ${format(new Date(), "d MMMM yyyy, HH:mm")}.</p>
+          </footer>
 
           <script>
             window.onload = function() {
