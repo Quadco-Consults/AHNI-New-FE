@@ -2200,6 +2200,7 @@ export const globalHubLinks: GlobalHubItem[] = [
   { label: "Expense Authorization", path: "/dashboard/admin/expense-authorization", icon: <DollarSign className="w-4 h-4" />, category: "requests" },
   { label: "Travel Request", path: "/dashboard/programs/plan/site-visit", icon: <MapPin className="w-4 h-4" />, category: "requests" },
   { label: "Vehicle Request", path: "/dashboard/admin/fleet-management/vehicle-request", icon: <Car className="w-4 h-4" />, category: "requests" },
+  { label: "Fuel Request", path: "/dashboard/admin/fleet-management/fuel-request", icon: <Car className="w-4 h-4" />, category: "requests" },
   { label: "Item Requisition", path: "/dashboard/admin/inventory-management/item-requisition", icon: <Package className="w-4 h-4" />, category: "requests" },
   { label: "Asset Request", path: "/dashboard/admin/asset-request", icon: <Package className="w-4 h-4" />, category: "requests" },
   { label: "Facility Maintenance", path: "/dashboard/admin/facility-management/facility-maintenance", icon: <Wrench className="w-4 h-4" />, category: "requests" },

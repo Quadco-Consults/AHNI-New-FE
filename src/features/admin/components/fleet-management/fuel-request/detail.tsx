@@ -225,7 +225,7 @@ export default function FuelConsumptionDetail() {
             <tbody>
               <tr><th className={`${docTh} w-[40%]`}>Fuel coupon</th><td className={docTd}>{data.fuel_coupon}</td></tr>
               <tr><th className={docTh}>Odometer reading (km)</th><td className={docTdRight}>{docNumber(data.odometer || 0)}</td></tr>
-              <tr><th className={docTh}>Distance covered (km)</th><td className={docTdRight}>{docNumber(data.distance_covered || 0)}</td></tr>
+              <tr><th className={docTh}>Distance since last fill-up (km)</th><td className={docTdRight}>{(data as any).distance_covered === null || (data as any).distance_covered === undefined ? "First fill-up recorded" : `${docNumber((data as any).distance_covered)}${(data as any).previous_odometer != null ? ` (from ${docNumber((data as any).previous_odometer)})` : ""}`}</td></tr>
               <tr><th className={docTh}>Quantity (litres)</th><td className={docTdRight}>{docNumber(data.quantity || 0)}</td></tr>
               <tr><th className={docTh}>Price per litre (NGN)</th><td className={docTdRight}>{docMoney(data.price_per_litre)}</td></tr>
               <tr className="font-bold"><th className={docTh}>Total amount (NGN)</th><td className={docTdRight}>{docMoney(data.amount)}</td></tr>
@@ -236,7 +236,8 @@ export default function FuelConsumptionDetail() {
         <SignatureBlock
           title="Approvals"
           signatories={[
-            { label: "Requested by (driver)", name: driverName || "", date: data.date, done: !!driverName, doneText: "Submitted in AHNi ERP" },
+            { label: "Recorded by", name: (data as any).created_by_name || "", date: data.date, done: !!(data as any).created_by_name, doneText: "Recorded in AHNi ERP" },
+            { label: "Driver", name: driverName || "", date: data.date, done: false },
             {
               label: "Approved by",
               name: data.status === "APPROVED" ? (data as any).approved_by?.full_name || "" : "",
