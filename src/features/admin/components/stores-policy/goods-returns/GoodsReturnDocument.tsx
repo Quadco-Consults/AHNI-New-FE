@@ -107,8 +107,8 @@ export default function GoodsReturnDocument() {
           </DocSection>
           <SignatureBlock
             signatories={[
-              { label: "Requested by", name: r.created_by_name, date: r.created_datetime, done: true, doneText: "Raised in AHNi ERP" },
-              { label: "AHNi return authorization", name: r.authorised_by_name, date: r.authorised_at, done: !!r.authorised_at },
+              { label: "Requested by", name: r.created_by_name, position: r.positions?.created_by || "", date: r.created_datetime, done: true, doneText: "Raised in AHNi ERP" },
+              { label: "AHNi return authorization", name: r.authorised_by_name, position: r.positions?.authorised_by || "", date: r.authorised_at, done: !!r.authorised_at },
             ]}
           />
           <DocumentFooter note={`Status: ${RETURN_STATUS[r.status] || r.status}.`} />

@@ -81,9 +81,9 @@ export default function StoreInspectionDocument() {
           <SignatureBlock
             columns={3}
             signatories={[
-              { label: "Inspected by", name: r.inspected_by_name, date: r.inspection_date, done: r.status !== "DRAFT", doneText: "Submitted in AHNi ERP" },
-              { label: "Witnessed by", name: r.witnessed_by_name, date: r.status !== "DRAFT" ? r.inspection_date : null, done: r.status !== "DRAFT", doneText: "Named in AHNi ERP" },
-              { label: "Reviewed by", name: r.reviewed_by_name, date: r.reviewed_at, done: r.status === "REVIEWED", doneText: "Reviewed in AHNi ERP" },
+              { label: "Inspected by", name: r.inspected_by_name, position: r.positions?.inspected_by || "", date: r.inspection_date, done: r.status !== "DRAFT", doneText: "Submitted in AHNi ERP" },
+              { label: "Witnessed by", name: r.witnessed_by_name, position: r.positions?.witnessed_by || "", date: r.status !== "DRAFT" ? r.inspection_date : null, done: r.status !== "DRAFT", doneText: "Named in AHNi ERP" },
+              { label: "Reviewed by", name: r.reviewed_by_name, position: r.positions?.reviewed_by || "", date: r.reviewed_at, done: r.status === "REVIEWED", doneText: "Reviewed in AHNi ERP" },
             ]}
           />
           <DocumentFooter note={`Status: ${r.status.charAt(0) + r.status.slice(1).toLowerCase()}.`} />
