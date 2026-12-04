@@ -1,222 +1,267 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Users,
-  Search,
+  Building2,
   ChevronDown,
   ChevronUp,
+  Search,
   User as UserIcon,
+  Users,
 } from "lucide-react";
 import { useOrgChart, OrgChartUser } from "@/hooks/useOrgChart";
-import Image from "next/image";
+
+/**
+ * Tree nodes: a person, or a department group used for staff whose line manager
+ * is not recorded (they hang under the top person, grouped by department).
+ */
+type TreeNode =
+  | { kind: "person"; id: string; user: OrgChartUser; children: TreeNode[] }
+  | { kind: "group"; id: string; name: string; children: TreeNode[] };
+
+const TOP_TITLES = [
+  "managing director",
+  "executive director",
+  "chief executive",
+  "country director",
+  "chief of party",
+];
+
+function findTopPerson(users: OrgChartUser[]): OrgChartUser | undefined {
+  const byTitle = (u: OrgChartUser) => {
+    const title = (u.position?.name || "").toLowerCase();
+    const idx = TOP_TITLES.findIndex((t) => title.includes(t));
+    return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+  };
+  const ranked = [...users].sort((a, b) => {
+    const t = byTitle(a) - byTitle(b);
+    if (t !== 0) return t;
+    // Prefer someone with no supervisor, then the one with most reports.
+    const s = Number(!!a.supervisor_id) - Number(!!b.supervisor_id);
+    if (s !== 0) return s;
+    return (b.direct_reports_count || 0) - (a.direct_reports_count || 0);
+  });
+  const first = ranked[0];
+  if (first && byTitle(first) !== Number.MAX_SAFE_INTEGER) return first;
+  return users.find((u) => u.staff_id === "AHNi0001") ?? first;
+}
+
+function buildTree(users: OrgChartUser[]): { root: TreeNode | null; unassigned: number } {
+  if (users.length === 0) return { root: null, unassigned: 0 };
+  const top = findTopPerson(users)!;
+  const ids = new Set(users.map((u) => u.id));
+
+  const reportsOf = new Map<string, OrgChartUser[]>();
+  for (const u of users) {
+    if (u.id === top.id) continue;
+    const sup = u.supervisor_id;
+    if (sup && ids.has(sup) && sup !== u.id) {
+      if (!reportsOf.has(sup)) reportsOf.set(sup, []);
+      reportsOf.get(sup)!.push(u);
+    }
+  }
+
+  const placed = new Set<string>();
+  const personNode = (u: OrgChartUser): TreeNode => {
+    placed.add(u.id);
+    const children = (reportsOf.get(u.id) || [])
+      .filter((c) => !placed.has(c.id))
+      .map(personNode);
+    return { kind: "person", id: u.id, user: u, children };
+  };
+
+  const root = personNode(top);
+
+  // Everyone not reached from the top person: no (known) manager, or a broken chain.
+  // Hang the top of each such chain under the top person, grouped by department.
+  const loose = users.filter((u) => !placed.has(u.id));
+  const looseIds = new Set(loose.map((u) => u.id));
+  const chainHeads = loose.filter(
+    (u) => !u.supervisor_id || !looseIds.has(u.supervisor_id) || u.supervisor_id === u.id,
+  );
+  // Cycles have no head; take any member that is still unplaced.
+  const heads = chainHeads.length > 0 || loose.length === 0 ? chainHeads : [loose[0]];
+
+  const groups = new Map<string, { name: string; people: OrgChartUser[] }>();
+  for (const u of heads) {
+    const key = u.department?.id || "none";
+    const name = u.department?.name || "No department";
+    if (!groups.has(key)) groups.set(key, { name, people: [] });
+    groups.get(key)!.people.push(u);
+  }
+
+  const groupNodes: TreeNode[] = [];
+  Array.from(groups.entries())
+    .sort((a, b) => a[1].name.localeCompare(b[1].name))
+    .forEach(([key, g]) => {
+      const children: TreeNode[] = [];
+      g.people.forEach((u) => {
+        if (!placed.has(u.id)) children.push(personNode(u));
+      });
+      groupNodes.push({ kind: "group", id: `dept:${key}`, name: g.name, children });
+    });
+
+  // Anything still unplaced (members of a cycle) goes into its department group too.
+  users
+    .filter((u) => !placed.has(u.id))
+    .forEach((u) => {
+      const key = `dept:${u.department?.id || "none"}`;
+      let g = groupNodes.find((n) => n.id === key);
+      if (!g) {
+        g = { kind: "group", id: key, name: u.department?.name || "No department", children: [] };
+        groupNodes.push(g);
+      }
+      g.children.push(personNode(u));
+    });
+
+  root.children = [...root.children, ...groupNodes];
+  return { root, unassigned: heads.length };
+}
+
+function countPeople(node: TreeNode): number {
+  return node.children.reduce((n, c) => n + countPeople(c), node.kind === "person" ? 1 : 0);
+}
+
+function initials(user: OrgChartUser): string {
+  const parts = [user.first_name, user.last_name].filter(Boolean);
+  if (parts.length === 0) return (user.email || "?").charAt(0).toUpperCase();
+  return parts.map((p) => p.charAt(0).toUpperCase()).join("");
+}
 
 export default function OrganizationChartPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
   const { data, isLoading, error } = useOrgChart();
-  // Handle nested response structure from APIResponseViewSetMixin
-  const orgData = Array.isArray(data?.data?.data) ? data.data.data :
-                  Array.isArray(data?.data) ? data.data : [];
+  const orgData = useMemo(() => data ?? [], [data]);
 
-  // Auto-expand all nodes on initial load to show full hierarchy
-  useEffect(() => {
-    if (orgData.length > 0 && expandedNodes.size === 0) {
-      const allUserIds = orgData.map(user => user.id);
-      setExpandedNodes(new Set(allUserIds));
-    }
-  }, [orgData]);
+  const { root, unassigned } = useMemo(() => buildTree(orgData), [orgData]);
 
-  // Toggle node expansion
-  const toggleNodeExpansion = (nodeId: string) => {
-    const newExpanded = new Set(expandedNodes);
-    if (newExpanded.has(nodeId)) {
-      newExpanded.delete(nodeId);
-    } else {
-      newExpanded.add(nodeId);
-    }
-    setExpandedNodes(newExpanded);
+  const allNodeIds = useMemo(() => {
+    const ids: string[] = [];
+    const walk = (n: TreeNode) => {
+      if (n.children.length > 0) ids.push(n.id);
+      n.children.forEach(walk);
+    };
+    if (root) walk(root);
+    return ids;
+  }, [root]);
+
+  const toggle = (id: string) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
-  // Get user's role label based on permissions
-  const getUserRoleLabel = (user: OrgChartUser): string => {
-    if (user.is_superuser) return "Owner";
-    if (user.is_staff) return "Admin";
-    return "Employee";
-  };
+  const term = searchTerm.trim().toLowerCase();
+  const matches = (u: OrgChartUser): boolean =>
+    !!term &&
+    [u.full_name, u.email, u.staff_id, u.position?.name, u.department?.name, u.location?.name]
+      .filter(Boolean)
+      .some((v) => (v as string).toLowerCase().includes(term));
+  const matchCount = term ? orgData.filter(matches).length : 0;
 
-  // Get status badge
-  const getStatusBadge = (user: OrgChartUser) => {
-    // You can customize this based on user status fields
-    return <Badge className="bg-green-100 text-green-800 border-green-200">Active</Badge>;
-  };
-
-  // Build hierarchical structure
-  const buildHierarchy = useMemo(() => {
-    if (!orgData.length) return [];
-
-    // Find root nodes (users without supervisors)
-    const rootUsers = orgData.filter(user => !user.supervisor_id);
-
-    // If no root found, take the first superuser or first user
-    if (rootUsers.length === 0) {
-      const firstSuperuser = orgData.find(u => u.is_superuser);
-      return firstSuperuser ? [firstSuperuser] : [orgData[0]];
-    }
-
-    // Prioritize MD/Managing Director as the single root
-    const md = rootUsers.find(u =>
-      u.email === 'adamu.usman@ahni.org' ||
-      u.position?.name?.toLowerCase().includes('managing director') ||
-      u.position?.name?.toLowerCase().includes('chief of party')
-    );
-
-    // If we found the MD, show only them as the root
-    if (md) {
-      return [md];
-    }
-
-    // Otherwise return all root users
-    return rootUsers;
-  }, [orgData]);
-
-  // Get direct reports for a user
-  const getDirectReports = (userId: string): OrgChartUser[] => {
-    return orgData.filter(user => user.supervisor_id === userId);
-  };
-
-  // Filter users based on search
-  const matchesSearch = (user: OrgChartUser): boolean => {
-    if (!searchTerm) return true;
-    const searchLower = searchTerm.toLowerCase();
+  const renderPersonCard = (user: OrgChartUser, node: TreeNode) => {
+    const hit = matches(user);
+    const isCollapsed = collapsed.has(node.id);
+    const reportCount = countPeople(node) - 1;
     return (
-      user.full_name.toLowerCase().includes(searchLower) ||
-      user.email.toLowerCase().includes(searchLower) ||
-      user.position?.name?.toLowerCase().includes(searchLower) ||
-      user.department?.name?.toLowerCase().includes(searchLower) || false
-    );
-  };
-
-  // Render org node (employee card)
-  const renderOrgNode = (user: OrgChartUser, level: number = 0): JSX.Element | null => {
-    if (!matchesSearch(user)) return null;
-
-    const directReports = getDirectReports(user.id);
-    const hasChildren = directReports.length > 0;
-    const isExpanded = expandedNodes.has(user.id);
-    const roleLabel = getUserRoleLabel(user);
-
-    return (
-      <div key={user.id} className="relative">
-        {/* Employee Card */}
-        <Card className="w-60 mx-auto mb-6 hover:shadow-lg transition-shadow">
-          <CardContent className="p-4">
-            {/* Header with avatar and basic info */}
-            <div className="flex flex-col items-center text-center">
-              {/* Avatar */}
-              <div className="relative w-16 h-16 mb-3">
-                {user.profile_picture ? (
-                  <Image
-                    src={user.profile_picture}
-                    alt={user.full_name}
-                    fill
-                    className="rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                    <UserIcon className="w-8 h-8 text-blue-600" />
-                  </div>
-                )}
-              </div>
-
-              {/* Name and Status */}
-              <div className="space-y-1 mb-2">
-                <h3 className="font-semibold text-sm">{user.full_name}</h3>
-                {getStatusBadge(user)}
-              </div>
-
-              {/* Position */}
-              {user.position && (
-                <p className="text-xs text-gray-600 mb-2">{user.position.name}</p>
-              )}
-
-              {/* Role Label */}
-              <div className="text-xs font-medium text-orange-600 mb-2">
-                {roleLabel}
-              </div>
-
-              {/* Department/Location */}
-              {user.department && (
-                <p className="text-xs text-gray-500">{user.department.name}</p>
-              )}
-            </div>
-
-            {/* Expand/Collapse Button */}
-            {hasChildren && (
-              <div className="mt-3 flex items-center justify-center">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleNodeExpansion(user.id)}
-                  className="text-xs gap-1"
-                >
-                  {isExpanded ? (
-                    <>
-                      <ChevronUp className="w-3 h-3" />
-                      Hide {directReports.length} report{directReports.length > 1 ? 's' : ''}
-                    </>
-                  ) : (
-                    <>
-                      <ChevronDown className="w-3 h-3" />
-                      {directReports.length} report{directReports.length > 1 ? 's' : ''}
-                    </>
-                  )}
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Direct Reports */}
-        {isExpanded && hasChildren && (
-          <div className="relative">
-            {/* Vertical connecting line from parent */}
-            <div className="absolute left-1/2 top-0 w-0.5 h-6 bg-gray-300 -translate-x-1/2" />
-
-            {/* Horizontal line connecting all children */}
-            {directReports.length > 1 && (
-              <div className="absolute left-0 right-0 top-6 h-0.5 bg-gray-300"
-                   style={{
-                     left: `calc(${100 / directReports.length / 2}%)`,
-                     right: `calc(${100 / directReports.length / 2}%)`
-                   }}
+      <Card
+        className={`w-56 hover:shadow-lg transition-shadow ${
+          hit ? "ring-2 ring-orange-400" : term ? "opacity-60" : ""
+        }`}
+      >
+        <CardContent className="p-4">
+          <div className="flex flex-col items-center text-center">
+            {user.profile_picture ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={user.profile_picture}
+                alt={user.full_name}
+                className="w-14 h-14 rounded-full object-cover mb-2"
               />
+            ) : (
+              <div className="w-14 h-14 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-semibold mb-2">
+                {initials(user) || <UserIcon className="w-7 h-7" />}
+              </div>
             )}
-
-            {/* Children Grid */}
-            <div className={`grid pt-6 ${
-              directReports.length === 1 ? 'grid-cols-1 gap-8' :
-              directReports.length === 2 ? 'grid-cols-2 gap-8' :
-              directReports.length === 3 ? 'grid-cols-3 gap-6' :
-              directReports.length === 4 ? 'grid-cols-4 gap-6' :
-              directReports.length === 5 ? 'grid-cols-5 gap-4' :
-              directReports.length === 6 ? 'grid-cols-6 gap-4' :
-              'grid-cols-4 lg:grid-cols-6 gap-4'
-            }`}>
-              {directReports.map((child) => (
-                <div key={child.id} className="relative">
-                  {/* Vertical line down to child */}
-                  <div className="absolute left-1/2 -top-6 w-0.5 h-6 bg-gray-300 -translate-x-1/2" />
-                  {renderOrgNode(child, level + 1)}
-                </div>
-              ))}
-            </div>
+            <h3 className="font-semibold text-sm">{user.full_name}</h3>
+            <p className="text-xs text-gray-600">{user.position?.name || "Position not set"}</p>
+            {user.department && (
+              <p className="text-xs text-gray-500 mt-1">{user.department.name}</p>
+            )}
+            {user.location && (
+              <p className="text-xs text-gray-400">{user.location.name}</p>
+            )}
           </div>
+          {node.children.length > 0 && (
+            <div className="mt-2 flex justify-center">
+              <Button variant="ghost" size="sm" onClick={() => toggle(node.id)} className="text-xs gap-1">
+                {isCollapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+                {isCollapsed ? "Show" : "Hide"} {reportCount} {reportCount === 1 ? "person" : "people"}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  };
+
+  const renderGroupCard = (node: Extract<TreeNode, { kind: "group" }>) => {
+    const isCollapsed = collapsed.has(node.id);
+    const count = countPeople(node);
+    return (
+      <div className="w-56 rounded-lg border border-dashed border-gray-300 bg-white px-4 py-3 text-center">
+        <div className="flex items-center justify-center gap-2 font-semibold text-sm text-gray-800">
+          <Building2 className="w-4 h-4 text-blue-600" />
+          {node.name}
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          {count} {count === 1 ? "person" : "people"}, line manager not recorded
+        </p>
+        <Button variant="ghost" size="sm" onClick={() => toggle(node.id)} className="text-xs gap-1 mt-1">
+          {isCollapsed ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+          {isCollapsed ? "Show" : "Hide"}
+        </Button>
+      </div>
+    );
+  };
+
+  const renderNode = (node: TreeNode): JSX.Element => {
+    const showChildren = node.children.length > 0 && !collapsed.has(node.id);
+    return (
+      <div className="flex flex-col items-center">
+        {node.kind === "person" ? renderPersonCard(node.user, node) : renderGroupCard(node)}
+        {showChildren && (
+          <>
+            <div className="w-0.5 h-6 bg-gray-300" />
+            <div className="flex items-start">
+              {node.children.map((child, i) => {
+                const first = i === 0;
+                const last = i === node.children.length - 1;
+                return (
+                  <div key={child.id} className="relative flex flex-col items-center px-3">
+                    {/* Horizontal connector across siblings */}
+                    {node.children.length > 1 && (
+                      <div
+                        className="absolute top-0 h-0.5 bg-gray-300"
+                        style={{ left: first ? "50%" : 0, right: last ? "50%" : 0 }}
+                      />
+                    )}
+                    <div className="w-0.5 h-6 bg-gray-300" />
+                    {renderNode(child)}
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     );
@@ -225,11 +270,9 @@ export default function OrganizationChartPage() {
   if (isLoading) {
     return (
       <div className="space-y-6 p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Organization Chart</h1>
-            <p className="text-gray-600">Loading organizational structure...</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold">Organization Chart</h1>
+          <p className="text-gray-600">Loading organizational structure...</p>
         </div>
         <div className="flex items-center justify-center py-20">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -241,15 +284,15 @@ export default function OrganizationChartPage() {
   if (error) {
     return (
       <div className="space-y-6 p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Organization Chart</h1>
-            <p className="text-red-600">Error loading organization chart</p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold">Organization Chart</h1>
+          <p className="text-red-600">Error loading organization chart</p>
         </div>
       </div>
     );
   }
+
+  const allExpanded = collapsed.size === 0;
 
   return (
     <div className="space-y-6 p-6">
@@ -260,60 +303,18 @@ export default function OrganizationChartPage() {
             <Users className="w-6 h-6 text-blue-600" />
             Organization Chart
           </h1>
-          <p className="text-gray-600">View organizational structure and reporting hierarchy</p>
+          <p className="text-gray-600">View organizational structure and reporting lines</p>
         </div>
         <Button
           variant="outline"
-          onClick={() => {
-            // Toggle between expand all and collapse all
-            if (expandedNodes.size === orgData.length) {
-              setExpandedNodes(new Set());
-            } else {
-              const allUserIds = orgData.map(u => u.id);
-              setExpandedNodes(new Set(allUserIds));
-            }
-          }}
+          onClick={() => setCollapsed(allExpanded ? new Set(allNodeIds) : new Set())}
         >
-          {expandedNodes.size === orgData.length ? 'Collapse All' : 'Expand All'}
+          {allExpanded ? "Collapse All" : "Expand All"}
         </Button>
       </div>
 
-      {/* Search */}
-      <Card className="p-4">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Search employees..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-      </Card>
-
-      {/* Organization Chart Tree */}
-      <div className="bg-gray-50 p-8 rounded-lg overflow-x-auto">
-        {buildHierarchy.length === 0 ? (
-          <div className="text-center py-12">
-            <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No organizational data</h3>
-            <p className="text-gray-500">
-              Set up supervisor relationships to build the organization chart
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-8">
-            {buildHierarchy.map((rootUser) => (
-              <div key={rootUser.id}>
-                {renderOrgNode(rootUser)}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="text-sm text-gray-600">Total Employees</div>
@@ -324,7 +325,7 @@ export default function OrganizationChartPage() {
           <CardContent className="p-4">
             <div className="text-sm text-gray-600">Departments</div>
             <div className="text-2xl font-bold">
-              {new Set(orgData.map(u => u.department?.id).filter(Boolean)).size}
+              {new Set(orgData.map((u) => u.department?.id).filter(Boolean)).size}
             </div>
           </CardContent>
         </Card>
@@ -332,10 +333,57 @@ export default function OrganizationChartPage() {
           <CardContent className="p-4">
             <div className="text-sm text-gray-600">Locations</div>
             <div className="text-2xl font-bold">
-              {new Set(orgData.map(u => u.location?.id).filter(Boolean)).size}
+              {new Set(orgData.map((u) => u.location?.id).filter(Boolean)).size}
             </div>
           </CardContent>
         </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="text-sm text-gray-600">Line manager recorded</div>
+            <div className="text-2xl font-bold">
+              {orgData.filter((u) => u.supervisor_id).length}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search */}
+      <Card className="p-4">
+        <div className="flex flex-col md:flex-row md:items-center gap-3">
+          <div className="relative max-w-md flex-1">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Highlight people by name, position, department..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          {term && (
+            <Badge variant="outline">
+              {matchCount} match{matchCount === 1 ? "" : "es"}
+            </Badge>
+          )}
+        </div>
+        {unassigned > 0 && (
+          <p className="text-xs text-gray-500 mt-3">
+            Staff without a recorded line manager are shown under the top of the organisation,
+            grouped by department. HR can set line managers on the staff records.
+          </p>
+        )}
+      </Card>
+
+      {/* Organization Chart Tree */}
+      <div className="bg-gray-50 p-8 rounded-lg overflow-x-auto">
+        {!root ? (
+          <div className="text-center py-12">
+            <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No organizational data</h3>
+            <p className="text-gray-500">No active staff records yet.</p>
+          </div>
+        ) : (
+          <div className="inline-flex min-w-full justify-center">{renderNode(root)}</div>
+        )}
       </div>
     </div>
   );
