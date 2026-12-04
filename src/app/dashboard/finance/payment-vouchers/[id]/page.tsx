@@ -194,7 +194,7 @@ export default function PaymentVoucherDetailPage({
   return (
     <div className="space-y-4 p-4">
       {/* Header - No Print */}
-      <div className="flex items-center justify-between no-print">
+      <div className="flex items-center justify-between no-print print:hidden">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -228,9 +228,11 @@ export default function PaymentVoucherDetailPage({
         </div>
       </div>
 
-      <VoucherWorkflowPanel pv={pv} />
+      <div className="print:hidden">
+        <VoucherWorkflowPanel pv={pv} />
+        <SharedCostPanel pv={pv} />
+      </div>
 
-      <SharedCostPanel pv={pv} />
 
       {(pv.payment_request || pv.payment_request_id) && (
         <div className="print:hidden">

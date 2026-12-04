@@ -135,6 +135,12 @@ export function DocumentPage({
           body {
             background: #fff !important;
           }
+          .ahni-doc {
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            max-width: 100% !important;
+          }
           .ahni-doc table {
             page-break-inside: auto;
           }
@@ -206,13 +212,14 @@ export function DocumentHeader({
 }
 
 /* ---------- sections and fields ---------- */
+// (divs, not <section>: globals.css zeroes section margins in print)
 
 export function DocSection({ title, children, className = "" }: { title?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`mt-5 ${className}`}>
+    <div className={`mt-5 ${className}`}>
       {title && <h2 className="mb-1.5 text-[14px] font-bold uppercase">{title}</h2>}
       {children}
-    </section>
+    </div>
   );
 }
 
@@ -290,7 +297,7 @@ export function SignatureBlock({ signatories, title, columns = 2 }: { signatorie
   if (!signatories.length) return null;
   const grid = columns === 1 ? "grid-cols-1" : columns === 3 ? "grid-cols-3" : "grid-cols-2";
   return (
-    <section className="doc-keep mt-6">
+    <div className="doc-keep mt-6">
       {title && <h2 className="mb-1.5 text-[14px] font-bold uppercase">{title}</h2>}
       <div className={`grid ${grid} border-l border-t border-black`}>
         {signatories.map((s, i) => (
@@ -304,7 +311,7 @@ export function SignatureBlock({ signatories, title, columns = 2 }: { signatorie
           </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
 
