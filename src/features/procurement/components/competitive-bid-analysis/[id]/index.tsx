@@ -46,6 +46,9 @@ import MemberEvaluationDashboard from "./committee-evaluation/MemberEvaluationDa
 import ConsensusAnalysis from "./committee-evaluation/ConsensusAnalysis";
 import { useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { DeclarationGate } from "@/features/procurement/components/compliance/cba/CbaDeclaration";
+import CbaCompliancePanel from "@/features/procurement/components/compliance/cba/CbaCompliancePanel";
+import { postCbaAction, problemsOf } from "@/features/procurement/controllers/complianceController";
 
 const generatePath = (route: string, params?: Record<string, any>): string => {
   let path = route;
@@ -99,6 +102,8 @@ const CompetitiveBidAnalysisDetail = () => {
     const router = useRouter();
     const [open, setOpen] = useState(false);
     const [rejectOpen, setRejectOpen] = useState(false);
+    // problems[] of a refused submit_for_review / approve (Manual chapter 4)
+    const [policyRefusal, setPolicyRefusal] = useState<string[] | null>(null);
     const queryClient = useQueryClient();
     const currentUser = useCurrentUser();
 
@@ -127,7 +132,6 @@ const CompetitiveBidAnalysisDetail = () => {
     // Use new signature workflow hooks
     const { data: workflowStatus } = CbaAPI.useGetWorkflowStatus(id as string, !!id);
     const { data: signatureStatus } = CbaAPI.useGetSignatureStatus(id as string, !!id);
-    const { submitForReview } = CbaAPI.useSubmitCbaForReview(id as string);
     const { reviewCba, isLoading: reviewLoading } = CbaAPI.useReviewCba(id as string);
     const { authoriseCba, isLoading: authoriseLoading } = CbaAPI.useAuthoriseCba(id as string);
     const { approveCba, isLoading: approveLoading } = CbaAPI.useApproveCba(id as string);
@@ -297,7 +301,8 @@ const CompetitiveBidAnalysisDetail = () => {
                         await authoriseCba(submissionData);
                         break;
                     case 3:
-                        await approveCba({ status: 'APPROVED', remarks: formData.remarks });
+                        // direct call: a refusal carries the manual's problems[] (minutes, due diligence, ...)
+                        await postCbaAction(id as string, 'approve', { status: 'APPROVED', remarks: formData.remarks, comments: formData.remarks });
                         break;
                     default:
                         throw new Error('Invalid approval step');
@@ -316,8 +321,13 @@ const CompetitiveBidAnalysisDetail = () => {
             }
 
             setOpen(false);
+            setPolicyRefusal(null);
+            await queryClient.invalidateQueries({ queryKey: ["cba-compliance", id] });
         } catch (error) {
-            toast.error("Something went wrong");
+            const problems = problemsOf(error);
+            setPolicyRefusal(problems);
+            setOpen(false);
+            toast.error(problems.length > 1 ? `${problems.length} points of the procurement manual are not met; see the compliance panel.` : problems[0] || "Something went wrong");
             console.log(error);
         }
     };
@@ -709,11 +719,17 @@ const CompetitiveBidAnalysisDetail = () => {
                                         <Button
                                             onClick={async () => {
                                                 try {
-                                                    await submitForReview();
+                                                    // direct call: a refusal carries the manual's problems[]
+                                                    await postCbaAction(id as string, 'submit_for_review');
+                                                    setPolicyRefusal(null);
                                                     await queryClient.invalidateQueries({ queryKey: ["cba", id] });
+                                                    await queryClient.invalidateQueries({ queryKey: ["cba-compliance", id] });
+                                                    await queryClient.invalidateQueries({ queryKey: ["cba-workflow-status", id] });
                                                     toast.success("CBA submitted for review");
                                                 } catch (error) {
-                                                    toast.error("Failed to submit for review");
+                                                    const problems = problemsOf(error);
+                                                    setPolicyRefusal(problems);
+                                                    toast.error(problems.length > 1 ? `Not submitted: ${problems.length} points of the procurement manual are not met; see the compliance panel.` : `Not submitted: ${problems[0] || "the request failed"}`);
                                                 }
                                             }}
                                             className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
@@ -727,6 +743,18 @@ const CompetitiveBidAnalysisDetail = () => {
                         </div>
                     </div>
                 )}
+
+            {/* Procurement compliance (Manual chapter 4): band, what is missing, declarations, minutes,
+                shortlist, due diligence. An add-on; the comparison table below is unchanged. */}
+            <CbaCompliancePanel
+                cbaId={id as string}
+                cba={data?.data}
+                tenderType={rfqData?.data?.tender_type}
+                solicitationId={solicitationId as string}
+                purchaseRequestId={purchaseRequestId as string}
+                refusal={policyRefusal}
+                onDismissRefusal={() => setPolicyRefusal(null)}
+            />
 
             {/* Committee Evaluation Tabs - Only for Committee CBAs */}
             {isCommitteeCBA && (
@@ -795,7 +823,9 @@ const CompetitiveBidAnalysisDetail = () => {
                                 </div>
                             </Card>
 
-                            <MemberEvaluationDashboard />
+                            <DeclarationGate cbaId={id as string}>
+                                <MemberEvaluationDashboard />
+                            </DeclarationGate>
                         </TabsContent>
                     )}
 

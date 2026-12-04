@@ -1,3 +1,4 @@
+import { ProblemsError, extractProblems } from "./complianceController";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -207,7 +208,8 @@ export const useSubmitMemberEvaluation = (cbaId: string) => {
       } catch (error) {
         const axiosError = error as AxiosError;
         console.error("Error submitting member evaluation:", axiosError.response?.data);
-        throw new Error("Failed to submit evaluation: " + (axiosError.response?.data as any)?.message);
+        // keep the backend's sentences (declaration not signed, committee size, no bid chosen)
+        throw new ProblemsError(extractProblems(axiosError), axiosError.response?.status);
       }
     },
     onSuccess: () => {
@@ -219,7 +221,7 @@ export const useSubmitMemberEvaluation = (cbaId: string) => {
     },
     onError: (error) => {
       console.error("Error submitting evaluation:", error);
-      toast.error("Failed to submit evaluation. Please try again.");
+      toast.error("The evaluation was not submitted", { description: (error as Error)?.message, duration: 15000 });
     }
   });
 };
@@ -332,7 +334,8 @@ export const useCalculateConsensus = (memberEvaluations: ICommitteeMemberEvaluat
       vendor_scores: vendorScoresList,
       recommended_vendor: recommendedVendor,
       agreement_percentage: agreementPercentage,
-      consensus_reached: agreementPercentage >= 60 // 60% threshold for consensus
+      // Manual 4.10.11: the committee decides the award unanimously (no majority threshold)
+      consensus_reached: agreementPercentage >= 100
     };
   };
 
@@ -383,7 +386,7 @@ export const useGenerateConsensus = (cbaId: string) => {
         return response.data;
       } catch (error) {
         const axiosError = error as AxiosError;
-        throw new Error("Failed to generate consensus: " + (axiosError.response?.data as any)?.message);
+        throw new ProblemsError(extractProblems(axiosError), axiosError.response?.status);
       }
     },
     onSuccess: () => {
@@ -394,7 +397,7 @@ export const useGenerateConsensus = (cbaId: string) => {
     },
     onError: (error) => {
       console.error("Error generating consensus:", error);
-      toast.error("Failed to generate consensus. Please try again.");
+      toast.error("The committee step was not approved", { description: (error as Error)?.message, duration: 15000 });
     }
   });
 };
