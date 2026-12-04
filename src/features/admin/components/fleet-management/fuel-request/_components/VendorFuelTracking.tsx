@@ -144,7 +144,7 @@ export default function VendorFuelTracking({
       id: "actions",
       cell: ({ row }) => (
         <Link
-          href={`/dashboard/admin/fleet-management/fuel-request/${row.original.id}/details`}
+          href={`/dashboard/admin/fleet-management/fuel-request/${row.original.id}`}
         >
           <Button variant='ghost' size='sm'>
             <Eye size={16} />

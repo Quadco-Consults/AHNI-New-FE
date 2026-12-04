@@ -12,15 +12,16 @@ import {
   FuelRequestSchema,
   TFuelRequestFormValues,
 } from "@/features/admin/types/fleet-management/fuel-request";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  useCreateFuelConsumption,
   useGetSingleFuelConsumption,
-  useEditFuelConsumption,
   useGetLastOdometerReading,
 } from "@/features/admin/controllers/fuelConsumptionController";
+import { fillUps } from "@/features/admin/controllers/fuelControlController";
+import { problemsOf } from "@/lib/apiResource";
+import { ServerProblems } from "@/components/workflow/RecordUi";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useGetAllLocations } from "@/features/modules/controllers/config/locationController";
 import { useGetAllFCONumbers } from "@/features/modules/controllers/finance/fcoNumberController";
@@ -33,6 +34,7 @@ import { filterAhniStaffOnly } from "@/utils/userFilters";
 
 import { adminFormHelp } from "@/content/fieldHelp/admin";
 
+/** Edit a pending fill-up (?id=). New fill-ups are recorded against a fuel request (FillUpRecord). */
 export default function CreateFuelConsumption() {
   const form = useForm<TFuelRequestFormValues>({
     resolver: zodResolver(FuelRequestSchema),
@@ -170,25 +172,19 @@ export default function CreateFuelConsumption() {
     [fco]
   );
 
-  const { createFuelConsumption, isLoading: isCreateLoading } =
-    useCreateFuelConsumption();
-
-  const { editFuelConsumption, isLoading: isModifyLoading } =
-    useEditFuelConsumption(id || "");
+  const save = fillUps.useSave();
+  const [problems, setProblems] = useState<string[]>([]);
 
   const onSubmit: SubmitHandler<TFuelRequestFormValues> = async (data) => {
+    setProblems([]);
     try {
-      if (id) {
-        await editFuelConsumption(data);
-        toast.success("Fuel consumption updated successfully");
-      } else {
-        await createFuelConsumption(data);
-        toast.success("Fuel consumption created successfully");
-      }
-      router.push(AdminRoutes.INDEX_FUEL_CONSUMPTION);
+      // location is set by the server; the amount is litres x price
+      const { location: _location, ...rest } = data;
+      await save.mutateAsync({ id, payload: { ...rest, amount: (Number(data.quantity) * Number(data.price_per_litre)).toFixed(2) } });
+      toast.success("Fill-up updated.");
+      router.push(id ? AdminRoutes.VIEW_FUEL_CONSUMPTION.replace(":id", id) : AdminRoutes.INDEX_FUEL_CONSUMPTION);
     } catch (error: any) {
-      console.error("Fuel request submission error:", error);
-      toast.error(standardizeErrorMessage(error));
+      setProblems(problemsOf(error));
     }
   };
 
@@ -238,7 +234,7 @@ export default function CreateFuelConsumption() {
 
   useEffect(() => {
     if (price && quantity) {
-      const calculatedAmount = String(Number(price) * Number(quantity));
+      const calculatedAmount = (Number(price) * Number(quantity)).toFixed(2);
       const currentAmount = form.getValues("amount");
 
       // Only update if the calculated amount is different from current amount
@@ -262,8 +258,9 @@ export default function CreateFuelConsumption() {
   return (
     <div>
       <BackNavigation
-        extraText={id ? "Edit Fuel Consumption" : "Create Fuel Consumption"}
+        extraText={id ? "Edit fill-up" : "Fill-up"}
       />
+      <ServerProblems problems={problems} title="The fill-up was not saved" onDismiss={() => setProblems([])} />
       <Card>
         <CardContent className='p-5'>
           <Form {...form}>
@@ -348,26 +345,29 @@ export default function CreateFuelConsumption() {
                 <FormInput label='Date' name='date' info={adminFormHelp.fuelDate} type='date' required />
 
                 <FormInput
-                  label='Price Per Liter'
+                  label='Price per litre (NGN)'
                   name='price_per_litre'
                   type='number'
-                  placeholder='Enter Price Per Litre'
+                  step='0.01'
+                  placeholder='Enter the price per litre'
                   required
                 />
 
                 <FormInput
-                  label='Quantity'
+                  label='Litres pumped'
                   name='quantity' info={adminFormHelp.fuelQuantity}
                   type='number'
-                  placeholder='Enter Quantity'
+                  step='0.01'
+                  placeholder='e.g. 42.75'
                   required
                 />
 
                 <FormInput
-                  label='Amount (₦)'
+                  label='Amount (NGN), litres x price'
                   name='amount' info={adminFormHelp.fuelAmount}
                   type='number'
-                  placeholder='Enter Amount'
+                  placeholder='Calculated'
+                  readOnly
                   required
                 />
 
@@ -393,8 +393,8 @@ export default function CreateFuelConsumption() {
               </div>
 
               <div className='flex justify-end'>
-                <FormButton loading={isCreateLoading || isModifyLoading}>
-                  Submit
+                <FormButton loading={save.isPending}>
+                  Save changes
                 </FormButton>
               </div>
             </form>

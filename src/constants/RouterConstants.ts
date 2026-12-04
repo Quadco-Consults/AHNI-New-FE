@@ -43,11 +43,27 @@ export const AdminRoutes = {
   VIEW_VEHICLE_MAINTENANCE:
     "/dashboard/admin/fleet-management/vehicle-maintenance/:id",
 
-  // FUEL CONSUMPTION RECORD
-  INDEX_FUEL_CONSUMPTION: "/dashboard/admin/fleet-management/fuel-request",
-  CREATE_FUEL_CONSUMPTION:
-    "/dashboard/admin/fleet-management/fuel-request/create",
+  // VEHICLE FUEL CONTROL
+  // fuel requests (raised before fuelling): list with the fill-up history / by-station tabs
+  FUEL_REQUESTS: "/dashboard/admin/fleet-management/fuel-request",
+  FUEL_REQUEST_CREATE: "/dashboard/admin/fleet-management/fuel-request/create",
+  FUEL_REQUEST_DETAIL: "/dashboard/admin/fleet-management/fuel-request/request/:id",
+  FUEL_REQUEST_SLIP: "/dashboard/admin/fleet-management/fuel-request/request/:id/slip",
+  // fill-ups (fuel consumption records): recorded against a fuel request
+  INDEX_FUEL_CONSUMPTION: "/dashboard/admin/fleet-management/fuel-request?type=fill-ups",
+  CREATE_FUEL_CONSUMPTION: "/dashboard/admin/fleet-management/fuel-request/fill-up",
   VIEW_FUEL_CONSUMPTION: "/dashboard/admin/fleet-management/fuel-request/:id",
+  // coupons
+  FUEL_COUPONS: "/dashboard/admin/fleet-management/fuel-coupons",
+  FUEL_COUPON_BATCHES: "/dashboard/admin/fleet-management/fuel-coupons/replenishments",
+  FUEL_COUPON_BATCH_CREATE: "/dashboard/admin/fleet-management/fuel-coupons/replenishments/create",
+  FUEL_COUPON_BATCH_DETAIL: "/dashboard/admin/fleet-management/fuel-coupons/replenishments/:id",
+  // checks and report
+  FUEL_CHECKS: "/dashboard/admin/fleet-management/fuel-checks",
+  FUEL_CHECK_CREATE: "/dashboard/admin/fleet-management/fuel-checks/create",
+  FUEL_CHECK_DETAIL: "/dashboard/admin/fleet-management/fuel-checks/:id",
+  FUEL_CHECK_DOCUMENT: "/dashboard/admin/fleet-management/fuel-checks/:id/document",
+  FUEL_REPORT: "/dashboard/admin/fleet-management/fuel-report",
 
   // FACILITY MANAGEMENT
   INDEX_FACILITY_MANAGEMENT: "/dashboard/admin/facility-management",

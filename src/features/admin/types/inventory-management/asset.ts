@@ -62,6 +62,7 @@ export const AssetSchema = z.object({
   vehicle_color: z.string().optional().nullable(), // Vehicle color
   fuel_type: z.string().optional().nullable(), // Petrol, Diesel, Electric, Hybrid
   seating_capacity: z.coerce.string().optional().nullable(), // Number of seats
+  fuel_tank_capacity: z.coerce.string().optional().nullable(), // Litres the tank holds (fuel requests are checked against it)
   vehicle_type: z.string().optional().nullable(), // Sedan, SUV, Truck, Van, etc.
 
   // Vehicle-specific fields - Registration & Insurance
@@ -143,6 +144,7 @@ export interface TAssetSingleData {
   vehicle_color?: string;
   fuel_type?: string;
   seating_capacity?: string | number;
+  fuel_tank_capacity?: string | number | null;
   vehicle_type?: string;
 
   // Vehicle-specific fields - Registration & Insurance
