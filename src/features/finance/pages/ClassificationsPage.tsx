@@ -534,15 +534,15 @@ export default function ClassificationsPage() {
   const getCurrentData = () => {
     switch (activeTab) {
       case "fco-numbers":
-        return { data: fcoData?.data?.results || [], loading: fcoLoading, total: fcoData?.data?.pagination?.count ?? fcoData?.data?.count ?? 0 };
+        return { data: fcoData?.data?.results || [], loading: fcoLoading, total: Number((fcoData?.data as any)?.pagination?.count ?? fcoData?.data?.count ?? 0) };
       case "cost-categories":
-        return { data: categoryData?.data?.results || [], loading: categoryLoading, total: categoryData?.data?.pagination?.count ?? categoryData?.data?.count ?? 0 };
+        return { data: categoryData?.data?.results || [], loading: categoryLoading, total: Number((categoryData?.data as any)?.pagination?.count ?? categoryData?.data?.count ?? 0) };
       case "cost-groupings":
-        return { data: groupingData?.data?.results || [], loading: groupingLoading, total: groupingData?.data?.pagination?.count ?? groupingData?.data?.count ?? 0 };
+        return { data: groupingData?.data?.results || [], loading: groupingLoading, total: Number((groupingData?.data as any)?.pagination?.count ?? groupingData?.data?.count ?? 0) };
       case "cost-inputs":
-        return { data: inputData?.data?.results || [], loading: inputLoading, total: inputData?.data?.pagination?.count ?? inputData?.data?.count ?? 0 };
+        return { data: inputData?.data?.results || [], loading: inputLoading, total: Number((inputData?.data as any)?.pagination?.count ?? inputData?.data?.count ?? 0) };
       case "budget-lines":
-        return { data: budgetData?.data?.results || [], loading: budgetLoading, total: budgetData?.data?.pagination?.count ?? budgetData?.data?.count ?? 0 };
+        return { data: budgetData?.data?.results || [], loading: budgetLoading, total: Number((budgetData?.data as any)?.pagination?.count ?? budgetData?.data?.count ?? 0) };
       default:
         return { data: [], loading: false, total: 0 };
     }
