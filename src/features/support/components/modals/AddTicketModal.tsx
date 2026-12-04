@@ -129,17 +129,6 @@ const AddTicketModal = () => {
                     onSubmit={handleSubmit(onSubmit)}
                     className="flex flex-col gap-6"
                 >
-                    {/* Debug information */}
-                    <div className="p-3 bg-gray-50 rounded-md border border-gray-200 text-xs">
-                        <p className="font-medium text-gray-700 mb-1">Debug Info:</p>
-                        <p>Profile Loading: {isUserLoading ? '⏳' : ''}</p>
-                        <p>Current User Loading: {isCurrentUserLoading ? '⏳' : ''}</p>
-                        <p>Has User Data: {userData ? '' : ''}</p>
-                        <p>Has Auth Token: {typeof localStorage !== 'undefined' && localStorage.getItem('token') ? '' : ''}</p>
-                        {userData && <p>Email: {userData.email}</p>}
-                        {userData && <p>Department: {typeof userData.department === 'object' ? userData.department?.name : userData.department}</p>}
-                    </div>
-
                     {userData && (
                         <div className="p-3 bg-blue-50 rounded-md border border-blue-200">
                             <p className="text-sm text-blue-700">

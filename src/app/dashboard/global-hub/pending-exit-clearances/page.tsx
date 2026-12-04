@@ -16,8 +16,23 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Search, Eye, CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { format } from "date-fns";
 import type { ExitTrackerSeparation } from "@/features/hr/types/separation-management";
+
+// The tracker-dashboard response is wrapped several times by the backend
+// (e.g. { data: { data: { results: { data: [...] } } } }). Walk the common
+// wrapper keys until an array is found.
+function extractSeparations(payload: any): ExitTrackerSeparation[] {
+  let current: any = payload;
+  for (let depth = 0; depth < 6 && current; depth++) {
+    if (Array.isArray(current)) return current;
+    if (Array.isArray(current.results)) return current.results;
+    if (Array.isArray(current.data)) return current.data;
+    current = current.data ?? current.results;
+  }
+  return Array.isArray(current) ? current : [];
+}
 
 export default function PendingExitClearancesPage() {
   const router = useRouter();
@@ -25,6 +40,7 @@ export default function PendingExitClearancesPage() {
 
   const [separations, setSeparations] = useState<ExitTrackerSeparation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [loadingApproval, setLoadingApproval] = useState<string | null>(null);
   const [currentUserRole, setCurrentUserRole] = useState<string>("");
@@ -37,19 +53,12 @@ export default function PendingExitClearancesPage() {
   const fetchPendingClearances = async () => {
     try {
       setLoading(true);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/hr/separation-management/tracker-dashboard/`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-          },
-        }
+      setLoadError(null);
+      const response = await AxiosWithToken.get(
+        "hr/separation-management/tracker-dashboard/"
       );
-
-      if (!response.ok) throw new Error("Failed to fetch pending clearances");
-
-      const result = await response.json();
-      const allSeparations: ExitTrackerSeparation[] = result.data?.results || [];
+      const result = response.data;
+      const allSeparations = extractSeparations(result);
 
       // Filter to show only items that need action
       const pendingSeparations = allSeparations.filter(
@@ -57,8 +66,16 @@ export default function PendingExitClearancesPage() {
       );
 
       setSeparations(pendingSeparations);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching pending clearances:", error);
+      const status = error?.response?.status;
+      setLoadError(
+        status === 403
+          ? "You do not have permission to view exit clearances."
+          : error?.response?.data?.message ||
+              error?.response?.data?.detail ||
+              "Could not load pending clearances. Please try again."
+      );
       toast({
         title: "Error",
         description: "Failed to load pending clearances",
@@ -74,9 +91,9 @@ export default function PendingExitClearancesPage() {
     if (!searchTerm) return true;
     const search = searchTerm.toLowerCase();
     return (
-      sep.employee.legal_firstname.toLowerCase().includes(search) ||
-      sep.employee.legal_lastname.toLowerCase().includes(search) ||
-      sep.employee.employee_number.toLowerCase().includes(search)
+      (sep.employee?.legal_firstname || "").toLowerCase().includes(search) ||
+      (sep.employee?.legal_lastname || "").toLowerCase().includes(search) ||
+      (sep.employee?.employee_number || "").toLowerCase().includes(search)
     );
   });
 
@@ -102,18 +119,10 @@ export default function PendingExitClearancesPage() {
     setLoadingApproval(`${separationId}-${endpoint}`);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/hr/separation-management/${separationId}/${endpoint}/`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-            "Content-Type": "application/json",
-          },
-        }
+      await AxiosWithToken.post(
+        `hr/separation-management/${separationId}/${endpoint}/`,
+        {}
       );
-
-      if (!response.ok) throw new Error(`Failed to approve ${deptName}`);
 
       toast({
         title: "Success",
@@ -122,11 +131,14 @@ export default function PendingExitClearancesPage() {
 
       // Refresh data
       fetchPendingClearances();
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error approving ${deptName}:`, error);
       toast({
         title: "Error",
-        description: `Failed to approve ${deptName} clearance`,
+        description:
+          error?.response?.data?.message ||
+          error?.response?.data?.detail ||
+          `Failed to approve ${deptName} clearance`,
         variant: "destructive",
       });
     } finally {
@@ -246,6 +258,23 @@ export default function PendingExitClearancesPage() {
                   <TableRow>
                     <TableCell colSpan={7} className="text-center py-8">
                       Loading pending clearances...
+                    </TableCell>
+                  </TableRow>
+                ) : loadError ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8">
+                      <div className="flex flex-col items-center gap-2">
+                        <AlertCircle className="w-12 h-12 text-red-500" />
+                        <p className="text-lg font-medium">Unable to load clearances</p>
+                        <p className="text-sm text-muted-foreground">{loadError}</p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => fetchPendingClearances()}
+                        >
+                          Retry
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ) : filteredSeparations.length === 0 ? (

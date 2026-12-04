@@ -19,15 +19,17 @@ import { contractRequestColumns } from "@/features/contracts-grants/components/t
 import { useGetAllContractRequests } from "@/features/contracts-grants/controllers/contractController";
 import { CG_ROUTES } from "@/constants/RouterConstants";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useAppSelector } from "@/hooks/useStore";
 
 export default function ContractRequest() {
   const router = useRouter();
   const { user } = usePermissions();
+  const authUser = useAppSelector((state) => state.auth?.user);
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string | undefined>(undefined);
-  const [clientUser, setClientUser] = useState(null);
+  const [clientUser, setClientUser] = useState<any>(null);
   const [isClient, setIsClient] = useState(false);
 
   // Client-side hydration
@@ -37,9 +39,13 @@ export default function ContractRequest() {
     // Get current user from localStorage as fallback (client-side only)
     const getCurrentUser = () => {
       try {
-        const userData = localStorage.getItem('userData');
-        if (userData) {
-          return JSON.parse(userData);
+        // The app stores the signed-in user under `user` (older code used `userData`)
+        for (const key of ['user', 'userData']) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.id) return parsed;
+          }
         }
       } catch (error) {
         console.error('Error parsing user data:', error);
@@ -59,7 +65,9 @@ export default function ContractRequest() {
   }, [queryClient]);
 
   // Use user from permissions hook, fallback to localStorage, but only on client
-  const currentUser = isClient ? (user || clientUser) : null;
+  // Prefer the profile user, then the redux auth user, then localStorage.
+  const reduxUser = authUser?.id ? authUser : null;
+  const currentUser: any = isClient ? (user || reduxUser || clientUser) : null;
 
   console.log('CONTRACT REQUEST USER FILTERING:', {
     isClient,
