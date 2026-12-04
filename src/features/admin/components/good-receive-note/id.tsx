@@ -258,10 +258,7 @@ export default function GoodReceiveNoteDetails() {
       await downloadGoodReceiveNote(format);
     } catch (error) {
       console.error('Download failed:', error);
-      // Show error toast if PDF format fails (not implemented on backend)
-      if (format === 'pdf') {
-        toast.error("PDF download is not yet implemented. Downloaded as a text file instead.");
-      }
+      toast.error("Could not download the goods received note. Please try again.");
     } finally {
       setDownloading(false);
     }

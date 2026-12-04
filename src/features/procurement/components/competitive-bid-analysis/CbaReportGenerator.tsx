@@ -73,7 +73,6 @@ const CbaReportGenerator: React.FC<CbaReportGeneratorProps> = ({ cbaId }) => {
             Achieving Health Nigeria Initiative (AHNi)
           </h1>
           <p className="text-xs text-gray-600 mb-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p className="text-xs text-gray-600 mb-4">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
 
           <h2 className="text-xl font-bold mb-2 mt-4">
             {document?.title || "COMPARATIVE BID ANALYSIS (CBA)"}

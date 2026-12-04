@@ -55,37 +55,37 @@ export default function TERDocument() {
 
   const ter = data.data;
 
-  // Calculate totals
-  const calculateTotals = () => {
-    const totals = {
-      airportTaxi: 0,
-      registration: 0,
-      interCityTaxi: 0,
-      others: 0,
-    };
+  // cost columns as recorded on each day of the report (models: TravelExpenseReportActivity)
+  const COLS: [string, string][] = [
+    ["visa_fee", "Visa"],
+    ["airport_taxi_fee", "Airport taxi"],
+    ["registration_fee", "Registration"],
+    ["inter_city_taxi_fee", "Inter-city taxi"],
+    ["within_city_taxi_fee", "Within-city taxi"],
+    ["mileage_cost", "Mileage"],
+    ["hotel_accommodation", "Hotel"],
+    ["per_diem", "Per diem"],
+    ["communication_costs", "Communication"],
+  ];
+  const n = (v: unknown) => Number(v || 0) || 0;
+  const activities: any[] = [...((ter as any).activities || [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  // only the columns that have an amount, so the table fits the page
+  const cols = COLS.filter(([k]) => activities.some((a) => n(a[k]) !== 0));
+  const rowTotal = (a: any) => (a.total_amount !== undefined && a.total_amount !== null ? n(a.total_amount) : COLS.reduce((t, [k]) => t + n(a[k]), 0));
+  const colTotal = (k: string) => activities.reduce((t, a) => t + n(a[k]), 0);
+  const grandTotal = activities.reduce((t, a) => t + rowTotal(a), 0);
+  const allowedTotal = (ter as any).allowed_total;
+  const days = activities.map((a) => a.date).filter(Boolean).sort();
+  const period = days.length ? (days[0] === days[days.length - 1] ? docDate(days[0]) : `${docDate(days[0])} to ${docDate(days[days.length - 1])}`) : "";
 
-    ter.activities?.forEach((activity: any) => {
-      totals.airportTaxi += parseFloat(activity.airport_taxi_fee || 0);
-      totals.registration += parseFloat(activity.registration_fee || 0);
-      totals.interCityTaxi += parseFloat(activity.inter_city_taxi_fee || 0);
-      totals.others += parseFloat(activity.other_expenses || 0);
-    });
-
-    return totals;
-  };
-
-  const totals = calculateTotals();
-  const grandTotal = totals.airportTaxi + totals.registration + totals.interCityTaxi + totals.others;
-
-  const travellerName = ter.user?.fullName || (ter.user as any)?.full_name || "N/A";
-  const time = (v?: string | null) => (v ? format(new Date(v), "hh:mm a") : "");
-  const point = (place?: string | null, at?: string | null) =>
-    place ? (
-      <>
-        {place}
-        {at && <><br />{time(at)}</>}
-      </>
-    ) : "N/A";
+  const who = (u: any) => u?.fullName || u?.full_name || [u?.first_name, u?.last_name].filter(Boolean).join(" ") || "";
+  const travellerName = who(ter.user) || "N/A";
+  const time = (v?: string | null) => (v ? format(new Date(v), "HH:mm") : "");
+  const LEVELS = ["REVIEW", "AUTHORIZE", "APPROVE"];
+  const LABEL: Record<string, string> = { REVIEW: "Reviewed by", AUTHORIZE: "Authorised by", APPROVE: "Approved by" };
+  const RANK: Record<string, number> = { PENDING: 0, REVIEWED: 1, AUTHORIZED: 2, APPROVED: 3 };
+  const rank = RANK[String(ter.status)] ?? 0;
+  const approvals = [...((ter as any).approvals || [])].sort((a: any, b: any) => LEVELS.indexOf(a.approval_level) - LEVELS.indexOf(b.approval_level));
 
   return (
     <div className='bg-white p-6 print:p-0'>
@@ -102,7 +102,7 @@ export default function TERDocument() {
               ["Date submitted", docDate(ter.created_datetime) || "N/A"],
               ["Expense authorisation", ter.expense_authorization?.ta_number || "N/A"],
               ["Purpose of travel", ter.travel_purpose || "N/A"],
-              ["Travel period", ter.start_date && ter.end_date ? `${docDate(ter.start_date)} - ${docDate(ter.end_date)}` : "N/A"],
+              ["Travel period", period || "N/A"],
             ]}
           />
         </DocSection>
@@ -112,55 +112,58 @@ export default function TERDocument() {
             <thead>
               <tr>
                 <th className={`${docTh} w-10`}>Day</th>
-                <th className={docTh}>Departure time/point</th>
-                <th className={docTh}>Arrival time/point</th>
-                <th className={docTh}>Assignment location</th>
-                <th className={docTh}>Visa free</th>
-                <th className={docThRight}>Airport taxi (NGN)</th>
-                <th className={docThRight}>Registration (NGN)</th>
-                <th className={docThRight}>Inter-city taxi (NGN)</th>
-                <th className={docThRight}>Others (NGN)</th>
+                <th className={`${docTh} min-w-[150px]`}>Date / activity</th>
+                <th className={docTh}>Travel</th>
+                <th className={docTh}>Location</th>
+                {cols.map(([k, label]) => <th key={k} className={docThRight}>{label}</th>)}
+                <th className={docThRight}>Total (NGN)</th>
               </tr>
             </thead>
             <tbody>
-              {ter.activities?.map((activity: any, index: number) => (
-                <tr key={activity.id}>
+              {activities.map((a: any, index: number) => (
+                <tr key={a.id || index}>
                   <td className={docTd}>{index + 1}</td>
-                  <td className={docTd}>{point(activity.point_of_departure, activity.time_of_departure)}</td>
-                  <td className={docTd}>{point(activity.point_of_arrival, activity.time_of_arrival)}</td>
-                  <td className={docTd}>{activity.assignment_location || "N/A"}</td>
-                  <td className={docTd}>{activity.visa_free ? "Yes" : "No"}</td>
-                  <td className={docTdRight}>{docMoney(activity.airport_taxi_fee)}</td>
-                  <td className={docTdRight}>{docMoney(activity.registration_fee)}</td>
-                  <td className={docTdRight}>{docMoney(activity.inter_city_taxi_fee)}</td>
-                  <td className={docTdRight}>{docMoney(activity.other_expenses)}</td>
+                  <td className={docTd}>{a.date ? format(new Date(`${a.date}T12:00:00`), "dd/MM/yyyy") : ""}{a.activity ? <><br />{a.activity}</> : null}</td>
+                  <td className={`${docTd} whitespace-nowrap`}>{a.departure_point ? <>From {a.departure_point}<br /></> : null}{time(a.departure_datetime)}{a.arrival_datetime ? ` - ${time(a.arrival_datetime)}` : ""}</td>
+                  <td className={docTd}>{a.assignment_location || ""}</td>
+                  {cols.map(([k]) => <td key={k} className={docTdRight}>{docMoney(a[k])}</td>)}
+                  <td className={docTdRight}>{docMoney(rowTotal(a))}</td>
                 </tr>
               ))}
               <tr className='font-bold'>
-                <td colSpan={5} className={`${docTd} text-right`}>Total</td>
-                <td className={docTdRight}>{docMoney(totals.airportTaxi)}</td>
-                <td className={docTdRight}>{docMoney(totals.registration)}</td>
-                <td className={docTdRight}>{docMoney(totals.interCityTaxi)}</td>
-                <td className={docTdRight}>{docMoney(totals.others)}</td>
-              </tr>
-              <tr className='font-bold'>
-                <td colSpan={8} className={`${docTd} text-right`}>Grand total</td>
+                <td colSpan={4} className={`${docTd} text-right`}>Total</td>
+                {cols.map(([k]) => <td key={k} className={docTdRight}>{docMoney(colTotal(k))}</td>)}
                 <td className={docTdRight}>{docMoney(grandTotal)}</td>
               </tr>
+              {allowedTotal !== undefined && allowedTotal !== null && n(allowedTotal) !== grandTotal && (
+                <tr className='font-bold'>
+                  <td colSpan={4 + cols.length} className={`${docTd} text-right`}>Allowed by Finance</td>
+                  <td className={docTdRight}>{docMoney(allowedTotal)}</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </DocSection>
 
         <SignatureBlock
-          columns={3}
+          title='Approvals'
           signatories={[
-            { label: "Traveller", name: travellerName },
-            { label: "Reviewer" },
-            { label: "Authoriser" },
+            { label: "Traveller", name: travellerName, date: ter.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
+            ...approvals.map((a: any) => {
+              const signed = a.is_executed === true || rank > LEVELS.indexOf(a.approval_level);
+              const touched = a.updated_datetime && Math.abs(new Date(a.updated_datetime).getTime() - new Date(a.created_datetime).getTime()) > 2000;
+              return {
+                label: LABEL[a.approval_level] || a.approval_level,
+                name: who(a.user),
+                date: signed && touched ? a.updated_datetime : null,
+                done: signed,
+                note: a.comments || undefined,
+              };
+            }),
           ]}
         />
 
-        <DocumentFooter note={`Status: ${ter.status || "PENDING"}. Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng. Computer-generated document.`} />
+        <DocumentFooter note={`Status: ${ter.status || "PENDING"}. Computer-generated document.`} />
       </DocumentPage>
     </div>
   );

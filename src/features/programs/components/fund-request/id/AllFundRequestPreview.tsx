@@ -56,8 +56,9 @@ export default function AllFundRequestPreview() {
   });
 
   // Determine which project to use
-  const project = isUUID
-    ? projectById
+  // the single-project endpoint answers { data: project }
+  const project: any = isUUID
+    ? ((projectById as any)?.data ?? projectById)
     : projectsBySearch?.data?.results?.find(p => p.project_id === decodedId);
 
   // Use project UUID if we have it
@@ -140,22 +141,22 @@ export default function AllFundRequestPreview() {
     return {
       preparedBy: {
         name: firstFundRequest.created_by_details?.name || 'N/A',
-        position: 'Program Officer', // From API data
+        position: (firstFundRequest as any).created_by_details?.designation || '',
         date: formatDate(firstFundRequest.created_datetime)
       },
       reviewedBy: {
         name: locationReview?.approver_details?.name || firstFundRequest.location_reviewer_detail?.name || 'N/A',
-        position: 'Location Reviewer',
+        position: (locationReview as any)?.approver_details?.designation || (firstFundRequest as any).location_reviewer_detail?.designation || '',
         date: formatDate(locationReview?.date)
       },
       authorizedBy: {
         name: locationAuth?.approver_details?.name || firstFundRequest.location_authorizer_detail?.name || 'N/A',
-        position: 'Location Authorizer',
+        position: (locationAuth as any)?.approver_details?.designation || (firstFundRequest as any).location_authorizer_detail?.designation || '',
         date: formatDate(locationAuth?.date)
       },
       approvedBy: {
         name: hqApproval?.approver_details?.name || firstFundRequest.hq_approver_detail?.name || 'N/A',
-        position: 'HQ Approver',
+        position: (hqApproval as any)?.approver_details?.designation || (firstFundRequest as any).hq_approver_detail?.designation || '',
         date: formatDate(hqApproval?.date)
       }
     };
@@ -228,7 +229,7 @@ SUMMARY
 Total Fund Requests: ${fundRequestLength}
 Total Amount Requested: $${totalFundRequest}
 Balance on Hand: $${availableBalance}
-Amount Due to ACE Head Office: $${totalFundRequest - availableBalance}
+Amount Due to ${project?.project_id ? `${project.project_id} ` : ''}Head Office: $${totalFundRequest - availableBalance}
 
 =====================================
 APPROVAL SIGNATURES
@@ -319,7 +320,7 @@ ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
 
           <DocFields
             rows={[
-              ['Award/Project Title', project?.title || 'Project Title'],
+              ['Award/Project Title', project?.title || ''],
               ['Project ID', project?.project_id || 'N/A'],
               ['Project Start Date', docDate(project?.start_date) || 'N/A'],
               ['Project End Date', docDate(project?.end_date) || 'N/A'],
@@ -377,7 +378,7 @@ ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
                 </tr>
                 <tr>
                   <td className={docTd}>{(fundRequestLength + 3).toFixed(2)}</td>
-                  <td className={`${docTd} font-bold`}>AMOUNT DUE TO ACE HEAD OFFICE</td>
+                  <td className={`${docTd} font-bold`}>AMOUNT DUE TO {project?.project_id ? `${project.project_id} ` : ''}HEAD OFFICE</td>
                   <td className={`${docTdRight} font-bold`}>{docMoney(totalFundRequest - availableBalance, primaryCurrency)}</td>
                 </tr>
               </tbody>
@@ -419,7 +420,7 @@ ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
             ]}
           />
 
-          <DocumentFooter note='Achieving Health Nigeria Initiative - Fund Request Management. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng' />
+          <DocumentFooter note='Achieving Health Nigeria Initiative - Fund Request Management.' />
         </DocumentPage>
       </div>
     </>

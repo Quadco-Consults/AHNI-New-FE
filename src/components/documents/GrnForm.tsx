@@ -2,6 +2,9 @@
 
 import { format } from "date-fns";
 import logoPng from "assets/imgs/logo.png";
+import { AHNI_ADDRESS, AHNI_NAME } from "./DocumentShell";
+
+type GrnSigner = { name: string; position?: string; date?: string | null; done: boolean };
 
 /** Data from GET .../good-receive-notes/{id}/form/ (staff) or the vendor portal equivalent. */
 export type GrnFormData = {
@@ -16,23 +19,23 @@ export type GrnFormData = {
   status_display?: string;
   items: { description: string; unit: string; quantity_ordered: number; quantity_delivered: number; remark: string }[];
   remark?: string;
-  procurement_officer: { name: string; date?: string | null; done: boolean };
-  requestor: { name: string; date?: string | null; done: boolean };
-  inventory_office: { name: string; date?: string | null; done: boolean };
-  received_by: { name: string; date?: string | null; done: boolean };
+  procurement_officer: GrnSigner;
+  requestor: GrnSigner;
+  inventory_office: GrnSigner;
+  received_by: GrnSigner;
 };
 
-const d = (v?: string | null) => (v ? format(new Date(v.length === 10 ? `${v}T12:00:00` : v), "dd/MM/yyyy") : "");
+const d = (v?: string | null) => (v ? format(new Date(v.length === 10 ? `${v}T12:00:00` : v), "d MMMM yyyy") : "");
 const n = (v: number) => Number(v || 0).toLocaleString("en-NG");
 
-function SignLine({ label, who }: { label: string; who: { name: string; date?: string | null; done: boolean } }) {
+function SignLine({ label, who }: { label: string; who: GrnSigner }) {
   return (
-    <div className="grid grid-cols-[1fr_190px_130px] items-end gap-4 py-2 text-[13px]">
+    <div className="grid grid-cols-[minmax(0,1fr)_150px_150px] items-end gap-3 py-2 text-[13px]">
       <p className="flex items-end gap-1 whitespace-nowrap">{label}
-        <span className="min-w-0 flex-1 truncate border-b border-black px-1 font-medium">{who.name || "\u00a0"}</span>
+        <span className="min-w-0 flex-1 truncate border-b border-black px-1 font-medium">{who.name ? `${who.name}${who.position ? `, ${who.position}` : ""}` : "\u00a0"}</span>
       </p>
       <p className="flex items-end gap-1">Sign
-        <span className="flex-1 border-b border-black px-1 text-[11px] italic text-gray-600">{who.done ? "confirmed in AHNi ERP" : "\u00a0"}</span>
+        <span className="flex-1 border-b border-black px-1 text-[11px] italic">{who.done ? "confirmed in AHNi ERP" : "\u00a0"}</span>
       </p>
       <p className="flex items-end gap-1">Date
         <span className="flex-1 border-b border-black px-1">{d(who.date) || "\u00a0"}</span>
@@ -47,6 +50,8 @@ export default function GrnForm({ data }: { data: GrnFormData }) {
   return (
     <div className="mx-auto w-full max-w-[760px] bg-white px-8 py-7 text-black print:max-w-full print:px-4 print:py-2" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
       <img src={(logoPng as any).src || logoPng} alt="AHNi" width={130} />
+      <p className="mt-2 text-[13px] font-bold">{AHNI_NAME}</p>
+      <p className="text-[12px]">{AHNI_ADDRESS}</p>
       <h1 className="mt-2 text-center text-lg font-bold tracking-wide">GOODS RECEIVED NOTE</h1>
 
       <div className="mt-4 grid grid-cols-[1fr_auto] gap-6 text-[13px]">
@@ -96,7 +101,7 @@ export default function GrnForm({ data }: { data: GrnFormData }) {
       </div>
 
       {(data.remark || data.status_display) && (
-        <p className="mt-3 text-[11px] text-gray-600">
+        <p className="mt-3 text-[11px]">
           {data.status_display ? `Status: ${data.status_display}${data.store ? `, ${data.store}` : ""}. ` : ""}
           {data.remark ? `Remarks: ${data.remark}` : ""}
         </p>

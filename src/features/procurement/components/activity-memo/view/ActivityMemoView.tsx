@@ -279,7 +279,6 @@ const ActivityMemoView = () => {
               reference={memoData.ref_number}
               date={memoData.requested_date}
             />
-            <p className="-mt-3 mb-3 text-center text-[12px]">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
 
             <DocFields
               rows={[

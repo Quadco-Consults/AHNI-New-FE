@@ -123,7 +123,7 @@ export default function MaintenanceTicket() {
           />
         )}
 
-        <DocumentFooter note='Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng. Computer-generated document.' />
+        <DocumentFooter note='Computer-generated document.' />
       </DocumentPage>
     </div>
   );

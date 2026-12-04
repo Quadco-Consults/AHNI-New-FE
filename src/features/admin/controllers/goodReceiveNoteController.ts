@@ -306,10 +306,11 @@ export const useRejectGoodReceiveNote = (id: string) => {
 
 // Download Good Receive Note
 export const useDownloadGoodReceiveNote = (id: string) => {
-  const downloadGoodReceiveNote = async (format: 'text' | 'pdf' = 'text') => {
+  const downloadGoodReceiveNote = async (format: 'text' | 'pdf' = 'text', reference?: string) => {
     try {
       const response = await AxiosWithToken.get(`${BASE_URL}${id}/download/`, {
-        params: { format },
+        // "type", not "format": the API reads ?format= as a renderer choice
+        params: { type: format },
         responseType: "blob",
       });
 
@@ -317,10 +318,10 @@ export const useDownloadGoodReceiveNote = (id: string) => {
       const fileExtension = format === 'text' ? 'txt' : format;
 
       // Create download link
-      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const url = window.URL.createObjectURL(new Blob([response.data], format === 'pdf' ? { type: 'application/pdf' } : undefined));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `GRN_${id}.${fileExtension}`);
+      link.setAttribute("download", `GRN_${reference || id}.${fileExtension}`);
       document.body.appendChild(link);
       link.click();
       link.remove();

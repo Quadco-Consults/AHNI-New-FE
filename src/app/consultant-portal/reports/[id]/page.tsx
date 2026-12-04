@@ -219,7 +219,7 @@ export default function ConsultantReportDetailPage() {
                         ]}
                     />
 
-                    <DocumentFooter note="Achieving Health Nigeria Initiative - Consultant Portal. Tel: +234-09-4615555 / +234-09-461500 | Email: info@ahnigeria.org.ng" />
+                    <DocumentFooter note="Achieving Health Nigeria Initiative - Consultant Portal." />
                 </DocumentPage>
             </div>
 

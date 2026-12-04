@@ -240,7 +240,6 @@ export default function ViewFundRequestActivity() {
         <div class="header">
           <h1>Achieving Health Nigeria Initiative (AHNi)</h1>
           <p style="font-size: 12px; color: #666; margin: 5px 0;">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-          <p style="font-size: 11px; color: #666; margin: 5px 0 15px 0;">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
           <h2>${data.project?.title || 'Project Title'}</h2>
           <p><strong>Downloaded on:</strong> ${new Date().toLocaleDateString()}</p>
           <p><strong>State:</strong> ${state}</p>
@@ -585,10 +584,10 @@ Generated on: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString
         <div className='mt-8'>
           <h2 className='text-lg font-bold text-center mb-6'>Approval History & Status</h2>
 
-          {/* AHNi ACE PROJECT HEAD OFFICE AUTHORIZATION */}
+          {/* AHNi <project> <location> AUTHORIZATION (the record's project, was hard-coded "ACE") */}
           <div className='border-2 border-black mb-6'>
             <div className='bg-gray-100 text-center font-bold py-2 border-b border-black'>
-              AHNI ACE PROJECT {typeof fundRequest?.data.location === 'object' ? (fundRequest?.data.location?.name || 'HEAD OFFICE').toUpperCase() : (fundRequest?.data.location || 'HEAD OFFICE').toUpperCase()} AUTHORIZATION
+              AHNi {(fundRequest?.data as any)?.project_details?.project_id || (fundRequest?.data as any)?.project_detail?.project_id || ''} {typeof fundRequest?.data.location === 'object' ? (fundRequest?.data.location?.name || 'HEAD OFFICE').toUpperCase() : (fundRequest?.data.location || 'HEAD OFFICE').toUpperCase()} AUTHORIZATION
             </div>
             <table className='w-full border-collapse'>
               <tr>

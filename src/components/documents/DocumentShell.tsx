@@ -152,6 +152,23 @@ export function DocumentPage({
           .ahni-doc thead {
             display: table-header-group;
           }
+          /* a document shown in a dialog: print only the dialog's document, not the page behind it */
+          body:has(> [role="dialog"] .ahni-doc) > *:not([role="dialog"]) {
+            display: none !important;
+          }
+          [role="dialog"]:has(.ahni-doc) {
+            position: static !important;
+            transform: none !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            overflow: visible !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          [role="dialog"]:has(.ahni-doc) > :not(.ahni-doc):not(:has(.ahni-doc)) {
+            display: none !important;
+          }
         }
       `}</style>
     </div>
@@ -303,16 +320,21 @@ export function SignatureBlock({ signatories, title, columns = 2 }: { signatorie
         {signatories.map((s, i) => (
           <div key={i} className="doc-keep border-b border-r border-black px-2 py-2 text-[13px]">
             <p className="font-bold">{String.fromCharCode(65 + i)}. {s.label}</p>
-            <p className="mt-1.5">Name: <span className="font-semibold">{s.name || " "}</span></p>
-            {s.position !== undefined && <p>Position: {s.position || " "}</p>}
-            <p>Signed: {s.done ? <span className="italic">{s.doneText ?? "Approved in AHNi ERP"}</span> : <span className="italic">Awaiting</span>}</p>
-            <p>Date: {docDate(s.date) || " "}</p>
+            <p className="mt-1.5">Name: {s.name ? <span className="font-semibold">{s.name}</span> : <BlankLine />}</p>
+            {s.position !== undefined && <p>Position: {s.position || <BlankLine />}</p>}
+            {/* "signed" only when the step is done in the ERP; otherwise a blank line to sign on paper */}
+            <p>Signed: {s.done ? <span className="italic">{s.doneText ?? "Approved in AHNi ERP"}</span> : <BlankLine />}</p>
+            <p>Date: {s.done && docDate(s.date) ? docDate(s.date) : <BlankLine />}</p>
             {s.note && <p className="mt-1 text-[12px] italic">{s.note}</p>}
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+function BlankLine() {
+  return <span className="inline-block w-40 border-b border-black align-bottom">{"\u00a0"}</span>;
 }
 
 /* ---------- footer ---------- */

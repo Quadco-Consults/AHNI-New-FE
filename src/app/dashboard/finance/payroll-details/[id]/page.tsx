@@ -118,14 +118,14 @@ export default function PayrollDetailsPage() {
           <DocumentPage wide>
             <DocumentHeader
               title="Payroll Summary"
-              subtitle={`${formatPayrollMonth(payroll.month)} - ${payroll.total_employees} Employees`}
+              subtitle={`${formatPayrollMonth(payroll.month)}, ${payroll.total_employees} employee${payroll.total_employees === 1 ? "" : "s"}`}
               date={new Date()}
             />
             <DocFields
               rows={[
                 ["Period", formatPayrollMonth(payroll.month)],
                 ["Employees", payroll.total_employees],
-                ["Status", payroll.status],
+                ["Status", payroll.status ? String(payroll.status).charAt(0).toUpperCase() + String(payroll.status).slice(1).toLowerCase() : ""],
                 ...(payroll.project ? ([["Charged to (project)", payroll.project.project_id]] as [string, string][]) : []),
                 ["Gross payment", docMoney(payroll.total_gross_payment, "NGN ")],
                 ["Total deductions", docMoney(payroll.total_deductions, "NGN ")],
@@ -174,6 +174,17 @@ export default function PayrollDetailsPage() {
                         </td>
                       </tr>
                     ))}
+                    {/* totals, when every record is listed */}
+                    {payroll.records_sample.length >= (payroll.total_records || 0) && (
+                      <tr className="font-bold">
+                        <td colSpan={2} className={`${docTd} text-right`}>Total</td>
+                        <td className={docTdRight}>{docMoney(payroll.records_sample.reduce((t: number, r: any) => t + Number(r.gross_salary || 0), 0))}</td>
+                        <td className={docTdRight}>{docMoney(payroll.records_sample.reduce((t: number, r: any) => t + Number(r.total_deductions || 0), 0))}</td>
+                        <td className={docTdRight}>{docMoney(payroll.records_sample.reduce((t: number, r: any) => t + Number(r.net_salary || 0), 0))}</td>
+                        <td className={docTd}></td>
+                        <td className={`${docTd} print:hidden`}></td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               ) : (

@@ -5,8 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
+import { downloadDocumentPdf } from "@/components/documents/downloadDocumentPdf";
 import {
   DocFields,
   DocSection,
@@ -110,141 +109,10 @@ export default function FuelConsumptionDetail() {
   // PDF Download function
   const handleDownloadPDF = async () => {
     try {
-      toast.info('Generating PDF...');
-
-      const element = document.getElementById('fuel-consumption-pdf-document');
-      if (!element) {
-        toast.error('Fuel request content not found');
-        console.error('PDF Element not found: fuel-consumption-pdf-document');
-        return;
-      }
-
-      console.log('PDF Element found:', element);
-      console.log('Element dimensions:', element.offsetWidth, 'x', element.offsetHeight);
-
-      // Hide all action buttons during capture
-      const actionButtons = document.querySelectorAll('.action-buttons') as NodeListOf<HTMLElement>;
-      const originalDisplays: string[] = [];
-
-      actionButtons.forEach((element, index) => {
-        originalDisplays[index] = element.style.display;
-        element.style.display = 'none';
-      });
-
-      // Also hide any other elements that shouldn't be in PDF
-      const hiddenElements = document.querySelectorAll('.hide-in-pdf, .tabs, .dialog') as NodeListOf<HTMLElement>;
-      const originalHiddenDisplays: string[] = [];
-      hiddenElements.forEach((element, index) => {
-        originalHiddenDisplays[index] = element.style.display;
-        element.style.display = 'none';
-      });
-
-      // Allow DOM to update
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      // Convert HTML to canvas
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-      });
-
-      // Restore all action buttons
-      actionButtons.forEach((element, index) => {
-        element.style.display = originalDisplays[index] || '';
-      });
-
-      // Restore hidden elements
-      hiddenElements.forEach((element, index) => {
-        element.style.display = originalHiddenDisplays[index] || '';
-      });
-
-      if (!canvas || canvas.width === 0 || canvas.height === 0) {
-        toast.error('Failed to capture content for PDF');
-        return;
-      }
-
-      // Create PDF with A4 dimensions
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-        compress: true
-      });
-
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const pageHeight = 297; // A4 height in mm
-
-      // Handle multi-page PDFs
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-      } else {
-        let sourceHeight = canvas.height;
-        let position = 0;
-        let pageNumber = 1;
-
-        while (sourceHeight > 0) {
-          const pageCanvas = document.createElement('canvas');
-          const pageContext = pageCanvas.getContext('2d');
-
-          pageCanvas.width = canvas.width;
-          pageCanvas.height = Math.min(canvas.height * pageHeight / imgHeight, sourceHeight);
-
-          if (pageContext) {
-            pageContext.drawImage(
-              canvas,
-              0, position,
-              canvas.width, pageCanvas.height,
-              0, 0,
-              pageCanvas.width, pageCanvas.height
-            );
-
-            const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
-
-            if (pageNumber > 1) {
-              pdf.addPage();
-            }
-
-            pdf.addImage(pageImgData, 'JPEG', 0, 0, imgWidth, pageHeight);
-          }
-
-          sourceHeight -= pageCanvas.height;
-          position += pageCanvas.height;
-          pageNumber++;
-        }
-      }
-
-      // Generate filename with fuel request ID and date
-      const requestId = (id as string).slice(0, 8); // Short ID for filename
-      const fileName = `Fuel-Request-${requestId}-${format(new Date(), 'yyyy-MM-dd')}.pdf`;
-
-      // Use blob URL method for better compatibility
-      const pdfBlob = pdf.output('blob');
-      const url = URL.createObjectURL(pdfBlob);
-
-      // Create download link
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      link.style.display = 'none';
-
-      // Append to body, click, and remove
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // Clean up URL
-      URL.revokeObjectURL(url);
-
-      toast.success('PDF downloaded successfully');
+      await downloadDocumentPdf(document.getElementById('fuel-consumption-pdf-document'), `Fuel-Request-${(id as string).slice(0, 8)}-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
     } catch (error) {
       console.error('PDF generation error:', error);
-      toast.error('Failed to generate PDF. Please try again.');
+      toast.error('Could not open the document for saving. Please try again.');
     }
   };
 
@@ -288,7 +156,7 @@ export default function FuelConsumptionDetail() {
             className="flex items-center gap-2"
           >
             <Download size={16} />
-            Download PDF
+            Save as PDF
           </Button>
         </div>
 
@@ -366,16 +234,19 @@ export default function FuelConsumptionDetail() {
         </DocSection>
 
         <SignatureBlock
-          columns={3}
           title="Approvals"
           signatories={[
-            { label: "Requested by", name: driverName || "Driver/Staff", position: "Driver/Requesting Staff", date: data.date },
-            { label: "Verified by", name: "Fleet Supervisor", position: "Fleet Management Unit", date: data.updated_datetime },
-            { label: "Approved by", name: data.status === "APPROVED" ? "Fleet Manager" : "Pending Approval", position: "Fleet Management Unit", date: data.approved_datetime, done: data.status === "APPROVED" },
+            { label: "Requested by (driver)", name: driverName || "", date: data.date, done: !!driverName, doneText: "Submitted in AHNi ERP" },
+            {
+              label: "Approved by",
+              name: data.status === "APPROVED" ? (data as any).approved_by?.full_name || "" : "",
+              date: data.approved_datetime,
+              done: data.status === "APPROVED" && !!data.approved_by,
+            },
           ]}
         />
 
-        <DocumentFooter note="Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng. Computer-generated document." />
+        <DocumentFooter note="Computer-generated document." />
       </DocumentPage>
 
       {/* Action Tabs Section (Hidden in PDF) */}

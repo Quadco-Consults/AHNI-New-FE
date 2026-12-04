@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PrinterIcon, DownloadIcon, ArrowLeftIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import PaymentRequestDocumentViewer from "./DocumentViewer";
+import { AHNI_ADDRESS, AHNI_NAME } from "@/components/documents/DocumentShell";
 
 export default function PaymentAdvice() {
   const { id } = useParams() as { id: string };
@@ -112,8 +113,10 @@ export default function PaymentAdvice() {
           <>
             <div className='mx-auto max-w-[780px] bg-white px-10 py-8 text-[15px] text-black print:max-w-full print:px-6 print:py-4' style={{ fontFamily: '"Times New Roman", Times, serif' }}>
               <img src={(logoPng as any).src || logoPng} alt='AHNi' width={150} />
+              <p className='mt-2 text-[13px] font-bold'>{AHNI_NAME}</p>
+              <p className='text-[12px]'>{AHNI_ADDRESS}</p>
 
-              <div className='mt-8 grid grid-cols-2 font-bold'>
+              <div className='mt-6 grid grid-cols-2 font-bold'>
                 <p>Payment Request Form</p>
                 <div className='space-y-3'>
                   <p>FCO: {pr.fco_code || ""}</p>

@@ -54,10 +54,10 @@ export default function DocumentClass({ document, id, projectId, label, classId,
 
   return (
     <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${compact ? "text-xs" : "text-sm"} ${className}`}>
-      <span className="text-gray-600">Class:</span>
+      <span className="text-gray-600 print:text-black">Class:</span>
       {shown.label
         ? <span className="font-mono text-gray-900 break-all">{shown.label}</span>
-        : <span className="italic text-amber-700">Not yet classified</span>}
+        : <span className="italic text-amber-700 print:text-black">Not yet classified</span>}
       {finance && (
         <>
           <button type="button" disabled={!!reason || saving} title={reason || "Choose the class this is charged to"}

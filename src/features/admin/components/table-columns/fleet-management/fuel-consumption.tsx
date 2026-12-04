@@ -212,7 +212,6 @@ const TableMenu = (fuelData: IFuelRequestPaginatedData) => {
           ` : ""}
 
           <footer>
-            <p>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
             <p>Fleet Management - Fuel Consumption Request. This is a computer-generated document and does not require a signature.</p>
             <p>Generated from AHNi ERP on ${format(new Date(), "d MMMM yyyy, HH:mm")}.</p>
           </footer>
