@@ -122,11 +122,11 @@ export default function SfrDocument() {
           <SignatureBlock
             columns={3}
             signatories={[
-              { label: "Received by", name: s.signers.received.by, date: s.signers.received.on, done: !!s.signers.received.by, doneText: "Received in AHNi ERP" },
-              { label: "Programs / C&G review", name: s.signers.programs.by, date: s.signers.programs.on, done: !!s.signers.programs.on, doneText: "Reviewed in AHNi ERP" },
-              { label: "Finance review", name: s.signers.finance.by, date: s.signers.finance.on, done: !!s.signers.finance.on, doneText: "Reviewed in AHNi ERP" },
-              { label: "Director of Finance", name: s.signers.dof.by, date: s.signers.dof.on, done: !!s.signers.dof.on },
-              { label: "Sub-award monitor", name: s.signers.monitor.by, date: s.signers.monitor.on, done: !!s.signers.monitor.on, doneText: "Signed in AHNi ERP" },
+              { label: "Received by", name: s.signers.received.by, position: s.signers.received.position || "", date: s.signers.received.on, done: !!s.signers.received.by, doneText: "Received in AHNi ERP" },
+              { label: "Programs / C&G review", name: s.signers.programs.by, position: s.signers.programs.position || "", date: s.signers.programs.on, done: !!s.signers.programs.on, doneText: "Reviewed in AHNi ERP" },
+              { label: "Finance review", name: s.signers.finance.by, position: s.signers.finance.position || "", date: s.signers.finance.on, done: !!s.signers.finance.on, doneText: "Reviewed in AHNi ERP" },
+              { label: "Director of Finance", name: s.signers.dof.by, position: s.signers.dof.position || "", date: s.signers.dof.on, done: !!s.signers.dof.on },
+              { label: "Sub-award monitor", name: s.signers.monitor.by, position: s.signers.monitor.position || "", date: s.signers.monitor.on, done: !!s.signers.monitor.on, doneText: "Signed in AHNi ERP" },
               { label: "For the sub-recipient", done: false },
             ]}
           />

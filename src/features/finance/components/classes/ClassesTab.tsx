@@ -41,7 +41,11 @@ export default function ClassesTab({ projectId, finance }: { projectId: string; 
       .some((v) => String(v || "").toLowerCase().includes(t))) : rows;
     const map = new Map<string, ChargeClass[]>();
     hit.forEach((r) => { const k = r.component || ""; map.set(k, [...(map.get(k) || []), r]); });
-    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    // In code order within each group (ABJ/ODC/1.2 before ABJ/ODC/1.10), as in the QuickBooks class list
+    const byCode = (a: ChargeClass, b: ChargeClass) => a.code.localeCompare(b.code, undefined, { numeric: true });
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([k, list]) => [k, [...list].sort(byCode)] as [string, ChargeClass[]]);
   }, [rows, search]);
 
   const shown = groups.reduce((n, [, g]) => n + g.length, 0);

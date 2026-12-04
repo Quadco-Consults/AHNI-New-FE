@@ -18,7 +18,7 @@ export type SfrLine = {
   balance?: string;
 };
 
-export type Signer = { by: string | null; on: string | null };
+export type Signer = { by: string | null; on: string | null; position?: string | null };
 
 export type Sfr = {
   id: string;

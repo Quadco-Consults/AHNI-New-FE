@@ -80,9 +80,9 @@ export default function StockReleaseDocument() {
           </DocSection>
           <SignatureBlock
             signatories={[
-              { label: "Requested by", name: r.created_by_name, date: r.created_datetime, done: true, doneText: "Raised in AHNi ERP" },
-              { label: "Approved by", name: r.approved_by_name, date: r.approved_at, done: !!r.approved_at },
-              { label: "Released by (store)", name: r.released_by_name, date: r.released_at, done: !!r.released_at, doneText: "Released in AHNi ERP" },
+              { label: "Requested by", name: r.created_by_name, position: (r as any).positions?.created_by || "", date: r.created_datetime, done: true, doneText: "Raised in AHNi ERP" },
+              { label: "Approved by", name: r.approved_by_name, position: (r as any).positions?.approved_by || "", date: r.approved_at, done: !!r.approved_at },
+              { label: "Released by (store)", name: r.released_by_name, position: (r as any).positions?.released_by || "", date: r.released_at, done: !!r.released_at, doneText: "Released in AHNi ERP" },
               { label: "Received by", name: r.receiving_officer, position: r.recipient_name, done: false },
             ]}
           />

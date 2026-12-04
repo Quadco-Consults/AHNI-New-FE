@@ -10,6 +10,15 @@ import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCashFloatCard";
 import PettyCashPaymentSteps from "@/features/finance/components/petty-cash/PettyCashPaymentSteps";
 import PettyCashCounts from "@/features/finance/components/petty-cash/PettyCashCounts";
+import { isFinanceUser } from "@/features/finance/components/classes/classApi";
+import { getMe, sameId } from "@/features/finance/utils/financeApi";
+
+/** Only the requester edits or submits their own draft certificate (others saw these buttons on it). */
+const isOwnDraft = (request: any): boolean => {
+  const me = getMe();
+  const owner = request?.requested_by?.id ?? request?.requestedBy?.id ?? request?.created_by?.id ?? request?.created_by;
+  return me.isAdmin || !owner || sameId(owner, me.id);
+};
 import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -201,7 +210,7 @@ export default function PettyCashPage() {
   });
 
   const { data: authorizersData, isLoading: isLoadingAuthorizers } = useGetPettyCashAuthorizers();
-  const { data: pendingApprovalsData } = useGetMyPendingApprovals();
+  const { data: pendingApprovalsData, refetch: refetchPending } = useGetMyPendingApprovals();
   const { createRequest, isLoading: isCreating } = useCreatePettyCashRequest();
   const { downloadCertificate } = useDownloadCertificate();
   const { exportToExcel } = useExportPettyCash();
@@ -214,6 +223,32 @@ export default function PettyCashPage() {
       amountFigures: 0,
     },
   });
+
+  // Offices are the real AHNi locations (the staff directory's), starting with the requester's own:
+  // a request filed under another office's name was hidden from the requester, since staff see their
+  // own records only within their location.
+  const [officeOptions, setOfficeOptions] = useState<string[]>([...AHNI_LOCATIONS]);
+  useEffect(() => {
+    let own = "";
+    try {
+      const u = JSON.parse(localStorage.getItem("user") || "{}");
+      own = u?.location?.name || "";
+      if (own && !form.getValues("location")) form.setValue("location", own);
+    } catch {
+      /* no stored user */
+    }
+    AxiosWithToken.get("users/directory/")
+      .then((r: any) => {
+        let d = r?.data;
+        while (d && !Array.isArray(d?.locations) && d?.data) d = d.data;
+        const names: string[] = (d?.locations || []).map((l: any) => l?.name).filter(Boolean);
+        const all = Array.from(new Set([own, ...names].filter(Boolean)));
+        if (all.length) setOfficeOptions(all);
+      })
+      .catch(() => {
+        if (own) setOfficeOptions((prev) => Array.from(new Set([own, ...prev])));
+      });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the endpoint returns the authorizers as a plain list (data: [...]); reading data.results left the
   // dropdown empty, so no request could be created
@@ -335,6 +370,7 @@ export default function PettyCashPage() {
         payee_name: data.payeeName,
         purpose: data.purpose,
         amount_figures: data.amountFigures,
+        amount_words: numberToWords(data.amountFigures || 0),
         currency: data.currency,
         project: data.project,
         department: data.department,
@@ -374,6 +410,7 @@ export default function PettyCashPage() {
       setShowApprovalDialog(false);
       setSelectedRequest(null);
       refetch();
+      refetchPending();
     } catch (error: any) {
       toast.error(apiError(error, `Failed to ${action} request`));
     }
@@ -441,9 +478,10 @@ export default function PettyCashPage() {
         </div>
       </div>
 
-      <PettyCashFloatCard onChange={refetch} />
+      {/* The float (top-ups) and cash counts are Finance's; staff raising a certificate don't manage them */}
+      {isFinanceUser() && <PettyCashFloatCard onChange={refetch} />}
 
-      <PettyCashCounts />
+      {isFinanceUser() && <PettyCashCounts />}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -645,7 +683,7 @@ export default function PettyCashPage() {
                         <Eye className="w-4 h-4" />
                       </Button>
 
-                      {request.status === "draft" && (
+                      {request.status === "draft" && isOwnDraft(request) && (
                         <Button
                           variant="ghost"
                           size="sm"
@@ -659,7 +697,7 @@ export default function PettyCashPage() {
                         </Button>
                       )}
 
-                      {request.status === "draft" && (
+                      {request.status === "draft" && isOwnDraft(request) && (
                         <Button
                           variant="ghost"
                           size="sm"
@@ -1102,7 +1140,7 @@ export default function PettyCashPage() {
                     <SelectValue placeholder="Select location" />
                   </SelectTrigger>
                   <SelectContent>
-                    {AHNI_LOCATIONS.map((location) => (
+                    {officeOptions.map((location) => (
                       <SelectItem key={location} value={location}>
                         {location}
                       </SelectItem>
@@ -1201,7 +1239,7 @@ export default function PettyCashPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <span className="font-medium">Project:</span>
-                    <span className="ml-2">{selectedRequest.project}</span>
+                    <span className="ml-2">{(selectedRequest as any).project_name || selectedRequest.project}</span>
                   </div>
                   <div>
                     <span className="font-medium">Department:</span>

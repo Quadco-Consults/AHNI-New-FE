@@ -413,18 +413,26 @@ const PurchaseOrderNew = () => {
         console.warn("requesting_department_detail value:", (prData as any).requesting_department_detail);
       }
 
-      // Set delivery location from purchase request
-      if (locationName) {
-        console.log("Setting delivery location from PR:", locationName);
-        setValue("delivery_lead_time", locationName);
-      } else {
+      // Deliver to the purchase request's office (this used to be written into Delivery Lead Time)
+      const locationId = (prData as any).location_detail?.id ||
+        (typeof (prData as any).location === "string" && /^[0-9a-f-]{36}$/i.test((prData as any).location)
+          ? (prData as any).location
+          : "");
+      const knownLocation = (locations as any)?.data?.results?.find(
+        (l: any) => (locationId && String(l.id) === String(locationId)) ||
+          (locationName && String(l.name).toLowerCase() === String(locationName).toLowerCase())
+      );
+      if (knownLocation) {
+        setDeliveryValue(knownLocation.id);
+        setValue("delivery_location", knownLocation.id);
+      } else if (!locationName) {
         console.warn("No location found in Purchase Request");
       }
 
       // Note: payment_terms doesn't exist in PurchaseRequestResultsData
       // This field should be manually entered by the user (or come from CBA vendor submission)
     }
-  }, [requestsDetails, setValue]);
+  }, [requestsDetails, setValue, locations]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-populate form from CBA data (same logic as AnalysisResultsView)
   useEffect(() => {

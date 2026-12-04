@@ -205,21 +205,33 @@ export const useTasksAndApprovals = () => {
       });
 
       const me = getCurrentUserId();
-      const data = extractRows(response.data).filter(
-        (leave: any) =>
-          hasStatus(leave, ['pending_approval', 'pending']) && !isMine(leave, me)
-      );
+      // Only leave whose approver is me (the list also holds my own requests and, for HR, everyone's)
+      const data = extractRows(response.data).filter((leave: any) => {
+        const approverId = leave.approver?.id ?? leave.approver;
+        const ownerId = leave.employee_detail?.user?.id ?? leave.employee_detail?.user ?? leave.employee?.user;
+        return (
+          hasStatus(leave, ['pending_approval', 'pending']) &&
+          !!me && String(approverId) === me &&
+          String(ownerId) !== me && !isMine(leave, me)
+        );
+      });
+
+      const employeeName = (leave: any) =>
+        personName(leave.employee_name) ||
+        [leave.employee_detail?.legal_firstname, leave.employee_detail?.legal_lastname].filter(Boolean).join(' ') ||
+        (typeof leave.employee === 'object' ? personName(leave.employee) : undefined) ||
+        'Employee';
 
       return data.map((leave: any) => ({
         id: `leave_${leave.id}`,
         type: 'leave_request' as const,
-        title: `Leave Request - ${personName(leave.employee) || 'Employee'}`,
+        title: `Leave Request - ${employeeName(leave)}`,
         documentType: 'Leave Request',
-        description: `${leave.leave_type?.name || 'Leave'} for ${leave.days_requested || leave.duration} days`,
+        description: `${leave.leave_type?.name || 'Leave'}, ${Number(leave.number_of_days ?? leave.days_requested ?? 0)} day(s) from ${leave.from_date || leave.start_date || ''}`,
         status: 'pending' as const,
         priority: 'medium' as TaskPriority,
-        requestor: personName(leave.employee),
-        dueDate: leave.start_date,
+        requestor: employeeName(leave),
+        dueDate: leave.from_date || leave.start_date,
         createdAt: leave.created_datetime || leave.created_at,
         metadata: leave,
         detailsUrl: `/dashboard/leave/requests/${leave.id}`,
