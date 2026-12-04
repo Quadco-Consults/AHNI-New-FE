@@ -2,7 +2,9 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { ISubGrantSubmissionPaginatedData } from "@/features/contracts-grants/types/contract-management/sub-grant/sub-grant";
+import Link from "next/link";
 import { formatNumberCurrency } from "@/utils/utls";
+import { CG_ROUTES } from "@/constants/RouterConstants";
 
 export const awardedBeneficiariesColumn: ColumnDef<ISubGrantSubmissionPaginatedData>[] = [
     {
@@ -152,5 +154,22 @@ export const awardedBeneficiariesColumn: ColumnDef<ISubGrantSubmissionPaginatedD
             return typeof subGrant === 'object' ? (subGrant.end_date || "N/A") : "N/A";
         },
         size: 200,
+    },
+
+    {
+        header: "Financial reports",
+        id: "sfrs",
+        cell: ({ row }) => {
+            // rows from the multi-award API carry the sub-award (SubGrantAward) id
+            const awardId = (row.original as any)?.award?.id;
+            return awardId ? (
+                <Link className="whitespace-nowrap text-blue-700 hover:underline" href={`${CG_ROUTES.SFRS}?award=${awardId}`}>
+                    SFRs
+                </Link>
+            ) : (
+                "-"
+            );
+        },
+        size: 120,
     },
 ];

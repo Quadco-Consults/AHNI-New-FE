@@ -15,6 +15,7 @@ import { useGetSingleStore } from "@/features/admin/controllers/storeController"
 import { useGetStoreInventory } from "@/features/admin/controllers/itemStoreStockController";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { AdminRoutes } from "@/constants/RouterConstants";
 
 // Table columns for GRN Items (what was actually received)
 const grnItemsTableColumns: ColumnDef<any>[] = [
@@ -54,7 +55,7 @@ const grnItemsTableColumns: ColumnDef<any>[] = [
       const isComplete = received === ordered;
       return (
         <span className={isComplete ? "text-green-600 font-semibold" : "text-orange-600 font-semibold"}>
-          {received} {isComplete ? "✓" : ""}
+          {received}
         </span>
       );
     },
@@ -279,9 +280,17 @@ export default function GoodReceiveNoteDetails() {
           <ArrowLeft size={16} />
           Back
         </Button>
-        <Button onClick={() => router.push(`/dashboard/admin/good-receive-note/${id}/form`)}>
-          GRN form (print / PDF)
-        </Button>
+        <div className='flex flex-wrap items-center gap-2'>
+          <Button variant='outline' onClick={() => router.push(`${AdminRoutes.GOODS_RETURNS}?grn=${id}`)}>
+            Returns to vendor
+          </Button>
+          <Button variant='outline' onClick={() => router.push(`${AdminRoutes.GOODS_RETURN_CREATE}?grn=${id}`)}>
+            Return goods
+          </Button>
+          <Button onClick={() => router.push(`/dashboard/admin/good-receive-note/${id}/form`)}>
+            GRN form (print / PDF)
+          </Button>
+        </div>
       </div>
 
       {/* Compact Header Section */}
@@ -512,7 +521,7 @@ export default function GoodReceiveNoteDetails() {
                     {isRecorded ? (
                       <div className='space-y-1'>
                         <span className='px-3 py-1 rounded text-xs bg-green-100 text-green-800 font-medium inline-block'>
-                          ✓ Recorded in Store
+                          Recorded in Store
                         </span>
                         <p className='text-sm text-gray-700'>
                           Current Stock: <span className='font-semibold text-green-700'>{currentStock}</span>
@@ -579,7 +588,7 @@ export default function GoodReceiveNoteDetails() {
               <div className='flex justify-between mt-2 pt-2 border-t border-blue-200'>
                 <span className='text-blue-600'>Status:</span>
                 <span className='px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-medium'>
-                  ✓ Initiated
+                  Initiated
                 </span>
               </div>
             </div>
@@ -610,7 +619,7 @@ export default function GoodReceiveNoteDetails() {
               <div className='flex justify-between mt-2 pt-2 border-t border-gray-200'>
                 <span className='text-gray-600'>Status:</span>
                 <span className='px-2 py-0.5 rounded text-xs bg-green-100 text-green-800 font-medium'>
-                  ✓ Created
+                  Created
                 </span>
               </div>
             </div>
@@ -645,7 +654,7 @@ export default function GoodReceiveNoteDetails() {
                     ? 'bg-green-100 text-green-800'
                     : 'bg-yellow-100 text-yellow-800'
                 }`}>
-                  {details?.received_datetime ? '✓ Received' : '⏳ Pending'}
+                  {details?.received_datetime ? 'Received' : 'Pending'}
                 </span>
               </div>
             </div>
@@ -715,9 +724,9 @@ export default function GoodReceiveNoteDetails() {
                   details?.rejected_by ? 'bg-red-100 text-red-800' :
                   'bg-yellow-100 text-yellow-800'
                 }`}>
-                  {details?.approved_by ? '✓ Accepted' :
-                   details?.rejected_by ? '✗ Rejected' :
-                   '⏳ Pending'}
+                  {details?.approved_by ? 'Accepted' :
+                   details?.rejected_by ? 'Rejected' :
+                   'Pending'}
                 </span>
               </div>
             </div>

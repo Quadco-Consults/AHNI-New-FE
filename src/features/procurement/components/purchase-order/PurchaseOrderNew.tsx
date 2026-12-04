@@ -40,6 +40,8 @@ import PurchaseOrderPolicyFields, {
   poPolicyProblems,
 } from "@/features/procurement/components/compliance/purchase-order/PurchaseOrderPolicyFields";
 import { SupplierDueDiligenceSummary } from "@/features/procurement/components/compliance/due-diligence/DueDiligenceList";
+import FrameworkCallOffSelect from "@/features/procurement/components/framework-agreements/FrameworkCallOffSelect";
+import type { FrameworkAgreement } from "@/features/procurement/controllers/frameworkAgreementController";
 import { useCreatePurchaseOrder } from "@/features/procurement/controllers/purchaseOrderController";
 import { RouteEnum } from "@/constants/RouterConstants";
 // import { useGetAllGrades } from "@/features/modules/controllers/config/gradeController";
@@ -208,6 +210,27 @@ const PurchaseOrderNew = () => {
   const [policy, setPolicy] = useState<PurchaseOrderPolicyValue>(EMPTY_PO_POLICY);
   const [policyProblems, setPolicyProblems] = useState<string[]>([]);
   const [savingOrder, setSavingOrder] = useState(false);
+  // Manual 4.5.7: a call-off under an approved framework agreement with the chosen supplier
+  const [frameworkAgreement, setFrameworkAgreement] = useState<string>("");
+  const poVendorForCallOff = form.watch("vendor") || vendorValue;
+  useEffect(() => {
+    setFrameworkAgreement(""); // an agreement belongs to one supplier
+  }, [poVendorForCallOff]);
+  const applyFrameworkAgreement = (fa: FrameworkAgreement | null) => {
+    setFrameworkAgreement(fa?.id || "");
+    if (!fa) return;
+    const items = form.getValues("items") || [];
+    items.forEach((it: any, index: number) => {
+      const desc = String(it?.description || it?.name || "").trim().toLowerCase();
+      const match = fa.items.find(
+        (f) => (f.item && it?.item_id && String(f.item) === String(it.item_id)) || (desc && f.description.trim().toLowerCase() === desc)
+      );
+      if (!match) return;
+      const price = Number(match.unit_price);
+      setValue(`items.${index}.unit_cost` as any, String(price));
+      setValue(`items.${index}.total` as any, String(price * (parseFloat(String(it?.quantity || 0)) || 0)));
+    });
+  };
 
   // Initialize useFieldArray early so replace is available in all useEffects
   const { fields, remove, append, replace } = useFieldArray({
@@ -692,6 +715,7 @@ const PurchaseOrderNew = () => {
       ...(data?.payment_terms && { payment_terms: data.payment_terms }),
       ...(data?.delivery_lead_time && { delivery_lead_time: data.delivery_lead_time }),
       ...(data?.delivery_location && { location: data.delivery_location }), // Include delivery location
+      ...(frameworkAgreement && { framework_agreement: frameworkAgreement }), // call-off (Manual 4.5.7)
       purchase_order_items: data?.items.map((item) => {
         const unitPrice = parseFloat(String(item?.unit_cost || 0));
         const quantity = parseFloat(String(item?.quantity || 0));
@@ -1147,6 +1171,16 @@ const PurchaseOrderNew = () => {
               0
             )}
           />
+
+          {(watch("vendor") || vendorValue) && (
+            <div className="rounded-xl border border-gray-200 bg-white p-4">
+              <FrameworkCallOffSelect
+                vendor={watch("vendor") || vendorValue}
+                value={frameworkAgreement}
+                onChange={applyFrameworkAgreement}
+              />
+            </div>
+          )}
 
           {(watch("vendor") || vendorValue) && (watch("purchase_request") || cbaId || solicitationId) && (
             <SupplierDueDiligenceSummary

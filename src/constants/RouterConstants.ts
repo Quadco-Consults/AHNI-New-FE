@@ -110,6 +110,21 @@ export const AdminRoutes = {
   STORE_TRANSFERS_DETAIL: "/dashboard/admin/inventory-management/store-transfers/:id",
   /* STORE TRANSFERS END */
 
+  /* STORES POLICY (manual 4.25) START */
+  GOODS_RETURNS: "/dashboard/admin/inventory-management/goods-returns",
+  GOODS_RETURN_CREATE: "/dashboard/admin/inventory-management/goods-returns/create",
+  GOODS_RETURN_DETAIL: "/dashboard/admin/inventory-management/goods-returns/:id",
+  GOODS_RETURN_DOCUMENT: "/dashboard/admin/inventory-management/goods-returns/:id/document",
+  STORE_INSPECTIONS: "/dashboard/admin/inventory-management/store-inspections",
+  STORE_INSPECTION_CREATE: "/dashboard/admin/inventory-management/store-inspections/create",
+  STORE_INSPECTION_DETAIL: "/dashboard/admin/inventory-management/store-inspections/:id",
+  STORE_INSPECTION_DOCUMENT: "/dashboard/admin/inventory-management/store-inspections/:id/document",
+  STOCK_RELEASES: "/dashboard/admin/inventory-management/stock-releases",
+  STOCK_RELEASE_CREATE: "/dashboard/admin/inventory-management/stock-releases/create",
+  STOCK_RELEASE_DETAIL: "/dashboard/admin/inventory-management/stock-releases/:id",
+  STOCK_RELEASE_DOCUMENT: "/dashboard/admin/inventory-management/stock-releases/:id/document",
+  /* STORES POLICY END */
+
   ITEM_REQUISITION: "/dashboard/admin/inventory-management/item-requisition",
   ITEM_REQUISITION_DETAIL:
     "/dashboard/admin/inventory-management/item-requisition/:id",
@@ -251,6 +266,11 @@ export const RouteEnum = {
   VENDOR_SELECTION_COMMITTEES: "/dashboard/procurement/compliance/vendor-selection-committees",
   PREQUALIFIED_VENDOR_LISTS: "/dashboard/procurement/compliance/prequalified-vendor-lists",
   PROCUREMENT_THRESHOLDS: "/dashboard/procurement/compliance/thresholds",
+  FRAMEWORK_AGREEMENTS: "/dashboard/procurement/framework-agreements",
+  CREATE_FRAMEWORK_AGREEMENT: "/dashboard/procurement/framework-agreements/create",
+  FRAMEWORK_AGREEMENT_DETAILS: "/dashboard/procurement/framework-agreements/:id",
+  EDIT_FRAMEWORK_AGREEMENT: "/dashboard/procurement/framework-agreements/:id/edit",
+  FRAMEWORK_AGREEMENT_DOCUMENT: "/dashboard/procurement/framework-agreements/:id/document",
 
   //service order routes
   SERVICE_ORDERS: "/dashboard/procurement/service-orders",
@@ -503,6 +523,15 @@ export const CG_ROUTES = {
 
   SUBGRANT_AWARD: "/dashboard/c-and-g/sub-grant/awards",
   /* SUB GRANT */
+
+  /* SUB-RECIPIENT FINANCIAL REPORTS (manual md 692-760) */
+  SFRS: "/dashboard/c-and-g/sfrs",
+  SFR_CREATE: "/dashboard/c-and-g/sfrs/create",
+  SFR_DETAIL: "/dashboard/c-and-g/sfrs/:id",
+  SFR_EDIT: "/dashboard/c-and-g/sfrs/:id/edit",
+  SFR_DOCUMENT: "/dashboard/c-and-g/sfrs/:id/document",
+  SFRS_OVERDUE: "/dashboard/c-and-g/sfrs/overdue",
+  SUB_AWARD_TRACKER: "/dashboard/c-and-g/sub-award-tracker",
 
   // close out
   CLOSE_OUT: "/dashboard/c-and-g/close-out-plan",
