@@ -69,6 +69,7 @@ const vendorMenuItems: VendorSidebarItem[] = [
     subItems: [
       { name: "Active Orders", href: "/vendor-portal/purchase-orders/active", description: "Current purchase orders" },
       { name: "Delivery Schedule", href: "/vendor-portal/purchase-orders/delivery", description: "Manage deliveries" },
+      { name: "Goods Received Notes", href: "/vendor-portal/grn", description: "What AHNi received from you" },
       { name: "Order History", href: "/vendor-portal/purchase-orders/history", description: "Past orders" },
     ],
   },

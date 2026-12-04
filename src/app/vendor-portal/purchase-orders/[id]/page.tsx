@@ -275,7 +275,7 @@ export default function VendorPurchaseOrderPage() {
               {grns.map((g: any) => (
                 <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0">
                   <div>
-                    <p className="font-medium">{g.grn_number}</p>
+                    <a href={`/vendor-portal/grn/${g.id}`} className="font-medium text-[#0C2957] hover:underline">{g.grn_number}</a>
                     <p className="text-xs text-gray-500">
                       {g.quantity_received ? `${Number(g.quantity_received).toLocaleString("en-NG")} received` : ""}
                       {g.delivery_date ? ` · delivered ${day(g.delivery_date)}` : ""}

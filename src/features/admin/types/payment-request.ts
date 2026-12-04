@@ -150,6 +150,9 @@ export interface IPaymentRequestPaginatedData {
 
 export interface IPaymentRequestSingleData {
     id: string;
+    vendor_invoice_number?: string;
+    vendor_invoice_date?: string | null;
+    documents?: Array<{ id: string; source: "SYSTEM" | "UPLOADED"; document_type: string; document_type_display: string; title: string; url: string; record_link: string }>;
     payment_type: "CONSULTANT" | "FACILITATOR" | "ADHOC_STAFF" | "PURCHASE_ORDER" | "OTHER";
     payment_type_display: string;
     is_bulk_payment: boolean;

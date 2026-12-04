@@ -97,7 +97,7 @@ export default function PaymentAdvice() {
           <div className='text-center border-t pt-3'>
             <h2 className='text-xl font-bold text-gray-900'>Achieving Health Nigeria Initiative (AHNi)</h2>
             <p className='text-xs text-gray-600 mt-1'>No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-            <p className='text-xs text-gray-600'>Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
+            <p className='text-xs text-gray-600'>Tel: +234 9 461 5555 | Email: AHNiOperations@ahnigeria.org</p>
           </div>
         </div>
 
@@ -125,7 +125,16 @@ export default function PaymentAdvice() {
             {paymentRequest.payment_type === "PURCHASE_ORDER" && paymentRequest.purchase_order && (
               <tr className='border-b border-black'>
                 <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Purchase Order:</td>
-                <td className='p-4 print:p-3'>{paymentRequest.purchase_order.purchase_order_number}</td>
+                <td className='p-4 print:p-3'>{typeof paymentRequest.purchase_order === "string" ? paymentRequest.purchase_order : (paymentRequest.purchase_order as any)?.purchase_order_number}</td>
+              </tr>
+            )}
+            {paymentRequest.vendor_invoice_number && (
+              <tr className='border-b border-black'>
+                <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Supplier Invoice:</td>
+                <td className='p-4 print:p-3'>
+                  {paymentRequest.vendor_invoice_number}
+                  {paymentRequest.vendor_invoice_date ? ` (${format(new Date(paymentRequest.vendor_invoice_date), "dd MMMM yyyy")})` : ""}
+                </td>
               </tr>
             )}
           </tbody>
@@ -227,6 +236,23 @@ export default function PaymentAdvice() {
             </span>
           </p>
         </div>
+
+        {/* Supporting documents (index; the files are on the payment request in the ERP) */}
+        {(paymentRequest.documents?.length ?? 0) > 0 && (
+          <>
+            <div className='bg-blue-100 border-b border-black p-3 print:p-2'>
+              <h3 className='font-bold text-base'>SUPPORTING DOCUMENTS</h3>
+            </div>
+            <ol className='list-decimal border-b border-black py-3 pl-10 pr-4 text-sm print:py-2'>
+              {(paymentRequest.documents || []).map((d: any) => (
+                <li key={d.id} className='py-0.5'>
+                  {d.title}
+                  <span className='text-gray-600'> ({d.document_type_display}{d.source === "SYSTEM" ? ", from the system" : ""})</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
 
         {/* Approval History Section */}
         {paymentRequest.approvals?.length > 0 && (

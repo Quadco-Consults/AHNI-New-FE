@@ -232,11 +232,11 @@ export default function PaymentRequestDetails() {
                           <p className="text-sm text-gray-600 mt-1">Total Amount</p>
                         </div>
                         {/* Generate Payment Advice Button - Only show when APPROVED */}
-                        {data.data.status === "APPROVED" && (
+                        {["APPROVED", "PAID"].includes(String(data.data.status)) && (
                           <Link href={`/dashboard/admin/payment-request/${id}/payment-advice`}>
                             <Button className="bg-green-600 hover:bg-green-700 w-full">
                               <FileDownIcon className="w-4 h-4 mr-2" />
-                              Generate Payment Advice
+                              Payment advice (print / PDF)
                             </Button>
                           </Link>
                         )}
