@@ -26,12 +26,15 @@ import {
   useRecalculateReconciliation,
 } from "@/features/finance/controllers/bankReconciliationController";
 import { localISODate } from "@/utils/localDate";
+import ReconciliationSignoff from "@/features/finance/components/banking/ReconciliationSignoff";
+import StaleChequesCard from "@/features/finance/components/banking/StaleChequesCard";
+import { apiMessage } from "@/features/finance/utils/financeApi";
 
 const num = (v: any) => Number(v ?? 0) || 0;
 const money = (v: any, currency = "NGN") =>
   `${currency === "USD" ? "$" : "₦"}${num(v).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const rows = (res: any): any[] => res?.data?.results ?? res?.results ?? (Array.isArray(res?.data) ? res.data : []);
-const errText = (e: any) => e?.response?.data?.message || e?.response?.data?.detail || e?.message || "Something went wrong";
+const errText = (e: any) => apiMessage(e, e?.message || "Something went wrong");
 
 export default function BankReconciliationPage() {
   const [accountId, setAccountId] = useState("");
@@ -213,12 +216,13 @@ export default function BankReconciliationPage() {
                 <TableHead className="text-right">Adjusted book</TableHead>
                 <TableHead className="text-right">Difference</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Sign-off</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
               {reconciliations.length === 0 ? (
-                <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground">No reconciliations yet</TableCell></TableRow>
+                <TableRow><TableCell colSpan={10} className="text-center text-muted-foreground">No reconciliations yet</TableCell></TableRow>
               ) : (
                 reconciliations.map((r: any) => {
                   // the list API returns the balances and the difference (adjusted bank - adjusted book),
@@ -240,6 +244,10 @@ export default function BankReconciliationPage() {
                           : r.is_balanced ? <Badge className="bg-blue-100 text-blue-800">Balanced</Badge>
                           : <Badge className="bg-red-100 text-red-800">Not balanced</Badge>}
                       </TableCell>
+                      <TableCell>
+                        {done ? <ReconciliationSignoff reconciliationId={String(r.id)} completedByName={r.completed_by_name} />
+                          : <span className="text-xs text-muted-foreground">Complete it first</span>}
+                      </TableCell>
                       <TableCell className="space-x-2 whitespace-nowrap">
                         {!done && <Button size="sm" variant="outline" onClick={() => recalc(r.id)}>Recalculate</Button>}
                         {!done && <Button size="sm" onClick={() => complete(r.id)} disabled={completing || !r.is_balanced}>Complete</Button>}
@@ -250,8 +258,14 @@ export default function BankReconciliationPage() {
               )}
             </TableBody>
           </Table>
+          <p className="mt-2 text-xs text-muted-foreground">
+            A completed reconciliation is reviewed by the Finance Manager and then approved by the Director of Finance,
+            neither of whom may be the person who prepared it.
+          </p>
         </CardContent>
       </Card>
+
+      <StaleChequesCard bankAccountId={accountId || undefined} accountName={account?.account_name} />
     </div>
   );
 }

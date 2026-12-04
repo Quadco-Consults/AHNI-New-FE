@@ -2,7 +2,13 @@
 
 import { InfoTip } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { StatusPill } from "@/components/ui/status-pill";
+import { ALLOWABILITY, useCostAllowabilityRules } from "../../controllers/costAllowabilityController";
+import { apiMessage, naira } from "../../utils/financeApi";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -50,6 +56,7 @@ const budgetLineSchema = z.object({
   account_code: z.string().optional(),
   gl_account: z.string().optional(),
   is_active: z.boolean().default(true),
+  allowability_rule: z.string().nullable().optional(),
 });
 
 interface BudgetLineFormProps {
@@ -68,6 +75,8 @@ export default function BudgetLineForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { createBudgetLine, isLoading: isCreating } = useCreateBudgetLine();
+  const queryClient = useQueryClient();
+  const { data: rules = [] } = useCostAllowabilityRules();
 
   // Fetch Cost Inputs for the dropdown
   const { data: costInputsData } = useGetCostInputs({
@@ -91,17 +100,42 @@ export default function BudgetLineForm({
       account_code: budgetLine?.account_code || "",
       gl_account: budgetLine?.gl_account || "",
       is_active: budgetLine?.is_active ?? true,
+      allowability_rule: budgetLine?.allowability_rule ?? null,
     },
   });
+
+  // Load the line being edited each time the form opens
+  useEffect(() => {
+    if (!open) return;
+    form.reset({
+      name: budgetLine?.name || "",
+      code: budgetLine?.code || "",
+      description: budgetLine?.description || "",
+      cost_input: typeof budgetLine?.cost_input === "string" ? budgetLine.cost_input : budgetLine?.cost_input?.id || "",
+      account_code: budgetLine?.account_code || "",
+      gl_account: budgetLine?.gl_account || "",
+      is_active: budgetLine?.is_active ?? true,
+      allowability_rule: budgetLine?.allowability_rule ?? null,
+    });
+  }, [open, budgetLine]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chosenRule = rules.find((r) => r.id === form.watch("allowability_rule"));
 
   const onSubmit = async (data: BudgetLineFormData) => {
     setIsSubmitting(true);
     try {
       if (mode === "create") {
-        await createBudgetLine(data);
+        await createBudgetLine({ ...data, allowability_rule: data.allowability_rule || null });
         toast.success("Budget Line created successfully");
-      } else {
-        // TODO: Add update functionality when useUpdateBudgetLine is available
+      } else if (budgetLine?.id) {
+        try {
+          await AxiosWithToken.patch(`finance/budget-lines/${budgetLine.id}/`, {
+            ...data,
+            allowability_rule: data.allowability_rule || null,
+          });
+        } catch (e) {
+          throw new Error(apiMessage(e, "The budget line could not be updated."));
+        }
+        queryClient.invalidateQueries({ queryKey: ["budget-lines"] });
         toast.success("Budget Line updated successfully");
       }
       form.reset();
@@ -260,6 +294,51 @@ export default function BudgetLineForm({
                       rows={3}
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="allowability_rule"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel info={false}>Allowability rule</FormLabel>
+                  <Select
+                    onValueChange={(v) => field.onChange(v === "none" ? null : v)}
+                    value={field.value || "none"}
+                    disabled={isLoading}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose the cost rule" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">Not tagged</SelectItem>
+                      {rules.map((r) => (
+                        <SelectItem key={r.id} value={r.id}>
+                          {r.name} ({ALLOWABILITY[r.status]?.label || r.status})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {chosenRule ? (
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <StatusPill label={ALLOWABILITY[chosenRule.status]?.label || chosenRule.status} tone={ALLOWABILITY[chosenRule.status]?.tone || "gray"} />
+                      {chosenRule.status === "PRIOR_APPROVAL" && (
+                        <span>
+                          Needs prior approval{chosenRule.prior_approval_from ? ` from ${naira(chosenRule.prior_approval_from)}` : ""} by {chosenRule.approver || "AHNi Management"}.
+                        </span>
+                      )}
+                      {chosenRule.status === "UNALLOWABLE" && <span>Costs on this line can't be charged to a grant.</span>}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Which <Link href="/dashboard/finance/cost-rules" className="underline">cost rule</Link> applies to spending on this line.
+                    </p>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}

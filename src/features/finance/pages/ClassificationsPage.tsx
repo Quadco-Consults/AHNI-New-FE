@@ -24,6 +24,8 @@ import CostCategoryForm from "../components/classifications/CostCategoryForm";
 import CostGroupingForm from "../components/classifications/CostGroupingForm";
 import CostInputForm from "../components/classifications/CostInputForm";
 import BudgetLineForm from "../components/classifications/BudgetLineForm";
+import { StatusPill } from "@/components/ui/status-pill";
+import { ALLOWABILITY, useCostAllowabilityRules } from "../controllers/costAllowabilityController";
 import { toast } from "sonner";
 
 export default function ClassificationsPage() {
@@ -46,6 +48,7 @@ export default function ClassificationsPage() {
   const [editingGrouping, setEditingGrouping] = useState<CostGrouping | undefined>();
   const [editingInput, setEditingInput] = useState<CostInput | undefined>();
   const [editingBudget, setEditingBudget] = useState<BudgetLine | undefined>();
+  const { data: allowabilityRules = [] } = useCostAllowabilityRules();
 
   // Delete mutation
   const deleteFCO = useDeleteFCONumber();
@@ -479,6 +482,16 @@ export default function ClassificationsPage() {
           {row.getValue("gl_account") || "—"}
         </span>
       ),
+    },
+    {
+      accessorKey: "allowability_rule",
+      header: "Allowability",
+      cell: ({ row }: any) => {
+        const rule = allowabilityRules.find((r) => r.id === row.original.allowability_rule);
+        return rule
+          ? <StatusPill label={ALLOWABILITY[rule.status]?.label || rule.status} tone={ALLOWABILITY[rule.status]?.tone || "gray"} />
+          : <span className="text-xs text-muted-foreground">Not tagged</span>;
+      },
     },
     {
       accessorKey: "is_active",

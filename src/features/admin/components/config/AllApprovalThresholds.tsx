@@ -13,6 +13,7 @@ import { useState } from "react";
 import Pagination from "@/components/Pagination";
 import { Search, Upload } from "lucide-react";
 import BulkUploadDialog from "@/components/BulkUpload/BulkUploadDialog";
+import { APPROVAL_LEVELS, APPROVAL_TRANSACTION_TYPES } from "@/features/admin/types/config/approval-threshold";
 
 export default function AllApprovalThresholds() {
   const [page, setPage] = useState(1);
@@ -61,9 +62,14 @@ export default function AllApprovalThresholds() {
     );
   };
 
-  const formatAmount = (amount: string | null) => {
-    if (!amount) return "∞";
-    return `₦${parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const naira = (amount: string | number) =>
+    `₦${Number(amount).toLocaleString('en-NG', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  // Each position approves any amount up to its ceiling (a senior approver also covers smaller amounts)
+  const ceiling = (item: any) => {
+    if (item.max_amount === null || item.max_amount === undefined || item.max_amount === "") {
+      return item.approval_level === "BOARD" ? "Any amount (Board concurrence)" : "No ceiling";
+    }
+    return `Up to ${naira(item.max_amount)}`;
   };
 
   return (
@@ -139,11 +145,9 @@ export default function AllApprovalThresholds() {
             }}
           >
             <option value="">All Types</option>
-            <option value="PURCHASE_REQUEST">Purchase Request</option>
-            <option value="PAYMENT_REQUEST">Payment Request</option>
-            <option value="PURCHASE_ORDER">Purchase Order</option>
-            <option value="EXPENSE_AUTHORIZATION">Expense Authorization</option>
-            <option value="TRAVEL_EXPENSE">Travel Expense Report</option>
+            {APPROVAL_TRANSACTION_TYPES.map((t) => (
+              <option key={t.value} value={t.value}>{t.label}</option>
+            ))}
           </select>
         </div>
 
@@ -158,9 +162,9 @@ export default function AllApprovalThresholds() {
             }}
           >
             <option value="">All Levels</option>
-            <option value="STATE_HEAD">State Head</option>
-            <option value="DIRECTOR">Director</option>
-            <option value="MD">Managing Director</option>
+            {APPROVAL_LEVELS.map((l) => (
+              <option key={l.value} value={l.value}>{l.label}</option>
+            ))}
           </select>
         </div>
 
@@ -181,13 +185,17 @@ export default function AllApprovalThresholds() {
         </div>
       </div>
 
+      <p className="mb-4 text-xs text-gray-600">
+        Approval limits follow AHNi&apos;s Delegation of Authority: each position approves any amount up to its ceiling, so a
+        senior approver also covers smaller amounts. Amounts above the Managing Director&apos;s ceiling need Board concurrence.
+      </p>
+
       <div>
         <div className='flex justify-between text-gray-text font-semibold text-sm border-b border-gray-300 pb-4'>
           <h1 className='flex-[1.2]'>Transaction Type</h1>
           <h1 className='flex-1'>Approval Level</h1>
           <h1 className='flex-1'>Position</h1>
-          <h1 className='flex-[0.8]'>Min Amount</h1>
-          <h1 className='flex-[0.8]'>Max Amount</h1>
+          <h1 className='flex-[1.4]'>Approves</h1>
           <h1 className='flex-1'>Location</h1>
           <h1 className='flex-[0.5]'>Status</h1>
           <h1 className='flex-[0.6]'></h1>
@@ -205,8 +213,12 @@ export default function AllApprovalThresholds() {
                 <p className='flex-[1.2]'>{item.transaction_type_display}</p>
                 <p className='flex-1'>{item.approval_level_display}</p>
                 <p className='flex-1'>{item.position_name}</p>
-                <p className='flex-[0.8]'>{formatAmount(item.min_amount)}</p>
-                <p className='flex-[0.8]'>{formatAmount(item.max_amount)}</p>
+                <p className='flex-[1.4]'>
+                  <span className="font-medium">{ceiling(item)}</span>
+                  {Number(item.min_amount) > 0 && (
+                    <span className="block text-[11px] text-gray-500">from {naira(item.min_amount)}</span>
+                  )}
+                </p>
                 <p className='flex-1'>{item.location_name || "System-wide"}</p>
                 <div className='flex-[0.5]'>
                   <span
