@@ -21,7 +21,15 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
-import { format } from "date-fns";
+import { addMonths, differenceInCalendarDays, format } from "date-fns";
+import {
+  EOI_MIN_MONTHS,
+  OPEN_TENDER_ADVERT_MAX_DAYS,
+  OPEN_TENDER_ADVERT_MIN_DAYS,
+  cleanMessage,
+  extractProblems,
+} from "@/features/procurement/controllers/complianceController";
+import { PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 
@@ -65,6 +73,7 @@ import { procurementFormHelp } from '@/content/fieldHelp/procurement';
 const EOI = () => {
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
+  const [eoiServerProblems, setEoiServerProblems] = useState<string[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [open, setOpen] = useState(false);
   const [categorySearchParams, setCategorySearchParams] = useState("");
@@ -204,6 +213,12 @@ const EOI = () => {
     if (!isEditMode && !file) {
       console.log("No file selected for create mode, returning early");
       toast.error("No file selected");
+      return;
+    }
+
+    setEoiServerProblems([]);
+    if (eoiDateProblem && tender === "NEW_VENDOR") {
+      toast.error(eoiDateProblem);
       return;
     }
 
@@ -364,7 +379,9 @@ const EOI = () => {
     } catch (error: any) {
       console.log("Error details:", error);
       const errorMessage = error?.message || "Something went wrong";
-      toast.error(errorMessage);
+      // keep the reason (e.g. the one-month minimum, Manual 4.19) next to the dates
+      setEoiServerProblems(error?.response ? extractProblems(error) : [cleanMessage(errorMessage)]);
+      toast.error(cleanMessage(errorMessage));
     }
   };
 
@@ -401,6 +418,22 @@ const EOI = () => {
   }));
 
   const tender = form.watch("type");
+
+  // Manual 4.19: an Expression of Interest for new suppliers stays open at least one month; an
+  // open tender advert runs 14 to 30 days (4.5.1, 4.22). The backend refuses shorter periods.
+  const eoiEarliestClose = startDate ? addMonths(startDate, EOI_MIN_MONTHS) : null;
+  const eoiDateRule =
+    tender === "NEW_VENDOR"
+      ? `Suppliers get at least one month to express interest (Manual 4.19)${eoiEarliestClose ? `: from ${format(startDate as Date, "dd MMM yyyy")} close on ${format(eoiEarliestClose, "dd MMM yyyy")} or later` : ""}.`
+      : tender === "OPEN_TENDER"
+      ? `A national open tender advert runs ${OPEN_TENDER_ADVERT_MIN_DAYS} to ${OPEN_TENDER_ADVERT_MAX_DAYS} days (Manual 4.5.1, 4.22).`
+      : null;
+  const eoiDateProblem =
+    tender === "NEW_VENDOR" && startDate && endDate && eoiEarliestClose && endDate < eoiEarliestClose
+      ? `This EOI would close on ${format(endDate, "dd MMM yyyy")}, less than one month after it opens. An Expression of Interest must stay open for at least one month: from ${format(startDate, "dd MMM yyyy")} it can close on ${format(eoiEarliestClose, "dd MMM yyyy")} at the earliest (Manual 4.19).`
+      : tender === "OPEN_TENDER" && startDate && endDate && (differenceInCalendarDays(endDate, startDate) < OPEN_TENDER_ADVERT_MIN_DAYS || differenceInCalendarDays(endDate, startDate) > OPEN_TENDER_ADVERT_MAX_DAYS)
+      ? `The open tender advert would run ${differenceInCalendarDays(endDate, startDate)} days; it must run ${OPEN_TENDER_ADVERT_MIN_DAYS} to ${OPEN_TENDER_ADVERT_MAX_DAYS} days (Manual 4.5.1, 4.22).`
+      : null;
 
   console.log({ tender });
 
@@ -533,6 +566,11 @@ const EOI = () => {
                               />
                             </PopoverContent>
                           </Popover>
+                          {eoiDateRule && <p className="mt-1 max-w-[280px] text-xs leading-5 text-gray-500">{eoiDateRule}</p>}
+                          {eoiDateProblem && <p className="mt-1 max-w-[320px] text-xs leading-5 text-red-600">{eoiDateProblem}</p>}
+                          {eoiServerProblems.length > 0 && (
+                            <PolicyProblems className="mt-2 max-w-md" problems={eoiServerProblems} title="The EOI was not saved" onDismiss={() => setEoiServerProblems([])} />
+                          )}
                         </div>
                         <div>
                           <FormSelect

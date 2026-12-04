@@ -1,5 +1,6 @@
 "use client";
 
+import FormTextArea from "@/components/FormTextArea";
 import { localISODate } from "@/utils/localDate";
 import { zodResolver } from "@hookform/resolvers/zod";
 import FormButton from "@/components/FormButton";
@@ -412,6 +413,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
         role_approved_by: data.role_approved_by,
         // Procurement Plan Tracking Fields
         ...(data.procurement_plan_reference && { procurement_plan_reference: data.procurement_plan_reference }),
+        ...((data as any).off_plan_justification?.trim() && { off_plan_justification: (data as any).off_plan_justification.trim() }),
         ...(data.mode_of_procurement && { mode_of_procurement: data.mode_of_procurement }),
         ...(data.procurement_method && { procurement_method: data.procurement_method }),
         ...(data.procurement_start_date && { procurement_start_date: data.procurement_start_date }),
@@ -1081,6 +1083,18 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                       <SelectItem value="RFP">Request for Proposal</SelectItem>
                     </SelectContent>
                   </FormSelect>
+                </div>
+
+<div className='mt-4'>
+                  <FormTextArea
+                    label='Off-plan justification'
+                    name='off_plan_justification'
+                    placeholder='Only if the purchase is not on the procurement plan: why it is needed now and was not planned'
+                  />
+                  <p className='text-xs text-gray-600 mt-1'>
+                    Purchases should come from the project procurement plan (Manual 4.3). A request whose lines are not linked
+                    to plan lines is flagged; record here why it is not on the plan.
+                  </p>
                 </div>
 
                 <p className='text-xs text-blue-700 mt-3'>
