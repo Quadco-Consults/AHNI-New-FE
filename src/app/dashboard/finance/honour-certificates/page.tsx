@@ -817,7 +817,7 @@ export default function HonourCertificatesPage() {
           )}
 
           <DialogFooter>
-            {selectedCertificate?.status === "paid" && (
+            {selectedCertificate && ["approved", "paid"].includes(String(selectedCertificate.status)) && (
               <Button onClick={() => handleDownloadCertificate(selectedCertificate.id)}>
                 <Printer className="h-4 w-4 mr-2" />
                 Download Certificate

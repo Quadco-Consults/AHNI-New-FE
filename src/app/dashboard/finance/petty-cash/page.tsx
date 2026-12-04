@@ -1,6 +1,7 @@
 "use client";
 
-import { AmountInWords, DocFields, DocSection, DocumentFooter, DocumentHeader, DocumentPage, SignatureBlock, docMoney } from "@/components/documents/DocumentShell";
+import { DocumentPage } from "@/components/documents/DocumentShell";
+import { HonourCertificateForm } from "@/components/documents/HonourCertificateForm";
 
 import { FieldLabel } from "@/components/ui/info-tip";
 import { financeFormHelp } from "@/content/fieldHelp/finance";
@@ -855,71 +856,35 @@ export default function PettyCashPage() {
               <DialogTitle className="sr-only">Honour Certificate</DialogTitle>
             </DialogHeader>
 
-            <DocumentPage className="!px-6 !py-5">
-              <DocumentHeader
-                title="Honour Certificate"
-                subtitle="Petty Cash"
-                reference={selectedRequest.certificateNumber}
-                referenceLabel="Certificate No"
-                date={selectedRequest.date}
-              />
-              <DocFields
-                columns={1}
-                rows={[
-                  ["Name of payee", selectedRequest.payeeName],
-                  ["Purpose", selectedRequest.purpose],
-                  ["Amount", docMoney(selectedRequest.amountFigures, selectedRequest.currency === "USD" ? "USD " : "NGN ")],
-                ]}
-              />
-              <AmountInWords label="Amount in words">{selectedRequest.amountWords}</AmountInWords>
-              <DocSection title="Charged to">
-                <DocFields
-                  rows={[
-                    ["Project", (selectedRequest as any).project_name || selectedRequest.project],
-                    ["FCO", (selectedRequest as any).fco_name || ""],
-                    ["Department", selectedRequest.department],
-                  ]}
-                />
-                <DocumentClass className="mt-2 print:hidden" document="petty_cash" id={selectedRequest.id}
-                               projectId={(selectedRequest as any).project} label={(selectedRequest as any).charge_class_label}
-                               classId={(selectedRequest as any).charge_class} onChanged={() => refetch()} />
-              </DocSection>
-              {(() => {
-                const r: any = selectedRequest;
-                const authorised = ["approved", "paid"].includes(String(r.status)) || !!r.approval_date;
-                const signatories: any[] = [
-                  {
-                    label: "Requested by",
-                    name: r.requestedBy?.name,
-                    date: r.requestedBy?.date,
-                    done: !!r.requestedBy?.name,
-                    doneText: "Requested in AHNi ERP",
-                  },
-                  {
-                    label: "Authorised by",
-                    name: r.authorized_by_name || r.authorizer_details?.name,
-                    position: r.authorizer_details?.designation || "",
-                    date: authorised ? r.approval_date : null,
-                    done: authorised,
-                  },
-                ];
-                if (r.finance_approved_by_name || r.finance_approved_at) signatories.push({
-                  label: "Director of Finance",
-                  name: r.finance_approved_by_name,
-                  date: r.finance_approved_at,
-                  done: true,
-                });
-                signatories.push({
-                  label: "Payee",
-                  name: r.payeeName,
-                  date: r.payee_signature_date,
-                  done: !!r.payee_signature_date,
-                  doneText: "Signed",
-                });
-                return <SignatureBlock signatories={signatories} />;
-              })()}
-              <DocumentFooter />
-            </DocumentPage>
+            {(() => {
+              const r: any = selectedRequest;
+              const authorised = ["approved", "paid"].includes(String(r.status)) || !!r.approval_date;
+              return (
+                <DocumentPage className="!px-6 !py-5">
+                  <HonourCertificateForm
+                    date={r.date}
+                    payee={r.payeeName}
+                    purpose={r.purpose}
+                    amount={r.amountFigures}
+                    amountWords={r.amountWords}
+                    currency={r.currency}
+                    authorizedBy={authorised ? (r.authorized_by_name || r.authorizer_details?.name) : null}
+                    authorizedDate={authorised ? r.approval_date : null}
+                    reference={[
+                      r.certificateNumber && `Certificate No. ${r.certificateNumber}`,
+                      r.project_name && `Project: ${String(r.project_name).split(":")[0]}`,
+                      r.charge_class_label && `Class: ${r.charge_class_label}`,
+                    ]}
+                  />
+                </DocumentPage>
+              );
+            })()}
+
+            <div className="print:hidden" data-html2canvas-ignore>
+              <DocumentClass document="petty_cash" id={selectedRequest.id}
+                             projectId={(selectedRequest as any).project} label={(selectedRequest as any).charge_class_label}
+                             classId={(selectedRequest as any).charge_class} onChanged={() => refetch()} />
+            </div>
 
             <DialogFooter className="flex justify-between">
               <div className="flex space-x-2">
