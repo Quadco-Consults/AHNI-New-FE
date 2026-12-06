@@ -118,6 +118,7 @@ export default function AllLocations() {
           <h1 className='flex-1'>State</h1>
           <h1 className='flex-1'>Email</h1>
           <h1 className='flex-1'>Phone</h1>
+          <h1 className='flex-1'>Status</h1>
           <h1 className='flex-1'></h1>
         </div>
 
@@ -137,6 +138,17 @@ export default function AllLocations() {
                 <p className='flex-1'>{item.state}</p>
                 <p className='flex-1'>{item.email}</p>
                 <p className='flex-1'>{item.phone}</p>
+                <div className='flex-1'>
+                  <span
+                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      (item as { is_active?: boolean }).is_active === false
+                        ? "bg-gray-100 text-gray-500"
+                        : "bg-green-50 text-green-700"
+                    }`}
+                  >
+                    {(item as { is_active?: boolean }).is_active === false ? "Not active" : "Active"}
+                  </span>
+                </div>
                 <div className='flex-1'>
                   <TableAction
                     update

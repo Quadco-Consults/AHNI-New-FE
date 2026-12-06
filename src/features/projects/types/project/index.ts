@@ -97,6 +97,9 @@ export interface IProjectSingleData {
   // NEW: AHNi's role fields
   ahni_role?: 'PRIME_RECIPIENT' | 'SUBRECIPIENT';
   prime_recipient_organization?: string | null;
+  award_refrence_number?: string | null;
+  award_amount?: string | number | null;
+  unique_code_identifier?: string | null;
   // Calculated fields from backend
   achievement_against_target_calculated?: {
     achievement_percentage: number;
