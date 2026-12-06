@@ -24,7 +24,7 @@ const calculateTotalDisbursed = (disbursements: IDisbursementPaginatedData[] = [
 };
 
 // Disbursement table columns
-const disbursementColumns: ColumnDef<IDisbursementPaginatedData>[] = [
+const makeDisbursementColumns = (currency: string = "USD"): ColumnDef<IDisbursementPaginatedData>[] => [
     {
         accessorKey: "disbursement_date",
         header: "Date",
@@ -51,7 +51,7 @@ const disbursementColumns: ColumnDef<IDisbursementPaginatedData>[] = [
         cell: ({ row }) => {
             return (
                 <span className="font-semibold text-green-600">
-                    {formatNumberCurrency(row.original.amount, "USD")}
+                    {formatNumberCurrency(row.original.amount, currency)}
                 </span>
             );
         },
@@ -82,7 +82,9 @@ const DisbursementHistory: React.FC<any> = ({
     total_disbursement_amount,
     total_obligation_amount,
     project_id,
-}: IGrantSingleData & { total_disbursement_amount?: string }) => {
+    currency,
+}: IGrantSingleData & { total_disbursement_amount?: string; currency?: string }) => {
+    const cur = currency || "USD";
     const { id } = useParams();
     const grantId = typeof id === 'string' ? id : Array.isArray(id) ? id[0] : undefined;
 
@@ -124,8 +126,8 @@ const DisbursementHistory: React.FC<any> = ({
                 id: 1,
                 name: "Total Obligation",
                 stat: total_obligation_amount
-                    ? formatNumberCurrency(total_obligation_amount, "USD")
-                    : formatNumberCurrency("0", "USD"),
+                    ? formatNumberCurrency(total_obligation_amount, cur)
+                    : formatNumberCurrency("0", cur),
                 icon: <TotalIncomeSvg />,
                 borderColor: "border-l-green-600",
                 textColor: "text-green-700"
@@ -133,7 +135,7 @@ const DisbursementHistory: React.FC<any> = ({
             {
                 id: 2,
                 name: "Total Disbursed",
-                stat: formatNumberCurrency(disbursed.toString(), "USD"),
+                stat: formatNumberCurrency(disbursed.toString(), cur),
                 icon: <TotalExpenditureSvg />,
                 borderColor: "border-l-blue-600",
                 textColor: "text-blue-700"
@@ -141,7 +143,7 @@ const DisbursementHistory: React.FC<any> = ({
             {
                 id: 3,
                 name: "Pending Disbursement",
-                stat: formatNumberCurrency(pending.toString(), "USD"),
+                stat: formatNumberCurrency(pending.toString(), cur),
                 icon: <TotalIncomeSvg />,
                 borderColor: "border-l-amber-600",
                 textColor: "text-amber-700"
@@ -210,7 +212,7 @@ const DisbursementHistory: React.FC<any> = ({
                     </div>
                 )}
                 <DataTable
-                    columns={disbursementColumns}
+                    columns={makeDisbursementColumns(cur)}
                     data={data?.data?.results || []}
                     isLoading={isFetching}
                     pagination={{
