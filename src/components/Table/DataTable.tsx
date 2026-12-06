@@ -198,6 +198,14 @@ export default function DataTable<TData>({
         )}
       </ShadTable>
 
+      {!pagination && data.length > table.getState().pagination.pageSize && (
+        <Pagination
+          total={data.length}
+          itemsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex + 1}
+          onChange={(p) => table.setPageIndex(p - 1)}
+        />
+      )}
       {pagination && (
         <Pagination
           total={pagination.total}

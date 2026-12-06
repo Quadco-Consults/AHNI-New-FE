@@ -45,7 +45,8 @@ export default function DataTable<TData>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    getPaginationRowModel: pagination ? undefined : getPaginationRowModel(),
+    ...(pagination ? { manualPagination: true, pageCount: Math.ceil(pagination.total / Math.max(pagination.pageSize, 1)) } : {}),
     // debugTable: true,
     defaultColumn: {
       // size: 150,
@@ -146,6 +147,14 @@ export default function DataTable<TData>({
         )}
       </ShadTable>
 
+      {!pagination && data.length > table.getState().pagination.pageSize && (
+        <Pagination
+          total={data.length}
+          itemsPerPage={table.getState().pagination.pageSize}
+          page={table.getState().pagination.pageIndex + 1}
+          onChange={(p) => table.setPageIndex(p - 1)}
+        />
+      )}
       {pagination && (
         <Pagination
           total={pagination.total}
