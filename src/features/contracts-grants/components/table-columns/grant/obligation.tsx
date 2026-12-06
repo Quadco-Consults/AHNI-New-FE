@@ -24,10 +24,12 @@ export const obligationColumns: ColumnDef<IObligationPaginatedData>[] = [
     header: "Date",
     id: "date",
     size: 200,
-    accessorFn: ({ created_datetime }) => {
+    accessorFn: (row) => {
       try {
-        if (!created_datetime) return "N/A";
-        const date = new Date(created_datetime);
+        // the obligation's own date; the record's creation time only when it has none
+        const when = (row as unknown as { date?: string }).date || row.created_datetime;
+        if (!when) return "N/A";
+        const date = new Date(when);
         if (isNaN(date.getTime())) return "Invalid Date";
         return format(date, "dd-MMM-yyyy");
       } catch (error) {
