@@ -19,7 +19,7 @@ import { useDeleteObligation } from "@/features/contracts-grants/controllers/obl
 import { formatNumberCurrency } from "@/utils/utls";
 import { format } from "date-fns";
 
-export const makeObligationColumns = (currency: string = "USD"): ColumnDef<IObligationPaginatedData>[] => [
+export const obligationColumns: ColumnDef<IObligationPaginatedData>[] = [
   {
     header: "Date",
     id: "date",
@@ -48,7 +48,7 @@ export const makeObligationColumns = (currency: string = "USD"): ColumnDef<IObli
   {
     header: "Obligation Received",
     id: "amount",
-    accessorFn: ({ amount }) => formatNumberCurrency(amount, currency),
+    accessorFn: ({ amount }) => formatNumberCurrency(amount, "USD"),
     size: 200,
   },
 
@@ -59,8 +59,6 @@ export const makeObligationColumns = (currency: string = "USD"): ColumnDef<IObli
     cell: ({ row }) => <TableMenu {...row.original} />,
   },
 ];
-
-export const obligationColumns = makeObligationColumns("USD");
 
 const TableMenu = ({ id, ...rest }: IExpenditurePaginatedData) => {
   const [isDialogOpen, setDialogOpen] = useState(false);

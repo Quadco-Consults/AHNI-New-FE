@@ -4,7 +4,7 @@ import DataTable from "@/components/Table/DataTable";
 import { IGrantSingleData } from "@/features/contracts-grants/types/grants";
 import { useParams } from "next/navigation";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { makeObligationColumns } from "@/features/contracts-grants/components/table-columns/grant/obligation";
+import { obligationColumns } from "@/features/contracts-grants/components/table-columns/grant/obligation";
 import { useGetAllObligations } from "@/features/contracts-grants/controllers/obligationController";
 import { formatNumberCurrency } from "@/utils/utls";
 
@@ -13,16 +13,14 @@ const ObligationHistory: React.FC<any> = ({
   current_month_obligation_amount,
   remaining_award_amount,
   grandID,
-  currency,
-}: IGrantSingleData & { currency?: string }) => {
-  const cur = currency || "USD";
+}: IGrantSingleData) => {
   const StatsCard = useMemo(() => {
     return [
       {
         id: 1,
         name: "Total Obligated Amount",
         stat: total_obligation_amount
-          ? formatNumberCurrency(total_obligation_amount, cur)
+          ? formatNumberCurrency(total_obligation_amount, "USD")
           : 0,
         icon: <TotalIncomeSvg />,
       },
@@ -31,7 +29,7 @@ const ObligationHistory: React.FC<any> = ({
         name: "Balance ",
         // stat: "$100",
         stat: remaining_award_amount
-          ? formatNumberCurrency(remaining_award_amount, cur)
+          ? formatNumberCurrency(remaining_award_amount, "USD")
           : 0,
         icon: <TotalExpenditureSvg />,
       },
@@ -82,7 +80,7 @@ const ObligationHistory: React.FC<any> = ({
       </div>
       <div className='w-full bg-white border rounded-lg p-2'>
         <DataTable
-          columns={makeObligationColumns(cur)}
+          columns={obligationColumns}
           data={data?.data.results || []}
           isLoading={isFetching}
           pagination={{
