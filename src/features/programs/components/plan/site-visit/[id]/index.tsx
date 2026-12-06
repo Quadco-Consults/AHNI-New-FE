@@ -291,7 +291,7 @@ const SiteVisitDetail = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-500">Site Visit Type</label>
+                    <label className="text-sm font-medium text-gray-500">Type of Travel</label>
                     <p className="mt-1">{SiteVisitTypeLabels[siteVisit.site_visit_type] || SiteVisitTypeLabels[siteVisit.visit_type] || siteVisit.site_visit_type_display || siteVisit.visit_type_display || 'Unknown Type'}</p>
                   </div>
 

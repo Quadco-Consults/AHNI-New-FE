@@ -15,21 +15,21 @@ const DatesSection: React.FC = () => {
   const startDate = watch("start_date");
   const endDate = watch("end_date");
 
-  // Calculate duration
-  const duration = React.useMemo(() => {
+  // Nights = end - start; days = nights + 1 (12-13 Jan is 2 days, 1 night). Same rule the server
+  // uses for the travel allowance. This used to count nights as days, one short every time.
+  const numberOfNights = React.useMemo(() => {
     if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
-        const diffTime = Math.abs(end.getTime() - start.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        return diffDays;
+      const a = new Date(startDate);
+      const b = new Date(endDate);
+      if (!isNaN(a.getTime()) && !isNaN(b.getTime())) {
+        const start = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+        const end = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+        return Math.max(Math.round((end.getTime() - start.getTime()) / 86400000), 0);
       }
     }
-    return 0;
+    return -1;
   }, [startDate, endDate]);
-
-  const numberOfNights = duration > 0 ? duration - 1 : 0;
+  const duration = numberOfNights >= 0 ? numberOfNights + 1 : 0;
 
   return (
     <Card>

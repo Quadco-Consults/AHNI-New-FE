@@ -1,93 +1,85 @@
 "use client";
 
-import { programsFormHelp } from "@/content/fieldHelp/programs";
-import { FieldLabel } from "@/components/ui/info-tip";
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSignIcon } from "lucide-react";
-import { useGetAllTravelRatesManager } from "@/features/modules/controllers/config/travelRateController";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { InfoIcon, AlertCircleIcon } from "lucide-react";
+import { AlertCircleIcon, DollarSignIcon, InfoIcon } from "lucide-react";
+import { useGetAllTravelRatesManager } from "@/features/modules/controllers/config/travelRateController";
 
 import { TSiteVisitApplicationFormValues } from "@/features/programs/types/site-visit";
+
+/**
+ * Travel allowance estimate. Same rule the server applies when the request is saved
+ * (modules/programs/trip_costs.py):
+ *   per person = lodging rate x nights + M&IE rate x days    (nights = end - start, days = nights + 1)
+ * The rate table has two daily figures per state: lodging and M&IE. This screen used to add M&IE
+ * twice, cost one day only, and leave out the requester; its override boxes were never saved.
+ */
+const naira = (n: number) => `₦${Math.round(n || 0).toLocaleString()}`;
+const normState = (s?: string | null) =>
+  (s || "").toLowerCase().replace(/\bstate\b/g, "").replace(/[^a-z]/g, "");
+
+const toDate = (v: any): Date | null => {
+  if (!v) return null;
+  const d = v instanceof Date ? v : new Date(v);
+  return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+};
 
 const TravelFeesSection: React.FC = () => {
   const { setValue, watch } = useFormContext<TSiteVisitApplicationFormValues>();
 
   const location = watch("location");
   const state = watch("state");
-  const teamMembers = watch("team_members") || [];
-  const travelFees = watch("travel_fees");
+  const teamMembers = (watch("team_members") || []) as any[];
+  const startDate = watch("start_date");
+  const endDate = watch("end_date");
 
-  // Get travel rates data
-  const { data: travelRatesData, isLoading: isRatesLoading } = useGetAllTravelRatesManager({
-    page: 1,
-    size: 100,
-  });
+  const { data: travelRatesData, isLoading } = useGetAllTravelRatesManager({ page: 1, size: 100 });
+  const travelRates: any[] = (travelRatesData as any)?.data?.results || (travelRatesData as any)?.results || [];
 
-  const travelRates = React.useMemo(() => {
-    return travelRatesData?.data?.results || [];
-  }, [travelRatesData]);
-
-  // Find applicable rate based on state or location
-  const applicableRate = React.useMemo(() => {
-    const searchState = state || location;
-    if (!searchState) return null;
-
-    return travelRates.find((rate: any) =>
-      rate.state?.toLowerCase() === searchState.toLowerCase() ||
-      rate.location?.toLowerCase() === searchState.toLowerCase()
-    );
+  const rate = React.useMemo(() => {
+    const want = normState(state || location);
+    if (!want) return null;
+    return travelRates.find((r: any) => {
+      const have = normState(r.state_name || r.state || r.location);
+      return have && (have === want || have.includes(want) || want.includes(have));
+    }) || null;
   }, [travelRates, state, location]);
 
-  // Calculate total cost using all cost components
-  const totalCost = React.useMemo(() => {
-    if (!applicableRate) return 0;
-    const accommodationRate = Number(applicableRate.accommodation_rate || 0);
-    const mealAllowance = Number(applicableRate.meal_allowance || 0);
-    const transportAllowance = Number(applicableRate.transport_allowance || 0);
-    const perDiemRate = Number(applicableRate.per_diem_rate || 0);
+  const lodging = Number(rate?.lodging_rate ?? rate?.accommodation_rate ?? 0);
+  const mie = Number(rate?.mie_rate ?? rate?.meal_allowance ?? 0);
 
-    // Total per person per day
-    const totalPerPersonPerDay = accommodationRate + mealAllowance + transportAllowance + perDiemRate;
-    const teamSize = teamMembers.length || 1;
+  const start = toDate(startDate);
+  const end = toDate(endDate);
+  const nights = start && end ? Math.max(Math.round((end.getTime() - start.getTime()) / 86400000), 0) : 0;
+  const days = nights + 1;
 
-    return totalPerPersonPerDay * teamSize;
-  }, [applicableRate, teamMembers.length]);
+  // The requester is added to the team by the server when not already listed
+  const requesterId = React.useMemo(() => {
+    try { return JSON.parse(localStorage.getItem("user") || "{}")?.id; } catch { return undefined; }
+  }, []);
+  const requesterListed = teamMembers.some((m: any) => String(m.user) === String(requesterId));
+  const teamSize = teamMembers.length + (requesterListed ? 0 : 1);
 
-  // Update form when rate or team size changes (prevent circular updates)
+  const perPerson = lodging * nights + mie * days;
+  const total = perPerson * teamSize;
+
   React.useEffect(() => {
-    if (applicableRate) {
-      const accommodationRate = Number(applicableRate.accommodation_rate || 0);
-      const mealAllowance = Number(applicableRate.meal_allowance || 0);
-      const transportAllowance = Number(applicableRate.transport_allowance || 0);
-      const perDiemRate = Number(applicableRate.per_diem_rate || 0);
-
-      const totalPerPersonPerDay = accommodationRate + mealAllowance + transportAllowance + perDiemRate;
-      const teamSize = teamMembers.length || 1;
-      const total = totalPerPersonPerDay * teamSize;
-
-      // Only update if the values actually changed to prevent loops
-      if (travelFees?.total_per_person !== totalPerPersonPerDay || travelFees?.total_cost !== total) {
-        setValue("travel_fees", {
-          lodging_per_night: accommodationRate,
-          meal_allowance_per_day: mealAllowance,
-          interstate_cost: transportAllowance,
-          airport_taxi: 0, // Not provided by backend, keep as 0
-          car_hire: perDiemRate, // Using per_diem_rate for miscellaneous costs
-          total_per_person: totalPerPersonPerDay,
-          team_size: teamSize,
-          number_of_nights: 1,
-          total_cost: total,
-          location: state || location || "",
-        });
-      }
-    }
-  }, [applicableRate?.accommodation_rate, applicableRate?.meal_allowance, applicableRate?.transport_allowance, applicableRate?.per_diem_rate, teamMembers.length]); // Removed setValue to prevent infinite loop
+    if (!rate) return;
+    setValue("travel_fees", {
+      lodging_per_night: lodging,
+      meal_allowance_per_day: mie,
+      interstate_cost: 0,
+      airport_taxi: 0,
+      car_hire: 0,
+      total_per_person: perPerson,
+      team_size: teamSize,
+      number_of_nights: nights,
+      total_cost: total,
+      location: state || location || "",
+    } as any);
+  }, [rate, lodging, mie, perPerson, teamSize, nights, total]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Card>
@@ -97,295 +89,48 @@ const TravelFeesSection: React.FC = () => {
           Travel Allowance
         </CardTitle>
         <p className="text-sm text-gray-600">
-          Travel allowance is a flat rate per person based on the destination state.
+          Worked out from the destination state&apos;s travel rate: lodging for each night and M&amp;IE (meals and incidentals) for each day.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Rate Information */}
-        {isRatesLoading ? (
-          <div className="flex items-center justify-center p-6">
-            <div className="w-4 h-4 border-2 border-yellow-600 border-t-transparent rounded-full animate-spin mr-2" />
-            <span className="text-sm text-gray-600">Loading travel rates...</span>
-          </div>
-        ) : applicableRate ? (
-          <Card className="bg-green-50 border-green-200">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-4">
-                <h4 className="font-medium text-green-900">Travel Rate Found</h4>
-                <Badge className="bg-green-100 text-green-800">
-                  {applicableRate.state || applicableRate.location}
-                </Badge>
-              </div>
-
-              <div className="space-y-4">
-                {/* Cost Breakdown */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      ₦{(applicableRate.accommodation_rate || 0).toLocaleString()}
-                    </div>
-                    <div className="text-green-700">Accommodation</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      ₦{(applicableRate.meal_allowance || 0).toLocaleString()}
-                    </div>
-                    <div className="text-green-700">Meals</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      ₦{(applicableRate.transport_allowance || 0).toLocaleString()}
-                    </div>
-                    <div className="text-green-700">Transport</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      ₦{(applicableRate.per_diem_rate || 0).toLocaleString()}
-                    </div>
-                    <div className="text-green-700">Per Diem</div>
-                  </div>
-                </div>
-
-                {/* Summary */}
-                <div className="border-t pt-3 grid grid-cols-3 gap-4 text-sm">
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      ₦{(Number(applicableRate.accommodation_rate || 0) + Number(applicableRate.meal_allowance || 0) + Number(applicableRate.transport_allowance || 0) + Number(applicableRate.per_diem_rate || 0)).toLocaleString()}
-                    </div>
-                    <div className="text-green-700">Per Person/Day</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      {teamMembers.length || 1}
-                    </div>
-                    <div className="text-green-700">Team Members</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-lg font-bold text-green-600">
-                      ₦{totalCost.toLocaleString()}
-                    </div>
-                    <div className="text-green-700">Total Cost</div>
-                  </div>
-                </div>
-              </div>
-
-              {applicableRate.notes && (
-                <div className="mt-3 pt-3 border-t border-green-200">
-                  <p className="text-sm text-green-800">
-                    <InfoIcon className="h-4 w-4 inline mr-1" />
-                    <strong>Note:</strong> {applicableRate.notes}
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ) : (
+        {isLoading ? (
+          <p className="text-sm text-gray-600">Loading travel rates...</p>
+        ) : !rate ? (
           <Alert className="border-yellow-200 bg-yellow-50">
             <AlertCircleIcon className="h-4 w-4 text-yellow-600" />
             <AlertDescription className="text-yellow-800">
-              <strong>No Travel Rate Found:</strong> No travel rate is configured for "{state || location}".
-              Please contact the administrator to set up travel rates for this destination.
+              No travel rate is set up for &quot;{state || location || "this destination"}&quot;. Ask the administrator to add one.
             </AlertDescription>
           </Alert>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: `Lodging (${rate.state_name || "rate"})`, value: `${naira(lodging)} / night` },
+                { label: "M&IE", value: `${naira(mie)} / day` },
+                { label: "Trip length", value: start && end ? `${days} day${days === 1 ? "" : "s"}, ${nights} night${nights === 1 ? "" : "s"}` : "Pick the dates" },
+                { label: "Travellers", value: `${teamSize}${requesterListed ? "" : " (incl. you)"}` },
+              ].map((t) => (
+                <div key={t.label} className="rounded-lg border border-gray-200 p-3">
+                  <p className="text-xs text-gray-600">{t.label}</p>
+                  <p className="font-semibold">{t.value}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-lg border border-gray-200 p-4 text-sm space-y-1">
+              <div className="flex justify-between"><span>Lodging per person ({naira(lodging)} × {nights})</span><span>{naira(lodging * nights)}</span></div>
+              <div className="flex justify-between"><span>M&amp;IE per person ({naira(mie)} × {days})</span><span>{naira(mie * days)}</span></div>
+              <div className="flex justify-between border-t pt-2 font-medium"><span>Per person</span><span>{naira(perPerson)}</span></div>
+              <div className="flex justify-between text-base font-semibold"><span>Total for {teamSize} traveller{teamSize === 1 ? "" : "s"}</span><span>{naira(total)}</span></div>
+            </div>
+
+            <p className="text-xs text-gray-600 flex items-start gap-1">
+              <InfoIcon className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+              Each traveller&apos;s allowance is saved with the request. To change one person&apos;s amounts, edit them on the Team tab.
+            </p>
+          </>
         )}
-
-        {/* Manual Override Section */}
-        {applicableRate && (
-          <Card className="border-gray-200">
-            <CardContent className="p-4">
-              <h4 className="font-medium text-gray-900 mb-3">Manual Override (Optional)</h4>
-              <p className="text-sm text-gray-600 mb-4">
-                You can manually adjust the travel allowance if special circumstances apply.
-              </p>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="accommodation" className="text-sm font-medium">
-                    Accommodation (₦)
-                  </Label>
-                  <Input
-                    id="accommodation"
-                    type="number"
-                    value={travelFees?.lodging_per_night || applicableRate.accommodation_rate || 0}
-                    onChange={(e) => {
-                      const newAccommodation = Number(e.target.value) || 0;
-                      const meals = Number(travelFees?.meal_allowance_per_day || 0);
-                      const transport = Number(travelFees?.interstate_cost || 0);
-                      const perDiem = Number(travelFees?.car_hire || 0);
-                      const totalPerPerson = newAccommodation + meals + transport + perDiem;
-                      const teamSize = teamMembers.length || 1;
-
-                      setValue("travel_fees", {
-                        ...travelFees,
-                        lodging_per_night: newAccommodation,
-                        total_per_person: totalPerPerson,
-                        total_cost: totalPerPerson * teamSize,
-                        team_size: teamSize,
-                        location: state || location || "",
-                      });
-                    }}
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="meals" className="text-sm font-medium">
-                    Meals (₦)
-                  </Label>
-                  <Input
-                    id="meals"
-                    type="number"
-                    value={travelFees?.meal_allowance_per_day || applicableRate.meal_allowance || 0}
-                    onChange={(e) => {
-                      const newMeals = Number(e.target.value) || 0;
-                      const accommodation = Number(travelFees?.lodging_per_night || 0);
-                      const transport = Number(travelFees?.interstate_cost || 0);
-                      const perDiem = Number(travelFees?.car_hire || 0);
-                      const totalPerPerson = accommodation + newMeals + transport + perDiem;
-                      const teamSize = teamMembers.length || 1;
-
-                      setValue("travel_fees", {
-                        ...travelFees,
-                        meal_allowance_per_day: newMeals,
-                        total_per_person: totalPerPerson,
-                        total_cost: totalPerPerson * teamSize,
-                        team_size: teamSize,
-                        location: state || location || "",
-                      });
-                    }}
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="transport" className="text-sm font-medium">
-                    Transport (₦)
-                  </Label>
-                  <Input
-                    id="transport"
-                    type="number"
-                    value={travelFees?.interstate_cost || applicableRate.transport_allowance || 0}
-                    onChange={(e) => {
-                      const newTransport = Number(e.target.value) || 0;
-                      const accommodation = Number(travelFees?.lodging_per_night || 0);
-                      const meals = Number(travelFees?.meal_allowance_per_day || 0);
-                      const perDiem = Number(travelFees?.car_hire || 0);
-                      const totalPerPerson = accommodation + meals + newTransport + perDiem;
-                      const teamSize = teamMembers.length || 1;
-
-                      setValue("travel_fees", {
-                        ...travelFees,
-                        interstate_cost: newTransport,
-                        total_per_person: totalPerPerson,
-                        total_cost: totalPerPerson * teamSize,
-                        team_size: teamSize,
-                        location: state || location || "",
-                      });
-                    }}
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="per-diem" className="text-sm font-medium">
-                    Per Diem (₦)
-                  </Label>
-                  <Input
-                    id="per-diem"
-                    type="number"
-                    value={travelFees?.car_hire || applicableRate.per_diem_rate || 0}
-                    onChange={(e) => {
-                      const newPerDiem = Number(e.target.value) || 0;
-                      const accommodation = Number(travelFees?.lodging_per_night || 0);
-                      const meals = Number(travelFees?.meal_allowance_per_day || 0);
-                      const transport = Number(travelFees?.interstate_cost || 0);
-                      const totalPerPerson = accommodation + meals + transport + newPerDiem;
-                      const teamSize = teamMembers.length || 1;
-
-                      setValue("travel_fees", {
-                        ...travelFees,
-                        car_hire: newPerDiem,
-                        total_per_person: totalPerPerson,
-                        total_cost: totalPerPerson * teamSize,
-                        team_size: teamSize,
-                        location: state || location || "",
-                      });
-                    }}
-                    className="mt-1"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-4">
-                <div>
-                  <FieldLabel className="text-sm font-medium" info={programsFormHelp.travelTotalPerPerson} infoLabel="Total Per Person">
-                    Total Per Person (₦)
-                  </FieldLabel>
-                  <Input
-                    value={`₦${(travelFees?.total_per_person || (Number(applicableRate.accommodation_rate || 0) + Number(applicableRate.meal_allowance || 0) + Number(applicableRate.transport_allowance || 0) + Number(applicableRate.per_diem_rate || 0))).toLocaleString()}`}
-                    readOnly
-                    className="mt-1 bg-gray-50"
-                  />
-                </div>
-                <div>
-                  <FieldLabel className="text-sm font-medium" info={programsFormHelp.travelTotalCost} infoLabel="Total Cost">
-                    Total Cost (₦)
-                  </FieldLabel>
-                  <Input
-                    value={`₦${(travelFees?.total_cost || totalCost).toLocaleString()}`}
-                    readOnly
-                    className="mt-1 bg-gray-50"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Cost Breakdown */}
-        {applicableRate && (
-          <Card className="bg-gray-50 border-gray-200">
-            <CardContent className="p-4">
-              <h4 className="font-medium text-gray-900 mb-3">Cost Calculation</h4>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Accommodation per person:</span>
-                  <span className="font-medium">₦{(applicableRate.accommodation_rate || 0).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Meals per person:</span>
-                  <span className="font-medium">₦{(applicableRate.meal_allowance || 0).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Transport per person:</span>
-                  <span className="font-medium">₦{(applicableRate.transport_allowance || 0).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Per diem per person:</span>
-                  <span className="font-medium">₦{(applicableRate.per_diem_rate || 0).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between border-t border-gray-300 pt-2">
-                  <span className="text-gray-700">Total per person per day:</span>
-                  <span className="font-medium">₦{(Number(applicableRate.accommodation_rate || 0) + Number(applicableRate.meal_allowance || 0) + Number(applicableRate.transport_allowance || 0) + Number(applicableRate.per_diem_rate || 0)).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Number of team members:</span>
-                  <span className="font-medium">{teamMembers.length || 1}</span>
-                </div>
-                <div className="border-t border-gray-300 pt-2 flex justify-between text-base">
-                  <span className="font-medium text-gray-900">Total travel allowance:</span>
-                  <span className="font-bold text-green-600">₦{totalCost.toLocaleString()}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Information Note */}
-        <Alert className="border-blue-200 bg-blue-50">
-          <InfoIcon className="h-4 w-4 text-blue-600" />
-          <AlertDescription className="text-blue-800">
-            <strong>Travel Allowance Policy:</strong> AHNi uses detailed rate structures per person based on destination state.
-            This includes accommodation, meals, transport allowance, and per diem for miscellaneous expenses.
-          </AlertDescription>
-        </Alert>
       </CardContent>
     </Card>
   );

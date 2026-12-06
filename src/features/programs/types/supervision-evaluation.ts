@@ -171,6 +171,7 @@ export interface IUpdateEvaluationResponseRequest {
 }
 
 export interface ICompleteEvaluationRequest {
+  key_findings?: string;
   recommendations?: string;
   action_items?: Omit<IActionItem, 'id'>[];
   follow_up_required: boolean;
@@ -225,6 +226,7 @@ export const UpdateEvaluationResponseSchema = z.object({
 });
 
 export const CompleteEvaluationSchema = z.object({
+  key_findings: z.string().optional(),
   recommendations: z.string().optional(),
   action_items: z.array(z.object({
     description: z.string().min(1, "Action item description is required"),

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { LoadingSpinner } from "@/components/Loading";
 
 import { SiteVisitType } from "@/features/programs/types/site-visit";
+import { Quarter, QuarterLabels } from "@/features/programs/types/annual-supervision-plan";
 
 interface PlanLinkingSectionProps {
   approvedPlans: any[];
@@ -40,6 +41,20 @@ const PlanLinkingSection: React.FC<PlanLinkingSectionProps> = ({
     (visitType === SiteVisitType.EMERGENCY_SUPPORTIVE_SUPERVISION &&
      visit.visit_type === SiteVisitType.SUPPORTIVE_SUPERVISION)
   );
+
+  // A visit can be picked only while it is still open and no other travel request carries it out.
+  // Taken / finished visits stay in the list, greyed out with the reason, so staff see why.
+  const unavailableReason = (visit: any): string | null => {
+    if (visit.active_trip) {
+      return `Taken by ${visit.active_trip.visit_number || visit.active_trip.title}`;
+    }
+    if (visit.status && !["PLANNED", "POSTPONED"].includes(visit.status)) {
+      return String(visit.status).replace(/_/g, " ").toLowerCase();
+    }
+    return null;
+  };
+  const openCount = compatibleVisits.filter((v: any) => !unavailableReason(v)).length;
+  const selectedVisit = plannedVisits.find((v: any) => v.id === selectedPlannedVisit);
 
   return (
     <Card className="border-blue-200 bg-blue-50/30">
@@ -100,23 +115,31 @@ const PlanLinkingSection: React.FC<PlanLinkingSectionProps> = ({
               </SelectTrigger>
               <SelectContent>
                 {compatibleVisits.length > 0 ? (
-                  compatibleVisits.map((visit: any) => (
-                    <SelectItem key={visit.id} value={visit.id}>
-                      <div className="flex flex-col items-start">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">{visit.location_name}</span>
-                          <Badge variant="secondary" size="sm">
-                            Q{visit.planned_quarter || '?'}
-                          </Badge>
+                  compatibleVisits.map((visit: any) => {
+                    const reason = unavailableReason(visit);
+                    return (
+                      <SelectItem key={visit.id} value={visit.id} disabled={!!reason}>
+                        <div className="flex flex-col items-start">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{visit.location_name}</span>
+                            <Badge variant="secondary" size="sm">
+                              {QuarterLabels[visit.planned_quarter as Quarter] || "Quarter not set"}
+                            </Badge>
+                            {reason && (
+                              <Badge variant="outline" size="sm" className="capitalize">
+                                {reason}
+                              </Badge>
+                            )}
+                          </div>
+                          {visit.facility_name && (
+                            <span className="text-xs text-gray-600">
+                              {visit.facility_name}
+                            </span>
+                          )}
                         </div>
-                        {visit.facility_name && (
-                          <span className="text-xs text-gray-600">
-                            {visit.facility_name}
-                          </span>
-                        )}
-                      </div>
-                    </SelectItem>
-                  ))
+                      </SelectItem>
+                    );
+                  })
                 ) : (
                   <SelectItem value="no-visits" disabled>
                     No compatible planned visits found for {visitType.replace('_', ' ').toLowerCase()}
@@ -124,6 +147,27 @@ const PlanLinkingSection: React.FC<PlanLinkingSectionProps> = ({
                 )}
               </SelectContent>
             </Select>
+
+            {compatibleVisits.length > 0 && openCount === 0 && (
+              <Alert className="border-yellow-200 bg-yellow-50">
+                <AlertDescription className="text-yellow-800 text-sm">
+                  Every matching visit in this plan is already taken or finished.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {selectedVisit && (
+              <div className="rounded-md border border-blue-200 bg-white p-3 text-sm">
+                <p className="font-medium text-blue-900 mb-1">From the plan</p>
+                <ul className="space-y-0.5 text-gray-700">
+                  <li>Planned for: <b>{QuarterLabels[selectedVisit.planned_quarter as Quarter] || "quarter not set"}</b> — pick travel dates in that quarter</li>
+                  {selectedVisit.estimated_duration_days ? <li>Planned length: <b>{selectedVisit.estimated_duration_days} day(s)</b></li> : null}
+                  {selectedVisit.facility_name && <li>Facility: <b>{selectedVisit.facility_name}</b></li>}
+                  <li>Evaluation required: <b>{selectedVisit.requires_evaluation === "YES" ? "Yes" : "No"}</b></li>
+                  {selectedVisit.special_focus_areas && <li>Focus areas: {selectedVisit.special_focus_areas}</li>}
+                </ul>
+              </div>
+            )}
 
             {plannedVisits.length > 0 && compatibleVisits.length === 0 && (
               <Alert className="border-yellow-200 bg-yellow-50">

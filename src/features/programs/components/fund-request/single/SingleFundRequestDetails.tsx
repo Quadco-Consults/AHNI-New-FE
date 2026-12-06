@@ -17,6 +17,7 @@ import Link from "next/link";
 import { RouteEnum } from "@/constants/RouterConstants";
 import { FundRequestPaginatedData } from "@/features/programs/types/fund-request";
 import { formatLabel } from "@/utils/formatLabel";
+import OfficeFundsPanel from "./OfficeFundsPanel";
 
 export default function SingleFundRequestDetails() {
   const router = useRouter();
@@ -197,6 +198,7 @@ export default function SingleFundRequestDetails() {
           <TabsTrigger value='details'>Fund Request Details</TabsTrigger>
           <TabsTrigger value='summary'>Fund Request Summary</TabsTrigger>
           <TabsTrigger value='approval'>Approval Status</TabsTrigger>
+          <TabsTrigger value='funds'>Office Funds</TabsTrigger>
         </TabsList>
 
         {/* Details Tab */}
@@ -403,6 +405,18 @@ export default function SingleFundRequestDetails() {
             canStateReview={permissions.canStateReview}
             canStateAuthorize={permissions.canStateAuthorize}
             canReject={permissions.canReject}
+          />
+        </TabsContent>
+
+        {/* Office Funds Tab: cash at hand at the office and the transfers paying this request */}
+        <TabsContent value='funds'>
+          <OfficeFundsPanel
+            fundRequestId={fundRequestId}
+            locationId={typeof fundRequest.location === 'object' ? (fundRequest.location as any)?.id : (fundRequest.location as any)}
+            locationName={(fundRequest as any).location_name || (typeof fundRequest.location === 'object' ? (fundRequest.location as any)?.name : undefined)}
+            projectId={projectId || undefined}
+            currency={(fundRequest as any).currency || "NGN"}
+            status={fundRequest.status}
           />
         </TabsContent>
       </Tabs>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLabel } from "@/utils/formatLabel";
 import { useParams, useRouter } from "next/navigation";
 import { useGetSingleSupervisionEvaluation, useGetEvaluationResponses } from "@/features/programs/controllers/supervisionEvaluationController";
 import { useGetSingleSiteVisit } from "@/features/programs/controllers/siteVisitController";
@@ -96,8 +97,8 @@ const SupervisionEvaluationReport = () => {
 
   // Get location and facility information with fallbacks from travel request
   const facilityName = evaluation?.facility_name ||
-                       (evaluation as any)?.site_visit_location ||
                        (siteVisit as any)?.facility_name ||
+                       (evaluation as any)?.site_visit_location ||
                        siteVisit?.location_name ||
                        siteVisit?.title ||
                        "Not specified";
@@ -246,7 +247,7 @@ const SupervisionEvaluationReport = () => {
               <td className="border border-black px-3 py-2 font-semibold">Evaluation Date:</td>
               <td className="border border-black px-3 py-2">{evaluation?.evaluation_date ? docDate(evaluation.evaluation_date) : "-"}</td>
               <td className="border border-black px-3 py-2 font-semibold">Status:</td>
-              <td className="border border-black px-3 py-2">{evaluation?.status}</td>
+              <td className="border border-black px-3 py-2">{formatLabel(evaluation?.status)}</td>
             </tr>
             {evaluation?.description && (
               <tr>
@@ -283,9 +284,17 @@ const SupervisionEvaluationReport = () => {
                       ).length / unifiedResponses.length) * 100)}%`
                     : '0%'}
                 </td>
-                <td className="border border-black px-3 py-2 font-semibold">Status:</td>
-                <td className="border border-black px-3 py-2">{evaluation?.status || 'Not Available'}</td>
+                <td className="border border-black px-3 py-2 font-semibold">Rating:</td>
+                <td className="border border-black px-3 py-2">{evaluation?.score_breakdown?.rating ? formatLabel(evaluation.score_breakdown.rating) : 'Not scored'}</td>
               </tr>
+              {(evaluation?.score_breakdown?.sections || []).map((sec: any) => (
+                <tr key={sec.section}>
+                  <td className="border border-black px-3 py-2 font-semibold">{formatLabel(sec.section)}:</td>
+                  <td className="border border-black px-3 py-2" colSpan={3}>
+                    {sec.score == null ? "N/A" : `${sec.score}%`} ({sec.yes} yes, {sec.no} no{sec.na ? `, ${sec.na} N/A` : ""})
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -304,7 +313,10 @@ const SupervisionEvaluationReport = () => {
                 return acc;
               }, {});
 
-              return Object.entries(groupedResponses).map(([category, categoryResponses]: [string, any], catIdx: number) => (
+              // visit order: pre-visit first, post-visit last
+              const rank = (c: string) => /pre-?visit/i.test(c) ? 0 : /post-?visit/i.test(c) ? 2 : 1;
+              const ordered = Object.entries(groupedResponses).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
+              return ordered.map(([category, categoryResponses]: [string, any], catIdx: number) => (
                 <div key={category} className="mb-6 page-break-inside-avoid">
                   {/* Category Header */}
                   <h4 className="font-bold text-sm px-2 py-1 border border-black mb-0">
@@ -319,6 +331,7 @@ const SupervisionEvaluationReport = () => {
                         <th className="border border-black px-2 py-2 text-left">Criteria</th>
                         <th className="border border-black px-2 py-2 text-center w-16">Yes</th>
                         <th className="border border-black px-2 py-2 text-center w-16">No</th>
+                        <th className="border border-black px-2 py-2 text-center w-16">N/A</th>
                         <th className="border border-black px-2 py-2 text-left w-1/3">Comments</th>
                       </tr>
                     </thead>
@@ -347,7 +360,10 @@ const SupervisionEvaluationReport = () => {
                               {isCompliant ? "X" : ""}
                             </td>
                             <td className="border border-black px-2 py-2 text-center">
-                              {!isCompliant ? "X" : ""}
+                              {String(response.compliance_status || "").toUpperCase() === "NO" || (!response.compliance_status && response.is_compliant === false) ? "X" : ""}
+                            </td>
+                            <td className="border border-black px-2 py-2 text-center">
+                              {String(response.compliance_status || "").toUpperCase() === "NA" ? "X" : ""}
                             </td>
                             <td className="border border-black px-2 py-2 text-xs">
                               {response.observations || response.comments || response.text_response || "-"}
@@ -360,6 +376,14 @@ const SupervisionEvaluationReport = () => {
                 </div>
               ));
             })()}
+
+            {/* Key findings */}
+            {evaluation?.key_findings && (
+              <div className="mt-6 page-break-inside-avoid">
+                <h4 className="font-bold text-sm mb-2">KEY FINDINGS</h4>
+                <div className="border border-black px-3 py-3 text-sm whitespace-pre-line">{evaluation.key_findings}</div>
+              </div>
+            )}
 
             {/* Recommendations Section */}
             {evaluation?.recommendations && (
@@ -483,6 +507,30 @@ const SupervisionEvaluationReport = () => {
             </table>
           </div>
         )}
+
+        {/* Agreed action points, follow-up and review */}
+        {evaluation?.action_points && (
+          <div className="mt-6 page-break-inside-avoid">
+            <h4 className="font-bold text-sm mb-2">AGREED ACTION POINTS</h4>
+            <div className="border border-black px-3 py-3 text-sm whitespace-pre-line">{evaluation.action_points}</div>
+          </div>
+        )}
+        <div className="mt-6 page-break-inside-avoid">
+          <table className="w-full border border-black text-sm">
+            <tbody>
+              <tr>
+                <td className="border border-black px-3 py-2 font-semibold w-1/4">Follow-up visit:</td>
+                <td className="border border-black px-3 py-2">{evaluation?.revisit_date ? docDate(evaluation.revisit_date) : "Not required"}</td>
+                <td className="border border-black px-3 py-2 font-semibold w-1/4">{evaluation?.status === "APPROVED" ? "Approved by:" : "Reviewed by:"}</td>
+                <td className="border border-black px-3 py-2">
+                  {evaluation?.reviewed_by
+                    ? `${`${evaluation.reviewed_by.first_name || ""} ${evaluation.reviewed_by.last_name || ""}`.trim() || evaluation.reviewed_by.email}${evaluation?.reviewed_at ? `, ${docDate(evaluation.reviewed_at)}` : ""}`
+                    : "Not yet reviewed"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         {/* Certification */}
         <SignatureBlock

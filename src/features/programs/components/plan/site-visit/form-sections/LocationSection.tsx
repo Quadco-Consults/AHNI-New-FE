@@ -28,7 +28,7 @@ const LocationSection: React.FC<LocationSectionProps> = ({
   isLocationsLoading = false,
   isFacilitiesLoading = false,
 }) => {
-  const { control, watch, setValue } = useFormContext<TSiteVisitApplicationFormValues>();
+  const { control, watch, setValue, getValues } = useFormContext<TSiteVisitApplicationFormValues>();
   const selectedFacility = watch("facility");
   const visitType = watch("visit_type");
 
@@ -54,16 +54,18 @@ const LocationSection: React.FC<LocationSectionProps> = ({
 
   const selectedLocation = watch("location");
 
-  // Auto-switch venue type when visit type changes
+  // Auto-switch venue type when visit type changes. Keep a facility already chosen (e.g. filled in
+  // from the annual supervision plan's visit): this tab mounts after that, and used to blank it.
   React.useEffect(() => {
+    const current = getValues("facility");
     if (requiresFacility) {
       setVenueType("ahni_facility");
-      setValue("facility", "");
+      if (!current || current === "no-facility") setValue("facility", "");
     } else {
       setVenueType("external_venue");
-      setValue("facility", "no-facility");
+      if (!current) setValue("facility", "no-facility");
     }
-  }, [requiresFacility, setValue]);
+  }, [requiresFacility, setValue, getValues]);
 
   // Nigerian states list for validation
   const nigerianStates = [

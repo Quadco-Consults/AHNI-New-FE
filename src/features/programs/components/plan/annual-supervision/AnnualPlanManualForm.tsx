@@ -1,5 +1,7 @@
 "use client";
 
+import { formatLabel } from "@/utils/formatLabel";
+import SearchableSelect from "@/components/SearchableSelect";
 import { programsHelp, programsFormHelp } from "@/content/fieldHelp/programs";
 import { InfoTip } from "@/components/ui/info-tip";
 import React, { useState, useEffect } from "react";
@@ -328,7 +330,10 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
       requires_evaluation: "YES",
       preferred_quarter: "Q1",
       duration_days: 3,
-    });
+    }, { shouldFocus: false });
+    // a visit that was just added must not open with "Location is required" in red
+    const newIndex = fields.length;
+    setTimeout(() => form.clearErrors(`planned_visits.${newIndex}` as any), 0);
   };
 
   const handleLocationChange = (locationId: string, visitIndex: number) => {
@@ -360,9 +365,19 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
   };
 
   // Filter facilities by selected location
+  // Facilities carry a state ("Adamawa State", "FCT Abuja"), not a location id, so match a location to
+  // its facilities by state name. (Matching on facility.location left the list empty for every location.)
+  const normState = (s?: string | null) =>
+    (s || "").toLowerCase().replace(/\bstate\b/g, "").replace(/[^a-z]/g, "");
   const getFacilitiesForLocation = (locationId: string) => {
     if (!locationId) return facilities;
-    return facilities.filter((facility: any) => facility.location === locationId);
+    const loc: any = locations.find((l: any) => l.id === locationId);
+    const want = normState(loc?.state_name || loc?.state);
+    if (!want) return [];
+    return facilities.filter((facility: any) => {
+      const fs = normState(facility.state);
+      return fs && (fs === want || fs.includes(want) || want.includes(fs));
+    });
   };
 
   const removePlannedVisit = (index: number) => {
@@ -481,29 +496,27 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
     return "upcoming";
   };
 
+  const STEP_NAMES = ["Plan details", "Planned visits", "Review & submit"];
   const renderStepIndicator = () => (
-    <div className="flex items-center justify-between mb-8">
+    <div className="flex items-start justify-between mb-8">
       {[1, 2, 3].map((step) => {
         const status = getStepStatus(step);
         return (
-          <div key={step} className="flex items-center">
-            <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
-                status === "completed"
-                  ? "bg-green-600 text-white"
-                  : status === "current"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-600"
-              }`}
-            >
-              {status === "completed" ? <CheckCircle2 className="w-5 h-5" /> : step}
+          <div key={step} className={`flex items-start ${step < 3 ? "flex-1" : ""}`}>
+            <div className="flex flex-col items-center gap-1">
+              <div
+                className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
+                  status === "upcoming" ? "bg-gray-200 text-gray-600" : "bg-[#0C2957] text-white"
+                }`}
+              >
+                {status === "completed" ? <CheckCircle2 className="w-5 h-5" /> : step}
+              </div>
+              <span className={`text-xs whitespace-nowrap ${status === "current" ? "font-semibold text-gray-900" : "text-gray-600"}`}>
+                {STEP_NAMES[step - 1]}
+              </span>
             </div>
             {step < 3 && (
-              <div
-                className={`w-20 h-1 mx-4 ${
-                  step < currentStep ? "bg-green-600" : "bg-gray-200"
-                }`}
-              />
+              <div className={`flex-1 h-1 mx-4 mt-5 rounded ${step < currentStep ? "bg-[#0C2957]" : "bg-gray-200"}`} />
             )}
           </div>
         );
@@ -607,10 +620,11 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
           <div className="border-t pt-6">
             <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
               <Users className="h-5 w-5" />
-              Workflow Assignments (Optional)
+              Workflow Assignments
             </h3>
             <p className="text-sm text-gray-600 mb-6">
-              Assign users who will review, authorize, and approve this annual supervision plan.
+              Who reviews, authorizes and approves this plan. All three are needed before you can submit it for review,
+              and they cannot be changed once it is submitted.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -624,36 +638,21 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       <FormLabel info={false}>Reviewer</FormLabel>
                       <InfoTip label="Reviewer" content={programsHelp.reviewer_id} />
                     </div>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select reviewer" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="none">No reviewer assigned</SelectItem>
-                        {approvalPeople.isLoadingReviewers ? (
-                          <SelectItem value="loading" disabled>
-                            Loading users...
-                          </SelectItem>
-                        ) : reviewerUsers.length > 0 ? (
-                          reviewerUsers.map((user: any) => (
-                            <SelectItem key={user.id} value={user.id}>
-                              {user.full_name || `${user.first_name} ${user.last_name}`}
-                              {user.designation && (
-                                <span className="text-gray-500 text-xs ml-1">
-                                  ({user.designation})
-                                </span>
-                              )}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value="no-data" disabled>
-                            No users available
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <SearchableSelect
+                      value={field.value}
+                      onChange={field.onChange}
+                      loading={approvalPeople.isLoadingReviewers}
+                      placeholder="Select reviewer"
+                      searchPlaceholder="Search by name or position..."
+                      options={[
+                        { value: "none", label: "No reviewer assigned" },
+                        ...reviewerUsers.map((user: any) => ({
+                          value: user.id,
+                          label: user.full_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() || user.email,
+                          hint: user.designation || user.email,
+                        })),
+                      ]}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -669,36 +668,21 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       <FormLabel info={false}>Authorizer</FormLabel>
                       <InfoTip label="Authorizer" content={programsHelp.authorizer_id} />
                     </div>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select authorizer" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="none">No authorizer assigned</SelectItem>
-                        {approvalPeople.isLoadingAuthorizers ? (
-                          <SelectItem value="loading" disabled>
-                            Loading users...
-                          </SelectItem>
-                        ) : authorizerUsers.length > 0 ? (
-                          authorizerUsers.map((user: any) => (
-                            <SelectItem key={user.id} value={user.id}>
-                              {user.full_name || `${user.first_name} ${user.last_name}`}
-                              {user.designation && (
-                                <span className="text-gray-500 text-xs ml-1">
-                                  ({user.designation})
-                                </span>
-                              )}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value="no-data" disabled>
-                            No users available
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <SearchableSelect
+                      value={field.value}
+                      onChange={field.onChange}
+                      loading={approvalPeople.isLoadingAuthorizers}
+                      placeholder="Select authorizer"
+                      searchPlaceholder="Search by name or position..."
+                      options={[
+                        { value: "none", label: "No authorizer assigned" },
+                        ...authorizerUsers.map((user: any) => ({
+                          value: user.id,
+                          label: user.full_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() || user.email,
+                          hint: user.designation || user.email,
+                        })),
+                      ]}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -714,36 +698,21 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       <FormLabel info={false}>Approver</FormLabel>
                       <InfoTip label="Approver" content={programsHelp.approver_id} />
                     </div>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select approver" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="none">No approver assigned</SelectItem>
-                        {approvalPeople.isLoadingApprovers ? (
-                          <SelectItem value="loading" disabled>
-                            Loading users...
-                          </SelectItem>
-                        ) : approverUsers.length > 0 ? (
-                          approverUsers.map((user: any) => (
-                            <SelectItem key={user.id} value={user.id}>
-                              {user.full_name || `${user.first_name} ${user.last_name}`}
-                              {user.designation && (
-                                <span className="text-gray-500 text-xs ml-1">
-                                  ({user.designation})
-                                </span>
-                              )}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value="no-data" disabled>
-                            No users available
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <SearchableSelect
+                      value={field.value}
+                      onChange={field.onChange}
+                      loading={approvalPeople.isLoadingApprovers}
+                      placeholder="Select approver"
+                      searchPlaceholder="Search by name or position..."
+                      options={[
+                        { value: "none", label: "No approver assigned" },
+                        ...approverUsers.map((user: any) => ({
+                          value: user.id,
+                          label: user.full_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() || user.email,
+                          hint: user.designation || user.email,
+                        })),
+                      ]}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -800,37 +769,18 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     render={({ field }) => (
                         <FormItem>
                           <FormLabel>Location *</FormLabel>
-                          <Select
-                            onValueChange={(value) => {
-                              console.log(`Location changed for visit ${index}:`, value);
-                              field.onChange(value);
-                              handleLocationChange(value, index);
-                            }}
+                          <SearchableSelect
                             value={field.value}
-                          >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select location" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {isLoadingLocations ? (
-                              <SelectItem value="loading" disabled>
-                                Loading locations...
-                              </SelectItem>
-                            ) : locations.length > 0 ? (
-                              locations.map((location: any) => (
-                                <SelectItem key={location.id} value={location.id}>
-                                  {location.name} {location.unique_code && `(${location.unique_code})`}
-                                </SelectItem>
-                              ))
-                            ) : (
-                              <SelectItem value="no-data" disabled>
-                                No locations available
-                              </SelectItem>
-                            )}
-                          </SelectContent>
-                        </Select>
+                            onChange={(value) => { field.onChange(value); handleLocationChange(value, index); }}
+                            loading={isLoadingLocations}
+                            placeholder="Select location"
+                            searchPlaceholder="Search offices and states..."
+                            options={locations.map((location: any) => ({
+                              value: location.id,
+                              label: location.name,
+                              hint: location.state || location.unique_code || undefined,
+                            }))}
+                          />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -868,44 +818,19 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                       return (
                         <FormItem>
                           <FormLabel>Facility</FormLabel>
-                          <Select
-                            onValueChange={(value) => {
-                              field.onChange(value);
-                              handleFacilityChange(value, index);
-                            }}
-                            value={field.value}
+                          <SearchableSelect
+                            value={field.value || "none"}
+                            onChange={(value) => { field.onChange(value); handleFacilityChange(value, index); }}
                             disabled={!currentLocationId}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue
-                                  placeholder={
-                                    !currentLocationId
-                                      ? "Select location first"
-                                      : "Select facility (optional)"
-                                  }
-                                />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="none">No specific facility</SelectItem>
-                              {isLoadingFacilities ? (
-                                <SelectItem value="loading" disabled>
-                                  Loading facilities...
-                                </SelectItem>
-                              ) : filteredFacilities.length > 0 ? (
-                                filteredFacilities.map((facility: any) => (
-                                  <SelectItem key={facility.id} value={facility.id}>
-                                    {facility.name}
-                                  </SelectItem>
-                                ))
-                              ) : (
-                                <SelectItem value="no-data" disabled>
-                                  No facilities available for this location
-                                </SelectItem>
-                              )}
-                            </SelectContent>
-                          </Select>
+                            loading={isLoadingFacilities}
+                            placeholder={!currentLocationId ? "Select location first" : "Select facility (optional)"}
+                            searchPlaceholder="Search facilities..."
+                            emptyText="No facilities for this location"
+                            options={[
+                              { value: "none", label: "No specific facility" },
+                              ...filteredFacilities.map((facility: any) => ({ value: facility.id, label: facility.name, hint: facility.lga || facility.state })),
+                            ]}
+                          />
                           <FormMessage />
                         </FormItem>
                       );
@@ -933,9 +858,6 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                             </SelectItem>
                             <SelectItem value="INTEGRATED_SUPPORTIVE_SUPERVISION">
                               Integrated Supportive Supervision
-                            </SelectItem>
-                            <SelectItem value="EMERGENCY_SUPPORTIVE_SUPERVISION">
-                              Emergency Supportive Supervision
                             </SelectItem>
                           </SelectContent>
                         </Select>
@@ -1090,9 +1012,9 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                 {formData.planned_visits?.map((visit, index) => (
                   <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded">
                     <div>
-                      <div className="font-medium">{visit.location_name}</div>
+                      <div className="font-medium">{visit.location_name}{visit.facility_name ? ` — ${visit.facility_name}` : ""}</div>
                       <div className="text-sm text-gray-600">
-                        {visit.visit_type.replace('_', ' ')} • {visit.requires_evaluation === "YES" ? "Evaluation Required" : "No Evaluation"}
+                        {formatLabel(visit.visit_type)} • {visit.requires_evaluation === "YES" ? "Evaluation required" : "No evaluation"}
                       </div>
                     </div>
                     <Badge variant="outline">
@@ -1100,6 +1022,26 @@ const AnnualPlanManualForm = ({ onSuccess, onCancel, editMode = false, existingP
                     </Badge>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-medium mb-2">Approvals</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                {([
+                  ["Reviewer", formData.reviewer_id, reviewerUsers],
+                  ["Authorizer", formData.authorizer_id, authorizerUsers],
+                  ["Approver", formData.approver_id, approverUsers],
+                ] as [string, string | undefined, any[]][]).map(([role, id, list]) => {
+                  const u: any = (list || []).find((x: any) => x.id === id);
+                  const name = u ? (u.full_name || `${u.first_name || ""} ${u.last_name || ""}`.trim()) : null;
+                  return (
+                    <div key={role} className="rounded border p-3">
+                      <p className="text-gray-600">{role}</p>
+                      <p className={name ? "font-medium" : "font-medium text-red-700"}>{name || "Not assigned"}</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

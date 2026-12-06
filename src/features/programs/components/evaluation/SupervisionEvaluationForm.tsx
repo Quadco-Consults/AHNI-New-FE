@@ -7,6 +7,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import SearchableSelect from "@/components/SearchableSelect";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,6 +86,23 @@ export default function SupervisionEvaluationForm({
   const { data: categoriesData, error: categoriesError, isLoading: isLoadingCategories } = useGetEvaluationCategories();
   const { data: templatesData } = useGetEvaluationTemplates();
 
+  // Trips this user already evaluated: shown but not selectable (server: one per evaluator per trip)
+  const { data: evaluatedTripIds = new Set<string>() } = useQuery({
+    queryKey: ["evaluated-trip-ids"],
+    queryFn: async () => {
+      const res = await AxiosWithToken.get("programs/supervision-evaluations/", { params: { page_size: 1000, size: 1000 } });
+      const body = res.data?.data ?? res.data;
+      const rows: any[] = body?.results || body || [];
+      // the server allows one evaluation per evaluator per trip, so only the user's own count
+      let me = "";
+      try { me = String(JSON.parse(localStorage.getItem("user") || "{}")?.id || ""); } catch { /* ignore */ }
+      return new Set(rows
+        .filter((e: any) => !me || String(e.evaluator) === me)
+        .map((e: any) => String(e.site_visit?.id || e.site_visit_id || e.site_visit || "")).filter(Boolean));
+    },
+    refetchOnWindowFocus: false,
+  });
+
   // Filter travel requests to show only supervision visits that are approved/authorized
   const filteredSiteVisits = React.useMemo(() => {
     const results = (siteVisitsData as any)?.data?.results || siteVisitsData?.results || [];
@@ -96,14 +116,15 @@ export default function SupervisionEvaluationForm({
       "Emergency Supportive Supervision",
     ];
 
-    // Define approved statuses
-    const approvedStatuses = [
-      "Authorized",
-      "EA Generated",
-    ];
+    // Trips cleared to travel, under way, or just finished: the assessment happens on the trip,
+    // so in-progress and completed trips must be pickable too. Matched on the status code.
+    // The list endpoint sends only status_display ("EA Generated"), so compare on a normalised code.
+    const evaluableStatuses = ["AUTHORIZED", "APPROVED", "EA_GENERATED", "IN_PROGRESS", "COMPLETED"];
+    const statusCode = (sv: any) =>
+      String(sv.status || sv.status_display || "").toUpperCase().replace(/[^A-Z]+/g, "_").replace(/^_|_$/g, "");
 
     return results.filter((siteVisit: any) => {
-      const hasApprovedStatus = approvedStatuses.includes(siteVisit.status_display);
+      const hasApprovedStatus = evaluableStatuses.includes(statusCode(siteVisit));
       const isSupervisionType = supervisionTypes.includes(siteVisit.visit_type_display);
       return hasApprovedStatus && isSupervisionType;
     });
@@ -254,7 +275,13 @@ export default function SupervisionEvaluationForm({
 
       // Auto-suggest evaluation categories based on supervision type
       if (categoriesData && Array.isArray(categoriesData) && selectedCategories.length === 0) {
-        const suggestedCategories = getSuggestedCategoriesForSupervision(selectedSiteVisit.visit_type_display, categoriesData);
+        // Suggest the standard checklist sections (pre-visit, service delivery, post-visit) when
+        // they exist; the keyword guess used to tick old ad-hoc categories instead.
+        const standard = categoriesData.filter((cat: any) =>
+          /^(pre-visit activities|service delivery assessment|post-visit activities)$/i.test(String(cat.name || "").trim()));
+        const suggestedCategories = standard.length > 0
+          ? standard
+          : getSuggestedCategoriesForSupervision(selectedSiteVisit.visit_type_display, categoriesData);
         if (suggestedCategories.length > 0) {
           setSelectedCategories(suggestedCategories.map(cat => cat.id));
           form.setValue("selected_categories", suggestedCategories.map(cat => cat.id));
@@ -579,19 +606,24 @@ export default function SupervisionEvaluationForm({
             {/* Site Visit Selection */}
             <div>
               <FieldLabel htmlFor="site_visit_id" info={programsFormHelp.evaluationSiteVisit} infoLabel="Site Visit">Site Visit *</FieldLabel>
-              <select
+              <SearchableSelect
                 id="site_visit_id"
-                {...form.register("site_visit_id")}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                value={form.watch("site_visit_id")}
+                onChange={(v) => form.setValue("site_visit_id", v, { shouldValidate: true, shouldDirty: true })}
                 disabled={!!siteVisitId}
-              >
-                <option value="">Select a completed travel request</option>
-                {filteredSiteVisits?.map((siteVisit) => (
-                  <option key={siteVisit.id} value={siteVisit.id}>
-                    {siteVisit.title} - {siteVisit.location_name} ({formatDate(siteVisit.actual_end_date || siteVisit.start_date)})
-                  </option>
-                ))}
-              </select>
+                placeholder="Select the travel request (trip) to evaluate"
+                searchPlaceholder="Search by trip, location or date..."
+                emptyText="No supervision trips match"
+                options={(filteredSiteVisits || []).map((siteVisit: any) => {
+                  const done = evaluatedTripIds.has(String(siteVisit.id)) && String(siteVisit.id) !== String(siteVisitId || "");
+                  return {
+                    value: String(siteVisit.id),
+                    label: siteVisit.title,
+                    hint: `${siteVisit.location_name || ""} · ${formatDate(siteVisit.actual_end_date || siteVisit.start_date)}`,
+                    disabledReason: done ? "You already evaluated this trip" : undefined,
+                  };
+                })}
+              />
               {form.formState.errors.site_visit_id && (
                 <p className="text-red-500 text-sm mt-1">
                   {form.formState.errors.site_visit_id.message}

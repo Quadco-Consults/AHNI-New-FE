@@ -1,5 +1,8 @@
 "use client";
 
+import EvaluationReviewPanel from "./EvaluationReviewPanel";
+import BreadcrumbCard from "@/components/Breadcrumb";
+import StatusBadge from "@/components/StatusBadge";
 import React, { useState, useEffect, useMemo } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -202,6 +205,7 @@ export default function SupervisionEvaluationDetails({
   const completionForm = useForm<CompleteEvaluationFormData>({
     resolver: zodResolver(CompleteEvaluationSchema),
     defaultValues: {
+      key_findings: "",
       recommendations: "",
       follow_up_required: false,
       follow_up_date: "",
@@ -528,23 +532,19 @@ export default function SupervisionEvaluationDetails({
   }
 
   return (
-    <div className="w-full max-w-none p-6 space-y-6">
+    <div className="w-full max-w-none space-y-6">
+      <BreadcrumbCard list={[
+        { name: "Programs", icon: true },
+        { name: "Plans", icon: true },
+        { name: "Supervision Evaluation", icon: true },
+        { name: evaluation.title || "Evaluation", icon: false },
+      ]} />
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3 mb-2">
             <h1 className="text-2xl font-bold text-gray-900">{evaluation.title}</h1>
-            <Badge
-              variant={
-                evaluation.status === SupervisionEvaluationStatus.COMPLETED
-                  ? "default"
-                  : evaluation.status === SupervisionEvaluationStatus.IN_PROGRESS
-                  ? "secondary"
-                  : "outline"
-              }
-            >
-              {SupervisionEvaluationStatusLabels[evaluation.status]}
-            </Badge>
+            <StatusBadge status={evaluation.status} label={SupervisionEvaluationStatusLabels[evaluation.status]} />
             {evaluation.overall_score !== null && evaluation.overall_score !== undefined && (
               <Badge variant="outline">
                 Score: {Math.round(evaluation.overall_score * 10) / 10}%
@@ -557,7 +557,7 @@ export default function SupervisionEvaluationDetails({
           <Button variant="outline" onClick={() => router.back()}>
             Back
           </Button>
-          {evaluation.status === "COMPLETED" && (
+          {["COMPLETED", "REVIEWED", "APPROVED"].includes(evaluation.status) && (
             <Button variant="outline" onClick={() => router.push(`/dashboard/programs/plan/supervision-evaluation/${evaluation.id}/report`)}>
               <FileTextIcon className="h-4 w-4 mr-2" />
               View Report
@@ -599,6 +599,7 @@ export default function SupervisionEvaluationDetails({
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-6">
+          {!canEdit && <EvaluationReviewPanel evaluation={evaluation} />}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Basic Information */}
             <Card>
@@ -825,7 +826,7 @@ export default function SupervisionEvaluationDetails({
                             onValueChange={(value) =>
                               handleResponseChange(criteriaId, "compliance_status", value)
                             }
-                            className="flex gap-6"
+                            className="flex shrink-0 gap-6 pr-4"
                             disabled={isReadOnly}
                           >
                             <div className="flex items-center space-x-2">
@@ -838,6 +839,12 @@ export default function SupervisionEvaluationDetails({
                               <RadioGroupItem value="no" id={`${criteriaId}-no`} />
                               <Label htmlFor={`${criteriaId}-no`} className="text-sm font-medium">
                                 No
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="na" id={`${criteriaId}-na`} />
+                              <Label htmlFor={`${criteriaId}-na`} className="text-sm font-medium" title="Does not apply to this facility">
+                                N/A
                               </Label>
                             </div>
                           </RadioGroup>
@@ -1236,6 +1243,19 @@ export default function SupervisionEvaluationDetails({
               {/* Recommendations */}
               <Card>
                 <CardHeader>
+                  <CardTitle>Key findings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Textarea
+                    {...completionForm.register("key_findings")}
+                    placeholder="What you found at the facility: strengths, gaps and anything urgent..."
+                    rows={4}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
                   <CardTitle>Recommendations</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -1299,6 +1319,15 @@ export default function SupervisionEvaluationDetails({
                               <SelectItem value="LOW">Low</SelectItem>
                             </SelectContent>
                           </Select>
+                        </div>
+
+                        <div>
+                          <Label>Owner</Label>
+                          <Input
+                            value={item.assigned_to}
+                            onChange={(e) => updateActionItem(index, "assigned_to", e.target.value)}
+                            placeholder="Who will do it (name or role at the facility)"
+                          />
                         </div>
 
                         <div>
@@ -1398,15 +1427,7 @@ export default function SupervisionEvaluationDetails({
 
             </form>
           ) : (
-            <Card>
-              <CardContent className="p-6 text-center">
-                <CheckCircleIcon className="h-12 w-12 text-green-500 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Evaluation Completed</h3>
-                <p className="text-gray-600">
-                  This evaluation has been completed and cannot be modified.
-                </p>
-              </CardContent>
-            </Card>
+            <EvaluationReviewPanel evaluation={evaluation} />
           )}
         </TabsContent>
       </Tabs>

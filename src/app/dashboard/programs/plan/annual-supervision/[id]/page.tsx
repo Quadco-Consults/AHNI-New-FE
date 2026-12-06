@@ -2,6 +2,8 @@
 import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 export const dynamic = "force-dynamic";
+import StatusBadge from "@/components/StatusBadge";
+import { formatLabel } from "@/utils/formatLabel";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
@@ -737,9 +739,8 @@ const AnnualSupervisionPlanDetailPage = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <Badge variant={getStatusBadgeVariant(plan.status || AnnualPlanStatus.DRAFT)}>
-              {AnnualPlanStatusLabels[plan.status || AnnualPlanStatus.DRAFT]}
-            </Badge>
+            <StatusBadge status={plan.status || AnnualPlanStatus.DRAFT}
+                         label={AnnualPlanStatusLabels[plan.status || AnnualPlanStatus.DRAFT]} />
 
             {/* Dynamic Workflow Action Buttons */}
             {(() => {
@@ -780,15 +781,7 @@ const AnnualSupervisionPlanDetailPage = () => {
                         (action.validation?.message || action.permission?.message || "Action not available") :
                         undefined
                       }
-                      className={
-                        action.type.includes('approve') && action.enabled ? "bg-green-600 hover:bg-green-700" :
-                        action.type.includes('reject') ? undefined :
-                        action.type === 'submit_review' && action.enabled ? "bg-blue-600 hover:bg-blue-700" :
-                        action.type === 'submit_authorization' && action.enabled ? "bg-purple-600 hover:bg-purple-700" :
-                        action.type === 'submit_approval' && action.enabled ? "bg-orange-600 hover:bg-orange-700" :
-                        action.type === 'activate' && action.enabled ? "bg-green-600 hover:bg-green-700" :
-                        undefined
-                      }
+                      // one primary style for every forward step (design standard); reject keeps its own variant
                     >
                       {action.type.includes('reject') ? (
                         <X className="w-4 h-4 mr-2" />
@@ -1094,7 +1087,7 @@ const AnnualSupervisionPlanDetailPage = () => {
                         </TableCell>
                         <TableCell>
                           <div className="text-sm">
-                            {visit.visit_type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                            {formatLabel(visit.visit_type)}
                           </div>
                         </TableCell>
                         <TableCell>
@@ -1113,13 +1106,11 @@ const AnnualSupervisionPlanDetailPage = () => {
                         </TableCell>
                         <TableCell>
                           <div className="text-sm">
-                            {visit.requires_evaluation ? 'Yes' : 'No'}
+                            {String(visit.requires_evaluation).toUpperCase() === 'YES' || visit.requires_evaluation === true ? 'Yes' : 'No'}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={getVisitStatusBadgeVariant(visit.status)}>
-                            {PlannedVisitStatusLabels[visit.status]}
-                          </Badge>
+                          <StatusBadge status={visit.status} label={PlannedVisitStatusLabels[visit.status]} />
                         </TableCell>
                         <TableCell>
                           {visit.special_focus_areas ? (
@@ -1184,6 +1175,33 @@ const AnnualSupervisionPlanDetailPage = () => {
                   <p className="text-gray-600">{getUserDisplayName(plan?.approver_id || "")}</p>
                 </div>
               </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Approval history: written by the server for every status change */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">Approval history</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {(plan as any).approval_history?.length ? (
+              <ol className="space-y-3">
+                {(plan as any).approval_history.map((st: any, i: number) => (
+                  <li key={i} className="flex flex-wrap items-start justify-between gap-2 border-b pb-3 last:border-0 last:pb-0">
+                    <div>
+                      <p className="font-medium capitalize">{st.action}</p>
+                      <p className="text-sm text-gray-600">
+                        {st.by || "Unknown"} · {st.at ? new Date(st.at).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}
+                      </p>
+                      {st.comments && <p className="text-sm text-gray-700 mt-1">&ldquo;{st.comments}&rdquo;</p>}
+                    </div>
+                    <StatusBadge status={st.to_status} />
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-gray-600">No approval steps yet.</p>
             )}
           </CardContent>
         </Card>

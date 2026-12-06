@@ -1,4 +1,5 @@
 "use client";
+import StatusBadge from "@/components/StatusBadge";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
@@ -515,15 +516,7 @@ export const annualSupervisionColumns: ColumnDef<IAnnualSupervisionPlan>[] = [
     cell: ({ getValue }) => {
       const status = getValue() as AnnualPlanStatus;
       return (
-        <Badge
-          variant='default'
-          className={cn(
-            "px-2 py-1 text-xs font-medium rounded-md",
-            getStatusBadgeVariant(status)
-          )}
-        >
-          {AnnualPlanStatusLabels[status] || 'Unknown'}
-        </Badge>
+        <StatusBadge status={status} label={AnnualPlanStatusLabels[status] || undefined} />
       );
     },
   },
