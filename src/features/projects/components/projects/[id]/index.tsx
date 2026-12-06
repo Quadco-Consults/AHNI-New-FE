@@ -112,15 +112,16 @@ export default function ProjectDetail() {
                 <span className='font-medium'>Start:</span> {project.data.start_date}
               </div>
               <div className='text-xs text-gray-700'>
-                <span className='font-medium'>End:</span> {project.data.end_date}
+                <span className='font-medium'>End:</span> {project.data.end_date || "Not set"}
               </div>
             </div>
             <p className='text-xs text-gray-600'>
               Duration: {(() => {
+                if (!project.data.start_date || !project.data.end_date) return "set an end date to see it";
                 const start = new Date(project.data.start_date);
                 const end = new Date(project.data.end_date);
                 const months = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 30));
-                return `${months} months`;
+                return months >= 0 ? `${months} months` : "end date is before the start date";
               })()}
             </p>
           </Card>

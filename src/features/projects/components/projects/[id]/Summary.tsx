@@ -20,6 +20,13 @@ export default function ProjectSummary(props: IProjectSingleData) {
     location,
     intervention_areas,
     total_obligation_amount,
+    award_refrence_number,
+    award_amount,
+    ahni_role,
+    prime_recipient_organization,
+    budget_performance,
+    narrative,
+    status,
   } = props;
 
   return (
@@ -95,7 +102,7 @@ export default function ProjectSummary(props: IProjectSingleData) {
 
           <div className='flex flex-col'>
             <span className='text-xs font-medium text-gray-500 mb-1'>End Date</span>
-            <span className='text-sm text-gray-900'>{end_date}</span>
+            <span className='text-sm text-gray-900'>{end_date || "Not set"}</span>
           </div>
 
           {total_obligation_amount && budget && (
@@ -119,6 +126,49 @@ export default function ProjectSummary(props: IProjectSingleData) {
                   ></div>
                 </div>
               </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Award - 2 Column Grid */}
+      <div className='space-y-4 border-t pt-6'>
+        <h3 className='text-sm font-semibold text-gray-900 uppercase tracking-wide'>Award</h3>
+        <div className='grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4'>
+          <div className='flex flex-col'>
+            <span className='text-xs font-medium text-gray-500 mb-1'>Award / QuickBooks code</span>
+            <span className='text-sm text-gray-900'>{award_refrence_number || "Not set"}</span>
+          </div>
+          <div className='flex flex-col'>
+            <span className='text-xs font-medium text-gray-500 mb-1'>Award amount</span>
+            <span className='text-sm text-gray-900'>
+              {award_amount ? formatNumberCurrency(award_amount, currency) : "Not set"}
+            </span>
+          </div>
+          <div className='flex flex-col'>
+            <span className='text-xs font-medium text-gray-500 mb-1'>AHNi&apos;s role</span>
+            <span className='text-sm text-gray-900'>{ahni_role ? formatLabel(ahni_role) : "Not set"}</span>
+          </div>
+          <div className='flex flex-col'>
+            <span className='text-xs font-medium text-gray-500 mb-1'>Prime recipient</span>
+            <span className='text-sm text-gray-900'>{prime_recipient_organization || "Not set"}</span>
+          </div>
+          {status && (
+            <div className='flex flex-col'>
+              <span className='text-xs font-medium text-gray-500 mb-1'>Status</span>
+              <span className='text-sm text-gray-900'>{formatLabel(status)}</span>
+            </div>
+          )}
+          {budget_performance && (
+            <div className='flex flex-col md:col-span-2'>
+              <span className='text-xs font-medium text-gray-500 mb-1'>Grant income</span>
+              <span className='text-sm text-gray-900'>{budget_performance}</span>
+            </div>
+          )}
+          {narrative && (
+            <div className='flex flex-col md:col-span-2'>
+              <span className='text-xs font-medium text-gray-500 mb-1'>Notes</span>
+              <p className='text-sm text-gray-700 leading-relaxed bg-amber-50 p-3 rounded border border-amber-200'>{narrative}</p>
             </div>
           )}
         </div>
