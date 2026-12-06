@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ReactPaginate from "react-paginate";
@@ -32,9 +32,13 @@ export default function Pagination({
     const [ownPage, setOwnPage] = useState(1);
     const current = page ?? ownPage;
 
-    // A new search or filter changes the result count and starts again at page 1.
+    // A new search or filter changes the result count and starts again at page 1. The count drops to
+    // 0 while a page is loading; that is not a new search, so only a change between two real counts counts.
+    const lastTotal = useRef(total);
     useEffect(() => {
-        if (page === undefined) setOwnPage(1);
+        if (!total) return;
+        if (page === undefined && lastTotal.current && lastTotal.current !== total) setOwnPage(1);
+        lastTotal.current = total;
     }, [page, total]);
 
     if (total > 0 && itemsPerPage > 0) {
