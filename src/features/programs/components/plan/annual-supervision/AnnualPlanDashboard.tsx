@@ -576,7 +576,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
                           <Button
                             size="sm"
                             onClick={() => handleSubmitForReview(plan.id, plan)}
-                            className="bg-blue-600 hover:bg-blue-700"
+                            
                           >
                             <CheckCircle2 className="w-4 h-4 mr-2" />
                             Submit for Review
@@ -588,7 +588,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
                             <Button
                               size="sm"
                               onClick={() => handleReviewPlan(plan.id, plan, 'APPROVE')}
-                              className="bg-green-600 hover:bg-green-700"
+                              
                             >
                               <CheckCircle2 className="w-4 h-4 mr-2" />
                               Approve Review
@@ -619,7 +619,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
                             <Button
                               size="sm"
                               onClick={() => handleAuthorizePlan(plan.id, plan, 'APPROVE')}
-                              className="bg-green-600 hover:bg-green-700"
+                              
                             >
                               <CheckCircle2 className="w-4 h-4 mr-2" />
                               Authorize
@@ -650,7 +650,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
                             <Button
                               size="sm"
                               onClick={() => handleApprovePlan(plan.id, plan, 'APPROVE')}
-                              className="bg-green-600 hover:bg-green-700"
+                              
                             >
                               <CheckCircle2 className="w-4 h-4 mr-2" />
                               Final Approve
@@ -669,7 +669,7 @@ const AnnualPlanDashboard = ({ onCreateNew, onViewDetails, onUpload, onExport }:
                           <Button
                             size="sm"
                             onClick={() => handleActivatePlan(plan.id, plan.title)}
-                            className="bg-green-600 hover:bg-green-700"
+                            
                           >
                             <Settings className="w-4 h-4 mr-2" />
                             Activate Plan

@@ -409,7 +409,7 @@ const SiteVisitApprovalStatus = ({
                       <Button
                         size="sm"
                         onClick={() => handleAction("approve", step.approval?.id || "")}
-                        className="bg-green-600 hover:bg-green-700"
+                        
                       >
                         {step.role === "Reviewer" ? "Review & Approve" :
                          step.role === "Authorizer" ? "Authorize" :
@@ -453,7 +453,7 @@ const SiteVisitApprovalStatus = ({
             <div className="flex gap-2">
               <Button
                 onClick={handleSubmitAction}
-                className={actionType === "approve" ? "bg-green-600 hover:bg-green-700" : ""}
+                className=""
                 variant={actionType === "reject" ? "destructive" : "default"}
                 disabled={
                   (actionType === "reject" && !comments.trim()) ||

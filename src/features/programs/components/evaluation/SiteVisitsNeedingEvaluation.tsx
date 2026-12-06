@@ -351,7 +351,7 @@ export default function SiteVisitsNeedingEvaluation({
               {siteVisit.team_members_count && (
                 <div className="flex items-center gap-1">
                   <UsersIcon className="h-4 w-4" />
-                  <span>{siteVisit.team_members_count} members</span>
+                  <span>{siteVisit.team_members_count} {Number(siteVisit.team_members_count) === 1 ? "member" : "members"}</span>
                 </div>
               )}
             </div>

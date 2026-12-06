@@ -69,7 +69,7 @@ export default function DashboardLayout({
                     <Header sidebarWidth={sidebarWidth} />
                 </div>
                 <Suspense>
-                    <main className="p-5 mt-20 print:p-0 print:mt-0">
+                    <main className="p-5 pb-24 mt-20 print:p-0 print:mt-0">{/* pb-24: room below the last buttons so the floating chat button never covers them */}
                         {children}
                     </main>
                 </Suspense>

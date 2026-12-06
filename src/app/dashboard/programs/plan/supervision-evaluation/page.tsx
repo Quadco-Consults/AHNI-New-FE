@@ -1,5 +1,7 @@
 "use client";
 
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { toast } from "sonner";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import BreadcrumbCard from "@/components/Breadcrumb";
@@ -247,7 +249,8 @@ const SupervisionEvaluationPage = () => {
 
   const handleEditEvaluation = (evaluationId: string) => {
     // Navigate to edit evaluation
-    router.push(`/dashboard/programs/plan/supervision-evaluation/${evaluationId}/edit`);
+    // answers are edited on the details page (there is no separate edit page)
+    router.push(`/dashboard/programs/plan/supervision-evaluation/${evaluationId}`);
   };
 
   const handleViewReport = (evaluationId: string) => {
@@ -287,12 +290,58 @@ const SupervisionEvaluationPage = () => {
     }
   };
 
-  const handleGenerateReport = () => {
-    console.log("Generate supervision evaluation report");
+  // CSV that opens in Excel (BOM so Excel reads the naira sign and accents correctly)
+  const downloadCsv = (name: string, rows: (string | number | null | undefined)[][]) => {
+    const esc = (v: any) => {
+      const t = v === null || v === undefined ? "" : String(v);
+      return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    };
+    const csv = "\ufeff" + rows.map((r) => r.map(esc).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+  };
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Scores report: every evaluation with section scores, then the average per section (weakest first)
+  const handleGenerateReport = async () => {
+    try {
+      const res = await AxiosWithToken.get("programs/supervision-evaluations/scores-report/", { params: { page_size: 5000 } });
+      const { rows = [], sections_summary = [] } = res.data?.data ?? res.data ?? {};
+      if (!rows.length) { toast.info("There are no evaluations to report yet."); return; }
+      const sectionNames: string[] = Array.from(new Set(rows.flatMap((r: any) => Object.keys(r.sections || {})))).sort() as string[];
+      const table = [
+        ["Evaluation", "Trip", "Location", "Facility", "Date", "Evaluator", "Status", "Score %", "Rating", "Yes", "No", "N/A",
+          ...sectionNames.map((n) => `${n} %`)],
+        ...rows.map((r: any) => [r.evaluation, r.trip, r.location, r.facility, r.date, r.evaluator, r.status, r.score,
+          r.rating, r.yes, r.no, r.na, ...sectionNames.map((n) => r.sections?.[n] ?? "")]),
+        [],
+        ["Average by section (weakest first)"],
+        ["Section", "Evaluations", "Average score %"],
+        ...sections_summary.map((s: any) => [s.section, s.evaluations, s.average_score]),
+      ];
+      downloadCsv(`supervision-scores-${today}.csv`, table);
+    } catch {
+      toast.error("Could not build the report");
+    }
   };
 
-  const handleExportData = () => {
-    console.log("Export supervision evaluation data");
+  // Data export: one row per evaluation as listed
+  const handleExportData = async () => {
+    try {
+      const res = await AxiosWithToken.get("programs/supervision-evaluations/", { params: { page_size: 5000, size: 5000 } });
+      const body = res.data?.data ?? res.data;
+      const list: any[] = body?.results || body || [];
+      if (!list.length) { toast.info("There are no evaluations to export yet."); return; }
+      downloadCsv(`supervision-evaluations-${today}.csv`, [
+        ["Evaluation", "Trip", "Location", "Date", "Evaluator", "Status", "Score %", "Rating"],
+        ...list.map((e) => [e.title, e.site_visit_title, e.site_visit_location, e.evaluation_date, e.evaluator_name,
+          e.status, e.overall_score, e.overall_rating]),
+      ]);
+    } catch {
+      toast.error("Could not export the evaluations");
+    }
   };
 
   // Add manual refresh function for testing
@@ -511,6 +560,7 @@ const SupervisionEvaluationPage = () => {
               <CardContent>
                 <DataTable
                   columns={supervisionEvaluationColumns}
+                  onRowClick={(row: any) => router.push(`/dashboard/programs/plan/supervision-evaluation/${(row.original || row).id}`)}
                   data={evaluations}
                   isLoading={isLoadingEvaluations}
                   pagination={{

@@ -237,6 +237,11 @@ export default function FundRequest() {
       <BreadcrumbCard list={breadcrumbs} />
 
       <div className='flex justify-end gap-3'>
+        <Link href={RouteEnum.PROGRAM_FUND_REQUEST_OPENING_BALANCES}>
+          <Button variant='outline' className='flex gap-2 py-6'>
+            Opening Balances
+          </Button>
+        </Link>
         <Link href={RouteEnum.PROGRAM_FUND_REQUEST_CREATE}>
           <Button className='flex gap-2 py-6'>
             <AddSquareIcon />

@@ -30,7 +30,7 @@ const BasicInfoSection: React.FC = () => {
           Basic Information
         </CardTitle>
         <p className="text-sm text-gray-600">
-          Provide the basic details about your travel request request.
+          Provide the basic details about your travel request.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -40,7 +40,7 @@ const BasicInfoSection: React.FC = () => {
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="required">Site Visit Title</FormLabel>
+              <FormLabel className="required">Trip Title</FormLabel>
               <FormControl>
                 <Input
                   placeholder="Enter a descriptive title for your travel request"
@@ -59,8 +59,8 @@ const BasicInfoSection: React.FC = () => {
           render={({ field }) => (
             <FormItem>
               <div className="flex items-center gap-1">
-                <FormLabel info={false} className="required">Site Visit Type</FormLabel>
-                <InfoTip label="Site Visit Type" content={programsFormHelp.siteVisitType} />
+                <FormLabel info={false} className="required">Type of Travel</FormLabel>
+                <InfoTip label="Type of Travel" content={programsFormHelp.siteVisitType} />
               </div>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>

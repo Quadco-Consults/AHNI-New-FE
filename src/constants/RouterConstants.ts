@@ -438,6 +438,7 @@ export const RouteEnum = {
   PROGRAM_TRAVEL_REQUEST_DETAILS: "/dashboard/programs/plan/site-visit/:id",
 
   PROGRAM_FUND_REQUEST: "/dashboard/programs/fund-request",
+  PROGRAM_FUND_REQUEST_OPENING_BALANCES: "/dashboard/programs/fund-request/opening-balances",
   PROGRAM_FUND_REQUEST_DETAILS: "/dashboard/programs/fund-request/:id/",
   PROGRAM_FUND_REQUEST_SINGLE_VIEW: "/dashboard/programs/fund-request/view/:id",
   PROGRAM_FUND_REQUEST_CREATE: "/dashboard/programs/fund-request/create/",

@@ -1,4 +1,5 @@
 "use client";
+import StatusBadge from "@/components/StatusBadge";
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
@@ -214,12 +215,8 @@ export const createSupervisionEvaluationColumns = ({
       const config = getStatusConfig(status);
       const IconComponent = config.icon;
 
-      return (
-        <Badge variant={config.variant} className={config.className}>
-          <IconComponent className="h-3 w-3 mr-1" />
-          {config.label}
-        </Badge>
-      );
+      void IconComponent;
+      return <StatusBadge status={status} label={config.label !== "Unknown" ? config.label : undefined} />;
     },
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));

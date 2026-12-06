@@ -1,4 +1,5 @@
 "use client";
+import StatusBadge from "@/components/StatusBadge";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
@@ -162,7 +163,7 @@ const SiteVisitList = () => {
       header: "Team Size",
       cell: ({ row }: any) => {
         const item = row.original;
-        return <span className="text-sm">{item.team_members_count} members</span>;
+        return <span className="text-sm">{item.team_members_count} {Number(item.team_members_count) === 1 ? "member" : "members"}</span>;
       },
     },
     {
@@ -170,24 +171,8 @@ const SiteVisitList = () => {
       header: "Status",
       cell: ({ row }: any) => {
         const item = row.original;
-        console.log("Status data:", { status: item.status, status_display: item.status_display });
-
-        // If we have the enum value, use it; otherwise, try to map from display value or show display text
-        if (item.status && SiteVisitStatusLabels[item.status as SiteVisitStatus]) {
-          return getStatusBadge(item.status);
-        } else {
-          // Fallback: show the display value in a simple badge
-          const statusClass = item.status_display?.includes('Review') ? 'bg-blue-100 text-blue-800' :
-                             item.status_display?.includes('Authorized') ? 'bg-indigo-100 text-indigo-800' :
-                             item.status_display?.includes('Approved') ? 'bg-green-100 text-green-800' :
-                             'bg-gray-100 text-gray-800';
-
-          return (
-            <span className={`px-2 py-1 text-xs rounded-full ${statusClass}`}>
-              {item.status_display || item.status || "Unknown Status"}
-            </span>
-          );
-        }
+        // shared status colours and labels (design standard)
+        return <StatusBadge status={item.status || item.status_display} label={item.status_display || undefined} />;
       },
     },
     {

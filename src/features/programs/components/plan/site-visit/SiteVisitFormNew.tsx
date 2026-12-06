@@ -160,9 +160,15 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
   );
 
   const approvedPlans = React.useMemo(
-    () => (annualPlansData?.data?.results || []).filter((plan: any) =>
-      plan.status === AnnualPlanStatus.APPROVED || plan.status === AnnualPlanStatus.ACTIVE
-    ),
+    () => (annualPlansData?.data?.results || []).filter((plan: any) => {
+      // the same statuses the server accepts for a linked visit
+      if (!["APPROVED", "ACTIVE", "IN_PROGRESS"].includes(plan.status)) return false;
+      // and only plans whose financial year (Oct-Sep) has not ended: "2025/2026" ends 30 Sep 2026
+      const endYear = Number(String(plan.financial_year_display || plan.financial_year_name || "").split("/")[1]);
+      if (!endYear) return true;
+      const fyEnd = new Date(endYear, 8, 30, 23, 59, 59);
+      return fyEnd >= new Date();
+    }),
     [annualPlansData]
   );
 
@@ -238,14 +244,25 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
     if (visitId) {
       const plannedVisit = plannedVisits.find((visit: any) => visit.id === visitId);
       if (plannedVisit) {
-        // Auto-populate form fields
+        // Auto-populate form fields from the plan, so they are not typed again
+        const typeLabel = String(plannedVisit.visit_type || "").replace(/_/g, " ").toLowerCase()
+          .replace(/\b\w/g, (c: string) => c.toUpperCase());
+        const place = plannedVisit.facility_name || plannedVisit.location_name;
         form.setValue("location", plannedVisit.location_name || "");
-        form.setValue("title", `${plannedVisit.visit_type.replace('_', ' ')} - ${plannedVisit.location_name}`);
-        form.setValue("visit_type", plannedVisit.visit_type as SiteVisitType);
-        form.setValue("purpose", `Planned ${plannedVisit.visit_type.replace('_', ' ')} visit as per Annual Supervision Plan: ${selectedPlanData?.title}`);
+        form.setValue("title", `${typeLabel} - ${place}`);
+        // an emergency trip keeps its own type; it may carry out a regular supportive supervision visit
+        if (form.getValues("visit_type") !== SiteVisitType.EMERGENCY_SUPPORTIVE_SUPERVISION) {
+          form.setValue("visit_type", plannedVisit.visit_type as SiteVisitType);
+        }
+        form.setValue("purpose", `Planned ${typeLabel} visit to ${place} as per Annual Supervision Plan: ${selectedPlanData?.title}`);
+        if (plannedVisit.special_focus_areas && !form.getValues("expected_outcomes")) {
+          form.setValue("expected_outcomes", `Focus areas: ${plannedVisit.special_focus_areas}`);
+        }
 
-        if (plannedVisit.facility_id) {
-          form.setValue("facility", plannedVisit.facility_id);
+        // the plan's visit carries the facility id as `facility` (facility_id was never sent)
+        const facilityId = plannedVisit.facility_id || plannedVisit.facility;
+        if (facilityId) {
+          form.setValue("facility", typeof facilityId === "object" ? facilityId.id : facilityId);
         }
       }
     }
@@ -291,6 +308,8 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
         end_date: formatDate(data.end_date),
         project: data.project === "none" ? null : data.project,
         facility: data.facility === "no-facility" ? null : data.facility,
+        workplan_activity: data.workplan_activity || null,
+        unplanned_activity: data.unplanned_activity || null,
         // Use state as location since backend expects location field but we're using state names
         location: data.state,
         status: SiteVisitStatus.DRAFT,
@@ -318,6 +337,25 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
   };
 
   // Tab validation
+  // Without this, a failed check on another tab made "Submit Application" silently do nothing.
+  const FIELD_TAB: Record<string, string> = {
+    title: "basic", visit_type: "basic", purpose: "basic", expected_outcomes: "basic",
+    location: "location", facility: "location", venue_name: "location", state: "location", lga: "location",
+    start_date: "dates", end_date: "dates",
+    team_members: "team", travel_fees: "travel",
+    reviewer: "approval", authorizer: "approval", approver: "approval",
+  };
+  const onInvalid = (errors: Record<string, any>) => {
+    const first = Object.keys(errors)[0];
+    if (!first) return;
+    const err: any = errors[first];
+    const msg = err?.message || (err && typeof err === "object" && (Object.values(err)[0] as any)?.message) || "is not valid";
+    const label = first.replace(/_/g, " ");
+    setActiveTab(FIELD_TAB[first] || "additional");
+    toast.error(`Please check ${label}: ${msg}`);
+    console.warn("Travel request form errors:", errors);
+  };
+
   const isTabComplete = (tabId: string): boolean => {
     const formState = form.formState;
     const values = form.getValues();
@@ -334,9 +372,11 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
       case 'travel':
         return values.travel_fees.total_per_person > 0;
       case 'approval':
-        return true; // Approval workflow is optional - can be assigned later
+        // The server requires all three for staff travel requests
+        return !!(values.reviewer && values.authorizer && values.approver);
       case 'additional':
-        return true; // Optional section
+        // the project and the activity the trip is charged to
+        return !!(values.project && values.project !== "none" && (values.workplan_activity || values.unplanned_activity));
       default:
         return false;
     }
@@ -393,13 +433,13 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
                 {mode === 'create' ? 'Create Travel Request Application' : 'Edit Travel Request Application'}
               </CardTitle>
               <p className="text-gray-600 mt-2">
-                Request approval for staff travel. Select from AHNi staff, consultants, facilitators, and adhoc staff. Complete all required sections to submit your application.
+                Request approval for staff travel. Travellers can be AHNi staff, consultants or ad hoc staff. Complete all required sections to submit your application.
               </p>
             </CardHeader>
 
             <CardContent className="p-0">
               <FormProvider {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0">
+                <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-0">
                   <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     {/* Tab Navigation */}
                     <div className="border-b bg-white px-6 pt-6">
@@ -589,7 +629,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
                                     type="button"
                                     onClick={() => setActiveTab(tabs[currentIndex + 1])}
                                     disabled={!isTabComplete(activeTab)}
-                                    className="bg-yellow-600 hover:bg-yellow-700 text-white px-6"
+                                    className="px-6"
                                   >
                                     Next
                                   </Button>
@@ -600,7 +640,7 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
                                       createSiteVisit.isPending ||
                                       ['basic', 'location', 'dates', 'team', 'travel', 'approval', 'additional'].some(tab => !isTabComplete(tab))
                                     }
-                                    className="bg-green-600 hover:bg-green-700 text-white px-8"
+                                    className="px-8"
                                   >
                                     {createSiteVisit.isPending ? (
                                       <div className="flex items-center gap-2">

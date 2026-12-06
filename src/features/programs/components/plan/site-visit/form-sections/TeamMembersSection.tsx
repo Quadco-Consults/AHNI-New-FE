@@ -254,7 +254,7 @@ const TeamMembersSection: React.FC<TeamMembersSectionProps> = ({
                 <Button
                   type="button"
                   onClick={() => setShowAddForm(true)}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white"
+                  
                   disabled={availableStaff.length === 0}
                 >
                   <PlusIcon className="h-4 w-4 mr-2" />
@@ -457,7 +457,7 @@ const TeamMembersSection: React.FC<TeamMembersSectionProps> = ({
                   type="button"
                   onClick={handleAddMember}
                   disabled={!newMember.user}
-                  className="bg-yellow-600 hover:bg-yellow-700 text-white"
+                  
                 >
                   Add Member
                 </Button>

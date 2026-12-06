@@ -1,4 +1,5 @@
 "use client";
+import StatusBadge from "@/components/StatusBadge";
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
@@ -103,9 +104,7 @@ export const createSiteVisitEvaluationColumns = ({
                          "Not specified";
 
       return (
-        <Badge variant="secondary" className="text-xs">
-          {displayType}
-        </Badge>
+        <span className="text-sm text-gray-800">{displayType}</span>
       );
     },
     filterFn: (row, id, value) => {
@@ -153,7 +152,7 @@ export const createSiteVisitEvaluationColumns = ({
       return (
         <div className="flex items-center gap-1 text-sm">
           <Users className="h-3 w-3 text-gray-400" />
-          <span>{count || 0} members</span>
+          <span>{count || 0} {Number(count) === 1 ? "member" : "members"}</span>
         </div>
       );
     },
@@ -176,11 +175,8 @@ export const createSiteVisitEvaluationColumns = ({
         return "border-gray-200 text-gray-700 bg-gray-50";
       };
 
-      return (
-        <Badge variant="outline" className={getStatusColor(status)}>
-          {status}
-        </Badge>
-      );
+      void getStatusColor;
+      return <StatusBadge status={siteVisit.status || status} label={siteVisit.status_display || undefined} />;
     },
     filterFn: (row, id, value) => {
       const siteVisit = row.original;
@@ -195,38 +191,12 @@ export const createSiteVisitEvaluationColumns = ({
       const siteVisit = row.original;
 
       if (!siteVisit.hasEvaluation) {
-        return (
-          <Badge variant="outline" className="border-orange-200 text-orange-700 bg-orange-50">
-            <Clock className="h-3 w-3 mr-1" />
-            Pending
-          </Badge>
-        );
+        return <StatusBadge status="AWAITING" label="Not evaluated" />;
       }
 
       const status = siteVisit.evaluationStatus || 'PENDING';
-
-      if (status === 'COMPLETED') {
-        return (
-          <Badge variant="outline" className="border-green-200 text-green-700 bg-green-50">
-            <CheckCircle className="h-3 w-3 mr-1" />
-            Completed
-          </Badge>
-        );
-      } else if (status === 'IN_PROGRESS') {
-        return (
-          <Badge variant="outline" className="border-blue-200 text-blue-700 bg-blue-50">
-            <PlayCircle className="h-3 w-3 mr-1" />
-            In Progress
-          </Badge>
-        );
-      } else {
-        return (
-          <Badge variant="outline" className="border-gray-200 text-gray-700 bg-gray-50">
-            <Clock className="h-3 w-3 mr-1" />
-            Created
-          </Badge>
-        );
-      }
+      // shared colours and labels; Reviewed / Approved used to show as "Created"
+      return <StatusBadge status={status} label={status === 'PENDING' ? 'Created' : undefined} />;
     },
     filterFn: (row, id, value) => {
       const siteVisit = row.original;

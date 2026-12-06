@@ -167,22 +167,12 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
           Approval Workflow
         </CardTitle>
         <p className="text-sm text-gray-600">
-          Select the AHNi staff members who will review, authorize, and approve this travel request application.
-          You can leave this empty and an administrator will assign approvers later.
+          Choose who reviews, authorizes and approves this travel request. All three are required; the same
+          person may hold more than one role.
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
-        {/* Permission Warning */}
-        {showPermissionWarning && (
-          <Alert className="border-yellow-200 bg-yellow-50">
-            <AlertTriangleIcon className="h-4 w-4 text-yellow-600" />
-            <AlertDescription className="text-yellow-800">
-              <strong>Permission Notice:</strong> {reviewersLoading || authorizersLoading || approversLoading
-                ? "Loading user permissions..."
-                : "Using role-based filtering. Showing only management-level staff (managers, directors, MD, super admin). API-based permission filtering will be used when available."}
-            </AlertDescription>
-          </Alert>
-        )}
+        {/* (developer notice about role-based filtering removed: it is not for staff) */}
 
         {/* Approval Process Overview */}
         <div className="bg-gray-50 p-4 rounded-lg border">
@@ -230,12 +220,12 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
             <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
               <span className="text-xs font-medium text-blue-600">1</span>
             </div>
-            Reviewer (Optional)
+            Reviewer *
             <InfoTip label="Reviewer" content={programsFormHelp.visitReviewer} />
           </label>
           <FormSelect
             name="reviewer"
-            placeholder="Select the first-level reviewer (optional)"
+            placeholder="Select the first-level reviewer"
             options={reviewerOptions}
             searchPlaceholder="Search reviewers..."
             emptyMessage="No reviewers found."
@@ -256,12 +246,12 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
             <div className="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center">
               <span className="text-xs font-medium text-orange-600">2</span>
             </div>
-            Authorizer (Optional)
+            Authorizer *
             <InfoTip label="Authorizer" content={programsFormHelp.visitAuthorizer} />
           </label>
           <FormSelect
             name="authorizer"
-            placeholder="Select the second-level authorizer (optional)"
+            placeholder="Select the second-level authorizer"
             options={authorizerOptions}
             searchPlaceholder="Search authorizers..."
             emptyMessage="No authorizers found."
@@ -282,12 +272,12 @@ const ApprovalWorkflowSection: React.FC<ApprovalWorkflowSectionProps> = ({
             <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
               <CheckCircleIcon className="h-4 w-4 text-green-600" />
             </div>
-            Final Approver (Optional)
+            Final Approver *
             <InfoTip label="Final Approver" content={programsFormHelp.visitApprover} />
           </label>
           <FormSelect
             name="approver"
-            placeholder="Select the final approver (optional)"
+            placeholder="Select the final approver"
             options={approverOptions}
             searchPlaceholder="Search approvers..."
             emptyMessage="No approvers found."
