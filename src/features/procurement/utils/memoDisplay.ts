@@ -21,9 +21,10 @@ const codeName = (x: Ref) => {
 const joinCodes = (xs: any) => (Array.isArray(xs) ? xs.map(codeName).filter(Boolean).join(", ") : "");
 export function memoDisplay(memo: any) {
   const a = memo?.activity_details || {};
-  const or = (v: string, fallback = "N/A") => v || fallback;
+  // a field the memo does not have is left blank (documents showed "N/A" everywhere)
+  const or = (v: string, fallback = "") => v || fallback;
   return {
-    activity: a.activity_number ? `${a.activity_number} - ${a.activity || ""}`.trim() : a.activity || memo?.subject || "N/A",
+    activity: a.activity_number ? `${a.activity_number} - ${a.activity || ""}`.trim() : a.activity || memo?.subject || "",
     project: a.project?.title || "",
     location: or(a.location),
     period: or(a.period),

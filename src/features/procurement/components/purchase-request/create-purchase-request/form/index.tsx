@@ -23,6 +23,7 @@ import { MinusCircle } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import ProcurementErrorBoundary from "../../../procurement-plan/ErrorBoundary";
 import { useFieldArray, useForm } from "react-hook-form";
+import { useGetSingleProject } from "@/features/projects/controllers/projectController";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useGetAllUsers, useGetUserProfile } from "@/features/auth/controllers/userController";
 import { useGetDepartmentPaginate } from "@/features/modules/controllers/config/departmentController";
@@ -261,6 +262,28 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
     control,
     name: "items",
   });
+
+  // The memo's project FCO: offered on every line and filled in where the line has none.
+  const memoForProject: any = apiMemo || (activityMemoData?.length ? activityMemoData[activityMemoData.length - 1] : null);
+  const memoProjectId: string = String(
+    (typeof memoForProject?.project_area === "object" ? memoForProject?.project_area?.id : memoForProject?.project_area) || ""
+  );
+  const { data: memoProjectRes } = useGetSingleProject(memoProjectId, !!memoProjectId);
+  const memoProject: any = (memoProjectRes as any)?.data ?? memoProjectRes;
+  const projectFcoIds: string[] = useMemo(() => {
+    const own = memoProject?.fco_number;
+    const projectFco = own ? [String(typeof own === "object" ? own.id : own)] : [];
+    const memoFcos = (Array.isArray(memoForProject?.fconumber) ? memoForProject.fconumber : []).map((x: any) => String(typeof x === "object" ? x.id : x));
+    return Array.from(new Set([...memoFcos, ...projectFco])).filter(Boolean);
+  }, [memoProject?.fco_number, memoForProject?.fconumber]);
+  useEffect(() => {
+    if (!projectFcoIds.length) return;
+    (watch("items") || []).forEach((it: any, k: number) => {
+      if (!Array.isArray(it?.fco_number) || it.fco_number.length === 0) {
+        setValue(`items.${k}.fco_number` as any, projectFcoIds as any);
+      }
+    });
+  }, [projectFcoIds.join(","), fields.length]);
 
   const usersOptions = (users as any)?.data?.results?.map(
     ({ first_name, last_name, id, position }: any) => ({
@@ -915,7 +938,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
             const d = memoDisplay(memo);
             const activityItems = (memo.expenses || []).filter((e: any) => e?.is_procurement === false);
             const rows: [string, string][] = [
-              ["Activity", d.activity], ["Project", d.project || "N/A"], ["FCO", d.fco],
+              ["Activity", d.activity], ["Project", d.project], ["FCO", d.fco],
               ["Budget Line", d.budgetLine], ["Module", d.module], ["Intervention Area", d.intervention],
               ["Cost Category", d.costCategory], ["Cost Grouping", d.costGrouping], ["Cost Input", d.costInput],
               ["Funding Source", d.fundingSource], ["Location", d.location], ["Period", d.period],
@@ -926,7 +949,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                   From activity memo {memo.ref_number || ""}: {memo.subject}
                 </h3>
                 <dl className='grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-1 text-sm'>
-                  {rows.map(([k, v]) => (
+                  {rows.filter(([, v]) => v && v !== "N/A").map(([k, v]) => (
                     <div key={k} className='flex gap-2'>
                       <dt className='font-medium text-green-900 shrink-0'>{k}:</dt>
                       <dd className='text-green-800'>{v}</dd>
@@ -1033,8 +1056,8 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                 </FormSelect>
               </div>
 
-              {/* Procurement Plan Tracking Fields */}
-              <div className='p-4 bg-blue-50 border border-blue-200 rounded-lg'>
+              {/* Procurement plan fields: completed by the Procurement Unit on the approved PR, not by the requester */}
+              <div className='hidden p-4 bg-blue-50 border border-blue-200 rounded-lg'>
                 <h4 className='text-sm font-semibold text-blue-900 mb-3'>Procurement Plan Information</h4>
 
                 <div className='grid grid-cols-2 gap-5 mb-4'>
@@ -1269,7 +1292,9 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                           render={({ field }) => {
                             // Handle master config API response structure
                             // show "FCO-123 — Project" (the multi-select displays `name`)
-                            const fcoOptions = (fco || []).map((f: any) => ({ ...f, name: f.display || f.name }));
+                            const allFco = (fco || []).map((f: any) => ({ ...f, name: f.display || f.name }));
+                            const projectOnly = allFco.filter((f: any) => projectFcoIds.includes(String(f.id)));
+                            const fcoOptions = projectOnly.length ? projectOnly : allFco;
 
                             console.log("FCO Dropdown Debug:", {
                               itemIndex: index,
