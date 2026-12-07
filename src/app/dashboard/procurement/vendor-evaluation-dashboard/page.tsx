@@ -1,20 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import VendorEvaluationDashboard from "@/features/procurement/components/vendor-performance/VendorEvaluationDashboard";
-import BreadcrumbCard from "@/components/Breadcrumb";
-
-const VendorEvaluationDashboardPage = () => {
-  const breadcrumbs = [
-    { name: "Procurement", icon: true },
-    { name: "Vendor Evaluation Dashboard", icon: false },
-  ];
-
-  return (
-    <main className="min-h-screen space-y-8">
-      <BreadcrumbCard list={breadcrumbs} />
-      <VendorEvaluationDashboard />
-    </main>
-  );
-};
-
-export default VendorEvaluationDashboardPage;
+// Folded into the one Vendor evaluation page (the same evaluations were shown on three pages).
+export default function Page() {
+  redirect("/dashboard/procurement/vendor-performance");
+}

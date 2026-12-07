@@ -37,42 +37,14 @@ const scoringOptions = [
   { value: 1, label: "Very Poor", color: "text-red-700 bg-red-100" },
 ];
 
+// Manual 4.20: the annual rating of each supplier
 const defaultCriteria: EvaluationCriteria[] = [
-  {
-    id: "quality",
-    name: "Quality of Goods/Services",
-    description: "Did the vendor deliver goods/services that meet the required quality standards?",
-    score: 0,
-    comments: "",
-  },
-  {
-    id: "timeliness",
-    name: "Timeliness of Delivery",
-    description: "Was the vendor able to meet delivery deadlines as agreed?",
-    score: 0,
-    comments: "",
-  },
-  {
-    id: "communication",
-    name: "Communication & Responsiveness",
-    description: "How well did the vendor communicate and respond to inquiries?",
-    score: 0,
-    comments: "",
-  },
-  {
-    id: "compliance",
-    name: "Compliance with Contract Terms",
-    description: "Did the vendor adhere to all contract terms and conditions?",
-    score: 0,
-    comments: "",
-  },
-  {
-    id: "overall",
-    name: "Overall Satisfaction",
-    description: "Overall satisfaction with the vendor's performance",
-    score: 0,
-    comments: "",
-  },
+  { id: "delivery_leadtime", name: "Adherence to delivery lead time", description: "Did the supplier deliver within the agreed lead time?", score: 0, comments: "" },
+  { id: "pricing", name: "Competitive pricing", description: "Were the supplier's prices competitive against the market and other bids?", score: 0, comments: "" },
+  { id: "after_sales", name: "Post-delivery after-sales support", description: "Did the supplier support what it delivered (warranty, repairs, replacements, training)?", score: 0, comments: "" },
+  { id: "professionalism", name: "Professionalism", description: "Did the supplier conduct itself professionally and keep to the contract terms?", score: 0, comments: "" },
+  { id: "responsiveness", name: "Responsiveness", description: "How quickly and well did the supplier respond to requests and problems?", score: 0, comments: "" },
+  { id: "user_satisfaction", name: "Satisfaction of requesting and user departments", description: "How satisfied were the departments that requested and used the goods or services?", score: 0, comments: "" },
 ];
 
 const VendorEvaluationScoringForm = ({
@@ -88,18 +60,15 @@ const VendorEvaluationScoringForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const totalScore = criteria.reduce((sum, criterion) => sum + criterion.score, 0);
-  const maxScore = 25;
+  const maxScore = criteria.length * 5;
   const percentage = Math.round((totalScore / maxScore) * 100);
 
-  // Determine recommendation based on score
-  // 50% (12.5 points) is pass mark
-  // 40-49% (10-12.4 points) is probation
-  // Below 40% (<10 points) is barred
+  // the same rule the server applies: below 40% barred, 40-60% on probation, above 60% retain
   const getRecommendation = (score: number) => {
     const percentage = (score / maxScore) * 100;
-    if (percentage >= 50) return { label: "RETAIN", color: "bg-green-200 text-green-800" }; // 50%+ pass
-    if (percentage >= 40) return { label: "ON_PROBATION", color: "bg-yellow-200 text-yellow-800" }; // 40-49% probation
-    return { label: "BARRED", color: "bg-red-200 text-red-800" }; // <40% barred
+    if (percentage > 60) return { label: "RETAIN", color: "bg-green-200 text-green-800" };
+    if (percentage >= 40) return { label: "ON_PROBATION", color: "bg-yellow-200 text-yellow-800" };
+    return { label: "BARRED", color: "bg-red-200 text-red-800" };
   };
 
   const recommendation = getRecommendation(totalScore);
@@ -133,16 +102,15 @@ const VendorEvaluationScoringForm = ({
         total_score: totalScore,
         evaluator_recommendation: recommendation.label,
         criteria: criteria.map((c) => ({
+          id: c.id,
           name: c.name,
           score: c.score,
           comments: c.comments,
         })),
         general_comments: generalComments,
-        status: "COMPLETED",
       };
 
       await onSubmit(evaluationData);
-      toast.success("Vendor evaluation submitted successfully!");
     } catch (error) {
       console.error("Evaluation submission error:", error);
       toast.error("Failed to submit evaluation. Please try again.");

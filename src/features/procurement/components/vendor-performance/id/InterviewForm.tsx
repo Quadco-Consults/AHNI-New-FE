@@ -26,37 +26,22 @@ const InterviewForm = () => {
   const handleSubmit = async (evaluationData: any) => {
     // Map the new scoring form data to the backend expected format
     const payload = {
-      evaluators: vendorEvaluationData?.data?.evaluators,
-      supervisors: vendorEvaluationData?.data?.supervisors,
-      total_score: evaluationData.total_score,
       evaluator_recommendation: evaluationData.evaluator_recommendation,
-      criteria_scores: evaluationData.criteria.map((criterion: any, index: number) => {
-        // Map criteria names to backend field names
-        const criteriaNameMap: Record<string, string> = {
-          "Quality of Goods/Services": "quality",
-          "Timeliness of Delivery": "delivery_leadtime",
-          "Communication & Responsiveness": "responsiveness",
-          "Compliance with Contract Terms": "professionalism",
-          "Overall Satisfaction": "overall_satisfaction",
-        };
-
-        return {
-          criteria: criteriaNameMap[criterion.name] || `criteria_${index}`,
-          value: criterion.score,
-          comments: criterion.comments,
-        };
-      }),
+      criteria_scores: evaluationData.criteria.map((criterion: any) => ({
+        criteria: criterion.id,
+        value: criterion.score,
+      })),
       comments: evaluationData.general_comments,
-      status: "COMPLETED",
     };
 
     try {
       await submitEvaluation(payload);
-      toast.success("Vendor evaluation submitted successfully!");
+      toast.success("Scores submitted. The supervisor decides next.");
       router.back();
     } catch (error) {
       console.error("Evaluation submission error:", error);
-      toast.error("Failed to submit evaluation. Please try again.");
+      const d = (error as any)?.response?.data;
+      toast.error(d?.detail || d?.non_field_errors?.[0] || "The scores could not be submitted.");
       throw error; // Re-throw to let the scoring form handle it
     }
   };
