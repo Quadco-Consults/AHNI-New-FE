@@ -899,9 +899,9 @@ export default function AgreementView() {
                                             <DollarSign className="h-4 w-4" />
                                             Contract Cost
                                         </div>
-                                        {agreement.contract_cost ? (
+                                        {(agreement.contract_cost || (agreement as any).contract_value) ? (
                                             <p className="text-base font-bold text-indigo-600">
-                                                ₦{Number(agreement.contract_cost).toLocaleString()}
+                                                ₦{Number(agreement.contract_cost || (agreement as any).contract_value).toLocaleString()}
                                             </p>
                                         ) : (
                                             <p className="text-sm text-gray-500 italic">Not specified</p>

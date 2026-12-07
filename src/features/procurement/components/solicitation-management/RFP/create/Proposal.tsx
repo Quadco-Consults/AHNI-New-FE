@@ -435,7 +435,7 @@ const Proposal = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormSelect name="memo" label="Approved memo / terms of reference" placeholder="Choose the approved memo">
                   <SelectContent>
-                    {((memoList as any)?.data?.results || (memoList as any)?.results || []).map((m: any) => (
+                    {((memoList as any)?.data?.results || (memoList as any)?.results || []).filter((m: any) => m.status === "APPROVED").map((m: any) => (
                       <SelectItem key={m.id} value={m.id}>
                         {[m.ref_number, m.subject].filter(Boolean).join(" - ")}
                       </SelectItem>
