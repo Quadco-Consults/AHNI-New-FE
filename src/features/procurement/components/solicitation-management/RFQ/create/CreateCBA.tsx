@@ -46,7 +46,7 @@ import { Badge } from "@/components/ui/badge";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 // import { useGetAllSolicitations } from "@/features/procurementApi/solicitation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   useCreateCba,
   useGetAllSolicitations,
@@ -68,7 +68,9 @@ const CreateCBA = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rfqId = searchParams?.get("id");
-  const eoiId = searchParams?.get("eoi_id");
+  // The RFQ page used to send eoi_id=undefined for ordinary RFQs; treat that as no EOI.
+  const rawEoiId = searchParams?.get("eoi_id");
+  const eoiId = rawEoiId && rawEoiId !== "undefined" && rawEoiId !== "null" ? rawEoiId : null;
   const solicitationId = searchParams?.get("solicitation_id");
   const cbaId = searchParams?.get("cba_id");
   const isEditMode = searchParams?.get("edit") === "true";
@@ -283,6 +285,17 @@ const CreateCBA = () => {
     user?.user_type === 'AHNI_STAFF' || user?.user_type === 'ADMIN'
   );
   const procurementOfficers = internalUsers; // For backward compatibility
+  // Search the committee picker by name, position, department, office or email.
+  const [memberSearch, setMemberSearch] = useState("");
+  const memberMatches = (user: any) => {
+    const q = memberSearch.trim().toLowerCase();
+    if (!q) return true;
+    const pos = typeof user?.position === "object" ? user?.position?.name : user?.position;
+    const dept = typeof user?.department === "object" ? user?.department?.name : user?.department;
+    const loc = typeof user?.location === "object" ? user?.location?.name : user?.location;
+    return [user?.first_name, user?.last_name, `${user?.first_name || ""} ${user?.last_name || ""}`, pos, dept, loc, user?.email]
+      .filter(Boolean).some((v: any) => String(v).toLowerCase().includes(q));
+  };
 
   // Auto-populate assignee from purchase request (only in create mode)
   useEffect(() => {
@@ -641,9 +654,10 @@ const CreateCBA = () => {
                     <div className="flex justify-center">
                       <div className="flex items-center w-1/2 px-4 py-2 border rounded-lg">
                         <Input
-                          placeholder="Search AHNi team members"
-                          //   value={categorySearchParams}
-                          //   onChange={(e) => setCategorySearchParams(e.target.value)}
+                          placeholder="Search AHNi team members (name, position, office)"
+                          value={memberSearch}
+                          onChange={(e) => setMemberSearch(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
                           type="search"
                           className="h-6 border-none bg-none"
                         />
@@ -698,7 +712,7 @@ const CreateCBA = () => {
                           name="committee_members"
                           render={() => (
                             <FormItem className="grid grid-cols-1 gap-6 bg-gray-100 mt-10 p-5 rounded-lg shadow-inner md:grid-cols-2 lg:grid-cols-3">
-                              {internalUsers?.map((user) => (
+                              {internalUsers?.filter(memberMatches).map((user) => (
                                 <FormField
                                   key={user?.id}
                                   control={form.control}
