@@ -3,6 +3,7 @@
 import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import StatusBadge from "@/components/StatusBadge";
 import { Eye, TrendingUp, BarChart } from "lucide-react";
 import { formatNumberCurrency } from "@/utils/utls";
 
@@ -88,9 +89,7 @@ export default function DashboardTables({
                       </div>
                     </td>
                     <td className="p-3">
-                      <Badge variant={project.status === "ACTIVE" ? "default" : "secondary"}>
-                        {project.status || 'Unknown'}
-                      </Badge>
+                      <StatusBadge status={project.status} />
                     </td>
                     <td className="p-3">
                       {project.location && Array.isArray(project.location)
@@ -246,47 +245,11 @@ export default function DashboardTables({
         )}
       </Card>
 
-      {/* Data Sources Information */}
-      <Card className="p-6 bg-gradient-to-r from-blue-50 to-purple-50 border-none">
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 bg-gradient-to-br from-blue-100 to-purple-200 rounded-xl flex items-center justify-center">
-            <BarChart className="h-6 w-6 text-blue-600" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-gray-900">Real Data Dashboard</h3>
-            <p className="text-sm text-gray-600 mb-2">
-              This dashboard displays live data from your AHNi ERP system endpoints
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {realProjectsAnalytics && (
-                <Badge variant="outline" className="bg-white">
-                  ✓ Projects API ({realProjectsAnalytics.totalProjects} records)
-                </Badge>
-              )}
-              {realFundRequestAnalytics && (
-                <Badge variant="outline" className="bg-white">
-                  ✓ Fund Requests API ({realFundRequestAnalytics.totalRequests} records)
-                </Badge>
-              )}
-              {realFinancialAnalytics && (
-                <Badge variant="outline" className="bg-white">
-                  ✓ Financial Reports API
-                </Badge>
-              )}
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-500">Last updated</p>
-            <p className="text-lg font-semibold text-gray-900">
-              {new Date().toLocaleString()}
-            </p>
-          </div>
-        </div>
-      </Card>
+
 
       {/* Footer */}
       <div className="text-center text-sm text-gray-500 pt-4 border-t">
-        AHNi Real Data Dashboard • Live ERP Analytics • Last refreshed: {new Date().toLocaleString()}
+        Last refreshed: {new Date().toLocaleString()}
       </div>
     </>
   );

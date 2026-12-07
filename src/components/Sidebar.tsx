@@ -543,7 +543,11 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Only superusers and specifically admin department users can see all departments
     // HR Managers should NOT see all departments, even if they are staff
-    const isActualAdminUser = user?.is_superuser ||
+    // Leadership (MD, directors, chiefs of party; Management / Operations / Compliance) oversee every
+    // department: they matched none of the mappings below and saw only the Global Hub.
+    const leadershipDept = ['MANAGEMENT', 'OPERATIONS', 'COMPLIANCE', 'EXECUTIVE'].includes((userDepartment || user?.department?.name || '').toUpperCase().trim());
+    const leadershipPosition = /director|managing director|^md\b|chief of party/i.test(String((user as any)?.position?.name || (user as any)?.position?.title || ''));
+    const isActualAdminUser = user?.is_superuser || leadershipDept || leadershipPosition ||
       (userDepartment?.toUpperCase() === 'ADMIN' || userDepartment?.toUpperCase() === 'ADMINISTRATION');
 
     // First filter by department - users should only see their own department unless admin

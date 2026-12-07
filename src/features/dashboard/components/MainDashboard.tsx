@@ -2,6 +2,7 @@
 
 import { localISODate } from "@/utils/localDate";
 import { formatLabel } from "@/utils/formatLabel";
+import { MyWorkBand, DirectorView, isLeadershipUser } from "./RoleSections";
 import { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Card from "@/components/Card";
@@ -665,51 +666,30 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6 p-6">
-      {/* Real Data Dashboard Header */}
+      {/* Header */}
       <div className="flex justify-between items-start">
         <div className="flex-1">
-          <div className="flex items-center gap-4 mb-2">
+          <div className="flex items-center gap-4 mb-1">
             <h1 className="text-3xl font-bold text-gray-900">
-              {isProgramOfficer
-                ? `Welcome back, ${user?.first_name || 'Program Officer'}`
-                : "Real Data Dashboard"
-              }
+              {`Welcome, ${user?.first_name || "there"}`}
             </h1>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Clock className="h-4 w-4" />
-                {currentTime.toLocaleTimeString()} • {currentTime.toLocaleDateString()}
-              </div>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <Clock className="h-4 w-4" />
+              {currentTime.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <p className="text-gray-600">
-              {isProgramOfficer
-                ? "Your program overview and team insights • Programs Department"
-                : "AHNi ERP Analytics • Data sourced from live endpoints"
-              }
-            </p>
-          </div>
+          <p className="text-gray-600">
+            {[(user as any)?.position?.name, (user as any)?.department?.name, (user as any)?.location?.name].filter(Boolean).join(" · ") || "AHNi ERP"}
+          </p>
         </div>
-
-        {/* Action Panel */}
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" className="gap-2">
-            <Download className="h-4 w-4" />
-            Export Report
-          </Button>
-
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => window.location.reload()}>
-            <RotateCcw className="h-4 w-4" />
-            Refresh Data
-          </Button>
-
-          <Button size="sm" className="gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800">
-            <Settings className="h-4 w-4" />
-            Configure
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" className="gap-2" onClick={() => window.location.reload()}>
+          <RotateCcw className="h-4 w-4" />
+          Refresh
+        </Button>
       </div>
+
+      {/* Everyone: what is waiting for me, my trips */}
+      <MyWorkBand firstName={user?.first_name} userId={(user as any)?.id} />
 
       {/* Real Data Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -719,7 +699,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  {isProgramOfficer ? "My Programs" : "Total Projects"}
+                  Total Projects
                 </p>
                 <p className="text-3xl font-bold text-gray-900">{realProjectsAnalytics.totalProjects}</p>
                 <p className="text-sm text-blue-600 mt-1">
@@ -748,12 +728,12 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  {isProgramOfficer ? "Program Budget" : "Total Budget"}
+                  Total Budget
                 </p>
                 <p className="text-3xl font-bold text-gray-900">{formatCurrency(realProjectsAnalytics.totalBudget, realProjectsAnalytics.budgetCurrency)}</p>
                 <p className="text-sm text-green-600 mt-1">
                   {isProgramOfficer
-                    ? `${((realProjectsAnalytics.totalBudget || 0) * 0.75).toFixed(0) === "0" ? "0" : "75"}% utilized`
+                    ? `${realProjectsAnalytics.thisMonth} new this month`
                     : `${realProjectsAnalytics.thisMonth} new this month`
                   }
                 </p>
@@ -772,16 +752,17 @@ export default function Dashboard() {
         )}
 
         {/* Workforce Analytics */}
-        {realWorkforceAnalytics?.totalEmployees > 0 && (
+        {/* a user who can only see their own record would see "1": show only a real headcount */}
+        {realWorkforceAnalytics?.totalEmployees > 1 && (
           <Card className="p-6 hover:shadow-lg transition-shadow border-l-4 border-l-purple-500">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">
-                  {isProgramOfficer ? "My Team" : "Workforce"}
+                  Workforce
                 </p>
                 <p className="text-3xl font-bold text-gray-900">
                   {isProgramOfficer
-                    ? Math.round(realWorkforceAnalytics.totalEmployees * 0.25) // Estimate 25% work on programs
+                    ? realWorkforceAnalytics.totalEmployees
                     : realWorkforceAnalytics.totalEmployees
                   }
                 </p>
@@ -864,6 +845,11 @@ export default function Dashboard() {
       </div>
 
       {/* Real Data Visualizations - Lazy Loaded */}
+      {/* MD, directors, chiefs of party: portfolio, PEPFAR, fund requests, office cash */}
+      {isLeadershipUser(user, Boolean((user as any)?.is_superuser)) && (
+        <DirectorView projects={((projectsData as any)?.data?.results as any[]) || []} />
+      )}
+
       <DashboardCharts
         chartData={chartData}
         realProjectsAnalytics={realProjectsAnalytics}
