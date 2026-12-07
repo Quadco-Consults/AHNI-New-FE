@@ -76,31 +76,37 @@ export const useDepartmentFeatures = () => {
                          userPosition.toLowerCase().includes('admin_manager') ||
                          userPosition.toLowerCase().includes('adminmanager');
 
+  // Leadership (MD, directors, chiefs of party, and the Management / Operations / Compliance
+  // departments) oversee every area. None of these matched a department rule, so the MD and the
+  // directors saw only the Global Hub menu and an empty dashboard.
+  const isLeadership = ['MANAGEMENT', 'OPERATIONS', 'COMPLIANCE', 'EXECUTIVE'].includes(deptKey) ||
+    /director|managing director|^md\b|chief of party/i.test(userPosition);
+
   // HR debug removed temporarily to fix scoping issue
 
   // Feature access checks - more permissive for departmental officers (memoized)
   const canAccessProgramsFeatures = useMemo(() =>
-    isProgramsDepartment || isProgramsOfficer || user?.is_superuser || user?.is_staff,
-    [isProgramsDepartment, isProgramsOfficer, user?.is_superuser, user?.is_staff]
+    isProgramsDepartment || isProgramsOfficer || user?.is_superuser || user?.is_staff || isLeadership,
+    [isProgramsDepartment, isProgramsOfficer, user?.is_superuser, user?.is_staff, isLeadership]
   );
 
   const canAccessContractsGrantsFeatures = useMemo(() =>
-    isContractsGrantsDepartment || isCGOfficer || user?.is_superuser || user?.is_staff,
-    [isContractsGrantsDepartment, isCGOfficer, user?.is_superuser, user?.is_staff]
+    isContractsGrantsDepartment || isCGOfficer || user?.is_superuser || user?.is_staff || isLeadership,
+    [isContractsGrantsDepartment, isCGOfficer, user?.is_superuser, user?.is_staff, isLeadership]
   );
 
   const canAccessHRFeatures = useMemo(() =>
-    isHRDepartment || isHROfficer || isHRPosition || user?.is_superuser || user?.is_staff,
-    [isHRDepartment, isHROfficer, isHRPosition, user?.is_superuser, user?.is_staff]
+    isHRDepartment || isHROfficer || isHRPosition || user?.is_superuser || user?.is_staff || isLeadership,
+    [isHRDepartment, isHROfficer, isHRPosition, user?.is_superuser, user?.is_staff, isLeadership]
   );
 
   const canAccessFinanceFeatures = useMemo(() =>
-    isFinanceDepartment || isFinanceOfficer || isFinancePosition || user?.is_superuser || user?.is_staff,
-    [isFinanceDepartment, isFinanceOfficer, isFinancePosition, user?.is_superuser, user?.is_staff]
+    isFinanceDepartment || isFinanceOfficer || isFinancePosition || user?.is_superuser || user?.is_staff || isLeadership,
+    [isFinanceDepartment, isFinanceOfficer, isFinancePosition, user?.is_superuser, user?.is_staff, isLeadership]
   );
 
   const canAccessAdminFeatures = useMemo(() => {
-    const result = isAdminDepartment || isAdminOfficer || isAdminPosition || user?.is_superuser || user?.is_staff;
+    const result = isAdminDepartment || isAdminOfficer || isAdminPosition || user?.is_superuser || user?.is_staff || isLeadership;
 
     // Debug admin feature access (development only)
     if (process.env.NODE_ENV === 'development' && userEmail.includes('admin')) {
@@ -117,11 +123,11 @@ export const useDepartmentFeatures = () => {
     }
 
     return result;
-  }, [isAdminDepartment, isAdminOfficer, isAdminPosition, user?.is_superuser, user?.is_staff, userEmail, userPosition]);
+  }, [isAdminDepartment, isAdminOfficer, isAdminPosition, user?.is_superuser, user?.is_staff, userEmail, userPosition, isLeadership]);
 
   const canAccessProcurementFeatures = useMemo(() =>
-    isProcurementDepartment || isProcurementOfficer || user?.is_superuser || user?.is_staff,
-    [isProcurementDepartment, isProcurementOfficer, user?.is_superuser, user?.is_staff]
+    isProcurementDepartment || isProcurementOfficer || user?.is_superuser || user?.is_staff || isLeadership,
+    [isProcurementDepartment, isProcurementOfficer, user?.is_superuser, user?.is_staff, isLeadership]
   );
 
   // Temporary HR debug for troubleshooting - placed after all feature access definitions
