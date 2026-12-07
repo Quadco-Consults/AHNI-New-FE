@@ -26,7 +26,7 @@ export function memoDisplay(memo: any) {
   return {
     activity: a.activity_number ? `${a.activity_number} - ${a.activity || ""}`.trim() : a.activity || memo?.subject || "",
     project: a.project?.title || "",
-    location: or(a.location),
+    location: or(memo?.location || a.location),
     period: or(a.period),
     fco: or(joinCodes(memo?.fconumber_details) || a.fco?.code || ""),
     budgetLine: or(joinCodes(memo?.budget_line_details)),

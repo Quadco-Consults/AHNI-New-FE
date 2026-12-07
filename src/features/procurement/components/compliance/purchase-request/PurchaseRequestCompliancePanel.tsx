@@ -16,6 +16,100 @@ import ProcurementBandPanel from "../ProcurementBandPanel";
 import { PolicyProblems, SectionCard, StatusBadge } from "../ComplianceUi";
 import { LinkedJustifications } from "../justifications/JustificationList";
 
+const MODES: [string, string][] = [
+  ["LOCAL_PROCUREMENT", "Local Procurement"], ["INTERNATIONAL_PROCUREMENT", "International Procurement"],
+  ["CONTRACTED_SERVICE", "Contracted Service (SLA)"], ["DIRECT_CONTRACTING", "Direct Contracting/Single Source"],
+  ["SOLE_SOURCE", "Sole Source"],
+];
+const METHODS: [string, string][] = [
+  ["ICB", "International Competitive Bidding"], ["ILCB", "International Limited Competitive Bidding"],
+  ["NCB", "National Competitive Bidding"], ["NLCB", "National Limited Competitive Bidding"],
+  ["NATIONAL_SHOPPING", "National Shopping"], ["LOCAL_SHOPPING", "Local Shopping"], ["MICRO_PURCHASE", "Micro Purchase"],
+  ["SINGLE_SOURCE", "Single Source"], ["SOLE_SOURCE", "Sole Source"], ["RFQ", "Request for Quotation"],
+  ["RFP", "Request for Proposal"],
+];
+const labelOf = (list: [string, string][], v?: string) => list.find(([k]) => k === v)?.[1] || "";
+const selectCls = "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm";
+
+// Filled in by the Procurement Unit once it receives the approved purchase request.
+function ProcurementDetails({ pr, prId }: { pr: any; prId: string }) {
+  const patch = usePatchPurchaseRequest(prId);
+  const approved = String(pr?.status || "").toLowerCase() === "approved";
+  const initial = () => ({
+    procurement_plan_reference: pr?.procurement_plan_reference || "",
+    procurement_start_date: pr?.procurement_start_date || "",
+    mode_of_procurement: pr?.mode_of_procurement || "",
+    procurement_method: pr?.procurement_method || "",
+  });
+  const [form, setForm] = useState(initial);
+  const [editing, setEditing] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
+  useEffect(() => setForm(initial()), [pr?.procurement_plan_reference, pr?.procurement_start_date, pr?.mode_of_procurement, pr?.procurement_method]);
+  const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const save = async () => {
+    setProblems([]);
+    try {
+      await patch.mutateAsync(form);
+      toast.success("Procurement details saved.");
+      setEditing(false);
+    } catch (e) {
+      setProblems(problemsOf(e));
+    }
+  };
+  const rows: [string, string][] = [
+    ["Procurement plan reference", form.procurement_plan_reference],
+    ["Procurement start date", form.procurement_start_date],
+    ["Mode of procurement", labelOf(MODES, form.mode_of_procurement)],
+    ["Procurement method", labelOf(METHODS, form.procurement_method)],
+  ];
+  return (
+    <SectionCard
+      title={<span className="flex items-center gap-2"><ClipboardList size={16} /> Procurement details</span>}
+      subtitle={approved ? "Completed by the Procurement Unit for this approved request." : "Completed by the Procurement Unit once the request is approved."}
+      actions={approved && !editing ? (
+        <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+          {rows.some(([, v]) => v) ? "Edit" : "Add details"}
+        </Button>
+      ) : null}
+    >
+      <PolicyProblems problems={problems} title="Not saved" />
+      {editing ? (
+        <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+          <label className="space-y-1"><span className="font-medium">Procurement plan reference</span>
+            <input className={selectCls} value={form.procurement_plan_reference} placeholder="e.g. PHO/OODC/1.1"
+                   onChange={(e) => set("procurement_plan_reference", e.target.value)} /></label>
+          <label className="space-y-1"><span className="font-medium">Procurement start date</span>
+            <input type="date" className={selectCls} value={form.procurement_start_date}
+                   onChange={(e) => set("procurement_start_date", e.target.value)} /></label>
+          <label className="space-y-1"><span className="font-medium">Mode of procurement</span>
+            <select className={selectCls} value={form.mode_of_procurement} onChange={(e) => set("mode_of_procurement", e.target.value)}>
+              <option value="">Select...</option>
+              {MODES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select></label>
+          <label className="space-y-1"><span className="font-medium">Procurement method</span>
+            <select className={selectCls} value={form.procurement_method} onChange={(e) => set("procurement_method", e.target.value)}>
+              <option value="">Select...</option>
+              {METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select></label>
+          <div className="flex gap-2 md:col-span-2">
+            <Button size="sm" onClick={save} disabled={patch.isPending}>{patch.isPending ? "Saving..." : "Save"}</Button>
+            <Button size="sm" variant="outline" onClick={() => { setForm(initial()); setEditing(false); }}>Cancel</Button>
+          </div>
+        </div>
+      ) : (
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm md:grid-cols-2">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex gap-2">
+              <dt className="font-medium text-gray-900">{k}:</dt>
+              <dd className="text-gray-700">{v || "Not yet recorded"}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </SectionCard>
+  );
+}
+
 type PlanStatus = {
   on_plan: boolean;
   lines_off_plan: string[];
@@ -103,6 +197,8 @@ export default function PurchaseRequestCompliancePanel({ prId }: { prId: string 
           )}
         </div>
       </SectionCard>
+
+      <ProcurementDetails pr={pr} prId={prId} />
 
       {String(pr.status || "").toLowerCase() === "approved" && <ProcurementBandPanel purchaseRequestId={prId} />}
 
