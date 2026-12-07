@@ -55,6 +55,8 @@ export const getPageTitleFromPath = (pathname: string): string => {
     [/\/payment-request\/[^/]+\/form$/, "Payment Request Form"],
     [/\/good-receive-note\/[^/]+\/form$/, "Goods Received Note"],
     [/\/purchase-orders?\/[^/]+\/document$/, "Purchase Order"],
+    [/\/vendor-management\/prequalification\/[^/]+$/, "Supplier Profile"],
+    [/\/job-completion-certificates\/[^/]+$/, "Job Completion Certificate"],
   ];
   const matched = documentTitles.find(([re]) => re.test(pathWithoutQuery));
   if (matched) return matched[1];
