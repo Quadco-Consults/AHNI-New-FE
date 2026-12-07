@@ -124,7 +124,7 @@ const CompetitiveBidAnalysisDetail = () => {
         : rfqData?.data?.purchase_request;
 
     // Fetch Purchase Request details to check if user is assigned
-    const { data: prData } = useGetPurchaseRequest(purchaseRequestId as string, !!purchaseRequestId);
+    const { data: prData, isLoading: prLoading } = useGetPurchaseRequest(purchaseRequestId as string, !!purchaseRequestId);
 
     // Fetch vendor submissions
     const { data: submissionsData } = useGetSolicitationSubmission(solicitationId as string, !!solicitationId);
@@ -265,7 +265,10 @@ const CompetitiveBidAnalysisDetail = () => {
 
     // ACCESS CONTROL: Check if user has permission to view this CBA
     useEffect(() => {
+        // decide only once the RFQ and its purchase request have loaded: deciding earlier sent the
+        // PR's procurement officer away before "assigned to the PR" could be known
         if (isLoading || !data?.data) return;
+        if (!rfqData?.data || (purchaseRequestId && (prLoading || !prData))) return;
 
         const hasAccess =
             userRole === 'ADMIN' ||  // Admin users
@@ -279,7 +282,7 @@ const CompetitiveBidAnalysisDetail = () => {
             toast.error('You are not authorized to view this CBA');
             router.push('/dashboard/procurement/competitive-bid-analysis');
         }
-    }, [isLoading, data, userRole, isCommitteeMember, isAssignedEvaluator, isAssignedToPR, isApprover, router]);
+    }, [isLoading, data, rfqData, purchaseRequestId, prLoading, prData, userRole, isCommitteeMember, isAssignedEvaluator, isAssignedToPR, isApprover, router]);
 
     const handleSendReminders = () => {
         // TODO: Implement reminder functionality
@@ -962,7 +965,8 @@ const CompetitiveBidAnalysisDetail = () => {
                     {/* Consensus Analysis Tab */}
                     <TabsContent value="consensus-analysis" className="space-y-6">
                         {allMembersSubmitted ? (
-                            <ConsensusAnalysis cbaId={id as string} />
+                            <ConsensusAnalysis cbaId={id as string}
+                                isRfp={(rfqData?.data as any)?.request_type === "REQUEST FOR PROPOSAL"} />
                         ) : (
                             <div className="text-center py-12">
                                 <div className="text-gray-400 text-lg mb-4">
