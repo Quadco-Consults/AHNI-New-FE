@@ -106,10 +106,13 @@ export default function CreatePaymentRequest() {
   const searchParams = useSearchParams();
   const id = searchParams?.get("id");
 
+  // Only orders that can still be paid (approved, not yet fully covered by payment requests); editing
+  // an existing request lists every order, so its own stays selectable.
   const { data: purchaseOrder } = useGetAllPurchaseOrdersQuery({
     page: 1,
     size: 2000000,
     search: "",
+    payable: !id,
   });
 
   const purchaseOrderOptions = useMemo(

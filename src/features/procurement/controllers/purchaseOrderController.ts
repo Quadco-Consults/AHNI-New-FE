@@ -22,13 +22,15 @@ export const useGetAllPurchaseOrders = ({
   search = "",
   status = "",
   enabled = true,
-}: TRequest & { enabled?: boolean }) => {
+  payable,
+}: TRequest & { enabled?: boolean; payable?: boolean }) => {
   return useQuery<TPaginatedResponse<IPurchaseOrderPaginatedData>>({
-    queryKey: ["purchase-orders", page, size, search, status],
+    queryKey: ["purchase-orders", page, size, search, status, payable ? "payable" : ""],
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get(BASE_URL, {
-          params: { page, size, search, status },
+          // payable: approved orders not yet fully covered by payment requests
+          params: { page, size, search, status, ...(payable ? { payable: true } : {}) },
         });
         return response.data.data;
       } catch (error) {
