@@ -23,6 +23,7 @@ import { FileText, Download } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import React, { useRef } from "react";
+import { useDepartmentFeatures } from "@/hooks/useDepartmentFeatures";
 import AhniPurchaseRequestForm from "@/features/procurement/components/purchase-request/AhniPurchaseRequestForm";
 
 const PurchaseRequesttDetails = () => {
@@ -31,6 +32,7 @@ const PurchaseRequesttDetails = () => {
   const printRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading } = useGetPurchaseRequestById(id as string);
+  const { canAccessProcurementFeatures } = useDepartmentFeatures();
 
   // Download as PDF function
   const handleDownloadPDF = () => {
@@ -168,7 +170,8 @@ const PurchaseRequesttDetails = () => {
       </div>
 
       {/* Procurement plan flag, band and justifications (Manual 4.3, 4.22) - not printed */}
-      {id && <PurchaseRequestCompliancePanel prId={id as string} />}
+      {/* Procurement plan and justifications are the Procurement Unit's work; requesters do not see them */}
+      {id && canAccessProcurementFeatures && <PurchaseRequestCompliancePanel prId={id as string} />}
 
       {/* Printable Content */}
       <div ref={printRef}>
