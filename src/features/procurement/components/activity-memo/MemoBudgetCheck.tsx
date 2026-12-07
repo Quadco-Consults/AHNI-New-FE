@@ -2,7 +2,7 @@
 
 import { memoDisplay } from "@/features/procurement/utils/memoDisplay";
 
-// Page 2 of AHNi's internal memo: Program Areas, then the budget check - Budget Line / Cost Grouping
+// Page 2 of AHNi's internal memo: the budget check - Budget Line / Cost Grouping
 // (Programs, yellow/green) and what Finance records as budgeted, expended and balance (green) - the
 // FCO charge code table, and the Programs and Finance representatives' names and signatures.
 const money = (v: any) => (Number(v) || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -10,60 +10,16 @@ const money = (v: any) => (Number(v) || 0).toLocaleString("en-NG", { minimumFrac
 const YELLOW = "#ffff99";
 const GREEN = "#ccffcc";
 
-const USAID_AREAS = [
-  "A/B and A", "ART Drugs", "ART Services",
-  "Blood Safety", "C&T", "Injection Safety",
-  "Inst. Cap. Building", "Lab", "CBA 2",
-  "Other Prevention", "OVC", "Palliative Care",
-  "PMTCT", "RH-HIV", "SI",
-  "TB CARE (APA 2)", "TB/HIV", "TB Pure",
-];
-const SPECIAL_PROJECTS = ["SCHARP Plus", "N-THRIP", "Malaria (CRS)", "NiDAR Plus", "GF NAHI Project"];
-
-const Box = ({ on, label }: { on?: boolean; label: string }) => (
-  <span className="inline-flex items-center gap-1.5">
-    <span className="inline-block w-4 text-center leading-none">{on ? "☒" : "☐"}</span>
-    {label}
-  </span>
-);
-
 export default function MemoBudgetCheck({ memo }: { memo: any }) {
   const d = memoDisplay(memo);
   const b = memo?.activity_details?.budget_check;
   const fcos: any[] = memo?.fconumber_details || [];
-  const project = `${memo?.project_area_detail?.title || memo?.activity_details?.project?.title || ""} ${d.fco}`.toLowerCase();
-  const special = (p: string) => project.includes(p.toLowerCase().replace(" project", ""));
   const cell = "border border-black px-1.5 py-0.5 align-top font-normal text-left";
   const figures = b ? [money(b.budgeted), money(b.expended), money(b.balance)] : ["", "", ""];
   const plain = (v: string) => (v && v !== "N/A" ? v : "");
 
   return (
     <div className="space-y-7 text-[14px]">
-      {/* Program Areas */}
-      <div className="space-y-4">
-        <div>
-          <p>Program Areas</p>
-          <p>Is the training an integrated training (contains more than one program area)</p>
-          <div className="grid grid-cols-2">
-            <Box label="Yes" />
-            <Box label="No" />
-          </div>
-        </div>
-        <div>
-          <p>Please select Program Area(s):</p>
-          <p>USAID</p>
-          <div className="grid grid-cols-3 gap-y-0.5">
-            {USAID_AREAS.map((a) => <Box key={a} label={a} />)}
-          </div>
-        </div>
-        <div>
-          <p>SPECIAL PROJECTS</p>
-          <div className="grid grid-cols-2 gap-y-0.5">
-            {SPECIAL_PROJECTS.map((p) => <Box key={p} label={p} on={special(p)} />)}
-          </div>
-        </div>
-      </div>
-
       {/* Budget line check */}
       <table className="w-full border-collapse">
         <thead>
