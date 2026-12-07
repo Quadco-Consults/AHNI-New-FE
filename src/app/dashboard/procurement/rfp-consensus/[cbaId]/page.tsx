@@ -67,7 +67,7 @@ export default function RFPConsensusPage() {
         ? await AxiosWithToken.get('/procurements/vendor-bid-submissions/', { params: { solicitation: solicitationId, size: 1000 } })
         : null;
       const bidName = new Map<string, string>(
-        (bidsResponse?.data?.data?.results || []).map((b: any) => [String(b.id), b.vendor_name || b.vendor?.company_name || ""])
+        (bidsResponse?.data?.data?.results || bidsResponse?.data?.results || []).map((b: any) => [String(b.id), b.vendor_name || b.vendor?.company_name || ""])
       );
 
       // 3. Fetch committee members

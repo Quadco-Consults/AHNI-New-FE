@@ -7,218 +7,171 @@ import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Icon } from "@iconify/react";
 import { LoadingSpinner } from "@/components/Loading";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
-import { useCurrentUser } from "@/features/procurement/controllers/committeeEvaluationController";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { InfoTip } from "@/components/ui/info-tip";
-import { procurementFormHelp } from "@/content/fieldHelp/procurement";
 
-interface VendorSubmission {
-  id: string;
-  vendor: {
-    id: string;
-    company_name: string;
-    type_of_business: string;
-  };
-  submitted_at: string;
-  status: string;
-}
+/**
+ * A committee member's evaluation of an RFP's proposals (Manual 4.9.2, 4.10.6, 4.10.11).
+ *
+ * The member scores each proposal's TECHNICAL merit out of 100. The financial score is not typed:
+ * it is worked out from the prices (lowest price / this price x 100), and the two are combined with
+ * the weights the RFP announced. Proposals below the RFP's minimum technical score are not
+ * technically acceptable. The member then submits, recommending the proposal ranked first; the
+ * committee's consensus (on the CBA) needs every member to recommend the same one.
+ *
+ * Scores are kept in the member's one evaluation for this CBA, as
+ * evaluation_criteria_data = [{bid_submission_id, technical_score, technical_comments}], which is
+ * what the server's ranking reads. (This page used a fixed 40/20/30/10 sheet that ignored the RFP's
+ * weights, and saved one evaluation per supplier, which the server refused.)
+ */
 
-interface EvaluationScore {
-  technical_score: number;
-  financial_score: number;
-  commercial_score: number;
-  documents_score: number;
-  overall_recommendation: string;
-  technical_comments: string;
-  financial_comments: string;
-  commercial_comments: string;
-  documents_comments: string;
-}
+type Doc = { id: string; kind: string; name: string; url: string };
+type Bid = { id: string; vendor?: { id: string; company_name: string }; total_amount?: string | number; documents?: Doc[] };
+type Entry = { bid_submission_id: string; technical_score: number | ""; technical_comments: string };
+
+const naira = (v: any) =>
+  `NGN ${Number(v || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function CommitteeMemberEvaluationPageInner() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
-  // the app's own login (it used next-auth's useSession, which this app doesn't provide - the page crashed)
-  const currentUser = useCurrentUser();
-  const session = useMemo(() => (currentUser.id ? { user: { id: currentUser.id, first_name: currentUser.name, last_name: "" } } : null), [currentUser.id, currentUser.name]);
-
   const cbaId = params?.cbaId as string;
-  const solicitationId = searchParams?.get("solicitation");
+  const solicitationParam = searchParams?.get("solicitation");
 
-  const [vendors, setVendors] = useState<VendorSubmission[]>([]);
-  const [selectedVendor, setSelectedVendor] = useState<VendorSubmission | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-
-  const [scores, setScores] = useState<EvaluationScore>({
-    technical_score: 0,
-    financial_score: 0,
-    commercial_score: 0,
-    documents_score: 0,
-    overall_recommendation: "",
-    technical_comments: "",
-    financial_comments: "",
-    commercial_comments: "",
-    documents_comments: "",
-  });
-
-  useEffect(() => {
-    fetchVendorSubmissions();
-  }, [solicitationId]);
-
-  useEffect(() => {
-    if (selectedVendor) {
-      fetchExistingEvaluation();
-    }
-  }, [selectedVendor]);
-
-  const fetchVendorSubmissions = async () => {
-    if (!solicitationId) return;
-
-    setIsLoading(true);
-    try {
-      const response = await AxiosWithToken.get('/procurements/vendor-bid-submissions/', {
-        params: {
-          solicitation: solicitationId,
-        }
-      });
-
-      const submissions = response.data?.data?.results || [];
-      setVendors(submissions);
-
-      if (submissions.length > 0) {
-        setSelectedVendor(submissions[0]);
-      }
-    } catch (error: any) {
-      console.error("Error fetching vendor submissions:", error);
-      toast.error("Failed to load vendor submissions");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // A member has ONE evaluation per CBA (the server keeps one and locks it once submitted); each
-  // supplier's scores live inside it under evaluation_criteria_data.vendor_scores. This page used a
-  // flat endpoint that always returned nothing and saved one evaluation per supplier, which the
-  // server refused after the first.
+  const [solicitation, setSolicitation] = useState<any>(null);
+  const [bids, setBids] = useState<Bid[]>([]);
   const [myEvaluation, setMyEvaluation] = useState<any>(null);
-  const emptyScores: EvaluationScore = {
-    technical_score: 0, financial_score: 0, commercial_score: 0, documents_score: 0,
-    overall_recommendation: "", technical_comments: "", financial_comments: "", commercial_comments: "", documents_comments: "",
-  };
-  const vendorScoresOf = (ev: any): Record<string, EvaluationScore> => ev?.evaluation_criteria_data?.vendor_scores || {};
-  const loadMyEvaluation = async () => {
-    try {
-      const r = await AxiosWithToken.get(`/procurements/cba/${cbaId}/member-evaluations/my-evaluation/`);
-      const ev = r.data?.data ?? r.data;
-      setMyEvaluation(ev && ev.id ? ev : null);
-      return ev && ev.id ? ev : null;
-    } catch {
-      setMyEvaluation(null); // none yet
-      return null;
-    }
-  };
-  const fetchExistingEvaluation = async () => {
-    if (!selectedVendor || !session?.user?.id) return;
-    const ev = myEvaluation ?? (await loadMyEvaluation());
-    setScores({ ...emptyScores, ...(vendorScoresOf(ev)[String(selectedVendor.id)] || {}) });
-  };
+  const [entries, setEntries] = useState<Record<string, Entry>>({});
+  const [recommendation, setRecommendation] = useState("");
+
   const isSubmitted = String(myEvaluation?.status || "").toUpperCase() === "SUBMITTED";
 
-  const handleScoreChange = (field: keyof EvaluationScore, value: any) => {
-    setScores((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const getTotalScore = () => {
-    return scores.technical_score + scores.financial_score + scores.commercial_score + scores.documents_score;
-  };
-
-  const handleSubmitEvaluation = async () => {
-    if (!selectedVendor || !session?.user?.id) return;
-
-    // Validation
-    if (scores.technical_score < 0 || scores.technical_score > 40) {
-      toast.error("Technical score must be between 0 and 40");
-      return;
-    }
-    if (scores.financial_score < 0 || scores.financial_score > 20) {
-      toast.error("Financial score must be between 0 and 20");
-      return;
-    }
-    if (scores.commercial_score < 0 || scores.commercial_score > 30) {
-      toast.error("Commercial score must be between 0 and 30");
-      return;
-    }
-    if (scores.documents_score < 0 || scores.documents_score > 10) {
-      toast.error("Documents score must be between 0 and 10");
-      return;
-    }
-    if (!scores.overall_recommendation.trim()) {
-      toast.error("Please provide overall recommendation");
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const vendorScores = { ...vendorScoresOf(myEvaluation), [String(selectedVendor.id)]: scores };
-      const r = await AxiosWithToken.post(`/procurements/cba/${cbaId}/member-evaluations/`, {
-        evaluation_criteria_data: { vendor_scores: vendorScores },
-        status: "PENDING",
-      });
-      const saved = r.data?.data ?? r.data;
-      setMyEvaluation(saved && saved.id ? saved : { ...(myEvaluation || {}), evaluation_criteria_data: { vendor_scores: vendorScores } });
-      toast.success(`Scores for ${(selectedVendor as any).vendor_name || (selectedVendor as any).vendor?.company_name || "this supplier"} saved`);
-
-      // Move to next vendor if available
-      const currentIndex = vendors.findIndex(v => v.id === selectedVendor.id);
-      if (currentIndex < vendors.length - 1) {
-        setSelectedVendor(vendors[currentIndex + 1]);
+  useEffect(() => {
+    const load = async () => {
+      setIsLoading(true);
+      try {
+        let solId = solicitationParam;
+        if (!solId) {
+          const c = await AxiosWithToken.get(`/procurements/cbas/${cbaId}/`);
+          const cba = c.data?.data ?? c.data;
+          solId = cba?.solicitation?.id ?? cba?.solicitation;
+        }
+        const [solRes, bidRes, evRes] = await Promise.all([
+          AxiosWithToken.get(`/procurements/solicitations/${solId}/`),
+          AxiosWithToken.get("/procurements/vendor-bid-submissions/", { params: { solicitation: solId, size: 100 } }),
+          AxiosWithToken.get(`/procurements/cba/${cbaId}/member-evaluations/my-evaluation/`).catch(() => null),
+        ]);
+        setSolicitation(solRes.data?.data ?? solRes.data);
+        // this list comes unwrapped ({pagination, results}); RFP placeholders without a price are not proposals
+        const list: Bid[] = (bidRes.data?.data?.results || bidRes.data?.results || []);
+        setBids(list);
+        const ev = evRes ? (evRes.data?.data ?? evRes.data) : null;
+        setMyEvaluation(ev && ev.id ? ev : null);
+        const saved: Record<string, Entry> = {};
+        const rows = Array.isArray(ev?.evaluation_criteria_data) ? ev.evaluation_criteria_data : [];
+        rows.forEach((r: any) => {
+          if (r?.bid_submission_id) saved[String(r.bid_submission_id)] = {
+            bid_submission_id: String(r.bid_submission_id),
+            technical_score: r.technical_score ?? "",
+            technical_comments: r.technical_comments || "",
+          };
+        });
+        list.forEach((b) => {
+          if (!saved[b.id]) saved[b.id] = { bid_submission_id: b.id, technical_score: "", technical_comments: "" };
+        });
+        setEntries(saved);
+        setRecommendation(ev?.overall_recommendation || "");
+      } catch (error: any) {
+        toast.error("The proposals could not be loaded", { description: extractProblems(error).join(" ") });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error: any) {
-      console.error("Error submitting evaluation:", error);
-      toast.error("The evaluation was not saved", { description: extractProblems(error).join(" "), duration: 15000 });
-    } finally {
-      setIsSaving(false);
+    };
+    if (cbaId) load();
+  }, [cbaId, solicitationParam]);
+
+  const tw = Number(solicitation?.technical_weight ?? 0);
+  const fw = Number(solicitation?.financial_weight ?? 0);
+  const minTech = solicitation?.minimum_technical_score != null ? Number(solicitation.minimum_technical_score) : null;
+
+  // the same ranking the server applies (compliance_service.rfp_ranking), with this member's scores
+  const ranking = useMemo(() => {
+    const prices = bids.map((b) => Number(b.total_amount) || 0).filter((p) => p > 0);
+    const lowest = prices.length ? Math.min(...prices) : 0;
+    return bids
+      .map((b) => {
+        const e = entries[b.id];
+        const tech = e && e.technical_score !== "" ? Number(e.technical_score) : null;
+        const price = Number(b.total_amount) || 0;
+        const fin = lowest && price ? (lowest / price) * 100 : 0;
+        const acceptable = tech !== null && (minTech === null || tech >= minTech);
+        const combined = tech !== null ? Math.round((tech * tw / 100 + fin * fw / 100) * 100) / 100 : null;
+        return { bid: b, tech, fin: Math.round(fin * 100) / 100, combined, acceptable };
+      })
+      .sort((a, b) => Number(!a.acceptable) - Number(!b.acceptable) || (b.combined ?? -1) - (a.combined ?? -1));
+  }, [bids, entries, tw, fw, minTech]);
+
+  const allScored = bids.length > 0 && bids.every((b) => entries[b.id]?.technical_score !== "");
+  const top = ranking[0];
+
+  const setEntry = (id: string, patch: Partial<Entry>) =>
+    setEntries((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+
+  const payloadRows = () =>
+    bids.map((b) => {
+      const e = entries[b.id];
+      return {
+        bid_submission_id: b.id,
+        vendor_name: b.vendor?.company_name || "",
+        technical_score: e?.technical_score === "" ? null : Number(e?.technical_score),
+        technical_comments: e?.technical_comments || "",
+      };
+    });
+
+  const invalid = () => {
+    const bad = bids.find((b) => {
+      const v = entries[b.id]?.technical_score;
+      return v !== "" && (Number(v) < 0 || Number(v) > 100);
+    });
+    if (bad) {
+      toast.error(`The technical score for ${bad.vendor?.company_name || "a proposal"} must be between 0 and 100.`);
+      return true;
     }
+    return false;
   };
 
-  const scoredCount = vendors.filter((v) => vendorScoresOf(myEvaluation)[String(v.id)]).length;
-  const totalOf = (x?: EvaluationScore) => (x ? x.technical_score + x.financial_score + x.commercial_score + x.documents_score : 0);
-  const handleFinalSubmit = async () => {
-    const all = vendorScoresOf(myEvaluation);
-    const best = [...vendors].sort((a, b) => totalOf(all[String(b.id)]) - totalOf(all[String(a.id)]))[0];
-    if (!best) return;
+  const save = async (submit: boolean) => {
+    if (invalid()) return;
+    if (submit) {
+      if (!allScored) return toast.error("Give every proposal a technical score before submitting.");
+      if (!top?.acceptable) return toast.error("No proposal reaches the RFP's minimum technical score, so none can be recommended (Manual 4.10.6).");
+      if (!recommendation.trim()) return toast.error("Write your recommendation before submitting.");
+    }
     setIsSaving(true);
     try {
-      const b = all[String(best.id)];
-      const r = await AxiosWithToken.post(`/procurements/cba/${cbaId}/member-evaluations/`, {
-        evaluation_criteria_data: { vendor_scores: all },
-        selected_bid_submission: best.id,
-        technical_score: Math.round(b.technical_score),
-        commercial_score: Math.round(b.commercial_score + b.financial_score),
-        overall_recommendation: b.overall_recommendation,
-        status: "SUBMITTED",
-      });
+      const body: any = {
+        evaluation_criteria_data: payloadRows(),
+        overall_recommendation: recommendation,
+        status: submit ? "SUBMITTED" : "PENDING",
+      };
+      if (submit) {
+        body.selected_bid_submission = top.bid.id;
+        body.technical_score = Math.round(top.tech ?? 0);
+        body.commercial_score = Math.round(top.fin);
+      }
+      const r = await AxiosWithToken.post(`/procurements/cba/${cbaId}/member-evaluations/`, body);
       setMyEvaluation(r.data?.data ?? r.data);
-      toast.success("Evaluation submitted. It can no longer be changed.");
+      toast.success(submit ? "Evaluation submitted. It can no longer be changed." : "Scores saved");
     } catch (error: any) {
-      toast.error("The evaluation was not submitted", { description: extractProblems(error).join(" "), duration: 15000 });
+      toast.error(submit ? "The evaluation was not submitted" : "The scores were not saved", {
+        description: extractProblems(error).join(" "), duration: 15000,
+      });
     } finally {
       setIsSaving(false);
     }
@@ -226,352 +179,136 @@ function CommitteeMemberEvaluationPageInner() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[50vh]">
         <LoadingSpinner />
       </div>
     );
   }
 
-  if (vendors.length === 0) {
-    return (
-      <div className="p-6">
-        <Card className="p-12 text-center">
-          <Icon icon="mdi:clipboard-alert-outline" className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-          <h3 className="text-lg font-semibold text-gray-600 mb-2">No Vendor Submissions</h3>
-          <p className="text-sm text-gray-500">
-            No vendors have submitted proposals for this RFP yet.
-          </p>
-        </Card>
-      </div>
-    );
-  }
-
-  const totalScore = getTotalScore();
-  const scorePercentage = (totalScore / 100) * 100;
-
   return (
     <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button onClick={() => router.back()} variant="ghost" size="sm">
-            <Icon icon="mdi:arrow-left" className="w-5 h-5 mr-2" />
-            Back
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">Committee Member Evaluation</h1>
-            <p className="text-sm text-gray-600">Evaluate vendor proposals independently</p>
-          </div>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Button variant="ghost" size="sm" onClick={() => router.back()}>Back</Button>
+          <h1 className="text-2xl font-bold text-gray-900">Committee member evaluation</h1>
+          <p className="text-gray-600">
+            {[solicitation?.rfq_id, solicitation?.title].filter(Boolean).join(" - ")}
+          </p>
         </div>
+        {isSubmitted && <Badge className="bg-green-600">Submitted</Badge>}
       </div>
 
-      {/* Vendor Selection */}
-      <Card className="p-6 bg-gradient-to-r from-blue-50 to-purple-50">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <label className="text-sm font-medium mb-2 block">Select Vendor to Evaluate:</label>
-            <Select
-              value={selectedVendor?.id}
-              onValueChange={(value) => {
-                const vendor = vendors.find((v: any) => v.id === value);
-                if (vendor) setSelectedVendor(vendor);
-              }}
-            >
-              <SelectTrigger className="w-full max-w-md">
-                <SelectValue placeholder="Select a vendor" />
-              </SelectTrigger>
-              <SelectContent>
-                {vendors.map((vendor) => (
-                  <SelectItem key={vendor.id} value={vendor.id}>
-                    {vendor.vendor.company_name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Badge variant="outline" className="text-lg px-4 py-2">
-            {vendors.findIndex(v => v.id === selectedVendor?.id) + 1} / {vendors.length}
-          </Badge>
+      <Card className="p-4 text-sm text-gray-700 space-y-1">
+        <div>
+          <b>How proposals are scored (announced in the RFP, Manual 4.9.2, 4.10.6):</b> technical {tw}% and financial {fw}%.
+          {minTech !== null && <> Proposals scoring below {minTech} on the technical score are not technically acceptable.</>}
+        </div>
+        <div>
+          You give each proposal a technical score out of 100. The financial score is worked out from the prices:
+          lowest price / the proposal&apos;s price x 100.
         </div>
       </Card>
 
-      {/* Current Vendor Info */}
-      {selectedVendor && (
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Vendor Information</h3>
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <p className="text-sm text-gray-500">Company Name</p>
-              <p className="font-medium">{selectedVendor.vendor.company_name}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Business Type</p>
-              <p className="font-medium">{selectedVendor.vendor.type_of_business || "N/A"}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Submission Date</p>
-              <p className="font-medium">
-                {new Date(selectedVendor.submitted_at).toLocaleDateString()}
-              </p>
-            </div>
-          </div>
-        </Card>
+      {bids.length === 0 && (
+        <Card className="p-8 text-center text-gray-600">No proposals have been received for this RFP.</Card>
       )}
 
-      {/* Scoring Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column - Scoring */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Technical Evaluation */}
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Icon icon="mdi:cog" className="w-5 h-5 text-blue-600" />
-              Technical Evaluation (40 points)
-            </h3>
-            <div className="space-y-4">
+      {bids.map((b) => {
+        const e = entries[b.id];
+        const docs = b.documents || [];
+        return (
+          <Card key={b.id} className="p-5 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="mb-2 flex items-center gap-1">
-                  <label className="text-sm font-medium">Technical Score (0-40)</label>
-                  <InfoTip label="Technical Score" content={procurementFormHelp.committeeTechnicalScore} />
-                </div>
-                <Input
-                  type="number"
-                  min="0"
-                  max="40"
-                  value={scores.technical_score}
-                  onChange={(e) => handleScoreChange("technical_score", parseInt(e.target.value) || 0)}
-                  placeholder="Enter score"
-                />
+                <h3 className="font-semibold text-gray-900">{b.vendor?.company_name}</h3>
+                <p className="text-sm text-gray-600">Proposal price: {naira(b.total_amount)}</p>
               </div>
+              <div className="flex flex-wrap gap-2">
+                {docs.map((d) => (
+                  <a key={d.id} href={d.url} target="_blank" rel="noreferrer"
+                    className="text-sm text-blue-700 underline">
+                    {d.kind === "TECHNICAL_PROPOSAL" ? "Technical proposal" : d.kind === "COMMERCIAL_PROPOSAL" ? "Commercial proposal" : "Document"}: {d.name}
+                  </a>
+                ))}
+                {docs.length === 0 && <span className="text-sm text-gray-500">No documents attached</span>}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Technical Comments</label>
-                <Textarea
-                  value={scores.technical_comments}
-                  onChange={(e) => handleScoreChange("technical_comments", e.target.value)}
-                  placeholder="Evaluation comments on technical capability, experience, team qualifications..."
-                  rows={3}
-                />
+                <label className="text-sm font-medium text-gray-700">Technical score (0-100)</label>
+                <Input type="number" min={0} max={100} disabled={isSubmitted}
+                  value={e?.technical_score ?? ""}
+                  onChange={(ev) => setEntry(b.id, { technical_score: ev.target.value === "" ? "" : Number(ev.target.value) })} />
+              </div>
+              <div className="md:col-span-3">
+                <label className="text-sm font-medium text-gray-700">Comments on the technical proposal</label>
+                <Textarea rows={2} disabled={isSubmitted}
+                  placeholder="Approach, workplan, team, experience with similar assignments"
+                  value={e?.technical_comments || ""}
+                  onChange={(ev) => setEntry(b.id, { technical_comments: ev.target.value })} />
               </div>
             </div>
           </Card>
+        );
+      })}
 
-          {/* Financial Evaluation */}
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Icon icon="mdi:cash" className="w-5 h-5 text-green-600" />
-              Financial Evaluation (20 points)
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <div className="mb-2 flex items-center gap-1">
-                  <label className="text-sm font-medium">Financial Score (0-20)</label>
-                  <InfoTip label="Financial Score" content={procurementFormHelp.committeeFinancialScore} />
-                </div>
-                <Input
-                  type="number"
-                  min="0"
-                  max="20"
-                  value={scores.financial_score}
-                  onChange={(e) => handleScoreChange("financial_score", parseInt(e.target.value) || 0)}
-                  placeholder="Enter score"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-2 block">Financial Comments</label>
-                <Textarea
-                  value={scores.financial_comments}
-                  onChange={(e) => handleScoreChange("financial_comments", e.target.value)}
-                  placeholder="Evaluation comments on financial capacity, stability, bank references..."
-                  rows={3}
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Commercial/Price Evaluation */}
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Icon icon="mdi:tag" className="w-5 h-5 text-purple-600" />
-              Commercial/Price Evaluation (30 points)
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <div className="mb-2 flex items-center gap-1">
-                  <label className="text-sm font-medium">Commercial Score (0-30)</label>
-                  <InfoTip label="Commercial Score" content={procurementFormHelp.committeeCommercialScore} />
-                </div>
-                <Input
-                  type="number"
-                  min="0"
-                  max="30"
-                  value={scores.commercial_score}
-                  onChange={(e) => handleScoreChange("commercial_score", parseInt(e.target.value) || 0)}
-                  placeholder="Enter score"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-2 block">Commercial Comments</label>
-                <Textarea
-                  value={scores.commercial_comments}
-                  onChange={(e) => handleScoreChange("commercial_comments", e.target.value)}
-                  placeholder="Evaluation comments on pricing, value for money, commercial terms..."
-                  rows={3}
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Documents Evaluation */}
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Icon icon="mdi:file-document" className="w-5 h-5 text-orange-600" />
-              Documents Compliance (10 points)
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <div className="mb-2 flex items-center gap-1">
-                  <label className="text-sm font-medium">Documents Score (0-10)</label>
-                  <InfoTip label="Documents Score" content={procurementFormHelp.committeeDocumentsScore} />
-                </div>
-                <Input
-                  type="number"
-                  min="0"
-                  max="10"
-                  value={scores.documents_score}
-                  onChange={(e) => handleScoreChange("documents_score", parseInt(e.target.value) || 0)}
-                  placeholder="Enter score"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-2 block">Documents Comments</label>
-                <Textarea
-                  value={scores.documents_comments}
-                  onChange={(e) => handleScoreChange("documents_comments", e.target.value)}
-                  placeholder="Evaluation comments on document completeness, validity, compliance..."
-                  rows={3}
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Overall Recommendation */}
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Icon icon="mdi:clipboard-text" className="w-5 h-5" />
-              Overall Recommendation *
-            </h3>
-            <Textarea
-              value={scores.overall_recommendation}
-              onChange={(e) => handleScoreChange("overall_recommendation", e.target.value)}
-              placeholder="Provide your overall assessment and recommendation for this vendor..."
-              rows={5}
-              className="w-full"
-            />
-          </Card>
-        </div>
-
-        {/* Right Column - Summary */}
-        <div className="space-y-6">
-          {/* Score Summary */}
-          <Card className="p-6 sticky top-6">
-            <h3 className="text-lg font-semibold mb-4">Score Summary</h3>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm">Technical</span>
-                <span className="font-bold text-blue-600">{scores.technical_score}/40</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm">Financial</span>
-                <span className="font-bold text-green-600">{scores.financial_score}/20</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm">Commercial</span>
-                <span className="font-bold text-purple-600">{scores.commercial_score}/30</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm">Documents</span>
-                <span className="font-bold text-orange-600">{scores.documents_score}/10</span>
-              </div>
-              <hr />
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">Total Score</span>
-                <span className="text-2xl font-bold text-primary">{totalScore}/100</span>
-              </div>
-
-              {/* Progress Bar */}
-              <div className="w-full bg-gray-200 rounded-full h-3 mt-2">
-                <div
-                  className={`h-3 rounded-full transition-all ${
-                    scorePercentage >= 70 ? 'bg-green-600' : scorePercentage >= 50 ? 'bg-yellow-600' : 'bg-red-600'
-                  }`}
-                  style={{ width: `${scorePercentage}%` }}
-                />
-              </div>
-              <p className="text-xs text-center text-gray-600">
-                {scorePercentage >= 70 ? "Excellent" : scorePercentage >= 50 ? "Acceptable" : "Below Threshold"}
-              </p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="space-y-3 mt-6">
-              {isSubmitted ? (
-                <p className="text-sm text-green-700">Your evaluation is submitted and can no longer be changed.</p>
-              ) : (
-              <>
-              <Button
-                onClick={handleSubmitEvaluation}
-                disabled={isSaving}
-                className="w-full bg-blue-600 hover:bg-blue-700"
-              >
-                {isSaving ? (
-                  <>
-                    <LoadingSpinner />
-                    <span className="ml-2">Saving...</span>
-                  </>
-                ) : (
-                  <>
-                    <Icon icon="mdi:content-save" className="w-4 h-4 mr-2" />
-                    Save scores for this supplier
-                  </>
-                )}
+      {bids.length > 0 && (
+        <Card className="p-5 space-y-4">
+          <h3 className="font-semibold text-gray-900">Your ranking</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="bg-gray-50 text-left">
+                  <th className="p-2 border">Rank</th>
+                  <th className="p-2 border">Supplier</th>
+                  <th className="p-2 border text-right">Price</th>
+                  <th className="p-2 border text-right">Technical</th>
+                  <th className="p-2 border text-right">Financial</th>
+                  <th className="p-2 border text-right">Combined</th>
+                  <th className="p-2 border">Technically acceptable</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranking.map((r, i) => (
+                  <tr key={r.bid.id} className={i === 0 && r.acceptable ? "bg-green-50" : ""}>
+                    <td className="p-2 border">{i + 1}</td>
+                    <td className="p-2 border">{r.bid.vendor?.company_name}</td>
+                    <td className="p-2 border text-right">{naira(r.bid.total_amount)}</td>
+                    <td className="p-2 border text-right">{r.tech ?? ""}</td>
+                    <td className="p-2 border text-right">{r.fin.toFixed(2)}</td>
+                    <td className="p-2 border text-right">{r.combined !== null ? r.combined.toFixed(2) : ""}</td>
+                    <td className="p-2 border">{r.tech === null ? "" : r.acceptable ? "Yes" : "No"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {allScored && top?.acceptable && (
+            <p className="text-sm text-gray-700">
+              You will recommend <b>{top.bid.vendor?.company_name}</b>, the technically acceptable proposal with the
+              highest combined score (Manual 4.10.6).
+            </p>
+          )}
+          <div>
+            <label className="text-sm font-medium text-gray-700">Your recommendation *</label>
+            <Textarea rows={3} disabled={isSubmitted} value={recommendation}
+              placeholder="Why the recommended proposal should be awarded the contract"
+              onChange={(ev) => setRecommendation(ev.target.value)} />
+          </div>
+          {isSubmitted ? (
+            <p className="text-sm text-green-700">Your evaluation is submitted and can no longer be changed.</p>
+          ) : (
+            <div className="flex flex-wrap gap-3 justify-end">
+              <Button variant="outline" disabled={isSaving} onClick={() => save(false)}>
+                {isSaving ? "Saving..." : "Save scores"}
               </Button>
-              <Button
-                onClick={handleFinalSubmit}
-                disabled={isSaving || scoredCount < vendors.length}
-                className="w-full bg-green-600 hover:bg-green-700"
-              >
-                {scoredCount < vendors.length
-                  ? `Score all suppliers to submit (${scoredCount} of ${vendors.length})`
-                  : "Submit my evaluation"}
-              </Button>
-              </>
-              )}
-
-              <Button variant="outline" className="w-full">
-                <Icon icon="mdi:content-save-outline" className="w-4 h-4 mr-2" />
-                Save as Draft
+              <Button className="bg-green-600 hover:bg-green-700" disabled={isSaving || !allScored} onClick={() => save(true)}>
+                {allScored ? "Submit my evaluation" : "Score every proposal to submit"}
               </Button>
             </div>
-          </Card>
-
-          {/* Guidelines */}
-          <Card className="p-6 bg-yellow-50 border-yellow-200">
-            <h4 className="font-semibold mb-3 flex items-center gap-2">
-              <Icon icon="mdi:lightbulb" className="w-5 h-5 text-yellow-600" />
-              Evaluation Guidelines
-            </h4>
-            <ul className="text-xs space-y-2 text-gray-700">
-              <li>• Evaluate objectively based on proposal content</li>
-              <li>• Technical: Experience, team, methodology (0-40)</li>
-              <li>• Financial: Capacity, stability, references (0-20)</li>
-              <li>• Commercial: Price competitiveness, value (0-30)</li>
-              <li>• Documents: Completeness, validity (0-10)</li>
-              <li>• Minimum passing score: 70/100</li>
-              <li>• Your scores remain confidential until consensus</li>
-            </ul>
-          </Card>
-        </div>
-      </div>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

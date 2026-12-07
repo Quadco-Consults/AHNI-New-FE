@@ -247,10 +247,8 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
                       onClick={() => toggleMember(user.id)}
                     >
                       <div className="flex items-start gap-3">
-                        <Checkbox
-                          checked={selectedMembers.includes(user.id)}
-                          onCheckedChange={() => toggleMember(user.id)}
-                        />
+                        {/* the card toggles; the box only shows it (both toggling cancelled each other out) */}
+                        <Checkbox checked={selectedMembers.includes(user.id)} className="pointer-events-none" tabIndex={-1} />
                         <div className="flex-1 space-y-2">
                           <div className="flex items-start">
                             <h6 className="w-20 text-xs font-medium text-gray-500">Name:</h6>
