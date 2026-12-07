@@ -21,6 +21,11 @@ import {
 import ProcurementBandPanel from "../ProcurementBandPanel";
 import { Field, InfoNote, inputClass } from "../ComplianceUi";
 
+// A date as YYYY-MM-DD in local time (toISOString() is UTC: in Nigeria, UTC+1, local midnight is the
+// previous day in UTC, so dates came out a day early - the RFQ hint said 14 Dec when 15 Dec was needed).
+const localIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 /** The earliest closing date giving `days` working days counted from the opening date
  * (inclusive, weekends excluded; public holidays not known here, so the backend may ask for more). */
 export function earliestClosing(opening: string, days: number): string | null {
@@ -31,7 +36,7 @@ export function earliestClosing(opening: string, days: number): string | null {
   for (let i = 0; i < 400; i++) {
     const wd = d.getDay();
     if (wd !== 0 && wd !== 6) count++;
-    if (count >= days) return d.toISOString().slice(0, 10);
+    if (count >= days) return localIso(d);
     d.setDate(d.getDate() + 1);
   }
   return null;
@@ -40,7 +45,7 @@ export function earliestClosing(opening: string, days: number): string | null {
 export const addDays = (iso: string, n: number) => {
   const d = new Date(`${iso}T00:00:00`);
   d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
+  return localIso(d);
 };
 
 const fmt = (iso?: string | null) =>
@@ -105,7 +110,7 @@ export default function SolicitationPolicyFields({
 
   let periodHelp: string | null = null;
   let periodWarning: string | null = null;
-  const opening = openingDate || new Date().toISOString().slice(0, 10);
+  const opening = openingDate || localIso(new Date());
   const closingDay = closingDate ? String(closingDate).slice(0, 10) : "";
   if (openTender || band?.method === "NATIONAL_OPEN_TENDER") {
     const min = addDays(opening, band?.advert_min_days || 14);

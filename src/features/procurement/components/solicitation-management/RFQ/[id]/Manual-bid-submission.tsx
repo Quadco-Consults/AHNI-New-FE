@@ -273,26 +273,29 @@ const ManualBidSubmission = () => {
               name="vendor"
               label="Vendor"
               required
-              disabled={
-                singleSolicitation?.data?.tender_type === "SINGLE SOURCE" ||
-                singleSolicitation?.data?.tender_type === "CLOSED SOURCE"
-              }
+              disabled={singleSolicitation?.data?.tender_type === "SINGLE SOURCE"}
             >
               <SelectContent>
                 {vendorsIsLoading && <LoadingSpinner />}
-                {/* @ts-ignore */}
-                {vendors?.data?.results?.map((vendor: VendorsResultsData) => (
-                  <SelectItem key={vendor?.id} value={String(vendor?.id)}>
-                    {vendor?.company_name}
-                  </SelectItem>
-                ))}
+                {(() => {
+                  // A closed source RFQ takes quotes only from the suppliers it invited; enter each one in turn.
+                  const invited: any[] = (singleSolicitation?.data as any)?.selected_vendors_details || [];
+                  const closed = singleSolicitation?.data?.tender_type === "CLOSED SOURCE";
+                  // @ts-ignore
+                  const list: any[] = closed && invited.length ? invited : vendors?.data?.results || [];
+                  return list.map((vendor: any) => (
+                    <SelectItem key={vendor?.id} value={String(vendor?.id)}>
+                      {vendor?.company_name || vendor?.name}
+                    </SelectItem>
+                  ));
+                })()}
               </SelectContent>
             </FormSelect>
-            {(singleSolicitation?.data?.tender_type === "SINGLE SOURCE" ||
-              singleSolicitation?.data?.tender_type === "CLOSED SOURCE") && (
-              <p className="text-sm text-gray-600">
-                Vendor is pre-selected for {singleSolicitation?.data?.tender_type} RFQs
-              </p>
+            {singleSolicitation?.data?.tender_type === "SINGLE SOURCE" && (
+              <p className="text-sm text-gray-600">The single source supplier is pre-selected.</p>
+            )}
+            {singleSolicitation?.data?.tender_type === "CLOSED SOURCE" && (
+              <p className="text-sm text-gray-600">Choose which invited supplier this quotation is from.</p>
             )}
           </div>
 
