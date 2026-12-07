@@ -1,5 +1,6 @@
 "use client";
 
+import AgreementMilestones from "./AgreementMilestones";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import {
@@ -929,6 +930,29 @@ export default function AgreementView() {
                                 </div>
                             </CardContent>
                         </Card>
+
+                        {/* a contract from an RFP award: its source, value, and milestones */}
+                        {(agreement as any)?.cba && (
+                            <Card className="border-gray-200 shadow-sm">
+                                <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                        <div className="text-gray-500">Awarded through</div>
+                                        <a className="text-blue-700 underline" href={`/dashboard/procurement/competitive-bid-analysis/${(agreement as any)?.cba}`}>
+                                            the RFP's bid analysis
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <div className="text-gray-500">Contract value</div>
+                                        <div className="font-medium">NGN {Number((agreement as any)?.contract_value || 0).toLocaleString("en-NG", { minimumFractionDigits: 2 })}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-gray-500">Approval</div>
+                                        <div className="font-medium">Within the signing limits: Managing Director up to NGN 500,000,000; above that the Board.</div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
+                        {((agreement as any)?.cba || (agreement as any)?.contract_value) && <AgreementMilestones agreement={agreement as any} />}
 
                         {/* SLA-Specific Section (only show when type='SLA') - Hidden as per user request */}
                         {false && agreement.type === 'SLA' && (

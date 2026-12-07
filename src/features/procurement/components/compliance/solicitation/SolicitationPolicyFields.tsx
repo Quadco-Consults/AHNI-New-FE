@@ -71,10 +71,15 @@ export default function SolicitationPolicyFields({
   purchaseRequestId,
   tenderType,
   showDates = true,
+  amountOverride,
+  locationName,
 }: {
   purchaseRequestId?: string | null;
   tenderType?: string | null;
   showDates?: boolean;
+  /** an RFP from a memo: its estimated contract value and the memo's office stand in for the purchase request */
+  amountOverride?: number | null;
+  locationName?: string | null;
 }) {
   const form = useFormContext();
   const procuringOffice = useWatch({ control: form.control, name: "procuring_office" }) as string | undefined;
@@ -83,25 +88,28 @@ export default function SolicitationPolicyFields({
   const { data: locations = [] } = useProcurementLocations();
   const { data: prData } = useGetPurchaseRequestById(purchaseRequestId as string, !!purchaseRequestId);
   const pr: any = (prData as any)?.data;
-  const amount = Number(pr?.total_cost || 0);
-  const prLocation = typeof pr?.location === "object" ? pr?.location?.id : pr?.location;
+  const amount = Number(pr?.total_cost || amountOverride || 0);
+  const prLocation = pr
+    ? (typeof pr?.location === "object" ? pr?.location?.id : pr?.location)
+    : (locations.find((l: any) => l.name === locationName) as any)?.id;
+  const basis = purchaseRequestId || (amountOverride ? `memo:${locationName}:${amountOverride}` : null);
   const suggestion = useMemo(
-    () => (pr && locations.length ? defaultProcuringOffice(prLocation, amount, locations) : null),
-    [pr, prLocation, amount, locations]
+    () => ((pr || (amountOverride && prLocation)) && locations.length ? defaultProcuringOffice(prLocation, amount, locations) : null),
+    [pr, prLocation, amount, locations, amountOverride]
   );
   const appliedFor = useRef<string | null>(null);
 
   // default the procuring office once per purchase request (the user can change it)
   useEffect(() => {
-    if (!suggestion || !purchaseRequestId) return;
-    if (appliedFor.current === purchaseRequestId) return;
-    appliedFor.current = purchaseRequestId;
+    if (!suggestion || !basis) return;
+    if (appliedFor.current === basis) return;
+    appliedFor.current = basis;
     form.setValue("procuring_office", suggestion.id, { shouldDirty: true });
-  }, [suggestion, purchaseRequestId, form]);
+  }, [suggestion, basis, form]);
 
   const { data: thresholds } = useProcurementThresholds(
     { amount: amount || undefined, location: procuringOffice || undefined },
-    !!purchaseRequestId && amount > 0
+    !!basis && amount > 0
   );
   const band = thresholds?.band;
   const office = locations.find((l) => l.id === procuringOffice);
@@ -179,12 +187,12 @@ export default function SolicitationPolicyFields({
         </InfoNote>
       )}
 
-      {purchaseRequestId && amount > 0 ? (
+      {basis && amount > 0 ? (
         <ProcurementBandPanel amount={amount} location={procuringOffice || prLocation || null} />
       ) : purchaseRequestId ? (
         <ProcurementBandPanel purchaseRequestId={purchaseRequestId} />
       ) : (
-        <p className="text-xs text-gray-500">Select the purchase request to see its procurement band (Manual 4.22).</p>
+        <p className="text-xs text-gray-500">Select the purchase request (or, for an RFP, the approved memo and the estimated value) to see the procurement band (Manual 4.22).</p>
       )}
     </div>
   );

@@ -756,7 +756,24 @@ const CompetitiveBidAnalysisDetail = () => {
                                         )}
                                     </div>
                                     {/* The next step after approval: the order is raised from this CBA (supplier, lines and prices come with it). */}
-                                    {data?.data?.status === 'APPROVED' && (
+                                    {/* An RFP buys a service: its award becomes a contract / SLA that Contracts & Grants
+                                        prepares (Manual 4.6.3, 4.13); an RFQ or tender gets a purchase order */}
+                                    {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type === 'REQUEST FOR PROPOSAL' && (
+                                        (data?.data as any)?.contract ? (
+                                            <Button
+                                                variant="outline"
+                                                onClick={() => router.push(`/dashboard/c-and-g/agreements/${(data?.data as any).contract.id}/view`)}
+                                                className="gap-2"
+                                            >
+                                                Contract {(data?.data as any).contract.contract_number || ""} ({String((data?.data as any).contract.status).replace(/_/g, " ").toLowerCase()})
+                                            </Button>
+                                        ) : (
+                                            <span className="text-sm text-gray-700">
+                                                Awarded. Contracts &amp; Grants prepares the contract (Agreements &gt; Create from an RFP award).
+                                            </span>
+                                        )
+                                    )}
+                                    {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type !== 'REQUEST FOR PROPOSAL' && (
                                         <Button
                                             onClick={() => router.push(`/dashboard/procurement/purchase-order/create?cba=${id}`)}
                                             className="bg-green-600 hover:bg-green-700 text-white gap-2"

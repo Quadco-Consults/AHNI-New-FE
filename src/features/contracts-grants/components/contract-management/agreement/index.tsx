@@ -1,5 +1,6 @@
 "use client";
 
+import RfpAwardsAwaitingContract from "./RfpAwardsAwaitingContract";
 import BackNavigation from "@/components/BackNavigation";
 import Card from "@/components/Card";
 import { agreementColumns } from "@/features/contracts-grants/components/table-columns/contract-management/agreement";
@@ -67,6 +68,9 @@ export default function Agreement() {
                         Create Agreement
                     </Button>
                 </Link>
+            </div>
+            <div className="my-4">
+                <RfpAwardsAwaitingContract />
             </div>
             <Card>
                 <TableFilters>

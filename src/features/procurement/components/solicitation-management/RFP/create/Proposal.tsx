@@ -1,5 +1,6 @@
 "use client";
 
+import { useGetAllActivityMemos } from "@/features/procurement/controllers/activityMemoController";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -41,6 +42,9 @@ const RFPProposalFormSchema = z.object({
   closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period (Manual 4.22)"),
   // Manual 4.22 / 4.9.2 / 4.10.6
   purchase_request: z.string().optional(),
+  // an RFP starts from an approved memo / terms of reference (it buys a service, with no items)
+  memo: z.string().optional(),
+  estimated_value: z.union([z.string(), z.number()]).optional(),
   procuring_office: z.string().optional(),
   technical_weight: z.string().optional(),
   financial_weight: z.string().optional(),
@@ -91,6 +95,8 @@ const Proposal = () => {
       opening_date: new Date().toISOString().slice(0, 10),
       closing_date: "",
       purchase_request: "",
+      memo: "",
+      estimated_value: "",
       procuring_office: "",
       technical_weight: "70",
       financial_weight: "30",
@@ -147,6 +153,9 @@ const Proposal = () => {
   // No field array needed - single RFP form
 
   // Purchase request: chosen on this form, else carried from the quotation step
+  const { data: memoList } = useGetAllActivityMemos({ status: "APPROVED", size: 100 });
+  const watchedMemo = form.watch("memo");
+  const selectedMemo: any = ((memoList as any)?.data?.results || (memoList as any)?.results || []).find((m: any) => m.id === watchedMemo);
   const watchedPr = form.watch("purchase_request");
   const purchaseRequestId = watchedPr || quotationData?.purchase_request;
   const { data: prList } = useGetPurchaseRequests({ page: 1, size: 500 });
@@ -230,6 +239,8 @@ const Proposal = () => {
 
         // Manual 4.22: procuring office; 4.9.2 / 4.10.6: weights announced with the RFP
         purchase_request: purchaseRequestId || null,
+        memo: data.memo || null,
+        estimated_value: data.estimated_value === "" || data.estimated_value == null ? null : Number(data.estimated_value),
         procuring_office: data.procuring_office || null,
         technical_weight: data.technical_weight === "" ? null : data.technical_weight,
         financial_weight: data.financial_weight === "" ? null : data.financial_weight,
@@ -419,7 +430,33 @@ const Proposal = () => {
                 />
               </div>
 
-              <FormSelect name="purchase_request" label="Purchase Request" placeholder="Choose the purchase request (if any)">
+              {/* An approved memo initiates an activity (Manual, Finance); an RFP buys a service under a
+                  contract, so it starts from the approved memo / terms of reference and its estimate */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormSelect name="memo" label="Approved memo / terms of reference" placeholder="Choose the approved memo">
+                  <SelectContent>
+                    {((memoList as any)?.data?.results || (memoList as any)?.results || []).map((m: any) => (
+                      <SelectItem key={m.id} value={m.id}>
+                        {[m.ref_number, m.subject].filter(Boolean).join(" - ")}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </FormSelect>
+                <FormInput
+                  name="estimated_value"
+                  label="Estimated contract value (NGN)"
+                  type="number"
+                  placeholder="From the memo / terms of reference"
+                />
+              </div>
+              {selectedMemo && (
+                <p className="text-xs text-gray-600">
+                  Memo budget: NGN {Number(selectedMemo.balance ?? selectedMemo.activity_budget ?? 0).toLocaleString("en-NG", { minimumFractionDigits: 2 })}
+                  {selectedMemo.location ? ` - ${selectedMemo.location}` : ""}. The estimated value cannot be more than this.
+                </p>
+              )}
+
+              <FormSelect name="purchase_request" label="Purchase Request (optional)" placeholder="Only if a purchase request was raised for this service">
                 <SelectContent>
                   {((prList as any)?.data?.results || []).map((pr: any) => (
                     <SelectItem key={pr.id} value={pr.id}>
@@ -430,7 +467,12 @@ const Proposal = () => {
               </FormSelect>
 
               {/* Manual 4.22: procuring office, response period and the band of the purchase */}
-              <SolicitationPolicyFields purchaseRequestId={purchaseRequestId || null} tenderType={form.watch("tender_type")} />
+              <SolicitationPolicyFields
+                purchaseRequestId={purchaseRequestId || null}
+                tenderType={form.watch("tender_type")}
+                amountOverride={purchaseRequestId ? null : Number(form.watch("estimated_value") || 0) || null}
+                locationName={selectedMemo?.location || null}
+              />
             </div>
 
             {/* Manual 4.9.2 / 4.10.6: weights announced with the RFP */}
