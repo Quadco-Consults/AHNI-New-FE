@@ -124,19 +124,23 @@ export const useGetMemberParticipation = (cbaId: string) => {
         }
 
         // Get all evaluations for this CBA
-        const evaluationsResponse = await AxiosWithToken.get(
-          `${CBA_ANALYSIS_BASE_URL}?cba_id=${cbaId}`
-        );
-        const evaluations = evaluationsResponse.data?.results || [];
+        // The committee members' own evaluations of this CBA (submitted ones are visible to everyone
+        // who can open the CBA; it read a different endpoint and a lower-case status, so it showed 0).
+        const evaluationsResponse = await AxiosWithToken.get(`${CBA_BASE_URL}${cbaId}/member-evaluations/`, {
+          params: { size: 100 },
+        });
+        const body: any = evaluationsResponse.data?.data ?? evaluationsResponse.data;
+        const evaluations: any[] = body?.results ?? (Array.isArray(body) ? body : []);
+        const memberOf = (evaluation: any) => String(evaluation.member?.id ?? evaluation.member ?? evaluation.member_id ?? "");
 
         // Build participation data
         const submittedMemberIds = evaluations
-          .filter((evaluation: any) => evaluation.status === 'submitted')
-          .map((evaluation: any) => evaluation.member_id);
+          .filter((evaluation: any) => ["SUBMITTED", "APPROVED"].includes(String(evaluation.status || "").toUpperCase()))
+          .map(memberOf);
 
         const members = cbaData.committee_members.map((member: any) => {
-          const hasSubmitted = submittedMemberIds.includes(member.id);
-          const evaluation = evaluations.find((evaluation: any) => evaluation.member_id === member.id);
+          const hasSubmitted = submittedMemberIds.includes(String(member.id));
+          const evaluation = evaluations.find((evaluation: any) => memberOf(evaluation) === String(member.id));
 
           return {
             id: member.id,
@@ -154,7 +158,7 @@ export const useGetMemberParticipation = (cbaId: string) => {
           total_members: cbaData.committee_members.length,
           submitted_members: submittedMemberIds,
           pending_members: cbaData.committee_members
-            .filter((member: any) => !submittedMemberIds.includes(member.id))
+            .filter((member: any) => !submittedMemberIds.includes(String(member.id)))
             .map((member: any) => member.id),
           members: members
         };
