@@ -741,7 +741,18 @@ const AnalysisResultsView = () => {
         </div>
 
         <div className="flex gap-3">
-          {cbaData?.data?.status === "PENDING" && !currentStep.isComplete ? (
+          {cbaData?.data?.status !== "APPROVED" ? (
+            // Review, authorisation and approval run on the CBA page, which follows the CBA's own
+            // reviewers -> authorisers -> approvers and the compliance checks. This page used to call
+            // the final approval for every step.
+            <Button
+              className="bg-purple-600 hover:bg-purple-700 text-white flex-1"
+              onClick={() => router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}`)}
+            >
+              <ShieldCheck size={16} />
+              Review, authorise and approve on the CBA page
+            </Button>
+          ) : false ? (
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-purple-600 hover:bg-purple-700 text-white flex-1">

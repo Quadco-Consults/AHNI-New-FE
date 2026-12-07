@@ -499,6 +499,11 @@ export const CbaSchema = z.object({
   assignee: z.string().uuid("Assignee must be a valid UUID").optional(),
   committee_members: z.array(z.string().uuid("Committee member must be a valid UUID")),
   remarks: z.string().optional(),
+  // The approval chain: without these the form silently dropped the people ticked under
+  // Approval Workflow and every CBA was saved with no reviewer, authoriser or approver.
+  reviewers: z.array(z.string()).min(1, "Choose at least one reviewer"),
+  authorisers: z.array(z.string()).min(1, "Choose at least one authoriser"),
+  approvers: z.array(z.string()).min(1, "Choose at least one approver"),
 });
 
 export const CbaApprovalSchema = z.object({
