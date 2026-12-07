@@ -396,6 +396,9 @@ class ChatService {
       conversations = backendResponse.data;
     } else if (backendResponse.conversations) {
       conversations = backendResponse.conversations;
+    } else if (backendResponse.sessions) {
+      // the Django chat API lists conversations as { count, ..., sessions: [...] }
+      conversations = backendResponse.sessions;
     } else {
       console.warn('Unexpected conversations response format');
       return [];
@@ -468,7 +471,7 @@ class ChatService {
         const response = await this.makeRequest<any>('POST', 'chat/sessions/chat/', payload);
         console.log('New conversation response:', response);
         return {
-          conversation_id: response.session_id || response.conversation_id,
+          conversation_id: response?.data?.session_id || response?.session_id || response?.conversation_id,
           created_at: new Date().toISOString()
         };
       } catch (error) {
@@ -482,11 +485,14 @@ class ChatService {
       const response = await this.makeRequest<any>('POST', 'chat/sessions/chat/', payload);
       console.log('New conversation response:', response);
       return {
-        conversation_id: response.session_id || response.conversation_id,
+        // the session id is under data ({status, message, data: {session_id, ...}}); reading only the
+        // top level left every new chat without an id, so each message started yet another session
+        conversation_id: response?.data?.session_id || response?.session_id || response?.conversation_id,
         created_at: new Date().toISOString()
       };
     } catch (error) {
-      return this.makeRequest<CreateConversationResponse>('POST', 'chat/conversations/', {});
+      // chat/conversations/ does not exist on the backend (404): report the real error instead
+      throw error;
     }
   }
 
