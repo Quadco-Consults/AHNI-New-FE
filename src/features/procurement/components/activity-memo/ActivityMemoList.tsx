@@ -1,4 +1,5 @@
 "use client";
+import { MemoLetter, MemoBudgetPage, MemoExpenseSheet } from "@/features/procurement/components/activity-memo/AhniMemoDocument";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import Card from "@/components/Card";
@@ -437,206 +438,16 @@ const ActivityMemoList = ({ status }: ActivityMemoListProps) => {
             {/* Tab Content */}
             <div className="relative">
               <div id="tab-content" className="p-8 bg-white min-h-[600px]">
-                {/* Activity Memo Tab - Internal Memo Format */}
-                {activeTab === 0 && (
-                  <div>
-                    {/* AHNi Header with Logo */}
-                    <div className="flex items-start justify-between mb-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 border border-black flex items-center justify-center">
-                          <img
-                            src={(logoPng as any).src || logoPng}
-                            alt="AHNi Logo"
-                            className="w-12 h-12 object-contain"
-                          />
-                        </div>
-                        <div>
-                          <h1 className="text-base font-bold">Achieving Health Nigeria Initiative</h1>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <h2 className="text-lg font-bold">Internal Memo</h2>
-                      </div>
-                    </div>
-
-                    {/* Memo Content */}
-                    <div className="space-y-4">
-                      {/* To / Through / From */}
-                      <MemoPeople memo={selectedMemoForDetails} />
-
-                      {/* Budget and Administrative Details */}
-                      <div className="grid grid-cols-2 gap-8 mt-6">
-                        <div className="space-y-2">
-                          <div className="flex gap-4">
-                            <span className="font-bold">Budget Line #:</span>
-                            <span>{md.budgetLine}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Module:</span>
-                            <span>{md.module}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Intervention:</span>
-                            <span>{md.intervention}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Cost Category:</span>
-                            <span>{md.costCategory}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Cost Grouping #:</span>
-                            <span>{md.costGrouping}</span>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex gap-4">
-                            <span className="font-bold">FCO#:</span>
-                            <span>{md.fco}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Cost Input #:</span>
-                            <span>{md.costInput}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Funding Source:</span>
-                            <span>{md.fundingSource}</span>
-                          </div>
-                          <div className="flex gap-4">
-                            <span className="font-bold">Activity:</span>
-                            <span>{md.activity}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Date and Subject */}
-                      <div className="mt-6">
-                        <div className="flex gap-4 mb-4">
-                          <span className="font-bold">Date:</span>
-                          <span>{selectedMemoForDetails.requested_date}</span>
-                        </div>
-                        <div className="flex gap-4 mb-6">
-                          <span className="font-bold">Subject:</span>
-                          <span className="underline">{selectedMemoForDetails.subject}</span>
-                        </div>
-                      </div>
-
-                      {/* Main Content */}
-                      <div className="mt-6 leading-relaxed text-justify">
-                        <p>{selectedMemoForDetails.comment || `
-                          This memo seeks approval for the procurement implementation of activities under the ${md.activity}.
-                          The activities are requesting approval to implement operational activities as approved in budget line ${
-                            md.budgetLineCode
-                          } for effective operations in the state for the current reporting period.
-                        `}</p>
-
-                        <p className="mt-4">
-                          This is therefore a request to approve the sum of{" "}
-                          <strong>{amountInWords(quickTotal)} (₦{quickTotal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</strong>{" "}
-                          only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
-                        </p>
-
-                        <p className="mt-4">
-                          Please, attached is the activity budget for your review and approval.
-                        </p>
-
-                        <p className="mt-4">Thank you.</p>
-                      </div>
-                    </div>
-
-                    {/* Budget page (Programs/Finance) */}
-                    <div className="mt-8 pt-6 border-t border-gray-300 print:break-before-page">
-                      <MemoBudgetCheck memo={selectedMemoForDetails} />
-                    </div>
+                {/* Activity Memo Tab - AHNi internal memo */}
+                {activeTab === 0 && selectedMemoForDetails && (
+                  <div className="space-y-6">
+                    <MemoLetter memo={selectedMemoForDetails} />
+                    <MemoBudgetPage memo={selectedMemoForDetails} />
                   </div>
                 )}
 
-                {/* Expense Table Tab - AHNi Activity Expense Sheet Format */}
-                {activeTab === 1 && (
-                  <div>
-                    {/* AHNi Header with proper layout */}
-                    <div className="border border-black p-4 mb-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-4">
-                          <img src={(logoPng as any).src || logoPng} alt="AHNi" className="h-12 w-auto" />
-                          <div>
-                            <h1 className="text-sm font-bold">Achieving Health Nigeria Initiative</h1>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Activity Header */}
-                      <div className="bg-blue-200 p-2 text-center font-bold text-sm mb-4">
-                        Activity: {md.activity}
-                      </div>
-
-                      {/* Request Details Grid */}
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div className="space-y-2">
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Request Date:</span>
-                            <span className="flex-1 p-1 border border-black">{selectedMemoForDetails.requested_date || 'N/A'}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Location:</span>
-                            <span className="flex-1 p-1 border border-black">{md.location}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Duration:</span>
-                            <span className="flex-1 p-1 border border-black">{md.period}</span>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">FCO #:</span>
-                            <span className="flex-1 p-1 border border-black">{md.fco}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Module:</span>
-                            <span className="flex-1 p-1 border border-black">{md.module}</span>
-                          </div>
-                          <div className="flex">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Budget Line #:</span>
-                            <span className="flex-1 p-1 border border-black">{md.budgetLine}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 text-sm mt-2">
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Input #:</span>
-                          <span className="flex-1 p-1 border border-black">{md.costInput}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Funding Source:</span>
-                          <span className="flex-1 p-1 border border-black">{md.fundingSource}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Grouping #:</span>
-                          <span className="flex-1 p-1 border border-black">{md.costGrouping}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Intervention:</span>
-                          <span className="flex-1 p-1 border border-black">{md.intervention}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Cost Category:</span>
-                          <span className="flex-1 p-1 border border-black">{md.costCategory}</span>
-                        </div>
-                        {md.project && (
-                          <div className="flex col-span-2">
-                            <span className="w-24 font-bold bg-gray-200 p-1 border border-black">Project:</span>
-                            <span className="flex-1 p-1 border border-black">{md.project}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <MemoExpenseTable expenses={(selectedMemoForDetails.expenses || []) as any[]} />
-
-                    {/* Signature Section */}
-                    <div className="mt-6 border border-black"><MemoSignOff memo={selectedMemoForDetails} /></div>
-                  </div>
-                )}
+                {/* Expense Table Tab - AHNi expense sheet */}
+                {activeTab === 1 && selectedMemoForDetails && <MemoExpenseSheet memo={selectedMemoForDetails} />}
               </div>
 
               {/* Navigation and Action Buttons */}

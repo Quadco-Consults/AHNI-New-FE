@@ -1,5 +1,6 @@
 "use client";
 
+import { MemoLetter, MemoBudgetPage, MemoExpenseSheet } from "@/features/procurement/components/activity-memo/AhniMemoDocument";
 import AddSquareIcon from "@/components/icons/AddSquareIcon";
 import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
@@ -453,155 +454,16 @@ const Preview = () => {
           </div>
         </div>
 
-        {/* Stage 1: Internal Memo Format */}
+        {/* Stage 1: AHNi internal memo */}
         {currentStage === 1 && (
-          <>
-            {/* Memo Header */}
-            <div className='bg-white border border-gray-200 rounded-lg p-12 page-break-avoid print:p-8 print:border-0'>
-              {/* Logo and Title */}
-              <div className='flex items-center justify-between mb-10 print:mb-6'>
-                <img src={(logoPng as any).src || logoPng} alt='logo' width={140} className='print:w-32' />
-                <div className='flex-1 text-center'>
-                  <h2 className='text-3xl font-bold text-gray-900 border-b-2 border-black pb-2 inline-block print:text-2xl'>Internal Memo</h2>
-                </div>
-                <div className='w-35'></div> {/* Spacer for balance */}
-              </div>
-
-              {/* Memo Header Information */}
-              <div className='mb-8 print:mb-6'>
-                <MemoPeople memo={savedMemo} />
-              </div>
-
-              {/* Budget Information */}
-              <div className='grid grid-cols-2 gap-10 mb-8 mt-8 text-base print:gap-8 print:mb-6 print:mt-6 print:text-sm'>
-                <div className='space-y-2'>
-                  <div><span className='font-semibold'>Budget Line #:</span> {v.budgetLine}</div>
-                  <div><span className='font-semibold'>Module:</span> {v.module}</div>
-                  <div><span className='font-semibold'>Intervention:</span> {v.intervention}</div>
-                  <div><span className='font-semibold'>Cost Category:</span> {v.costCategory}</div>
-                  <div><span className='font-semibold'>Cost Grouping #:</span> {v.costGrouping}</div>
-                </div>
-                <div className='space-y-2'>
-                  <div><span className='font-semibold'>FCO#:</span> {v.fco}</div>
-                  <div><span className='font-semibold'>Cost Input #:</span> {v.costInput}</div>
-                  <div><span className='font-semibold'>Funding Source:</span> {v.fundingSource}</div>
-                  <div><span className='font-semibold'>Activity:</span> {md.activity}</div>
-                  {md.project && <div><span className='font-semibold'>Project:</span> {md.project}</div>}
-                </div>
-              </div>
-
-              {/* Date */}
-              <div className='mb-6 print:mb-4'>
-                <span className='font-semibold text-lg print:text-base'>Date:</span> <span className='text-lg print:text-base ml-2'>{memoData?.requested_date || "N/A"}</span>
-              </div>
-
-              {/* Subject */}
-              <div className='mb-8 print:mb-6'>
-                <div className='font-semibold text-lg print:text-base'>Subject: <span className='font-normal'>{memoData?.subject || "Activity Memo Request"}</span></div>
-              </div>
-
-              {/* Memo Content */}
-              <div className='space-y-6 mb-10 text-justify leading-loose text-lg print:space-y-4 print:mb-8 print:leading-relaxed print:text-base'>
-                {memoData?.comment ? (
-                  <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
-                ) : (
-                  <p>
-                    To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
-                  </p>
-                )}
-
-                <p className='mt-4'>
-                  This is therefore a request to approve the sum of{" "}
-                  <span className='font-bold'>{amountInWords(memoTotal)} (₦{formatCurrency(memoTotal)})</span>{" "}
-                  only to be charged to {v.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
-                </p>
-
-                <p>Please, attached is the activity budget for your review and approval.</p>
-
-                <p className='mt-3'>Thank you.</p>
-              </div>
-            </div>
-
-            {/* Budget page (Programs/Finance) */}
-            <div className='bg-white border border-gray-200 rounded-lg p-12 mt-6 print:p-8 print:border-0 print:break-before-page'>
-              <MemoBudgetCheck memo={savedMemo} />
-            </div>
-          </>
+          <div className="space-y-6">
+            <MemoLetter memo={savedMemo} />
+            <MemoBudgetPage memo={savedMemo} />
+          </div>
         )}
 
-        {/* Stage 2: Expense Breakdown Table matching document format */}
-        {currentStage === 2 && (
-          <>
-            {/* Complete Document Structure with borders */}
-            <div className='bg-white border-2 border-black rounded-lg overflow-hidden print:border print:rounded-none'>
-              {/* Logo Header */}
-              <div className='border-b border-black p-6 bg-white print:p-4'>
-                <img src={(logoPng as any).src || logoPng} alt='logo' width={140} className='print:w-32' />
-              </div>
-
-              {/* Activity Header */}
-              <div className='border-b border-black p-4 bg-blue-200 print:p-3'>
-                <div className='font-bold text-lg print:text-base'>
-                  Activity: {md.activity}
-                </div>
-              </div>
-
-              {/* Request Details Table */}
-              <table className='w-full border-collapse text-lg print:text-base'>
-                <tbody>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-5 bg-blue-100 font-semibold w-1/4 print:p-3'>Request Date:</td>
-                    <td className='p-5 print:p-3'>{memoData?.requested_date || "N/A"}</td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>Location:</td>
-                    <td className='p-5 print:p-3'>{md.location}</td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>Duration:</td>
-                    <td className='p-5 print:p-3'>{memoData?.activity_details ? md.period : getDurationDisplay()}</td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>FCO #:</td>
-                    <td className='p-5 print:p-3'>{v.fco}</td>
-                  </tr>
-                  {md.project && (
-                    <tr className='border-b border-black'>
-                      <td className='border-r border-black p-5 bg-blue-100 font-semibold print:p-3'>Project:</td>
-                      <td className='p-5 print:p-3'>{md.project}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-
-              {/* Budget Information Grid */}
-              <table className='w-full border-collapse text-base print:text-sm'>
-                <tbody>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold w-1/2 print:p-3'>Module: {v.module}</td>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Intervention: {v.intervention}</td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Budget Line #: {v.budgetLine}</td>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Cost Grouping #: {v.costGrouping}</td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3' colSpan={2}>Cost Category: {v.costCategory}</td>
-                  </tr>
-                  <tr className='border-b border-black'>
-                    <td className='border-r border-black p-4 bg-blue-100 font-semibold print:p-3'>Cost Input #: {v.costInput}</td>
-                    <td className='p-4 bg-blue-100 font-semibold print:p-3'>Funding Source: {v.fundingSource}</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <MemoExpenseTable expenses={expensesData} />
-
-              {/* Signature Section */}
-              <MemoSignOff memo={savedMemo} />
-            </div>
-          </>
-        )}
+        {/* Stage 2: AHNi expense sheet */}
+        {currentStage === 2 && <MemoExpenseSheet memo={savedMemo} />}
       </section>
     </div>
   );
