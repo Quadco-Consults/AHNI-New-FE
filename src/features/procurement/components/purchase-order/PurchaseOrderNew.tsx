@@ -1,5 +1,6 @@
 "use client";
 
+import { useGetSingleProject } from "@/features/projects/controllers/projectController";
 import GoBack from "@/components/GoBack";
 import { Label } from "@/components/ui/label";
 import { Check, ChevronsUpDown, MinusCircle, PlusCircle } from "lucide-react";
@@ -617,6 +618,29 @@ const PurchaseOrderNew = () => {
       setValue("cba" as any, cbaId);
     }
   }, [cbaData, submissionData, fullSolicitation, cbaId, vendorIdFromUrl, replace, setValue, form]);
+
+  // Charge each order line to the budget the request was raised against: the FCO on the matching
+  // purchase request line, else the project's FCO. Lines built from a CBA came with no FCO at all,
+  // leaving the officer to pick from every FCO in the organisation.
+  const prProjectId: string = String(((requestsDetails as any)?.data ?? (requestsDetails as any))?.project || "");
+  const { data: prProjectRes } = useGetSingleProject(prProjectId, !!prProjectId);
+  const lineFcoCount = (form.watch("items") || []).length;
+  useEffect(() => {
+    const pr: any = (requestsDetails as any)?.data ?? requestsDetails;
+    const project: any = (prProjectRes as any)?.data ?? prProjectRes;
+    const own = project?.fco_number;
+    const projectFco = own ? String(typeof own === "object" ? own.id : own) : "";
+    const prLines: any[] = Array.isArray(pr?.items) ? pr.items : [];
+    (form.getValues("items") || []).forEach((it: any, k: number) => {
+      if (Array.isArray(it?.fco_number) && it.fco_number.length > 0 && it.fco_number[0]) return;
+      const prLine = prLines.find((l: any) =>
+        String(l?.item_detail?.id || l?.item || "") === String(it?.item_id || it?.description || ""));
+      const lineFco = (prLine?.fconumber_details || []).map((f: any) => String(f?.id || f)).find(Boolean)
+        || (Array.isArray(prLine?.fco_number) ? String(prLine.fco_number[0] || "") : "");
+      const fco = lineFco || projectFco;
+      if (fco) setValue(`items.${k}.fco_number` as any, [fco] as any);
+    });
+  }, [requestsDetails, prProjectRes, lineFcoCount, setValue, form]);
 
   // Removed problematic useEffect that was setting items to empty fields on mount
   // Items are now properly managed through form.reset() in the CBA and PR useEffects
