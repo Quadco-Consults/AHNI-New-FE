@@ -110,50 +110,33 @@ function CommitteeMemberEvaluationPageInner() {
     }
   };
 
-  const fetchExistingEvaluation = async () => {
-    if (!selectedVendor || !session?.user?.id) return;
-
+  // A member has ONE evaluation per CBA (the server keeps one and locks it once submitted); each
+  // supplier's scores live inside it under evaluation_criteria_data.vendor_scores. This page used a
+  // flat endpoint that always returned nothing and saved one evaluation per supplier, which the
+  // server refused after the first.
+  const [myEvaluation, setMyEvaluation] = useState<any>(null);
+  const emptyScores: EvaluationScore = {
+    technical_score: 0, financial_score: 0, commercial_score: 0, documents_score: 0,
+    overall_recommendation: "", technical_comments: "", financial_comments: "", commercial_comments: "", documents_comments: "",
+  };
+  const vendorScoresOf = (ev: any): Record<string, EvaluationScore> => ev?.evaluation_criteria_data?.vendor_scores || {};
+  const loadMyEvaluation = async () => {
     try {
-      const response = await AxiosWithToken.get('/procurements/committee-member-evaluations/', {
-        params: {
-          cba: cbaId,
-          member: session.user.id,
-          vendor_bid_submission: selectedVendor.id,
-        }
-      });
-
-      const evaluations = response.data?.data?.results || [];
-      if (evaluations.length > 0) {
-        const evaluation = evaluations[0];
-        setScores({
-          technical_score: evaluation.technical_score || 0,
-          financial_score: evaluation.financial_score || 0,
-          commercial_score: evaluation.commercial_score || 0,
-          documents_score: evaluation.evaluation_criteria_data?.documents_score || 0,
-          overall_recommendation: evaluation.overall_recommendation || "",
-          technical_comments: evaluation.evaluation_criteria_data?.technical_comments || "",
-          financial_comments: evaluation.evaluation_criteria_data?.financial_comments || "",
-          commercial_comments: evaluation.evaluation_criteria_data?.commercial_comments || "",
-          documents_comments: evaluation.evaluation_criteria_data?.documents_comments || "",
-        });
-      } else {
-        // Reset scores for new vendor
-        setScores({
-          technical_score: 0,
-          financial_score: 0,
-          commercial_score: 0,
-          documents_score: 0,
-          overall_recommendation: "",
-          technical_comments: "",
-          financial_comments: "",
-          commercial_comments: "",
-          documents_comments: "",
-        });
-      }
-    } catch (error: any) {
-      console.error("Error fetching existing evaluation:", error);
+      const r = await AxiosWithToken.get(`/procurements/cba/${cbaId}/member-evaluations/my-evaluation/`);
+      const ev = r.data?.data ?? r.data;
+      setMyEvaluation(ev && ev.id ? ev : null);
+      return ev && ev.id ? ev : null;
+    } catch {
+      setMyEvaluation(null); // none yet
+      return null;
     }
   };
+  const fetchExistingEvaluation = async () => {
+    if (!selectedVendor || !session?.user?.id) return;
+    const ev = myEvaluation ?? (await loadMyEvaluation());
+    setScores({ ...emptyScores, ...(vendorScoresOf(ev)[String(selectedVendor.id)] || {}) });
+  };
+  const isSubmitted = String(myEvaluation?.status || "").toUpperCase() === "SUBMITTED";
 
   const handleScoreChange = (field: keyof EvaluationScore, value: any) => {
     setScores((prev) => ({
@@ -193,49 +176,14 @@ function CommitteeMemberEvaluationPageInner() {
 
     setIsSaving(true);
     try {
-      // Check if evaluation exists
-      const checkResponse = await AxiosWithToken.get('/procurements/committee-member-evaluations/', {
-        params: {
-          cba: cbaId,
-          member: session.user.id,
-          selected_bid_submission: selectedVendor.id,
-        }
+      const vendorScores = { ...vendorScoresOf(myEvaluation), [String(selectedVendor.id)]: scores };
+      const r = await AxiosWithToken.post(`/procurements/cba/${cbaId}/member-evaluations/`, {
+        evaluation_criteria_data: { vendor_scores: vendorScores },
+        status: "PENDING",
       });
-
-      const existingEvaluations = checkResponse.data?.data?.results || [];
-
-      const payload = {
-        cba: cbaId,
-        member: session.user.id,
-        member_name: `${session.user.first_name} ${session.user.last_name}`,
-        selected_bid_submission: selectedVendor.id,
-        technical_score: scores.technical_score,
-        financial_score: scores.financial_score,
-        commercial_score: scores.commercial_score,
-        overall_recommendation: scores.overall_recommendation,
-        evaluation_criteria_data: {
-          documents_score: scores.documents_score,
-          technical_comments: scores.technical_comments,
-          financial_comments: scores.financial_comments,
-          commercial_comments: scores.commercial_comments,
-          documents_comments: scores.documents_comments,
-        },
-        status: "SUBMITTED",
-        submitted_at: new Date().toISOString(),
-      };
-
-      if (existingEvaluations.length > 0) {
-        // Update existing
-        await AxiosWithToken.patch(
-          `/procurements/committee-member-evaluations/${existingEvaluations[0].id}/`,
-          payload
-        );
-        toast.success("Evaluation updated successfully");
-      } else {
-        // Create new
-        await AxiosWithToken.post('/procurements/committee-member-evaluations/', payload);
-        toast.success("Evaluation submitted successfully");
-      }
+      const saved = r.data?.data ?? r.data;
+      setMyEvaluation(saved && saved.id ? saved : { ...(myEvaluation || {}), evaluation_criteria_data: { vendor_scores: vendorScores } });
+      toast.success(`Scores for ${(selectedVendor as any).vendor_name || (selectedVendor as any).vendor?.company_name || "this supplier"} saved`);
 
       // Move to next vendor if available
       const currentIndex = vendors.findIndex(v => v.id === selectedVendor.id);
@@ -245,6 +193,32 @@ function CommitteeMemberEvaluationPageInner() {
     } catch (error: any) {
       console.error("Error submitting evaluation:", error);
       toast.error("The evaluation was not saved", { description: extractProblems(error).join(" "), duration: 15000 });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const scoredCount = vendors.filter((v) => vendorScoresOf(myEvaluation)[String(v.id)]).length;
+  const totalOf = (x?: EvaluationScore) => (x ? x.technical_score + x.financial_score + x.commercial_score + x.documents_score : 0);
+  const handleFinalSubmit = async () => {
+    const all = vendorScoresOf(myEvaluation);
+    const best = [...vendors].sort((a, b) => totalOf(all[String(b.id)]) - totalOf(all[String(a.id)]))[0];
+    if (!best) return;
+    setIsSaving(true);
+    try {
+      const b = all[String(best.id)];
+      const r = await AxiosWithToken.post(`/procurements/cba/${cbaId}/member-evaluations/`, {
+        evaluation_criteria_data: { vendor_scores: all },
+        selected_bid_submission: best.id,
+        technical_score: Math.round(b.technical_score),
+        commercial_score: Math.round(b.commercial_score + b.financial_score),
+        overall_recommendation: b.overall_recommendation,
+        status: "SUBMITTED",
+      });
+      setMyEvaluation(r.data?.data ?? r.data);
+      toast.success("Evaluation submitted. It can no longer be changed.");
+    } catch (error: any) {
+      toast.error("The evaluation was not submitted", { description: extractProblems(error).join(" "), duration: 15000 });
     } finally {
       setIsSaving(false);
     }
@@ -540,6 +514,10 @@ function CommitteeMemberEvaluationPageInner() {
 
             {/* Action Buttons */}
             <div className="space-y-3 mt-6">
+              {isSubmitted ? (
+                <p className="text-sm text-green-700">Your evaluation is submitted and can no longer be changed.</p>
+              ) : (
+              <>
               <Button
                 onClick={handleSubmitEvaluation}
                 disabled={isSaving}
@@ -553,10 +531,21 @@ function CommitteeMemberEvaluationPageInner() {
                 ) : (
                   <>
                     <Icon icon="mdi:content-save" className="w-4 h-4 mr-2" />
-                    Submit Evaluation
+                    Save scores for this supplier
                   </>
                 )}
               </Button>
+              <Button
+                onClick={handleFinalSubmit}
+                disabled={isSaving || scoredCount < vendors.length}
+                className="w-full bg-green-600 hover:bg-green-700"
+              >
+                {scoredCount < vendors.length
+                  ? `Score all suppliers to submit (${scoredCount} of ${vendors.length})`
+                  : "Submit my evaluation"}
+              </Button>
+              </>
+              )}
 
               <Button variant="outline" className="w-full">
                 <Icon icon="mdi:content-save-outline" className="w-4 h-4 mr-2" />

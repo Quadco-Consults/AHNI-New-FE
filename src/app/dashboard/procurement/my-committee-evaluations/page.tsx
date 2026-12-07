@@ -69,18 +69,15 @@ export default function MyCommitteeEvaluationsPage() {
           const submissions = submissionsResponse.data?.data?.results || [];
 
           // Get my evaluations for this CBA
-          const myEvaluationsResponse = await AxiosWithToken.get('/procurements/committee-member-evaluations/', {
-            params: {
-              cba: cba.id,
-              member: session.user.id,
-            }
-          });
-
-          const myEvaluations = myEvaluationsResponse.data?.data?.results || [];
-          const completedCount = myEvaluations.filter((e: any) => e.status === 'SUBMITTED').length;
+          // one evaluation per member per CBA, holding a score for each supplier
+          const mine = await AxiosWithToken.get(`/procurements/cba/${cba.id}/member-evaluations/my-evaluation/`)
+            .then((r) => r.data?.data ?? r.data).catch(() => null);
+          const scored = Object.keys(mine?.evaluation_criteria_data?.vendor_scores || {}).length;
+          const submitted = String(mine?.status || "").toUpperCase() === "SUBMITTED";
+          const completedCount = submitted ? submissions.length : Math.min(scored, submissions.length);
 
           let status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" = "NOT_STARTED";
-          if (completedCount === submissions.length && submissions.length > 0) {
+          if (submitted) {
             status = "COMPLETED";
           } else if (completedCount > 0) {
             status = "IN_PROGRESS";
