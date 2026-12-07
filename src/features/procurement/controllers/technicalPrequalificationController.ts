@@ -4,7 +4,7 @@
  */
 
 import useApiManager from "@/constants/mainController";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
 import {
@@ -17,6 +17,8 @@ import {
   BulkEvaluationPayload,
   ShortlistResponse,
   CompleteEvaluationResponse,
+  TechnicalPrequalificationSheet,
+  TechnicalPrequalificationSheetResult,
 } from "../types/technical-prequalification";
 import { TResponse, TPaginatedResponse } from "definitions/index";
 
@@ -331,6 +333,90 @@ export const useGetShortlistedOnly = (cbaId: string, enabled: boolean = true) =>
   });
 };
 
+// ===== VENDOR PREQUALIFICATION SHEET HOOKS =====
+
+const errorMessage = (error: unknown, fallback: string) => {
+  const data = (error as AxiosError)?.response?.data as any;
+  return data?.error || data?.detail || data?.message || fallback;
+};
+
+/**
+ * One vendor's saved technical prequalification sheet (criteria with pass/fail answers)
+ */
+export const useGetTechnicalPrequalificationSheet = (
+  bidSubmissionId: string,
+  enabled: boolean = true
+) => {
+  return useQuery<TechnicalPrequalificationSheet>({
+    queryKey: ["technical-prequalification-sheet", bidSubmissionId],
+    queryFn: async () => {
+      try {
+        const response = await AxiosWithToken.get(
+          `${BASE_URL}technical-prequalification-sheet/${bidSubmissionId}/`
+        );
+        return response.data;
+      } catch (error) {
+        throw new Error(errorMessage(error, "Could not load the evaluation"));
+      }
+    },
+    enabled: enabled && !!bidSubmissionId,
+    refetchOnWindowFocus: false,
+  });
+};
+
+/**
+ * Every vendor's technical prequalification sheet for a solicitation
+ */
+export const useGetTechnicalPrequalificationBySolicitation = (
+  solicitationId: string,
+  enabled: boolean = true
+) => {
+  return useQuery<{ vendors: TechnicalPrequalificationSheet[] }>({
+    queryKey: ["technical-prequalification-sheet", "solicitation", solicitationId],
+    queryFn: async () => {
+      try {
+        const response = await AxiosWithToken.get(
+          `${BASE_URL}technical-prequalification-sheet/by-solicitation/`,
+          { params: { solicitation: solicitationId } }
+        );
+        return response.data;
+      } catch (error) {
+        throw new Error(errorMessage(error, "Could not load the evaluations"));
+      }
+    },
+    enabled: enabled && !!solicitationId,
+    refetchOnWindowFocus: false,
+  });
+};
+
+/**
+ * Save one vendor's technical prequalification sheet
+ */
+export const useSaveTechnicalPrequalificationSheet = () => {
+  const queryClient = useQueryClient();
+  return useMutation<
+    TechnicalPrequalificationSheet,
+    Error,
+    { bidSubmissionId: string; results: TechnicalPrequalificationSheetResult[] }
+  >({
+    mutationFn: async ({ bidSubmissionId, results }) => {
+      try {
+        const response = await AxiosWithToken.post(
+          `${BASE_URL}technical-prequalification-sheet/${bidSubmissionId}/save/`,
+          { results }
+        );
+        return response.data;
+      } catch (error) {
+        throw new Error(errorMessage(error, "Failed to save evaluation"));
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["technical-prequalification-sheet"] });
+      queryClient.invalidateQueries({ queryKey: ["technical-evaluation-matrix"] });
+    },
+  });
+};
+
 // ===== EXPORTS =====
 
 const TechnicalPrequalificationAPI = {
@@ -351,6 +437,10 @@ const TechnicalPrequalificationAPI = {
   // Shortlist
   useGetShortlist,
   useGetShortlistedOnly,
+  // Vendor prequalification sheet
+  useGetTechnicalPrequalificationSheet,
+  useGetTechnicalPrequalificationBySolicitation,
+  useSaveTechnicalPrequalificationSheet,
 };
 
 export default TechnicalPrequalificationAPI;

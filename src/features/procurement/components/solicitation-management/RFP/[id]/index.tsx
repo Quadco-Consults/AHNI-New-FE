@@ -143,8 +143,7 @@ const RFPDetails = () => {
         </TabsContent>
 
         <TabsContent value='vendor-submission-evaluation'>
-          {/* @ts-ignore */}
-          <SummaryOfTechnicalPrequalification id={id} />
+          <SummaryOfTechnicalPrequalification solicitationId={solicitationId} />
         </TabsContent>
 
         <TabsContent value='approval-workflow'>

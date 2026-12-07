@@ -144,6 +144,37 @@ export interface ShortlistResponse {
   vendors: TechnicalPrequalificationSummary[];
 }
 
+// Vendor technical prequalification sheet (RFQ "Evaluate")
+
+export type TechnicalPrequalificationStatus = "PASSED" | "FAILED" | "PENDING";
+
+export interface TechnicalPrequalificationSheetCriterion {
+  id: string;
+  criteria_number: number;
+  criteria_name: string;
+  is_mandatory: boolean;
+  passed: boolean | null;
+  notes: string | null;
+}
+
+export interface TechnicalPrequalificationSheet {
+  cba_id: string | null;
+  solicitation_id: string | null;
+  bid_submission_id: string;
+  vendor_name: string | null;
+  criteria: TechnicalPrequalificationSheetCriterion[];
+  overall_status: TechnicalPrequalificationStatus;
+  evaluator_name: string | null;
+  evaluated_at: string | null;
+}
+
+export interface TechnicalPrequalificationSheetResult {
+  criteria_number: number;
+  criteria_name: string;
+  passed: boolean;
+  notes?: string;
+}
+
 export interface CompleteEvaluationResponse {
   message: string;
   shortlisted_count: number;
