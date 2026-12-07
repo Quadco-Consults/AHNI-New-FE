@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Loading } from "@/components/Loading";
 import GoBack from "@/components/GoBack";
 import { Button } from "@/components/ui/button";
@@ -236,6 +236,36 @@ const VendorBidAnalysis = () => {
   };
 
   // Handle checkbox selection
+  // A submitted (or approved) CBA reopens with the sheet as completed: the answers per supplier, the
+  // recommendation and the lines selected for award. It used to open blank, so the CBA on record
+  // showed none of the committee's scores.
+  const sheetRestored = useRef(false);
+  useEffect(() => {
+    const cba: any = (cbaData as any)?.data;
+    if (sheetRestored.current || !cba || vendorData.length === 0) return;
+    const sheet: any[] = Array.isArray(cba.analysis_sheet) ? cba.analysis_sheet : [];
+    if (!sheet.length && !(cba.selected_items || []).length && !cba.recommendation_note) return;
+    // the sheet is saved per bid (vendor_id is the bid submission); match by supplier name as a fallback
+    const keyOf = (e: any) => vendorData.find((v: any) =>
+      String(v.vendorId || v.id) === String(e.vendor_id) || String(v.id) === String(e.vendor_id)
+      || (e.vendor_name && v.name === e.vendor_name))?.id;
+    // wait for the RFQ's own bids (placeholder rows show while they load)
+    if (sheet.length && !sheet.some((e: any) => keyOf(e))) return;
+    sheetRestored.current = true;
+    const pick = (field: string) => Object.fromEntries(
+      sheet.map((e: any) => [keyOf(e), e[field]]).filter(([k, v]) => k && v));
+    setQualityScores(pick("quality_score"));
+    setPriceResponsiveness(pick("price_responsiveness"));
+    setTechnicalEligibility(pick("technical_eligibility"));
+    setBankAccountEvaluation(pick("bank_account_evaluation"));
+    setExperienceEvaluation(pick("experience_evaluation"));
+    if (cba.recommendation_note) setAwardRecommendation(cba.recommendation_note);
+    const chosen = vendorData.find((v: any) => String(v.id) === String(cba.selected_bid_submission?.id ?? cba.selected_bid_submission ?? cba.selected_vendor_id));
+    const ids = new Set((cba.selected_items || []).map(String));
+    if (chosen) chosen.items.filter((it: any) => ids.has(String(it.id))).forEach((it: any) => handleItemSelection(chosen.id, it.id, true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cbaData, vendorData]);
+
   const handleItemSelection = (vendorId: string, itemId: string, checked: boolean) => {
     const vendor = vendorData.find(v => v.id === vendorId);
     const item = vendor?.items.find(i => i.id === itemId);
