@@ -30,7 +30,7 @@ import RfpScoringFields, { rfpScoringProblems } from "@/features/procurement/com
 const RFPProposalFormSchema = z.object({
   // Core RFP fields matching SolicitationProposalSchema
   title: z.string().min(1, "RFP title is required"),
-  rfp_id: z.string().min(1, "RFP ID is required"),
+  rfp_id: z.string().optional(),
   background: z.string().min(1, "Background/description is required"),
   tender_type: z.string().min(1, "Tender type is required"),
   request_type: z.string().min(1, "Request type is required"),
@@ -168,7 +168,6 @@ const Proposal = () => {
       try {
         const parsed = JSON.parse(storedData);
         setQuotationData(parsed);
-        console.log("Loaded RFP proposal data:", parsed);
       } catch (error) {
         console.error("Error parsing RFP proposal data:", error);
       }
@@ -183,7 +182,6 @@ const Proposal = () => {
 
   const onSubmit: SubmitHandler<RFPProposalFormData> = async (data) => {
     try {
-      console.log("RFP Form Data Received:", data);
 
       // Validate required fields
       if (!data.title) {
@@ -192,15 +190,11 @@ const Proposal = () => {
       if (!data.background) {
         throw new Error("RFP background/description is required");
       }
-      if (!data.rfp_id) {
-        throw new Error("RFP ID is required");
-      }
 
       // Prepare final solicitation data matching Django REST API requirements
       const finalData = {
         // Core RFP fields matching SolicitationProposalSchema
         title: data.title,
-        rfp_id: data.rfp_id,
         background: data.background,
         tender_type: data.tender_type,
         request_type: data.request_type,
@@ -224,6 +218,8 @@ const Proposal = () => {
           technical_requirements: data.technical_requirements,
           evaluation_criteria: data.evaluation_criteria,
           qualification_criteria: data.qualification_criteria,
+          // what suppliers must submit (the server kept none of this section before)
+          required_documents: (data.documents || []).map((d: any) => ({ title: d.title, description: d.description })),
         },
 
         // Dates (the closing date is a date-time on the server)
@@ -253,7 +249,6 @@ const Proposal = () => {
         return;
       }
 
-      console.log("Creating RFP with Django REST API format:", finalData);
 
       // Validate required Django API fields before submission
       if (!finalData.title) {
@@ -278,13 +273,11 @@ const Proposal = () => {
         setIsPublishing(false);
       }
 
-      console.log("RFP Creation Result:", result);
 
       if (result) {
         toast.success("RFP created successfully!");
 
         // Invalidate solicitations cache to ensure list refreshes
-        console.log("Invalidating solicitations cache...");
         await queryClient.invalidateQueries({
           queryKey: ["solicitations"],
           exact: false,
@@ -390,12 +383,9 @@ const Proposal = () => {
                   placeholder="e.g., Health Management Organization (HMO) Services"
                   required
                 />
-                <FormInput
-                  name="rfp_id"
-                  label="RFP ID"
-                  placeholder="e.g., AHNI/RFP/2024/001"
-                  required
-                />
+                <div className="text-sm text-gray-600 self-end pb-2">
+                  The RFP number (RFP-AHNI-year-number) is given when it is published.
+                </div>
               </div>
 
               <FormTextArea
