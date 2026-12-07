@@ -107,10 +107,27 @@ const Quotation = () => {
       categories: [],
       documents: [],
       procuring_office: "",
-      opening_date: new Date().toISOString().slice(0, 10),
+      // today in local time (toISOString is UTC: before 1am in Nigeria it gave yesterday)
+      opening_date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })(),
       closing_date: "",
     },
   });
+
+  // Coming back from the next step (Back) showed an empty form: what was typed is saved on Next, so
+  // bring it back. Only a save from the last two hours, cleared when the RFQ is created.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("rfqQuotationFormData");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved?._saved_at && Date.now() - saved._saved_at > 2 * 60 * 60 * 1000) return;
+      const { _saved_at, eoi_id, lot_mode, ...values } = saved || {};
+      form.reset({ ...form.getValues(), ...values });
+    } catch {
+      /* a bad saved copy is ignored */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { fields, append, remove } = useFieldArray({
     name: "documents",
@@ -207,7 +224,7 @@ const Quotation = () => {
     // Add EOI ID and lot_mode to the data if they exist
     const dataWithEoi = eoiId ? { ...data, eoi_id: eoiId } : data;
     const dataWithLotMode = { ...dataWithEoi, lot_mode: lotMode };
-    sessionStorage.setItem("rfqQuotationFormData", JSON.stringify(dataWithLotMode));
+    sessionStorage.setItem("rfqQuotationFormData", JSON.stringify({ ...dataWithLotMode, _saved_at: Date.now() }));
 
     console.log("RFQ Quotation Data Saved:", dataWithLotMode);
     console.log("Selected vendors field specifically:", {
