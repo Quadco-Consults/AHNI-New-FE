@@ -18,21 +18,11 @@ const DetailsContent = (props: ISolicitationRFQData) => {
     closing_date,
   } = props;
 
-  // Enhanced Debug: Log the items data
-  console.log("RFQ Details - FULL PROPS:", props);
-  console.log("RFQ Details - solicitation_items:", solicitation_items);
-  console.log("RFQ Details - solicitation_items length:", solicitation_items?.length);
-  console.log("RFQ Details - solicitation_items type:", typeof solicitation_items);
-
-  // Check if items exist in other possible field names
-  console.log("RFQ Details - props.items:", (props as any).items);
-  console.log("RFQ Details - all props keys:", Object.keys(props));
-
-  // Deep inspection of first item
-  if (solicitation_items && solicitation_items.length > 0) {
-    console.log("RFQ Details - First item full structure:", JSON.stringify(solicitation_items[0], null, 2));
-    console.log("RFQ Details - First item keys:", Object.keys(solicitation_items[0]));
-  }
+  const isRfp = String((props as any).request_type || "").toUpperCase().includes("PROPOSAL");
+  const terms = (props as any).project_details;
+  const estimate = (props as any).estimated_value;
+  const items = solicitation_items || (props as any).items || [];
+  const words = (v: any) => String(v || "").replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
   return (
     <div className='p-5'>
@@ -40,7 +30,7 @@ const DetailsContent = (props: ISolicitationRFQData) => {
         <h2 className='font-semibold text-lg'>{title}</h2>
 
         <h4 className='text-green-dark text-base font-medium'>
-          Competitive bid analysis&nbsp;
+          Status&nbsp;
           <Badge
             className={cn(
               status === "OPEN" && "bg-green-200 text-green-800",
@@ -48,7 +38,7 @@ const DetailsContent = (props: ISolicitationRFQData) => {
               status === "Pending" && "bg-yellow-200 text-yellow-800"
             )}
           >
-            {status}
+            {words(status)}
           </Badge>
         </h4>
 
@@ -63,7 +53,7 @@ const DetailsContent = (props: ISolicitationRFQData) => {
           </div> */}
           <div className='flex gap-3 items-center'>
             <Icon icon='solar:case-minimalistic-bold-duotone' fontSize={18} />
-            <h6>{tender_type}</h6>
+            <h6>{words(tender_type)}</h6>
           </div>
         </div>
 
@@ -89,24 +79,44 @@ const DetailsContent = (props: ISolicitationRFQData) => {
           <h4 className=' text-gray-500'>{background}</h4>
         </div>
 
+        {isRfp && (
+          <div className='space-y-4'>
+            <h2 className='font-medium text-base'>Terms of reference</h2>
+            {estimate ? <h4 className='text-gray-700'>Estimated value: ₦{Number(estimate).toLocaleString("en-NG")}</h4> : null}
+            {!terms ? (
+              <p className='text-gray-500'>No terms of reference recorded.</p>
+            ) : typeof terms === "string" ? (
+              <p className='whitespace-pre-line text-gray-500'>{terms}</p>
+            ) : (
+              <dl className='space-y-3'>
+                {Object.entries(terms as Record<string, any>)
+                  .filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0))
+                  .map(([k, v]) => (
+                    <div key={k}>
+                      <dt className='text-sm font-medium text-gray-700'>{words(k)}</dt>
+                      <dd className='whitespace-pre-line text-gray-500'>
+                        {Array.isArray(v)
+                          ? v.map((x) => (typeof x === "object" ? Object.values(x).join(" · ") : String(x))).join("\n")
+                          : typeof v === "object" ? Object.entries(v).map(([a, b]) => `${words(a)}: ${b}`).join("\n") : String(v)}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            )}
+          </div>
+        )}
+
+        {!isRfp && (
         <div className='space-y-4'>
           <h2 className='font-medium text-yellow-darker text-base'>Items</h2>
 
           <div className=''>
-            {/* Enhanced debugging for items */}
-            {(!solicitation_items || solicitation_items.length === 0) && (
-              <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-yellow-800 text-sm">
-                  No items found. Check browser console for debugging info.
-                </p>
-                <p className="text-xs text-yellow-600 mt-1">
-                  Expected: solicitation_items array with item data
-                </p>
-              </div>
+            {items.length === 0 && (
+              <p className="text-sm text-gray-500">No items on this request for quotation.</p>
             )}
 
             <DataTable
-              data={solicitation_items || (props as any).items || []}
+              data={items}
               columns={columns}
               // isLoading={isLoading}
             />
@@ -140,6 +150,7 @@ const DetailsContent = (props: ISolicitationRFQData) => {
             })} */}
           </div>
         </div>
+        )}
       </Card>
     </div>
   );

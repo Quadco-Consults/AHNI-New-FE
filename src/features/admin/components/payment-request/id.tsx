@@ -284,7 +284,9 @@ export default function PaymentRequestDetails() {
                         <div>
                           <p className="text-sm text-gray-600">Requested By</p>
                           <p className="font-medium text-gray-900">
-                            {data.data.requested_by?.full_name || "N/A"}
+                            {typeof data.data.requested_by === "string"
+                              ? data.data.requested_by || "Not recorded"
+                              : (data.data.requested_by as any)?.full_name || "Not recorded"}
                           </p>
                         </div>
                       </div>

@@ -24,7 +24,6 @@ const RFQDetails = () => {
   const { id } = useParams();
   const router = useRouter();
 
-  console.log("RFQDetails ID:", id);
 
   const { data, isLoading, error } = useGetSingleSolicitation(id as string, !!id);
 
@@ -32,29 +31,30 @@ const RFQDetails = () => {
   const { data: submissionsData } = useGetSolicitationSubmission(id as string, !!id);
 
   // Check if there's an existing CBA for this solicitation
-  const { data: cbaData } = CbaAPI.useGetAllCbas({});
+  const { data: cbaData } = CbaAPI.useGetAllCbas({ size: 500 });
   const { closeSolicitation, isLoading: isClosing } = useCloseSolicitation(id as string);
   const queryClient = useQueryClient();
-  const existingCba = cbaData?.results?.find(
-    (cba: any) => cba.solicitation?.id === id
+  const cbaList: any[] = (cbaData as any)?.results ?? (cbaData as any)?.data?.results ?? (cbaData as any)?.data ?? [];
+  const existingCba = (Array.isArray(cbaList) ? cbaList : []).find(
+    (cba: any) => String(cba.solicitation?.id ?? cba.solicitation ?? cba.solicitation_id) === String(id)
   );
 
-  console.log("RFQDetails data:", data, "loading:", isLoading, "error:", error);
 
   if (isLoading) return <LoadingSpinner />;
 
   if (error) {
-    return <div className="p-5">Error loading RFQ: {error.message}</div>;
+    return <div className="p-5">Could not load this solicitation: {error.message}</div>;
   }
 
   if (!data) {
-    return <div className="p-5">No RFQ data found</div>;
+    return <div className="p-5">Solicitation not found.</div>;
   }
 
+  const kind = String(data?.data?.request_type || "").toUpperCase().includes("PROPOSAL") ? "RFP" : "RFQ";
   const breadcrumbs = [
     { name: "Procurement", icon: true },
     { name: "Solicitation Management", icon: true },
-    { name: "RFQ", icon: true },
+    { name: kind, icon: true },
     { name: "Detail", icon: false },
   ];
 
@@ -101,15 +101,6 @@ const RFQDetails = () => {
     }
   };
 
-  console.log({
-    data: data?.data?.tender_type,
-    isFromEOI,
-    isNationalOpenTender,
-    showTechnicalEvaluation,
-    hasSubmissions,
-    existingCba,
-    submissions: submissions?.length || 0
-  });
 
   return (
     <div className="space-y-5">
@@ -122,7 +113,7 @@ const RFQDetails = () => {
           {/* Close the RFQ once the response period is over (or every invited supplier has quoted) */}
           {String(data?.data?.status || "").toUpperCase() === "OPEN" && (
             <Button variant="outline" onClick={handleClose} disabled={isClosing}>
-              {isClosing ? "Closing..." : "Close RFQ"}
+              {isClosing ? "Closing..." : `Close ${kind}`}
             </Button>
           )}
           {/* The committee's bid analysis, for every RFQ with quotations (it was only offered for EOI RFQs) */}
@@ -140,8 +131,8 @@ const RFQDetails = () => {
 
       <Tabs defaultValue="rfq-details">
         <TabsList>
-          <TabsTrigger value="rfq-details">RFQ Details</TabsTrigger>
-          <TabsTrigger value="vendor-submission">Vendor Submission</TabsTrigger>
+          <TabsTrigger value="rfq-details">{kind} details</TabsTrigger>
+          <TabsTrigger value="vendor-submission">{kind === "RFP" ? "Proposals" : "Quotations"}</TabsTrigger>
           {/* Show technical prequalification tab for National Open Tender RFQs */}
           {showTechnicalEvaluation && (
             <TabsTrigger value="technical-prequalification">
