@@ -1,6 +1,7 @@
 "use client";
 
 import { localISODate } from "@/utils/localDate";
+import { formatLabel } from "@/utils/formatLabel";
 import { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Card from "@/components/Card";
@@ -253,7 +254,7 @@ export default function Dashboard() {
 
   const { data: workforceData, isLoading: isLoadingWorkforce, error: workforceError } = useGetWorkforces({
     page: 1,
-    size: 50,
+    size: 2000, // the cards and charts count every employee (50 left out the rest of the staff)
     enabled: isClient && canAccessHRFeatures,
     retry: false,
     refetchOnWindowFocus: false
@@ -304,6 +305,9 @@ export default function Dashboard() {
     const totalProjects = projects.length;
     const totalBudget = projects.reduce((sum: number, project: any) =>
       sum + (parseFloat(project.budget) || 0), 0);
+    // grants are budgeted in their award currency (USD); show that, not naira
+    const currencies = Array.from(new Set(projects.map((p: any) => p.currency).filter(Boolean)));
+    const budgetCurrency = currencies.length === 1 ? (currencies[0] as string) : 'USD';
 
     // Group by status
     const statusGroups = projects.reduce((acc: any, project: any) => {
@@ -361,6 +365,7 @@ export default function Dashboard() {
     return {
       totalProjects,
       totalBudget,
+      budgetCurrency,
       statusGroups,
       locationGroups,
       interventionGroups,
@@ -386,7 +391,7 @@ export default function Dashboard() {
 
     const workforce = workforceData.data.results;
 
-    const totalEmployees = workforce.length;
+    const totalEmployees = (workforceData?.data as any)?.pagination?.count ?? workforce.length;
 
     // Group by department (assuming a department field exists)
     const departmentGroups = workforce.reduce((acc: any, employee: any) => {
@@ -541,7 +546,7 @@ export default function Dashboard() {
     // Project status distribution for pie chart
     if (realProjectsAnalytics?.statusGroups) {
       data.projectStatusChart = Object.entries(realProjectsAnalytics.statusGroups).map(([status, count]) => ({
-        name: status,
+        name: formatLabel(status),
         value: count as number,
         percentage: ((count as number) / realProjectsAnalytics.totalProjects * 100).toFixed(1)
       }));
@@ -726,7 +731,7 @@ export default function Dashboard() {
                 <p className="text-xs text-gray-500 mt-1">
                   {isProgramOfficer
                     ? "Programs Department"
-                    : `Avg budget: ${formatCurrency(realProjectsAnalytics.averageBudget)}`
+                    : `Avg budget: ${formatCurrency(realProjectsAnalytics.averageBudget, realProjectsAnalytics.budgetCurrency)}`
                   }
                 </p>
               </div>
@@ -745,7 +750,7 @@ export default function Dashboard() {
                 <p className="text-sm font-medium text-gray-600">
                   {isProgramOfficer ? "Program Budget" : "Total Budget"}
                 </p>
-                <p className="text-3xl font-bold text-gray-900">{formatCurrency(realProjectsAnalytics.totalBudget)}</p>
+                <p className="text-3xl font-bold text-gray-900">{formatCurrency(realProjectsAnalytics.totalBudget, realProjectsAnalytics.budgetCurrency)}</p>
                 <p className="text-sm text-green-600 mt-1">
                   {isProgramOfficer
                     ? `${((realProjectsAnalytics.totalBudget || 0) * 0.75).toFixed(0) === "0" ? "0" : "75"}% utilized`
