@@ -1,5 +1,6 @@
 "use client";
 
+import JobCompletion from "@/features/procurement/components/service-order/JobCompletion";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -161,6 +162,23 @@ const Order = ({
                 AHNi Standard Purchase Order Terms and Conditions
               </Link>
             }
+          />
+        );
+      })()}
+
+      {/* Services on a purchase order are certified by a job completion certificate, not a GRN (Manual 4.17.10) */}
+      {(() => {
+        const po: any = data?.data;
+        const isService = (l: any) => ["SERVICE", "SERVICES", "WORK", "WORKS"].includes(
+          String(l?.item_detail?.category_detail?.job_category || "").toUpperCase());
+        const lines: any[] = (po?.purchase_order_items || []).filter(isService);
+        if (!po || !lines.length || !["APPROVED", "AGREED"].includes(String(po.status_level || "").toUpperCase())) return null;
+        const value = lines.reduce((s, l) => s + Number(l.total_price ?? (Number(l.quantity || 0) * Number(l.unit_price || 0))), 0);
+        return (
+          <JobCompletion
+            purchaseOrderId={purchaseOrderId}
+            departmentId={typeof po.department === "object" ? po.department?.id : po.department}
+            orderValue={value}
           />
         );
       })()}

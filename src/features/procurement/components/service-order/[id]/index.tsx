@@ -1,5 +1,6 @@
 "use client";
 
+import JobCompletion from "@/features/procurement/components/service-order/JobCompletion";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -140,7 +141,8 @@ const Order = () => {
         </Link>
         <div className='flex items-center gap-2'>
           {/* Approval Workflow Buttons */}
-          {data?.data?.status === 'PENDING' && (
+          {/* a new order is a draft; the server lets it be reviewed from draft or pending */}
+          {['DRAFT', 'PENDING'].includes(String(data?.data?.status)) && (
             <Button
               onClick={handleReview}
               disabled={isReviewing}
@@ -287,6 +289,17 @@ const Order = () => {
 
         <DocumentFooter note='This is a computer-generated service order and is valid without signature. For inquiries, please contact the procurement department at procurement@ahni.org' />
       </DocumentPage>
+
+      {/* Manual 4.17.10: the work is certified by the requesting department before it is paid */}
+      {so && ['APPROVED', 'AGREED', 'IN_PROGRESS', 'COMPLETED'].includes(String(so.status)) && (
+        <JobCompletion
+          serviceOrderId={serviceOrderId}
+          departmentId={typeof so.department === 'object' ? so.department?.id : so.department}
+          orderValue={so.gross_total ?? so.net_payable}
+          fcoId={typeof so.fco_number === 'object' ? so.fco_number?.id : so.fco_number}
+          canRecord={String(so.status) !== 'COMPLETED'}
+        />
+      )}
     </section>
   );
 };

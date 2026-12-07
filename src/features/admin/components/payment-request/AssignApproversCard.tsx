@@ -66,7 +66,7 @@ export default function AssignApproversCard({
         <p className="mt-1 text-sm text-gray-600">
           {asReviewer
             ? "You review this request for your team member. Before reviewing, choose who authorizes and approves it."
-            : "This request was submitted from the consultant / ad hoc portal. Choose who handles the open approval steps."}
+            : "No approvers are assigned to this request yet. Choose who handles the open approval steps."}
         </p>
       </CardHeader>
       <Separator />

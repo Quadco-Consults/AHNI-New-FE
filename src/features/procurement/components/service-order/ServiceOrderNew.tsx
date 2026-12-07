@@ -676,6 +676,8 @@ const ServiceOrderNew = () => {
     const formData = {
       purchase_request: data?.purchase_request,
       vendor: data?.vendor || vendorValue, // Prefer form data, fallback to state
+      // the requesting department (it was shown but never sent; it signs off the job completion)
+      ...((requestValue || (data as any)?.department) && { department: requestValue || (data as any)?.department }),
       transaction_type: data?.transaction_type || "SERVICES", // Default to SERVICES if not provided
       service_description: serviceDescriptions || "Service Order", // Auto-generated from items
       ...(cbaId && { cba: cbaId }), // Include CBA ID if creating from CBA
