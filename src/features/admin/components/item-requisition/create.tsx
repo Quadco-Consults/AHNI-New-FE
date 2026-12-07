@@ -68,8 +68,12 @@ export default function CreateItemRequisition() {
   const stockOf = (itemId: string) => stock.find((s) => String(s.item) === itemId);
 
   const { data: approverList, isLoading: approversLoading } = useGetRequisitionApprovers();
+  // the store keeper issues the items, and whoever approves may not issue them, so the keeper isn't offered
+  const chosenStore: any = stores.find((st: any) => String(st.id) === store);
+  const keeperId = String(chosenStore?.store_keeper?.id ?? chosenStore?.store_keeper ?? chosenStore?.store_keeper_detail?.id ?? "");
   const approverOptions = (approverList || [])
     .filter((u) => u.id !== String(me?.id))
+    .filter((u) => !keeperId || String(u.id) !== keeperId)
     .map((u) => ({ value: u.id, label: [u.name, u.position, u.office].filter(Boolean).join(" - ") }));
 
   const lineProblem = (l: Line) => {
@@ -217,7 +221,7 @@ export default function CreateItemRequisition() {
             help={
               !approversLoading && !approverOptions.length
                 ? "No one in the Admin department can be chosen yet. Ask HR to set staff departments."
-                : "Someone in the Admin department. Nobody approves their own requisition."
+                : "Someone in the Admin department other than the store keeper (who issues the items). Nobody approves their own requisition."
             }
           >
             <select aria-label="Approver" className={inputClass} value={approver} onChange={(e) => setApprover(e.target.value)}>
