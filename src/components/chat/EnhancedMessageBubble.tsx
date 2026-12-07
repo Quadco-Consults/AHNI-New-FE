@@ -261,29 +261,50 @@ export const EnhancedMessageBubble = ({ message, className }: EnhancedMessageBub
     );
   };
 
+  // Inline **bold** inside a line
+  const renderInline = (text: string) =>
+    text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith('**') && part.endsWith('**') && part.length > 4
+        ? <strong key={i}>{part.slice(2, -2)}</strong>
+        : <span key={i}>{part}</span>
+    );
+
+  // The assistant answers in simple markdown: headings, bullets, numbered steps and bold
   const formatMessageContent = (content: string | undefined | null) => {
     if (!content || typeof content !== 'string') {
       return null;
     }
 
     return content.split('\n').map((line, index) => {
-      if (line.startsWith('**') && line.endsWith('**')) {
+      const heading = line.match(/^(#{1,6})\s+(.*)$/);
+      if (heading) {
+        const size = heading[1].length <= 2 ? 'text-base' : 'text-sm';
         return (
-          <p key={index} className="font-semibold mb-1">
-            {line.replace(/\*\*/g, '')}
+          <p key={index} className={`font-semibold ${size} mt-2 mb-1`}>
+            {renderInline(heading[2])}
           </p>
         );
       }
-      if (line.startsWith('•')) {
+      const bullet = line.match(/^\s*(?:•|-|\*)\s+(.*)$/);
+      if (bullet) {
         return (
           <div key={index} className="flex items-start gap-2 mb-1">
             <div className="w-1.5 h-1.5 bg-current rounded-full mt-2 flex-shrink-0" />
-            <span>{line.substring(2)}</span>
+            <span>{renderInline(bullet[1])}</span>
+          </div>
+        );
+      }
+      const numbered = line.match(/^\s*(\d+)\.\s+(.*)$/);
+      if (numbered) {
+        return (
+          <div key={index} className="flex items-start gap-2 mb-1">
+            <span className="font-semibold min-w-[1.25rem]">{numbered[1]}.</span>
+            <span>{renderInline(numbered[2])}</span>
           </div>
         );
       }
       if (line.trim()) {
-        return <p key={index} className="mb-1">{line}</p>;
+        return <p key={index} className="mb-1">{renderInline(line)}</p>;
       }
       return <br key={index} />;
     });
@@ -328,7 +349,7 @@ export const EnhancedMessageBubble = ({ message, className }: EnhancedMessageBub
           </div>
         )}
 
-        <div className="whitespace-pre-wrap">
+        <div>
           {formatMessageContent(message.content)}
         </div>
 

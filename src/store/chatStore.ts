@@ -51,6 +51,10 @@ export const useChatStore = create<ChatStore>()(
               currentConversationId: latestConversation.id,
               messages: latestConversation.messages,
             });
+            // the list carries no messages: fetch the conversation itself so the history shows
+            if (!latestConversation.messages?.length) {
+              await get().loadConversation(latestConversation.id);
+            }
           } else {
             // Create a new conversation if none exist
             await get().createNewConversation();
