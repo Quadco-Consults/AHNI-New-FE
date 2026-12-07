@@ -55,6 +55,7 @@ export const getPageTitleFromPath = (pathname: string): string => {
     [/\/payment-request\/[^/]+\/form$/, "Payment Request Form"],
     [/\/good-receive-note\/[^/]+\/form$/, "Goods Received Note"],
     [/\/purchase-orders?\/[^/]+\/document$/, "Purchase Order"],
+    [/^\/dashboard\/projects\/[0-9a-f-]{36}$/i, "Project"],
     [/\/vendor-management\/prequalification\/[^/]+$/, "Supplier Profile"],
     [/\/job-completion-certificates\/[^/]+$/, "Job Completion Certificate"],
   ];
