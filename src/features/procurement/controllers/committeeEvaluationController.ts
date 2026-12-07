@@ -191,6 +191,7 @@ export const useSubmitMemberEvaluation = (cbaId: string) => {
         const payload = {
           cba: cbaId,
           selected_bid_submission: evaluationData.selected_bid_submission,
+          selected_rfp_submission: evaluationData.selected_rfp_submission,
           selected_items: evaluationData.selected_items,
           selected_total: evaluationData.selected_total,
           overall_recommendation: evaluationData.overall_recommendation,

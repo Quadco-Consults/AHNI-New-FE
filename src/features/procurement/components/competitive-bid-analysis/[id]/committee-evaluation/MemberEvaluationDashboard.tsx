@@ -174,11 +174,15 @@ const MemberEvaluationDashboard = () => {
 
   // Initialize evaluation data
   useEffect(() => {
-    if (memberEvaluation) {
+    // A saved evaluation keeps its scoring sheet in evaluation_criteria_data; one saved without it
+    // (or a blank row) starts from this RFQ's bids instead of an empty list.
+    const saved: any = memberEvaluation as any;
+    const savedSheet = saved?.evaluation_criteria_data?.vendor_evaluations || saved?.vendor_evaluations;
+    if (saved && Array.isArray(savedSheet) && savedSheet.length > 0) {
       setEvaluation({
-        vendor_evaluations: memberEvaluation.vendor_evaluations || [],
-        overall_recommendation: memberEvaluation.overall_recommendation || '',
-        status: memberEvaluation.status || 'pending'
+        vendor_evaluations: savedSheet,
+        overall_recommendation: saved.overall_recommendation || '',
+        status: (String(saved.status || 'pending').toLowerCase() as any)
       });
     } else {
       // Initialize with empty evaluations for each vendor
@@ -199,8 +203,8 @@ const MemberEvaluationDashboard = () => {
 
       setEvaluation({
         vendor_evaluations: initialEvaluations,
-        overall_recommendation: '',
-        status: 'pending'
+        overall_recommendation: (saved?.overall_recommendation as string) || '',
+        status: (String(saved?.status || 'pending').toLowerCase() as any)
       });
     }
   }, [memberEvaluation, vendorData]);
@@ -257,13 +261,29 @@ const MemberEvaluationDashboard = () => {
     }));
   };
 
+  // What the server stores: the bid this member recommends for award (its lines and total), the
+  // scores given to it, and the whole scoring sheet so it can be reopened.
+  const buildPayload = (status: 'PENDING' | 'SUBMITTED') => {
+    const chosen = evaluation.vendor_evaluations.find(ve => ve.recommended);
+    const bid: any = chosen ? vendorData.find((v: any) => v.id === chosen.vendor_id) : null;
+    return {
+      cba: id,
+      selected_bid_submission: bid && bid.type !== 'rfp' ? bid.id : null,
+      selected_rfp_submission: bid && bid.type === 'rfp' ? bid.id : null,
+      selected_items: bid ? (bid.items || []).map((it: any) => it.id) : [],
+      selected_total: bid ? bid.grandTotal : null,
+      technical_score: chosen ? chosen.technical_score : null,
+      commercial_score: chosen ? chosen.price_score : null,
+      evaluation_criteria_data: { vendor_evaluations: evaluation.vendor_evaluations },
+      overall_recommendation: evaluation.overall_recommendation,
+      status,
+    };
+  };
+
   // Handle submission (save draft)
   const handleSaveDraft = async () => {
-    const submissionData = {
-      cba: id,
-      vendor_evaluations: evaluation.vendor_evaluations,
-      overall_recommendation: evaluation.overall_recommendation,
-    };
+    // A draft stays PENDING (the hook defaulted every save to SUBMITTED).
+    const submissionData = buildPayload('PENDING');
 
     try {
       await submitEvaluation(submissionData);
@@ -280,16 +300,7 @@ const MemberEvaluationDashboard = () => {
       return;
     }
 
-    const submissionData = {
-      id: memberEvaluation?.id,
-      cba_id: id,
-      member_id: currentUser.id,
-      member_name: currentUser.name,
-      member_designation: currentUser.designation,
-      vendor_evaluations: evaluation.vendor_evaluations,
-      overall_recommendation: evaluation.overall_recommendation,
-      status: 'submitted' as const
-    };
+    const submissionData = buildPayload('SUBMITTED');
 
     submitEvaluation(submissionData);
   };
@@ -429,7 +440,7 @@ const MemberEvaluationDashboard = () => {
                 icon={evaluationProgress.percentage === 100 ? "mdi:check-circle" : "mdi:circle-outline"}
                 className={`w-4 h-4 ${evaluationProgress.percentage === 100 ? "text-green-600" : "text-gray-400"}`}
               />
-              <span className="text-sm">Score all {evaluationProgress.total} vendors</span>
+              <span className="text-sm">Score and comment on all {evaluationProgress.total} vendors</span>
             </div>
             <div className={`flex items-center space-x-2 p-2 rounded-lg ${
               evaluation.overall_recommendation.trim().length > 0 ? 'bg-green-100' : 'bg-gray-50'
