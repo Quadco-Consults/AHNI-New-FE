@@ -1,36 +1,21 @@
 "use client";
 
 /**
- * AHNi Store Consumables Check (store requisition form, manual p.180): requested by / dept / date,
- * the items with unit, quantity requested, quantity issued and remark, then "Approved by" and
- * "Treated by" (the store keeper who issued them).
+ * AHNi Store Consumables Check (store requisition form, manual p.180), printed in AHNi's own layout
+ * by AhniStoreRequisition: requested by / sign / dept / date, the items with unit, quantity
+ * requested, quantity issued and remark, then "Approved by" and "Treated by" (the store keeper who
+ * issued them).
  */
 import { useParams, useRouter } from "next/navigation";
-import {
-  DocFields,
-  DocSection,
-  DocumentFooter,
-  DocumentHeader,
-  DocumentPage,
-  DocumentToolbar,
-  SignatureBlock,
-  docDate,
-  docNumber,
-  docTable,
-  docTd,
-  docTdRight,
-  docTh,
-  docThRight,
-} from "@/components/documents/DocumentShell";
+import { DocumentToolbar } from "@/components/documents/DocumentShell";
 import { useGetSingleItemRequisition } from "@/features/admin/controllers/itemRequisitionController";
+import AhniStoreRequisition from "./AhniStoreRequisition";
 
-const name = (u: any) => (u ? u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || u.email : "");
-const STATUS: Record<string, string> = {
-  PENDING: "Waiting for approval",
-  APPROVED: "Approved, waiting to be issued",
-  ISSUED: "Issued",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
+const name = (u: any) =>
+  !u ? "" : typeof u === "string" ? u : u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || u.email || "";
+const STATUS_NOTE: Record<string, string> = {
+  REJECTED: "This requisition was rejected; nothing was issued.",
+  CANCELLED: "This requisition was cancelled; nothing was issued.",
 };
 
 export default function ItemRequisitionDocument() {
@@ -40,74 +25,40 @@ export default function ItemRequisitionDocument() {
   const r: any = (data as any)?.data;
   const issued = r?.status === "ISSUED";
 
+  const lines = r
+    ? [...(r.consummables || [])]
+        .sort((x: any, y: any) => String(x.created_datetime).localeCompare(String(y.created_datetime)))
+        .map((l: any, i: number) => ({
+          description: l.item?.name || "",
+          unit: l.item?.uom || "",
+          requested: l.quantity,
+          issued: issued ? l.quantity : "",
+          remark: i === 0 ? r.note || "" : "",
+        }))
+    : [];
+
   return (
     <div className="bg-gray-50 p-4 print:bg-white print:p-0">
+      <style>{`@media print { @page { size: A4; margin: 8mm; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
       <DocumentToolbar onBack={() => router.back()} onPrint={r ? () => window.print() : undefined} printLabel="Print or save as PDF" />
       {isLoading ? (
         <p className="text-center text-sm text-gray-500">Loading...</p>
       ) : error || !r ? (
         <p className="text-center text-sm text-gray-600">This requisition could not be loaded.</p>
       ) : (
-        <DocumentPage>
-          <DocumentHeader
-            title="Store Consumables Check"
-            subtitle="Store requisition"
-            reference={r.requisition_number || String(r.id).slice(0, 8).toUpperCase()}
-            referenceLabel="Requisition no."
+        <div className="mx-auto max-w-[900px] bg-white shadow-sm print:max-w-none print:shadow-none">
+          <AhniStoreRequisition
             date={r.created_datetime}
+            reference={r.requisition_number || ""}
+            store={r.store_detail?.name || r.store_name || ""}
+            requestedBy={{ name: name(r.created_by), date: r.created_datetime, done: !!r.created_datetime, text: "Submitted in AHNi ERP" }}
+            dept={r.department?.name || (typeof r.department === "string" ? r.department : "")}
+            lines={lines}
+            approved={{ name: name(r.approved_by), date: r.approved_datetime, done: !!r.approved_datetime && !!r.approved_by, text: "Approved in AHNi ERP" }}
+            treated={{ name: name(r.issued_by), date: r.issued_datetime, done: issued && !!r.issued_by, text: "Issued in AHNi ERP" }}
+            statusNote={STATUS_NOTE[r.status]}
           />
-          <DocSection>
-            <DocFields
-              rows={[
-                ["Requested by", name(r.created_by)],
-                ["Dept", r.department?.name || ""],
-                ["Date", docDate(r.created_datetime)],
-                ["Store", r.store_detail ? `${r.store_detail.name} (${r.store_detail.code})` : r.store_name || ""],
-              ]}
-            />
-          </DocSection>
-          <DocSection title="Items">
-            <table className={docTable}>
-              <thead>
-                <tr>
-                  <th className={docTh}>S/N</th>
-                  <th className={docTh}>Description of items</th>
-                  <th className={docTh}>Unit</th>
-                  <th className={docThRight}>Qty requested</th>
-                  <th className={docThRight}>Qty issued</th>
-                  <th className={docTh}>Remark</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...(r.consummables || [])].sort((x: any, y: any) => String(x.created_datetime).localeCompare(String(y.created_datetime))).map((l: any, i: number) => (
-                  <tr key={l.id}>
-                    <td className={docTd}>{i + 1}</td>
-                    <td className={docTd}>{l.item?.name}</td>
-                    <td className={docTd}>{l.item?.uom || ""}</td>
-                    <td className={docTdRight}>{docNumber(l.quantity)}</td>
-                    <td className={docTdRight}>{issued ? docNumber(l.quantity) : ""}</td>
-                    <td className={docTd}>{i === 0 ? r.note || "" : ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </DocSection>
-          <SignatureBlock
-            columns={3}
-            signatories={[
-              { label: "Requested by", name: name(r.created_by), date: r.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
-              {
-                label: "Approved by",
-                name: name(r.approved_by) || name(r.approver_detail),
-                date: r.approved_datetime,
-                done: !!r.approved_datetime,
-                doneText: "Approved in AHNi ERP",
-              },
-              { label: "Treated by", name: name(r.issued_by), date: r.issued_datetime, done: issued, doneText: "Issued from the store in AHNi ERP" },
-            ]}
-          />
-          <DocumentFooter note={`Status: ${STATUS[r.status] || r.status}.`} />
-        </DocumentPage>
+        </div>
       )}
     </div>
   );
