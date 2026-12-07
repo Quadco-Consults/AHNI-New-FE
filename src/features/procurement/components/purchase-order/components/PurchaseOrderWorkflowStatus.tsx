@@ -98,23 +98,23 @@ const PurchaseOrderWorkflowStatus: React.FC<PurchaseOrderWorkflowStatusProps> = 
       id: "REVIEWED",
       title: "Authorization",
       status: getStepStatus("REVIEWED"),
-      description: "Authorization by Director of Finance",
+      description: "Authorization (funds and budget)",
       canAction: canAuthorize && currentStatus === "REVIEWED",
       actionLabel: "Authorize PO",
       actionType: "authorize",
       icon: <CheckCircle className="w-5 h-5" />,
-      approver: getApproverName(authorizedBy) || "Director of Finance",
+      approver: getApproverName(authorizedBy) || "Authorizer",
     },
     {
       id: "AUTHORIZED",
       title: "Approval",
       status: getStepStatus("AUTHORIZED"),
-      description: "Final approval by Director of Operations",
+      description: "Final approval within the approver's Delegation of Authority for the office (State Team Lead within the state limit; HQ above it)",
       canAction: canApprove && currentStatus === "AUTHORIZED",
       actionLabel: "Approve PO",
       actionType: "approve",
       icon: <CreditCard className="w-5 h-5" />,
-      approver: getApproverName(approvedBy) || "Director of Operations",
+      approver: getApproverName(approvedBy) || "Approver",
     },
   ];
 
@@ -239,9 +239,9 @@ const PurchaseOrderWorkflowStatus: React.FC<PurchaseOrderWorkflowStatusProps> = 
       case "PENDING":
         return "Awaiting initial review";
       case "REVIEWED":
-        return "Awaiting authorization from Director of Finance";
+        return "Awaiting authorization";
       case "AUTHORIZED":
-        return "Awaiting final approval from Director of Operations";
+        return "Awaiting final approval";
       case "APPROVED":
         return "Purchase Order fully approved";
       case "REJECTED":

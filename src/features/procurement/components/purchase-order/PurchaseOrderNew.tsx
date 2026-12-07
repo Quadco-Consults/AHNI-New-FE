@@ -1527,7 +1527,7 @@ const PurchaseOrderNew = () => {
                 name="authorized_by"
                 render={({ field }) => (
                   <FormItem>
-                    <Label>Director of Finance (Authorizer) *</Label>
+                    <Label>Authorizer *</Label>
                     <Popover open={openAuthorizer} onOpenChange={setOpenAuthorizer}>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -1549,7 +1549,7 @@ const PurchaseOrderNew = () => {
                                     ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || "Unknown User"
                                     : "Unknown User";
                                 })()
-                              : "Select Director of Finance"}
+                              : "Select authorizer"}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
@@ -1608,7 +1608,7 @@ const PurchaseOrderNew = () => {
                 name="approved_by"
                 render={({ field }) => (
                   <FormItem>
-                    <Label>Director of Operations (Approver) *</Label>
+                    <Label>Approver (Delegation of Authority for the office) *</Label>
                     <Popover open={openApprover} onOpenChange={setOpenApprover}>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -1630,7 +1630,7 @@ const PurchaseOrderNew = () => {
                                     ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || "Unknown User"
                                     : "Unknown User";
                                 })()
-                              : "Select Director of Operations"}
+                              : "Select approver"}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>

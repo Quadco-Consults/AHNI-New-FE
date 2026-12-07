@@ -392,10 +392,11 @@ const columns: ColumnDef<CbaResultsData>[] = [
       const title = row.original?.solicitation?.title;
       return (
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          {/* the RFQ number opens this CBA (only the ... menu did) */}
+          <a href={`/dashboard/procurement/competitive-bid-analysis/${row.original?.id}/details`} className="flex items-center gap-2 hover:underline">
             <FileText className="w-4 h-4 text-slate-400" />
-            <span className="font-semibold text-slate-900">{rfqId || "N/A"}</span>
-          </div>
+            <span className="font-semibold text-primary">{rfqId || ""}</span>
+          </a>
           {title && (
             <p className="text-sm text-slate-600 line-clamp-1">{title}</p>
           )}

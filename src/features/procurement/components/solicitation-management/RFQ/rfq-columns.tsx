@@ -52,11 +52,12 @@ export const createRFQColumns = ({
     ),
     cell: ({ row }) => {
       const rfqId = row.getValue("rfq_id") as string;
+      // the RFQ number opens the RFQ (only the eye icon did)
       return (
-        <div className="flex items-center gap-2">
+        <Link href={RouteEnum.RFQ_DETAILS.replace(":id", (row.original as any).id)} className="flex items-center gap-2 hover:underline">
           <Icon icon="ooui:reference" fontSize={16} className="text-gray-500" />
-          <span className="font-mono text-sm font-medium">{rfqId}</span>
-        </div>
+          <span className="font-mono text-sm font-medium text-primary">{rfqId}</span>
+        </Link>
       );
     },
     size: 180,

@@ -293,7 +293,7 @@ export default function ApprovedPaymentRequestsPage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-sm">
-            {data?.data?.results?.length || 0} of {data?.data?.paginator?.count || 0} Approved Requests
+            {data?.data?.results?.length || 0} of {(data as any)?.data?.paginator?.count ?? (data as any)?.data?.pagination?.count ?? (data as any)?.data?.count ?? data?.data?.results?.length ?? 0} Approved Requests
           </Badge>
         </div>
       </div>
@@ -304,7 +304,7 @@ export default function ApprovedPaymentRequestsPage() {
           data={data?.data.results || []}
           isLoading={isLoading}
           pagination={{
-            total: data?.data?.paginator?.count ?? 0,
+            total: (data as any)?.data?.paginator?.count ?? (data as any)?.data?.pagination?.count ?? data?.data?.results?.length ?? 0,
             pageSize: data?.data?.paginator?.page_size ?? 10,
             page: page,
             onChange: (page: number) => setPage(page),
