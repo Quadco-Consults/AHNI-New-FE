@@ -58,7 +58,10 @@ export default function VoucherWorkflowPanel({ pv }: { pv: any }) {
   const status: string = pv.status;
   const step = STEPS.find((s) => s.status.includes(status));
   const isPayroll = !!pv.payroll_batch;
-  const canPay = !isPayroll && (status === "APPROVED" || status === "ISSUED");
+  // Finance records the payment, and not the person who approved the voucher (the server enforces it)
+  const isFinance = me.inFinance || me.isAdmin;
+  const approvedByMe = sameId((pv as any)?.approved_by ?? (pv as any)?.approved_by_details?.id, me.id);
+  const canPay = !isPayroll && (status === "APPROVED" || status === "ISSUED") && isFinance && !approvedByMe;
   const canCancel = !["PAID", "CANCELLED"].includes(status);
   const bank = pv.bank_account_details;
   const amount = Number(pv.net_amount || pv.gross_amount || 0);

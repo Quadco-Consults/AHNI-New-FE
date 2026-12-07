@@ -165,10 +165,12 @@ export default function ApprovedPaymentRequestsPage() {
       id: "pv_status",
       cell: ({ row }: any) => {
         const paymentRequest = row.original;
-        const hasPaymentVoucher = paymentRequest.payment_vouchers && paymentRequest.payment_vouchers.length > 0;
+        // a cancelled voucher doesn't count: Finance raises a new one
+        const liveVouchers = (paymentRequest.payment_vouchers || []).filter((v: any) => String(v?.status || "").toUpperCase() !== "CANCELLED");
+        const hasPaymentVoucher = liveVouchers.length > 0;
 
         if (hasPaymentVoucher) {
-          const latestPV = paymentRequest.payment_vouchers[paymentRequest.payment_vouchers.length - 1];
+          const latestPV = liveVouchers[liveVouchers.length - 1];
           const pvStatus = latestPV.status;
 
           if (pvStatus === "PAID") {
@@ -208,7 +210,9 @@ export default function ApprovedPaymentRequestsPage() {
       header: "Actions",
       cell: ({ row }: any) => {
         const paymentRequest = row.original;
-        const hasPaymentVoucher = paymentRequest.payment_vouchers && paymentRequest.payment_vouchers.length > 0;
+        // a cancelled voucher doesn't count: Finance raises a new one
+        const liveVouchers = (paymentRequest.payment_vouchers || []).filter((v: any) => String(v?.status || "").toUpperCase() !== "CANCELLED");
+        const hasPaymentVoucher = liveVouchers.length > 0;
 
         // Check if payment request has a valid amount
         const totalAmount = parseFloat(paymentRequest.total_amount || "0");

@@ -64,15 +64,17 @@ export default function PaymentVouchersPage() {
 
   // Calculate summary statistics
   const totalVouchers = pagination?.count || vouchers.length;
-  const totalGrossAmount = vouchers.reduce(
+  // cancelled vouchers are listed but not counted in the money totals
+  const counted = vouchers.filter((v: any) => String(v?.status || "").toUpperCase() !== "CANCELLED");
+  const totalGrossAmount = counted.reduce(
     (sum: number, v: any) => sum + (parseFloat(v.gross_amount) || 0),
     0
   );
-  const totalNetAmount = vouchers.reduce(
+  const totalNetAmount = counted.reduce(
     (sum: number, v: any) => sum + (parseFloat(v.net_amount) || 0),
     0
   );
-  const totalDeductions = vouchers.reduce(
+  const totalDeductions = counted.reduce(
     (sum: number, v: any) => sum + (parseFloat(v.total_deductions) || 0),
     0
   );
