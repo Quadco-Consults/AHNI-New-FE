@@ -3,16 +3,7 @@
 import LongArrowRight from "@/components/icons/LongArrowRight";
 import { Button } from "@/components/ui/button";
 import { RouteEnum } from "@/constants/RouterConstants";
-import {
-  DocFields,
-  DocSection,
-  DocumentHeader,
-  DocumentPage,
-  docDate,
-  docTable,
-  docTd,
-  docTh,
-} from "@/components/documents/DocumentShell";
+import logoPng from "@/assets/svgs/logo-bg.svg";
 
 import Link from "next/link";
 import { useGetActivityMemo } from "@/features/procurement/controllers/activityMemoController";
@@ -60,58 +51,67 @@ const Preview = () => {
   console.log({ requestsDetails, fcoNumber });
 
   return (
-    <div className='bg-gray-50 p-6 print:bg-white print:p-0'>
-      <DocumentPage>
-        <DocumentHeader title='Internal Memo' date={(requestsDetails as any)?.requested_date} />
+    <div className='bg-white p-8'>
+      <div className='flex justify-center items-center flex-col'>
+        <img src={(typeof logoPng === "string" ? logoPng : logoPng.src)} alt='logo' width={200} />
+        <h1>Achieving Health Nigeria Initiative (AHNi)</h1>
+        <p>INTERNAL MEMO</p>
+      </div>
 
-        <table className={docTable}>
-          <tbody>
-            <tr>
-              <th className={`${docTh} w-28`}>To</th>
-              <td className={docTd}>{requestsDetails?.approved_by_details?.name} ({requestsDetails?.approved_by_details?.position || 'N/A'})</td>
-            </tr>
-            <tr>
-              <th className={docTh}>Through</th>
-              <td className={docTd}>
-                {(requestsDetails?.through_details || requestsDetails?.reviewed_by_details || [])?.map(({ name, position }, idx, arr) => {
-                  return (
-                    <span key={idx} className='mr-1'>
-                      {name} ({position || 'N/A'})
-                      {idx + 1 < arr.length ? ", " : ""}
-                    </span>
-                  );
-                })}
-              </td>
-            </tr>
-            <tr>
-              <th className={docTh}>From</th>
-              <td className={docTd}>{requestsDetails?.created_by_details?.name} ({requestsDetails?.created_by_details?.position || 'N/A'})</td>
-            </tr>
-          </tbody>
-        </table>
+      <div>
+        <h2>To: {requestsDetails?.approved_by_details?.name} ({requestsDetails?.approved_by_details?.position || 'N/A'})</h2>
+        <h2 className='my-8'>
+          THROUGH:{"  "}
+          {(requestsDetails?.through_details || requestsDetails?.reviewed_by_details || [])?.map(({ name, position }, idx, arr) => {
+            return (
+              <span key={idx} className='mr-1'>
+                {name} ({position || 'N/A'})
+                {idx + 1 < arr.length ? ", " : ""}
+              </span>
+            );
+          })}
+        </h2>
+        <h2>FROM: {requestsDetails?.created_by_details?.name} ({requestsDetails?.created_by_details?.position || 'N/A'})</h2>
 
-        <DocSection title='Charged to'>
-          <DocFields
-            rows={[
-              ['Budget line #', budgetLine && budgetLine?.data?.name],
-              ['FCO #', fcoNumber && fcoNumber?.data?.name],
-              ['Intervention', interventionArea && interventionArea?.data?.code],
-              ['Cost category #', costCategory && costCategory?.data?.code],
-              ['Cost input #', costCategory && costInput?.data?.name],
-            ]}
-          />
-        </DocSection>
+        <div className='mt-8'>
+          <div className='flex gap-8'>
+            <p>
+              <strong>Budget Line #: </strong>
+              {budgetLine && budgetLine?.data?.name}
+            </p>
+            <p>
+              <strong>FCO#: </strong>
+              {fcoNumber && fcoNumber?.data?.name}
+            </p>
+          </div>
 
-        <p className='mt-5'><span className='font-bold'>Date:</span> {docDate((requestsDetails as any)?.requested_date)}</p>
-        <p className='mt-1'><span className='font-bold'>Subject:</span> {requestsDetails?.subject}</p>
-
-        <div className='mt-4 space-y-3 text-justify leading-relaxed'>
-          <p>{(requestsDetails as any)?.comment}</p>
-          <p>Thank you</p>
+          <p>
+            <strong>Intervention: </strong>
+            {interventionArea && interventionArea?.data?.code}{" "}
+          </p>
+          <div className='flex gap-4'>
+            <p>
+              <strong>Cost Category#: </strong>
+              {costCategory && costCategory?.data?.code}{" "}
+            </p>
+            <p>
+              <strong>Cost Input #:</strong>
+              {costCategory && costInput?.data?.name}{" "}
+            </p>
+          </div>
+          {/* @ts-ignore */}
+          <p className='mt-8'>Date: {requestsDetails?.requested_date}</p>
+          <p className='my-8'>
+            <strong>Subject: </strong>
+            {requestsDetails?.subject}
+          </p>
         </div>
-      </DocumentPage>
 
-      <div className='mx-auto max-w-[800px] print:hidden'>
+        <div className=''>
+          {/* @ts-ignore */}
+          <p>{requestsDetails?.comment}</p>
+          <p className='mt-8'>Thank you</p>
+        </div>
         <div className='w-full px-4 justify-end flex'>
           {created === "true" && (
             <Link

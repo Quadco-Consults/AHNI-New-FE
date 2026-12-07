@@ -20,8 +20,8 @@ export default function MemoBudgetCheck({ memo }: { memo: any }) {
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className={th} colSpan={2}>To be completed by Programs</th>
-            <th className={th} colSpan={3}>To be completed by Finance</th>
+            <th className={`${th} bg-yellow-100`} colSpan={2}>To be completed by Programs</th>
+            <th className={`${th} bg-green-100`} colSpan={3}>To be completed by Finance</th>
           </tr>
           <tr>
             <th className={th}>Budget Line</th>
@@ -47,8 +47,8 @@ export default function MemoBudgetCheck({ memo }: { memo: any }) {
         <table className="w-full border-collapse">
           <thead>
             <tr>
-              <th className={th} colSpan={2}>To be completed by Programs</th>
-              <th className={th} colSpan={3}>To be completed by Finance</th>
+              <th className={`${th} bg-yellow-100`} colSpan={2}>To be completed by Programs</th>
+              <th className={`${th} bg-green-100`} colSpan={3}>To be completed by Finance</th>
             </tr>
             <tr>
               <th className={th}>FCO Code</th>

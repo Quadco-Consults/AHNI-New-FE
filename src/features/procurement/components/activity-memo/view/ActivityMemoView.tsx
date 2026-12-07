@@ -4,8 +4,11 @@ import { useParams, useRouter } from "next/navigation";
 import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
 import { Edit, Download, AlertCircle, Loader2, FileText } from 'lucide-react';
+import { Icon } from "@iconify/react";
 import { useGetActivityMemo } from "@/features/procurement/controllers/activityMemoController";
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { format } from "date-fns";
+import { useState, useRef, useEffect } from "react";
+import logoPng from "assets/imgs/logo.png";
 import GoBack from "@/components/GoBack";
 import ActivityMemoApprovalWorkflow from "@/features/procurement/components/activity-memo/ActivityMemoApprovalWorkflow";
 import { useGetUserProfile } from "@/features/auth/controllers/userController";
@@ -14,15 +17,6 @@ import { memoDisplay, amountInWords } from "@/features/procurement/utils/memoDis
 import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeople";
 import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
 import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
-import {
-  DocFields,
-  DocSection,
-  DocumentFooter,
-  DocumentHeader,
-  DocumentPage,
-  docDate,
-  docMoney,
-} from "@/components/documents/DocumentShell";
 
 const ActivityMemoView = () => {
   const params = useParams();
@@ -125,7 +119,7 @@ const ActivityMemoView = () => {
 
       <section className="min-h-screen space-y-8 print:space-y-4 print:min-h-0">
         {/* Stage Navigation - Hidden on Print */}
-        <div className="flex w-full items-center justify-between gap-6 bg-white p-4 rounded-lg border border-gray-200 print:hidden">
+        <div className="flex w-full items-center justify-between gap-6 bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg border border-blue-200 shadow-sm print:hidden">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-semibold ${
@@ -218,102 +212,184 @@ const ActivityMemoView = () => {
         <div ref={printRef}>
         {/* Stage 1: Internal Memo Format (always in the printed/PDF copy) */}
         <div className={currentStage === 1 ? "" : "hidden print:block"}>
-          <DocumentPage>
-            <DocumentHeader title="Internal Memo" reference={memoData.ref_number} date={memoData.requested_date} />
+          <>
+            {/* Memo Header */}
+            <div className="bg-white border border-gray-200 rounded-lg p-8 page-break-avoid print:p-4 print:border-0">
+              {/* Logo and Title */}
+              <div className="flex items-center justify-between mb-8 print:mb-4">
+                <img src={(logoPng as any).src || logoPng} alt="logo" width={120} />
+                <div className="flex-1 text-center">
+                  <h2 className="text-2xl font-bold text-gray-900 border-b-2 border-black pb-2 inline-block">Internal Memo</h2>
+                </div>
+                <div className="w-30"></div>
+              </div>
 
-            <MemoPeople memo={memoData} />
+              {/* Memo Header Information */}
+              <div className="mb-6">
+                <MemoPeople memo={memoData} />
+              </div>
 
-            <DocSection title="Charged to">
-              <DocFields
-                rows={[
-                  ["Budget line #", md.budgetLine],
-                  ["FCO #", md.fco],
-                  ["Module", md.module],
-                  ["Cost input #", md.costInput],
-                  ["Intervention", md.intervention],
-                  ["Funding source", md.fundingSource],
-                  ["Cost category", md.costCategory],
-                  ["Activity", md.activity],
-                  ["Cost grouping #", md.costGrouping],
-                  ...(md.project ? [["Project", md.project] as [ReactNode, ReactNode]] : []),
-                ]}
-              />
-            </DocSection>
+              {/* Budget Information */}
+              <div className="grid grid-cols-2 gap-8 mb-6 text-sm">
+                <div className="space-y-2">
+                  <div><span className="font-semibold">Budget Line #:</span> {md.budgetLine}</div>
+                  <div><span className="font-semibold">Module:</span> {md.module}</div>
+                  <div><span className="font-semibold">Intervention:</span> {md.intervention}</div>
+                  <div><span className="font-semibold">Cost Category:</span> {md.costCategory}</div>
+                  <div><span className="font-semibold">Cost Grouping #:</span> {md.costGrouping}</div>
+                </div>
+                <div className="space-y-2">
+                  <div><span className="font-semibold">FCO#:</span> {md.fco}</div>
+                  <div><span className="font-semibold">Cost Input #:</span> {md.costInput}</div>
+                  <div><span className="font-semibold">Funding Source:</span> {md.fundingSource}</div>
+                  <div><span className="font-semibold">Activity:</span> {md.activity}</div>
+                  {md.project && <div><span className="font-semibold">Project:</span> {md.project}</div>}
+                </div>
+              </div>
 
-            <p className="mt-5"><span className="font-bold">Date:</span> {memoData.requested_date ? docDate(memoData.requested_date) : "N/A"}</p>
-            <p className="mt-1"><span className="font-bold">Subject:</span> {memoData.subject || "Activity Memo Request"}</p>
+              {/* Date */}
+              <div className="mb-6">
+                <span className="font-semibold text-base">Date:</span>
+                <span className="text-base ml-2">
+                  {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : "N/A"}
+                </span>
+              </div>
 
-            {/* Memo Content */}
-            <div className="mt-4 space-y-3 text-justify leading-relaxed">
-              {memoData.comment ? (
-                <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
-              ) : (
-                <p>
-                  To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
+              {/* Subject */}
+              <div className="mb-6">
+                <div className="font-semibold text-base">
+                  Subject: <span className="font-normal">{memoData.subject || "Activity Memo Request"}</span>
+                </div>
+              </div>
+
+              {/* Memo Content */}
+              <div className="space-y-4 mb-8 text-justify leading-relaxed text-base">
+                {memoData.comment ? (
+                  <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
+                ) : (
+                  <p>
+                    To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
+                  </p>
+                )}
+
+                <p className="mt-4">
+                  This is therefore a request to approve the sum of{" "}
+                  <span className="font-bold">{amountInWords(memoTotal)} (₦{memoTotal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>{" "}
+                  only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
                 </p>
-              )}
-              <p>
-                This is therefore a request to approve the sum of{" "}
-                <span className="font-bold">{amountInWords(memoTotal)} (NGN {docMoney(memoTotal)})</span>{" "}
-                only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
-              </p>
-              <p>Please, attached is the activity budget for your review and approval.</p>
-              <p>Thank you.</p>
+
+                <p>Please, attached is the activity budget for your review and approval.</p>
+
+                <p className="mt-3">Thank you.</p>
+              </div>
             </div>
-          </DocumentPage>
+          </>
         </div>
 
         {/* Budget page (Programs/Finance): under the letter on screen, its own page in the PDF */}
         <div className={currentStage === 1 ? "mt-6" : "hidden print:block"}>
-          <DocumentPage className="print:break-before-page">
+          <div className="bg-white border border-gray-200 rounded-lg p-8 print:p-4 print:border-0 print:break-before-page">
             <MemoBudgetCheck memo={memoData} />
-          </DocumentPage>
+          </div>
         </div>
 
         {/* Stage 2: Expense Breakdown Table (always in the printed/PDF copy, on its own page) */}
         <div className={currentStage === 2 ? "" : "hidden print:block print:break-before-page"}>
-          <DocumentPage wide>
-            <DocumentHeader
-              title="Activity Memo"
-              subtitle={`Activity: ${md.activity}`}
-              reference={memoData.ref_number}
-              date={memoData.requested_date}
-            />
+          <>
+            <div className="bg-white border-2 border-black rounded-lg overflow-hidden print:border print:rounded-none">
+              {/* Organization Header */}
+              <div className="border-b-2 border-black p-4 bg-white">
+                <div className="flex items-center justify-between mb-3">
+                  <img src={(logoPng as any).src || logoPng} alt="logo" width={120} />
+                  <div className="text-right">
+                    <h1 className="text-2xl font-bold text-gray-900">ACTIVITY MEMO</h1>
+                  </div>
+                </div>
+                <div className="text-center border-t pt-3">
+                  <h2 className="text-xl font-bold text-gray-900">Achieving Health Nigeria Initiative (AHNi)</h2>
+                  <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
+                  <p className="text-xs text-gray-600">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
+                </div>
+              </div>
 
-            <DocFields
-              rows={[
-                ["Request date", memoData.requested_date ? docDate(memoData.requested_date) : "N/A"],
-                ["Location", md.location],
-                ["Duration", md.period],
-                ...(md.project ? [["Project", md.project] as [ReactNode, ReactNode]] : []),
-              ]}
-            />
+              {/* Activity Header */}
+              <div className="border-b border-black p-3 bg-blue-200">
+                <div className="font-bold text-base">
+                  Activity: {md.activity}
+                </div>
+              </div>
 
-            <DocSection title="Charged to">
-              <DocFields
-                rows={[
-                  ["FCO #", md.fco],
-                  ["Budget line #", md.budgetLine],
-                  ["Module", md.module],
-                  ["Intervention", md.intervention],
-                  ["Cost grouping #", md.costGrouping],
-                  ["Cost category", md.costCategory],
-                  ["Cost input #", md.costInput],
-                  ["Funding source", md.fundingSource],
-                ]}
-              />
-            </DocSection>
+              {/* Request Details Table */}
+              <table className="w-full border-collapse text-base">
+                <tbody>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-4 bg-blue-100 font-semibold w-1/4">Request Date:</td>
+                    <td className="p-4">
+                      {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : "N/A"}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">Location:</td>
+                    <td className="p-4">{md.location}</td>
+                  </tr>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">Duration:</td>
+                    <td className="p-4">{md.period}</td>
+                  </tr>
+                  {md.project && (
+                    <tr className="border-b border-black">
+                      <td className="border-r border-black p-4 bg-blue-100 font-semibold">Project:</td>
+                      <td className="p-4">{md.project}</td>
+                    </tr>
+                  )}
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">FCO #:</td>
+                    <td className="p-4">{md.fco}</td>
+                  </tr>
+                </tbody>
+              </table>
 
-            <DocSection>
+              {/* Budget Information Grid */}
+              <table className="w-full border-collapse text-base">
+                <tbody>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-3 bg-blue-100 font-semibold w-1/2">
+                      Budget Line #: {md.budgetLine}
+                    </td>
+                    <td className="p-3 bg-blue-100 font-semibold">
+                      Module: {md.module}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-3 bg-blue-100 font-semibold">
+                      Intervention: {md.intervention}
+                    </td>
+                    <td className="p-3 bg-blue-100 font-semibold">
+                      Cost Grouping #: {md.costGrouping}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-3 bg-blue-100 font-semibold" colSpan={2}>
+                      Cost Category: {md.costCategory}
+                    </td>
+                  </tr>
+                  <tr className="border-b border-black">
+                    <td className="border-r border-black p-3 bg-blue-100 font-semibold">
+                      Cost Input #: {md.costInput}
+                    </td>
+                    <td className="p-3 bg-blue-100 font-semibold">
+                      Funding Source: {md.fundingSource}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
               <MemoExpenseTable expenses={expensesData} />
-            </DocSection>
 
-            {/* Signature Section */}
-            <div className="mt-6 border border-black">
+              {/* Signature Section */}
               <MemoSignOff memo={memoData} />
             </div>
-            <DocumentFooter />
-          </DocumentPage>
+          </>
         </div>
 
         {/* Stage 3: Approval Workflow (interactive; not part of the printed memo) */}
