@@ -58,22 +58,6 @@ const RFPDetails = () => {
     );
   }
 
-  console.log("RFP MAIN PAGE DEBUG:", {
-    solicitationId,
-    fullResponse: data,
-    responseData: data?.data,
-    error,
-    isLoading,
-    title: data?.data?.title,
-    tender_type: data?.data?.tender_type,
-    status: data?.data?.status,
-    rfq_id: data?.data?.rfq_id,
-    background: data?.data?.background,
-    solicitation_items: data?.data?.solicitation_items,
-    allDataKeys: data?.data ? Object.keys(data.data) : [],
-    hasData: !!data?.data,
-    apiEndpoint: `procurements/solicitations/${solicitationId}`
-  });
   return (
     <div className='space-y-5'>
       <BreadcrumbCard list={breadcrumbs} />
@@ -123,8 +107,7 @@ const RFPDetails = () => {
         </TabsContent>
 
         <TabsContent value='vendor-submission-evaluation'>
-          {/* @ts-ignore */}
-          <SummaryOfTechnicalPrequalification id={id} />
+          <SummaryOfTechnicalPrequalification solicitationId={solicitationId} />
         </TabsContent>
 
         <TabsContent value='approval-workflow'>

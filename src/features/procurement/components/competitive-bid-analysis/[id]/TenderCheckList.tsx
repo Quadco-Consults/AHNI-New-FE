@@ -15,12 +15,6 @@ const TenderChecklist = ({
   setValue: any;
   getValues: any;
 }) => {
-  //   const { handleSubmit, control } = useForm();
-
-  //   const onSubmit = (data: any) => {
-  //     console.log("Submitted Data:", data);
-  //   };
-
   return (
     <DataTable
       columns={columns(control, setValue, getValues)}
@@ -97,7 +91,6 @@ const ActionListAction = ({
     const updatedStatus = currentStatus.filter(
       (item: any) => item.stage !== data.stage
     );
-    console.log({ data });
 
     setValue("criteriaDataStatus", [
       ...updatedStatus,

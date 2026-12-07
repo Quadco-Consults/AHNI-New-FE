@@ -10,111 +10,80 @@ import { ChevronRight } from "lucide-react";
 import TenderChecklist from "./TenderCheckList";
 import { useForm } from "react-hook-form";
 import GoBack from "@/components/GoBack";
+import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { useGetSolicitationSubmission } from "@/features/procurement/controllers/vendorBidSubmissionsController";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { RouteEnum } from "@/constants/RouterConstants";
 import { toast } from "sonner";
 import { Loading } from "@/components/Loading";
-import { skipToken } from "@reduxjs/toolkit/query";
-import VendorsAPI from "@/features/procurement/controllers/vendorsController";
 import { useGetSingleSolicitation } from "@/features/procurement/controllers/solicitationController";
+import {
+  useGetTechnicalPrequalificationSheet,
+  useSaveTechnicalPrequalificationSheet,
+} from "@/features/procurement/controllers/technicalPrequalificationController";
 import { getCurrentUser } from "@/utils/auth";
+import { TechnicalPrequalificationSheet } from "@/features/procurement/types/technical-prequalification";
+
+type CriteriaStatus = { stage: number; status: "PASS" | "FAIL"; criteria: string };
+
+const sameCriteria = (a?: string | null, b?: string | null) =>
+  (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
 const TPS = () => {
   const router = useRouter();
   const params = useParams();
+  // :id is the vendor bid submission being evaluated, :appID the solicitation (RFQ/RFP)
   const id = params?.id as string;
   const appID = params?.appID as string;
 
-  // const { data: cbaData } = CbaAPI.useGetCba({
-  //   path: {
-  //     // @ts-ignore
-  //     id: id,
-  //   },
-  // });
-
-  // Get solicitation data (the RFQ being evaluated)
   const { data: solicitationData, isLoading: isSolicitationLoading } = useGetSingleSolicitation(appID as string, !!appID);
-
-  // Get vendor submission data for this specific vendor and solicitation
   const { data: submissionData, isLoading: isSubmissionLoading } = useGetSolicitationSubmission(appID as string, !!appID);
+  const { data: savedSheet, isLoading: isSheetLoading } = useGetTechnicalPrequalificationSheet(id, !!id);
+  const { mutateAsync: saveSheet, isPending: isSaving } = useSaveTechnicalPrequalificationSheet();
 
-  // Debug the submission data structure
-  console.log("Debug Submission Data Structure:", {
-    fullSubmissionData: submissionData,
-    dataPath1: submissionData?.data?.data?.results,
-    dataPath2: submissionData?.data?.results,
-    dataPath3: (submissionData as any)?.results,
-    lookingForId: id,
-    solicitationId: appID
-  });
-
-  // Try multiple possible data paths to find vendor submissions
-  let vendorSubmissions: any[] = [];
-  if ((submissionData as any)?.data?.data?.results) {
-    vendorSubmissions = (submissionData as any).data.data.results;
-  } else if ((submissionData as any)?.data?.results) {
-    vendorSubmissions = (submissionData as any).data.results;
-  } else if ((submissionData as any)?.results) {
-    vendorSubmissions = (submissionData as any).results;
-  }
-
-  console.log("All Vendor Submissions:", vendorSubmissions);
-
-  // Find the specific vendor submission being evaluated
+  const vendorSubmissions: any[] =
+    (submissionData as any)?.data?.data?.results ||
+    (submissionData as any)?.data?.results ||
+    (submissionData as any)?.results ||
+    [];
   const vendorSubmission = vendorSubmissions.find((submission: any) => submission.id === id);
-
-  console.log("Found Vendor Submission:", {
-    vendorSubmission,
-    submissionId: id,
-    foundMatch: !!vendorSubmission
-  });
-
-  // Get vendor data from the submission
   const vendorData = vendorSubmission?.vendor;
 
-  // Get current user conducting the evaluation
   const currentUser = getCurrentUser();
 
-  console.log("Vendor Prequalification Data:", {
-    vendorSubmissionId: id,
-    solicitationId: appID,
-    vendorSubmission: vendorSubmission,
-    vendorData: vendorData,
-    solicitationData: solicitationData?.data,
-    submissionData: submissionData?.data,
-    evaluatedBy: currentUser,
-    hasVendorData: !!vendorData,
-    vendorDataKeys: vendorData ? Object.keys(vendorData) : null
-  });
+  const solicitation = (solicitationData as any)?.data;
+  const detailsUrl =
+    solicitation?.request_type === "REQUEST FOR PROPOSAL"
+      ? RouteEnum.RFP_DETAILS.replace(":id", appID)
+      : RouteEnum.RFQ_DETAILS.replace(":id", appID);
+  // The answers are kept on the solicitation's CBA; until one exists they cannot be saved
+  const hasCba = !!savedSheet?.cba_id;
 
-  // State to track evaluation results
-  const [evaluationResults, setEvaluationResults] = useState<any[]>([]);
-
-  const form = useForm({
+  const form = useForm<any>({
     defaultValues: {
       vendor_id: id,
       solicitation_id: appID,
       stage: "TECHNICAL",
-      criteriaDataStatus: [],
+      criteriaDataStatus: [] as CriteriaStatus[],
     },
   });
 
   const { handleSubmit, control, getValues, setValue } = form;
 
-  // Load any existing evaluation for this vendor
+  // Load the saved evaluation for this vendor
   useEffect(() => {
-    const existingEvaluations = JSON.parse(localStorage.getItem('vendor_evaluations') || '[]');
-    const existingEvaluation = existingEvaluations.find((evaluation: any) =>
-      evaluation.vendor_submission_id === id && evaluation.solicitation_id === appID && evaluation.stage === "TECHNICAL"
-    );
-
-    if (existingEvaluation) {
-      console.log("Found existing technical evaluation:", existingEvaluation);
-      setEvaluationResults(existingEvaluation.criteria_results || []);
-    }
-  }, [id, appID]);
+    if (!savedSheet?.criteria?.length) return;
+    const statuses: CriteriaStatus[] = [];
+    criteriaData.forEach((row) => {
+      const saved = savedSheet.criteria.find((c) => sameCriteria(c.criteria_name, row.criteria));
+      if (!saved || saved.passed === null) return;
+      const status = saved.passed ? "PASS" : "FAIL";
+      setValue(`criteria_${row.stage}`, status);
+      statuses.push({ stage: row.stage, status, criteria: row.criteria });
+    });
+    setValue("criteriaDataStatus", statuses);
+  }, [savedSheet, setValue]);
 
   const onSubmit = async (data: any) => {
     if (!id || !appID) {
@@ -122,108 +91,36 @@ const TPS = () => {
       return;
     }
 
+    const statuses: CriteriaStatus[] = data.criteriaDataStatus || [];
+    const results = criteriaData
+      .map((row) => {
+        const answer = statuses.find((s) => s.stage === row.stage);
+        return answer
+          ? { criteria_number: row.stage, criteria_name: row.criteria, passed: answer.status === "PASS" }
+          : null;
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+
+    if (results.length < criteriaData.length) {
+      toast.error("Tick PASS or FAIL for every criterion.");
+      return;
+    }
+
     try {
-      let failedCount = 0; // Counter for failed responses
-      const evaluationResults = [];
-
-      for (let criteria of data.criteriaDataStatus) {
-        const passed = criteria.status === "PASS";
-
-        // Store evaluation result
-        evaluationResults.push({
-          criteria: criteria.criteria,
-          passed: passed,
-          stage: "TECHNICAL"
-        });
-
-        console.log(`Criteria: ${criteria.criteria} - ${criteria.status}`);
-
-        if (!passed) {
-          failedCount++;
-        }
-      }
-
-      // Save evaluation results (you may want to create a new API endpoint for vendor prequalification)
-      const prequalificationData = {
-        vendor_id: id,
-        solicitation_id: appID,
-        stage: "TECHNICAL",
-        evaluation_results: evaluationResults,
-        overall_status: failedCount === 0 ? "PASSED" : "FAILED",
-        evaluated_by: currentUser ? `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || currentUser.username : "Procurement Officer",
-        evaluation_date: new Date().toISOString(),
-      };
-
-      console.log("Saving Vendor Prequalification:", prequalificationData);
-
-      // Create comprehensive evaluation record with enhanced persistence
-      const evaluationRecord = {
-        vendor_submission_id: id,
-        solicitation_id: appID,
-        vendor_name: vendorData?.company_name || vendorSubmission?.vendor?.company_name,
-        vendor_data: {
-          company_name: vendorData?.company_name || vendorSubmission?.vendor?.company_name,
-          company_registration_number: vendorData?.company_registration_number || vendorSubmission?.vendor?.company_registration_number,
-          type_of_business: vendorData?.type_of_business || vendorSubmission?.vendor?.type_of_business,
-          email: vendorData?.email || vendorSubmission?.vendor?.email,
-        },
-        evaluation_date: new Date().toISOString(),
-        evaluator: {
-          name: currentUser ? `${currentUser.first_name || ''} ${currentUser.last_name || ''}`.trim() || currentUser.username : "Procurement Officer",
-          id: currentUser?.id || null,
-          role: currentUser?.role ?
-            (typeof currentUser.role === 'string' ? currentUser.role :
-             (currentUser.role.title || "Procurement Officer")) :
-            "Procurement Officer"
-        },
-        stage: "TECHNICAL",
-        criteria_results: evaluationResults,
-        overall_status: failedCount === 0 ? "PASSED" : "FAILED",
-        total_criteria: data.criteriaDataStatus.length,
-        passed_criteria: data.criteriaDataStatus.length - failedCount,
-        failed_criteria: failedCount,
-        evaluation_status: "TECHNICAL_COMPLETED", // Track completion status
-        is_complete: true
-      };
-
-      // Store in localStorage for persistence across navigation
-      const existingEvaluations = JSON.parse(localStorage.getItem('vendor_evaluations') || '[]');
-      const updatedEvaluations = existingEvaluations.filter((evaluation: any) =>
-        !(evaluation.vendor_submission_id === id && evaluation.solicitation_id === appID && evaluation.stage === "TECHNICAL")
-      );
-      updatedEvaluations.push(evaluationRecord);
-      localStorage.setItem('vendor_evaluations', JSON.stringify(updatedEvaluations));
-
-      console.log("Vendor Technical Evaluation Saved:", evaluationRecord);
-
-      if (failedCount === 0) {
-        toast.success("Technical prequalification passed! Proceeding to financial evaluation.");
+      const saved = await saveSheet({ bidSubmissionId: id, results });
+      const failedCount = results.filter((r) => !r.passed).length;
+      if (saved?.overall_status === "PASSED") {
+        toast.success("Technical prequalification saved: passed.");
       } else {
-        toast.warning(`${failedCount} criteria failed. Review required.`);
+        toast.warning(`Technical prequalification saved: ${failedCount} criteria failed.`);
       }
-
-      // Navigate to financial evaluation stage
-      const financialUrl = RouteEnum.PROCUREMENT_CBA_FINANCIAL_BID_OPENING.replace(':id', id);
-      const params = new URLSearchParams({
-        vendor_submission_id: id,
-        solicitation: appID?.toString() || "",
-        vendor_name: vendorData?.company_name || vendorSubmission?.vendor?.company_name || 'Unknown',
-        stage: 'FINANCIAL',
-        from: 'technical'
-      });
-
-      const fullUrl = `${financialUrl}?${params.toString()}`;
-      console.log('Navigating to Financial Evaluation:', fullUrl);
-
-      router.push(fullUrl);
-
+      router.push(detailsUrl);
     } catch (error) {
-      console.error("Error submitting vendor prequalification:", error);
-      toast.error("Failed to save evaluation. Please try again.");
+      toast.error((error as Error)?.message || "Failed to save evaluation. Please try again.");
     }
   };
 
-  if (isSolicitationLoading || isSubmissionLoading) return <Loading />;
+  if (isSolicitationLoading || isSubmissionLoading || isSheetLoading) return <Loading />;
 
   return (
     <>
@@ -262,14 +159,14 @@ const TPS = () => {
                         {vendorData?.company_name ||
                          vendorSubmission?.vendor?.company_name ||
                          vendorSubmission?.company_name ||
-                         "Company Name Not Available"}
+                         ""}
                       </p>
                       <p className="text-sm text-gray-600 mt-1">
                         <span className="font-medium">Registration:</span> {
                           vendorData?.company_registration_number ||
                           vendorSubmission?.vendor?.company_registration_number ||
                           vendorSubmission?.company_registration_number ||
-                          "N/A"
+                          ""
                         }
                       </p>
                       <p className="text-sm text-gray-600">
@@ -277,7 +174,7 @@ const TPS = () => {
                           vendorData?.type_of_business ||
                           vendorSubmission?.vendor?.type_of_business ||
                           vendorSubmission?.type_of_business ||
-                          "N/A"
+                          ""
                         }
                       </p>
                       <p className="text-sm text-gray-600">
@@ -285,7 +182,7 @@ const TPS = () => {
                           vendorData?.email ||
                           vendorSubmission?.vendor?.email ||
                           vendorSubmission?.email ||
-                          "N/A"
+                          ""
                         }
                       </p>
                       <p className="text-sm text-gray-600">
@@ -302,7 +199,6 @@ const TPS = () => {
                       <p className="font-medium">Vendor data not found</p>
                       <p className="text-sm">Submission ID: {id}</p>
                       <p className="text-sm">Solicitation ID: {appID}</p>
-                      <p className="text-sm">Check console for debug info</p>
                     </div>
                   )}
                 </div>
@@ -315,6 +211,22 @@ const TPS = () => {
               getValues={getValues}
             />
           </div>
+          {savedSheet && !hasCba && (
+            <Card className="border-red-300 bg-red-50 space-y-2">
+              <p className="font-semibold text-red-700">
+                This solicitation has no CBA yet.
+              </p>
+              <p className="text-sm text-red-700">
+                The evaluation is saved on the solicitation&apos;s CBA. Create the CBA, then come back to evaluate this vendor.
+              </p>
+              <Link
+                href={`/dashboard/procurement/solicitation-management/rfq/create/create-cba?rfq_id=${appID}`}
+                className="text-sm font-medium text-primary underline"
+              >
+                Create CBA
+              </Link>
+            </Card>
+          )}
           <div className="">
             <Card className="border-yellow-darker space-y-3">
               <p>
@@ -381,16 +293,17 @@ const TPS = () => {
             </h3>
             <DataTable
               columns={columns}
-              data={getCurrentUserEvaluationData(currentUser)}
+              data={getCurrentUserEvaluationData(currentUser, savedSheet)}
             />
           </div>
           <div className="w-full">
             <Button
               type="submit"
+              disabled={!hasCba || isSaving}
               className="w-full bg-alternate text-primary my-4 mt-10"
             >
               <ChevronRight size={20} />
-              Next
+              {isSaving ? "Saving..." : "Save evaluation"}
             </Button>
           </div>
         </div>
@@ -399,9 +312,25 @@ const TPS = () => {
   );
 };
 
-// Helper function to get current user evaluation data
-const getCurrentUserEvaluationData = (currentUser: any) => {
+// The evaluator row: whoever saved the evaluation, otherwise the current user
+const getCurrentUserEvaluationData = (
+  currentUser: any,
+  savedSheet?: TechnicalPrequalificationSheet
+) => {
   const today = new Date().toLocaleDateString();
+
+  if (savedSheet?.evaluator_name) {
+    return [
+      {
+        name: savedSheet.evaluator_name,
+        designation: "Evaluator",
+        signature: "____________________",
+        date: savedSheet.evaluated_at
+          ? new Date(savedSheet.evaluated_at).toLocaleDateString()
+          : "",
+      },
+    ];
+  }
 
   // If we have current user data, use it
   if (currentUser) {
