@@ -86,13 +86,8 @@ export const useCreateVendorEvaluation = () => {
     method: "POST",
   });
 
-  const createVendorEvaluation = async (details: any) => {
-    try {
-      await callApi(details);
-    } catch (error) {
-      console.error("Vendor evaluation create error:", error);
-    }
-  };
+  // returns the new evaluation; errors reach the form (they were swallowed, so it reported success)
+  const createVendorEvaluation = async (details: any) => callApi(details);
 
   return { createVendorEvaluation, data, isLoading, isSuccess, error };
 };
@@ -110,13 +105,7 @@ export const useSubmitVendorEvaluation = (id: string) => {
     method: "PATCH",
   });
 
-  const submitVendorEvaluation = async (details: any) => {
-    try {
-      await callApi(details);
-    } catch (error) {
-      console.error("Vendor evaluation submit error:", error);
-    }
-  };
+  const submitVendorEvaluation = async (details: any) => callApi(details);
 
   return { submitVendorEvaluation, data, isLoading, isSuccess, error };
 };

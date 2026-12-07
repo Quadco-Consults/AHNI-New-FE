@@ -14,7 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import { RouteEnum } from "@/constants/RouterConstants";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useGetAllUsers,
   useGetUserProfile,
@@ -31,7 +31,12 @@ const CreateVendorEvaluation = () => {
     data: vendor,
 
     // @ts-ignore
-  } = VendorsAPI.useGetVendors({});
+  } = VendorsAPI.useGetVendors({ page: 1, size: 2000 } as any);
+  const searchParams = useSearchParams();
+  const preselected = searchParams?.get("vendor") || "";
+  // the annual review covers the last 12 months by default (Manual 4.20)
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const yearAgo = new Date(); yearAgo.setFullYear(yearAgo.getFullYear() - 1);
 
   const {
     createVendorEvaluation: createVendorEvaluationMutation,
@@ -52,11 +57,11 @@ const CreateVendorEvaluation = () => {
       evaluators: "",
       // evaluators: profile?.data.id,
       supervisors: "",
-      vendor: "",
+      vendor: preselected,
       vendor_service: "",
       location_of_service: "",
-      reviewed_period_start: "",
-      reviewed_period_end: "",
+      reviewed_period_start: iso(yearAgo),
+      reviewed_period_end: iso(new Date()),
       comments: "",
     },
   });
@@ -108,11 +113,14 @@ const CreateVendorEvaluation = () => {
     };
 
     try {
-      await createVendorEvaluationMutation(payload);
-      toast.success("Successfully created.");
-      router.push(RouteEnum.VENDOR_PERFORMANCE_EVALUATION);
-    } catch (error) {
-      toast.error("Something went wrong");
+      const res: any = await createVendorEvaluationMutation(payload);
+      const newId = res?.data?.id ?? res?.id;
+      toast.success("Evaluation created. The evaluators can now score the supplier.");
+      router.push(newId ? `/dashboard/procurement/vendor-performance/${newId}` : RouteEnum.VENDOR_PERFORMANCE_EVALUATION);
+    } catch (error: any) {
+      const d = error?.response?.data;
+      const first = d && typeof d === "object" ? Object.values(d).flat()[0] : null;
+      toast.error((d?.detail as string) || (first as string) || "The evaluation could not be created.");
     }
   };
 
