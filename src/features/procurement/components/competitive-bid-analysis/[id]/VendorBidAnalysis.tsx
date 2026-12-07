@@ -161,15 +161,17 @@ const VendorBidAnalysis = () => {
             name: submission.vendor?.company_name || `Vendor ${submission.id?.slice(0, 8)}`,
             items,
             grandTotal: parseFloat(submission.bid_details?.total_amount || items.reduce((sum: number, item: VendorItem) => sum + item.total, 0)),
-            deliveryTime: submission.delivery_time || "2-3 Weeks",
-            paymentTerms: submission.payment_terms || "100% Payment After Delivery",
-            tin: submission.vendor?.company_registration_number || "N/A",
-            validityPeriod: submission.validity_period || "30 Days",
-            bankAccount: submission.vendor?.status === "Approved" ? "YES" : "NO",
+            // Only what the supplier actually quoted or registered; blank when it gave nothing
+            // (no made-up delivery times, warranties or "YES" answers in front of the committee).
+            deliveryTime: submission.delivery_time || "",
+            paymentTerms: submission.payment_terms || "",
+            tin: submission.vendor?.tin || "",
+            validityPeriod: submission.validity_period || "",
+            bankAccount: submission.vendor?.account_number ? "YES" : "NO",
             cacRegistration: submission.vendor?.company_registration_number ? "YES" : "NO",
             workExperience: submission.vendor?.type_of_business ? "YES" : "NO",
             currency: submission.currency || "Naira",
-            warranty: submission.warranty || "Standard Warranty",
+            warranty: submission.warranty || "",
             technicalEvaluations
           };
         });
@@ -796,7 +798,7 @@ const VendorBidAnalysis = () => {
               Building Sustainable Health Systems Across Nigeria
             </p>
             <p className="text-gray-500 text-xs mt-2">
-              30 Anthony Enahoro St, Mabushi, Abuja 900108, Federal Capital Territory
+              No. 30 Anthony Enahoro Street, Utako District, Abuja
             </p>
             <p className="text-gray-500 text-xs">
               Phone: 94615555
@@ -812,7 +814,8 @@ const VendorBidAnalysis = () => {
             PROCUREMENT EVALUATION COMMITTEE
           </h3>
           <p className="text-sm text-gray-600">
-            RFQ ID: {cbaData?.data?.solicitation?.rfq_id || solicitationId || 'N/A'} | CBA Reference: {cbaData?.data?.cba_reference || 'N/A'}
+            RFQ ID: {cbaData?.data?.solicitation?.rfq_id || solicitationId}
+            {cbaData?.data?.cba_reference ? ` | CBA Reference: ${cbaData?.data?.cba_reference}` : ""}
           </p>
           <p className="text-xs text-gray-500 mt-2">
             Date: {new Date().toLocaleDateString('en-US', {
@@ -957,7 +960,7 @@ const VendorBidAnalysis = () => {
                 <td className="border border-gray-300 p-2 font-medium">
                   List of Approved Models and Brands(If Applicable)
                 </td>
-                <td className="border border-gray-300 p-2 text-center">N/A</td>
+                <td className="border border-gray-300 p-2 text-center"></td>
                 {vendorData.map((vendor, index) => {
                   // Extract unique brands from vendor items
                   const brands = vendor.items
@@ -966,7 +969,7 @@ const VendorBidAnalysis = () => {
                   const uniqueBrands = [...new Set(brands)];
                   const brandsText = uniqueBrands.length > 0
                     ? uniqueBrands.join(', ')
-                    : 'N/A';
+                    : '';
 
                   return (
                     <td key={index} className="border border-gray-300 p-2">
