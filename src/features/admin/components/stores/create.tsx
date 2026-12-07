@@ -255,6 +255,7 @@ export default function CreateStorePage() {
                     label="Parent Store (Central Store)"
                     name="parent_store"
                     placeholder="Select Parent Store"
+                    required
                     options={parentStoreOptions}
                   />
                 )}

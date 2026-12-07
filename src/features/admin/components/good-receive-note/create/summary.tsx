@@ -290,9 +290,8 @@ export default function CreateGoodReceiveNote() {
                 />
                 {storesData && storeOptions.length === 0 && (
                   <p className='mt-2 text-sm text-amber-800'>
-                    No active store has been set up yet, so goods can&apos;t be received.{" "}
-                    <a href='/dashboard/admin/inventory-management/stores/create' className='font-medium underline'>Set up a store</a>{" "}
-                    (or ask an inventory administrator) and come back to this note.
+                    Your office has no active store yet, so goods can&apos;t be received here. Stores are set up by HQ Admin
+                    (Inventory Management &gt; Stores): ask them to add one for your office, then come back to this note.
                   </p>
                 )}
               </div>
