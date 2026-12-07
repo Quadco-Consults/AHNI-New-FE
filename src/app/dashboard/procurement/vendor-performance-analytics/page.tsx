@@ -1,20 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import VendorPerformanceAnalytics from "@/features/procurement/components/vendor-performance/VendorPerformanceAnalytics";
-import BreadcrumbCard from "@/components/Breadcrumb";
-
-const VendorPerformanceAnalyticsPage = () => {
-  const breadcrumbs = [
-    { name: "Procurement", icon: true },
-    { name: "Vendor Performance Analytics", icon: false },
-  ];
-
-  return (
-    <main className="min-h-screen space-y-8">
-      <BreadcrumbCard list={breadcrumbs} />
-      <VendorPerformanceAnalytics />
-    </main>
-  );
-};
-
-export default VendorPerformanceAnalyticsPage;
+// Folded into the one Vendor evaluation page (the same evaluations were shown on three pages).
+export default function Page() {
+  redirect("/dashboard/procurement/vendor-performance");
+}

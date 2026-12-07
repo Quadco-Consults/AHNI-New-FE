@@ -293,26 +293,6 @@ export const departmentalLinks: SidebarItem[] = [
               }
             ]
           },
-          {
-            name: "Evaluation Dashboard",
-            path: "/dashboard/procurement/vendor-evaluation-dashboard",
-            permissions: [
-              {
-                module: "procurements",
-                codenames: ["view_vendor"]
-              }
-            ]
-          },
-          {
-            name: "Performance Analytics",
-            path: "/dashboard/procurement/vendor-performance-analytics",
-            permissions: [
-              {
-                module: "procurements",
-                codenames: ["view_vendor"]
-              }
-            ]
-          }
         ]
       },
       {
