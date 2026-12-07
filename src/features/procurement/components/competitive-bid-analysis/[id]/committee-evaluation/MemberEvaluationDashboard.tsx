@@ -20,7 +20,7 @@ import {
   useGetRFPSubmissions,
 } from "@/features/procurement/controllers/committeeEvaluationController";
 import { useGetSingleCba } from "@/features/procurement/controllers/cbaController";
-import { useGetVendorBidSubmissions } from "@/features/procurement/controllers/vendorBidSubmissionsController";
+import { useGetSolicitationSubmission } from "@/features/procurement/controllers/vendorBidSubmissionsController";
 import RFPDocumentViewer from "./RFPDocumentViewer";
 import { IVendorEvaluation, IItemSelection } from "@/features/procurement/types/cba";
 
@@ -100,7 +100,13 @@ const MemberEvaluationDashboard = () => {
 
   // Get actual vendor bid submissions and RFP submissions
   const solicitationId = cbaData?.data?.solicitation?.id;
-  const { data: vendorBidSubmissions, isLoading: vendorDataLoading } = useGetVendorBidSubmissions(solicitationId);
+  // Only this RFQ's bids (the general list hook ignored the RFQ and returned every bid in the system).
+  const { data: rfqSubmissionsData, isLoading: vendorDataLoading } = useGetSolicitationSubmission(solicitationId as string, !!solicitationId);
+  // The response is wrapped twice ({data: {data: {results}}}); memoised so the evaluation does not re-initialise every render.
+  const vendorBidSubmissions = useMemo(() => {
+    const d: any = rfqSubmissionsData;
+    return { results: (d?.data?.data?.results || d?.data?.results || d?.results || []) as any[] };
+  }, [rfqSubmissionsData]);
   const { data: rfpSubmissions, isLoading: rfpDataLoading } = useGetRFPSubmissions(solicitationId);
 
   // Determine if this is an RFP-based CBA
@@ -133,20 +139,20 @@ const MemberEvaluationDashboard = () => {
     if (vendorBidSubmissions?.results?.length > 0) {
       return vendorBidSubmissions.results.map((submission: any) => ({
         id: submission.id,
-        name: submission.vendor_name || submission.vendor?.name || 'Unknown Vendor',
+        name: submission.vendor?.company_name || submission.vendor_name || submission.vendor?.name || 'Supplier',
         type: 'bid',
         items: submission.bid_items?.map((item: any) => ({
           id: item.id,
-          description: item.item?.description || item.description || 'Item',
+          description: item.solicitation_item_name || item.item?.description || item.description || 'Item',
           specification: item.specification || '',
-          qty: item.quantity || 1,
+          qty: Number(item.solicitation_item_quantity || item.quantity) || 1,
           unitPrice: parseFloat(item.unit_price) || 0,
           total: parseFloat(item.total_price) || 0,
           brand: item.brand || ''
         })) || [],
-        grandTotal: parseFloat(submission.total_price) || 0,
-        deliveryTime: submission.delivery_time || 'Not specified',
-        paymentTerms: submission.payment_terms || 'Not specified',
+        grandTotal: parseFloat(submission.bid_details?.total_amount ?? submission.total_amount ?? submission.total_price) || 0,
+        deliveryTime: submission.delivery_time || '',
+        paymentTerms: submission.payment_terms || '',
         technicalEvaluations: submission.technical_responses || []
       }));
     }
