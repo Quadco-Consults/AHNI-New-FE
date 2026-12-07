@@ -11,6 +11,10 @@ import { Home, AlertCircle } from "lucide-react";
 import { useConsultantLogin, ConsultantAuthUtils } from "@/features/consultant-portal/controllers/consultantAuthController";
 
 export default function ConsultantLoginPage() {
+  const [fromStaffLogin, setFromStaffLogin] = useState(false);
+  useEffect(() => {
+    setFromStaffLogin(new URLSearchParams(window.location.search).get("from") === "staff");
+  }, []);
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -95,6 +99,11 @@ export default function ConsultantLoginPage() {
                   <p className="text-center text-[#667185] mt-1">
                     Enter your credentials to access your account
                   </p>
+                  {fromStaffLogin && (
+                    <p className="mt-3 rounded-md bg-blue-50 px-3 py-2 text-center text-sm text-blue-800">
+                      Consultants sign in here, to your consultant portal. Use the same email and password.
+                    </p>
+                  )}
                 </div>
 
                 {/* Auto-redirect Warning */}

@@ -543,6 +543,9 @@ const Sidebar = ({ sidebarWidth, setSidebarWidth }: SidebarProps) => {
 
     // Only superusers and specifically admin department users can see all departments
     // HR Managers should NOT see all departments, even if they are staff
+    // Ad hoc staff: no department menus (their own items are in the Global Hub)
+    if ((user as any)?.user_type === 'ADHOC_STAFF') return [];
+
     // Leadership (MD, directors, chiefs of party; Management / Operations / Compliance) oversee every
     // department: they matched none of the mappings below and saw only the Global Hub.
     const leadershipDept = ['MANAGEMENT', 'OPERATIONS', 'COMPLIANCE', 'EXECUTIVE'].includes((userDepartment || user?.department?.name || '').toUpperCase().trim());
