@@ -28,6 +28,7 @@ import {
 } from "@/components/documents/DocumentShell";
 import PurchaseOrderCompliancePanel from "@/features/procurement/components/compliance/purchase-order/PurchaseOrderCompliancePanel";
 import DocumentClass from "@/features/finance/components/classes/DocumentClass";
+import AhniPurchaseOrder from "@/features/procurement/components/purchase-order/AhniPurchaseOrder";
 
 /**
  * The purchase order document. Staff pages fetch it themselves; the vendor portal passes the
@@ -112,112 +113,57 @@ const Order = ({
       {!poData && purchaseOrderId && <PurchaseOrderCompliancePanel poId={purchaseOrderId} />}
 
       {/* Printable Content */}
-      <DocumentPage id='purchase-order-content'>
-        <DocumentHeader
-          title='Purchase Order'
-          reference={po?.purchase_order_number}
-          referenceLabel='PO No'
-          date={po?.purchase_date}
-        />
-
-        <DocSection title='Supplier'>
-          <DocFields
-            rows={[
-              ['Supplier', po?.vendor_detail?.company_name || '-'],
-              ['Reg. no.', po?.vendor_detail?.company_registration_number || '-'],
-              ['Email', po?.vendor_detail?.email || '-'],
-              ['Deliver to', po?.location_detail?.name || '-'],
-            ]}
+      {(() => {
+        const items: any[] = po?.purchase_order_items || [];
+        // an FCO shows as its code ("FCO-ACEBAY"), not the project title after it
+        const fcoCode = (d: any) => (d?.code || d?.name || String(d?.display || "").split(" — ")[0] || "").trim();
+        const fcos = Array.from(new Set(items.map((it) => fcoCode(it.fco_number_detail)).filter(Boolean)));
+        const project = items.map((it) => it.fco_number_detail?.project?.title).find(Boolean);
+        const isId = (v: any) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ""));
+        const sig = (d: any, at: any) => ({ name: d?.name, position: d?.position || "", date: at, done: !!d?.name });
+        return (
+          <AhniPurchaseOrder
+            id='purchase-order-content'
+            poNumber={po?.purchase_order_number}
+            date={po?.purchase_date || po?.created_datetime}
+            vendor={po?.vendor_detail?.company_name}
+            requestingUnit={po?.department_detail?.name || project || ''}
+            deliveryLeadtime={po?.delivery_lead_time || ''}
+            shipTo={po?.location_detail?.name || po?.location_detail?.full_location || ''}
+            fco={fcos.join(', ')}
+            paymentTerms={po?.payment_terms || ''}
+            lines={items.map((item: any) => ({
+              fco: fcoCode(item.fco_number_detail),
+              qty: item.quantity,
+              uom: item.uom || item.item_detail?.uom || '',
+              description: (
+                <>
+                  {item.item_detail?.name || 'Item'}
+                  {item.description && item.description !== item.item_detail?.name && !isId(item.description) ? ` - ${item.description}` : ''}
+                  {!poData && (
+                    <div className='print:hidden' data-html2canvas-ignore='true'>
+                      <DocumentClass compact document='purchase_order_item' id={item.id} projectId={po?.project}
+                                     label={item.charge_class_label} classId={item.charge_class} />
+                    </div>
+                  )}
+                </>
+              ),
+              unitPrice: item.unit_price,
+              total: item.total_price,
+            }))}
+            grandTotal={totalCost}
+            grandTotalWords={grandTotal}
+            authorised={sig(po?.authorized_by_detail, po?.authorized_datetime)}
+            approved={sig(po?.approved_by_detail, po?.approved_date)}
+            vendorAcceptance={{ name: po?.agreed_by_detail?.name, date: po?.terms_accepted_at }}
+            extra={
+              <Link href={termsHref ?? `/dashboard/procurement/purchase-order/${purchaseOrderId}/terms-and-conditions`} target='_blank' className='mt-1 inline-block text-[12px] underline print:hidden' data-html2canvas-ignore>
+                AHNi Standard Purchase Order Terms and Conditions
+              </Link>
+            }
           />
-        </DocSection>
-
-        <DocSection title='Order details'>
-          <DocFields
-            rows={[
-              ...(po?.purchase_request_detail?.ref_number ? [['Purchase request', po.purchase_request_detail.ref_number] as [ReactNode, ReactNode]] : []),
-              ...(po?.solicitation_detail?.rfq_id ? [['RFQ', po.solicitation_detail.rfq_id] as [ReactNode, ReactNode]] : []),
-              ...(po?.delivery_lead_time ? [['Delivery', po.delivery_lead_time] as [ReactNode, ReactNode]] : []),
-              ...((po?.revised_delivery_date || po?.delivery_date)
-                ? [['Delivery due', `${docDate(po.revised_delivery_date || po.delivery_date)}${po?.revised_delivery_date && po?.delivery_date ? ` (extended from ${docDate(po.delivery_date)})` : ''}`] as [ReactNode, ReactNode]]
-                : []),
-              ['Valid until', po?.validity_end_date ? docDate(po.validity_end_date) : '60 days from issue'],
-              ...(po?.is_supplementary ? [['Supplementary to', po?.original_purchase_order_number || 'the original order'] as [ReactNode, ReactNode]] : []),
-              ...(Number(po?.advance_payment_percent || 0) > 0
-                ? [['Advance payment', `${Number(po.advance_payment_percent)}% (${docMoney(po.advance_payment_amount)}), against a bank guarantee`] as [ReactNode, ReactNode]]
-                : []),
-              ['Payment terms', po?.payment_terms || '-'],
-              ...((po?.assignee_detail?.name || po?.assignee_detail?.full_name)
-                ? [['Procurement officer', po.assignee_detail.name || po.assignee_detail.full_name] as [ReactNode, ReactNode]]
-                : []),
-            ]}
-          />
-        </DocSection>
-
-        <DocSection title='Items'>
-          <table className={docTable}>
-            <thead>
-              <tr>
-                <th className={`${docTh} w-10`}>S/N</th>
-                <th className={docTh}>Description</th>
-                <th className={docThRight}>Qty</th>
-                <th className={docTh}>Unit</th>
-                <th className={docThRight}>Unit price (NGN)</th>
-                <th className={docThRight}>Amount (NGN)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {po?.purchase_order_items?.map((item: any, index: number) => (
-                <tr key={item.id}>
-                  <td className={docTd}>{index + 1}</td>
-                  <td className={docTd}>
-                    <p className='font-semibold'>{item.item_detail?.name || 'Item'}</p>
-                    {item.description && item.description !== item.item_detail?.name && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(item.description)) && <p className='text-[12px]'>{item.description}</p>}
-                    {!poData && (
-                      <div className='print:hidden' data-html2canvas-ignore='true'>
-                        <DocumentClass compact document='purchase_order_item' id={item.id} projectId={po?.project}
-                                       label={item.charge_class_label} classId={item.charge_class} />
-                      </div>
-                    )}
-                  </td>
-                  <td className={docTdRight}>{docNumber(item.quantity)}</td>
-                  <td className={docTd}>{item.uom || item.item_detail?.uom || 'EA'}</td>
-                  <td className={docTdRight}>{docMoney(item.unit_price)}</td>
-                  <td className={docTdRight}>{docMoney(item.total_price)}</td>
-                </tr>
-              ))}
-              <tr className='font-bold'>
-                <td className={`${docTd} text-right`} colSpan={5}>Total (NGN)</td>
-                <td className={docTdRight}>{docMoney(totalCost)}</td>
-              </tr>
-            </tbody>
-          </table>
-          <AmountInWords>{grandTotal}</AmountInWords>
-        </DocSection>
-
-        <DocSection title='Key terms'>
-          <ol className='list-decimal space-y-0.5 pl-5 text-[13px]'>
-            {KEY_TERMS.map((t) => <li key={t}>{t}</li>)}
-          </ol>
-          <p className='mt-2 text-[13px]'>
-            This order is subject to AHNi&apos;s Standard Purchase Order Terms and Conditions, which prevail over any other terms.
-            {po?.terms_accepted_at && <> Accepted by the supplier{po?.agreed_by_detail?.name && po.agreed_by_detail.name !== 'N/A' ? ` (${po.agreed_by_detail.name})` : ''} on {docDate(po.terms_accepted_at)}.</>}
-          </p>
-          <Link href={termsHref ?? `/dashboard/procurement/purchase-order/${purchaseOrderId}/terms-and-conditions`} target='_blank' className='mt-1 inline-block text-[13px] underline print:hidden' data-html2canvas-ignore>
-            Full terms and conditions
-          </Link>
-        </DocSection>
-
-        <SignatureBlock
-          columns={3}
-          signatories={[
-            { label: 'Reviewed by', name: po?.reviewed_by_detail?.name, position: po?.reviewed_by_detail?.position || '', date: po?.reviewed_datetime, done: !!po?.reviewed_by_detail?.name },
-            { label: 'Authorised by', name: po?.authorized_by_detail?.name, position: po?.authorized_by_detail?.position || '', date: po?.authorized_datetime, done: !!po?.authorized_by_detail?.name },
-            { label: 'Approved by', name: po?.approved_by_detail?.name, position: po?.approved_by_detail?.position || '', date: po?.approved_date, done: !!po?.approved_by_detail?.name },
-          ]}
-        />
-
-        <DocumentFooter note='Computer-generated purchase order, valid without a physical signature. Questions: AHNiOperations@ahnigeria.org' />
-      </DocumentPage>
+        );
+      })()}
     </section>
   );
 };

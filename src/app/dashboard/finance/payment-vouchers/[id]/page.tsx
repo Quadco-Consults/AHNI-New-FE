@@ -14,6 +14,7 @@ import { useReactToPrint } from "react-to-print";
 import SharedCostPanel from "@/features/finance/components/payments/SharedCostPanel";
 import DocumentClass from "@/features/finance/components/classes/DocumentClass";
 import VoucherWorkflowPanel from "@/features/finance/components/payments/VoucherWorkflowPanel";
+import AhniPaymentVoucher from "@/features/finance/components/payments/AhniPaymentVoucher";
 import { PaymentRequestDocumentsCard } from "@/features/admin/components/payment-request/SupportingDocuments";
 import {
   AmountInWords,
@@ -259,67 +260,28 @@ export default function PaymentVoucherDetailPage({
 
       {/* Printable Payment Voucher (AHNi "CHECK PAYMENT VOUCHER") */}
       <div ref={printRef}>
-        <DocumentPage>
-          <DocumentHeader
-            title="Check Payment Voucher"
-            reference={pv.pv_number}
-            referenceLabel="Voucher No"
-            date={pv.payment_date}
-            dateLabel="Voucher Date"
-          />
-
-          <DocFields
-            rows={[
-              ["Payable to", pv.payee_name],
-              ["Currency", pv.currency || "Naira"],
-              ["Comments", pv.payment_description || pv.notes || "Payment as per approved request"],
-              ["Check no", pv.payment_reference || pv.cheque_number || "-"],
-            ]}
-          />
-
-          <DocSection title="Charged to">
-            <table className={docTable}>
-              <thead>
-                <tr>
-                  <th className={`${docTh} w-24`}>FCO</th>
-                  <th className={`${docTh} w-28`}>Activity Code</th>
-                  <th className={`${docTh} w-28`}>Account Code</th>
-                  <th className={docTh}>Description</th>
-                  <th className={`${docThRight} w-36`}>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lineItems.map((item: any, index: number) => (
-                  <tr key={index}>
-                    <td className={docTd}>{item.fco || (index === 0 ? pv.fco || pv.project_details?.project_id || "" : "")}</td>
-                    <td className={docTd}>{item.activity_code || (index === 0 ? pv.activity_code || "" : "")}</td>
-                    <td className={docTd}>{item.account_code || ""}</td>
-                    <td className={docTd}>{item.description}</td>
-                    <td className={docTdRight}>
-                      {item.amount < 0 || item.is_deduction ? `(${docMoney(Math.abs(item.amount))})` : docMoney(item.amount)}
-                    </td>
-                  </tr>
-                ))}
-                <tr className="font-bold">
-                  <td className={`${docTd} text-right`} colSpan={4}>Total</td>
-                  <td className={docTdRight}>{docMoney(voucherTotal)}</td>
-                </tr>
-              </tbody>
-            </table>
-            <AmountInWords>{numberToWords(voucherTotal)}</AmountInWords>
-          </DocSection>
-
-          <SignatureBlock
-            signatories={[
-              { label: "Prepared by", name: pv.prepared_by_details?.name, position: pv.prepared_by_details?.designation || "", date: pv.prepared_date, done: !!pv.prepared_date },
-              { label: "Reviewed by", name: pv.reviewed_by_details?.name, position: pv.reviewed_by_details?.designation || "", date: pv.reviewed_date, done: !!pv.reviewed_date },
-              { label: "Authorised by", name: pv.authorised_by_details?.name, position: pv.authorised_by_details?.designation || "", date: pv.authorised_date, done: !!pv.authorised_date },
-              { label: "Approved by", name: pv.approved_by_details?.name, position: pv.approved_by_details?.designation || "", date: pv.approved_date, done: !!pv.approved_date },
-            ]}
-          />
-
-          <DocumentFooter note={pv.status_display ? `Status: ${pv.status_display}.` : undefined} />
-        </DocumentPage>
+        <AhniPaymentVoucher
+          payee={pv.payee_name}
+          voucherDate={pv.payment_date}
+          comments={pv.payment_description || pv.notes || ""}
+          currency={pv.currency === "NGN" || !pv.currency ? "Naira" : pv.currency}
+          checkNo={pv.payment_reference || pv.cheque_number || ""}
+          lines={lineItems.map((item: any, index: number) => ({
+            fco: item.fco || (index === 0 ? pv.fco || pv.project_details?.project_id || "" : ""),
+            activity_code: item.activity_code || (index === 0 ? pv.activity_code || "" : ""),
+            account_code: item.account_code || "",
+            description: item.description,
+            amount: item.is_deduction && Number(item.amount) > 0 ? -Number(item.amount) : Number(item.amount) || 0,
+          }))}
+          total={voucherTotal}
+          totalInWords={numberToWords(voucherTotal)}
+          signers={[
+            { label: "Prepared by", name: pv.prepared_by_details?.name, designation: pv.prepared_by_details?.designation || "", date: pv.prepared_date, done: !!pv.prepared_date },
+            { label: "Reviewed by", name: pv.reviewed_by_details?.name, designation: pv.reviewed_by_details?.designation || "", date: pv.reviewed_date, done: !!pv.reviewed_date },
+            { label: "Authorised by", name: pv.authorised_by_details?.name, designation: pv.authorised_by_details?.designation || "", date: pv.authorised_date, done: !!pv.authorised_date },
+            { label: "Approved by", name: pv.approved_by_details?.name, designation: pv.approved_by_details?.designation || "", date: pv.approved_date, done: !!pv.approved_date },
+          ]}
+        />
       </div>
     </div>
   );
