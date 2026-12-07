@@ -130,7 +130,27 @@ const CompetitiveBidAnalysisDetail = () => {
     const { data: submissionsData } = useGetSolicitationSubmission(solicitationId as string, !!solicitationId);
 
     // Use new signature workflow hooks
-    const { data: workflowStatus } = CbaAPI.useGetWorkflowStatus(id as string, !!id);
+    const { data: workflowStatusRaw } = CbaAPI.useGetWorkflowStatus(id as string, !!id);
+    // The workflow-status response is wrapped twice and says what the user may do as can_review /
+    // can_authorise / can_approve; this page read action_type and can_user_act, which it never
+    // sends, so no Review / Authorise / Approve button ever showed.
+    const workflowStatus = useMemo(() => {
+        const raw: any = workflowStatusRaw;
+        const wf: any = raw?.data?.data || raw?.data;
+        if (!wf) return undefined;
+        const action_type = wf.action_type
+            || (wf.can_review ? 'review' : wf.can_authorise ? 'authorise' : wf.can_approve ? 'approve' : undefined);
+        const stepOf: Record<string, number> = { review: 1, authorise: 2, approve: 3 };
+        return {
+            data: {
+                ...wf,
+                action_type,
+                can_user_act: wf.can_user_act ?? !!(wf.can_review || wf.can_authorise || wf.can_approve),
+                is_completed: wf.is_completed ?? wf.current_status === 'APPROVED',
+                current_step: wf.current_step ?? (action_type ? stepOf[action_type] : 0),
+            },
+        } as any;
+    }, [workflowStatusRaw]);
     const { data: signatureStatusRaw } = CbaAPI.useGetSignatureStatus(id as string, !!id);
     // the endpoint wraps its payload twice ({data: {data: {reviewers, ...}}}); read the inner one
     const signatureStatus: any = (signatureStatusRaw as any)?.data?.reviewers
