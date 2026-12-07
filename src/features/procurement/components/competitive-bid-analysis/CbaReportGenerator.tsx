@@ -1,473 +1,216 @@
 "use client";
 
 import React from "react";
-import { Card } from "@/components/Card";
+import { useQuery } from "@tanstack/react-query";
+import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { FileDown, FileText } from 'lucide-react';
-import { Icon } from "@iconify/react";
 import { LoadingSpinner } from "@/components/Loading";
-import CbaAPI from "@/features/procurement/controllers/cbaController";
-import SignatureWorkflowAPI from "@/features/procurement/controllers/signatureWorkflowController";
-import { CbaDocument, VendorComparison, EvaluationCriteria, ApprovalWorkflow } from "../../types/cba";
-import { cn } from "@/lib/utils";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import logoPng from "assets/imgs/logo.png";
 
-interface CbaReportGeneratorProps {
-  cbaId: string;
-}
+/**
+ * The competitive bid analysis report, built from what the server holds: the CBA (solicitation,
+ * committee, analysis sheet, selection, recommendation, minutes, the review / authorise / approve
+ * signatures), the bids and, for an RFP, the committee's technical scores combined with the prices by
+ * the RFP's weights (Manual 4.9.2, 4.10.6). It called report, score and ranking endpoints that do not
+ * exist and printed raw records, which crashed the page.
+ */
 
-const CbaReportGenerator: React.FC<CbaReportGeneratorProps> = ({ cbaId }) => {
-  const { data: cbaData, isLoading: cbaLoading } = CbaAPI.useGetSingleCba(cbaId);
-  const { data: reportData, isLoading: reportLoading } = CbaAPI.useGenerateCbaReport(cbaId);
-  const { data: scoresData } = CbaAPI.useCalculateCbaScores(cbaId);
-  const { data: priceRankingData } = CbaAPI.usePriceResponsivenessRanking(cbaId);
-  const { data: workflowData } = SignatureWorkflowAPI.useCbaSignatureWorkflow(cbaId);
+const money = (v: any) =>
+  `NGN ${Number(v || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const day = (d?: string | null) => {
+  if (!d) return "";
+  const t = new Date(d);
+  return isNaN(t.getTime()) ? "" : t.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+const unwrap = (r: any) => r?.data?.data ?? r?.data;
+const rows = (r: any) => r?.data?.data?.results || r?.data?.results || (Array.isArray(r?.data?.data) ? r.data.data : []) || [];
+// codes such as CLOSED_SOURCE or 1st-most-responsive as words; ranges (90-100) and amounts keep their dash
+const label = (v: any) => {
+  if (v == null || v === "") return "";
+  const t = String(v);
+  if (/^\d+\s*-\s*\d+$/.test(t)) return t.replace(/\s*-\s*/, "–");
+  return t.replace(/_/g, " ").replace(/(\w)-(?=[a-z])/gi, "$1 ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+};
 
-  const { generateCbaReport, isLoading: generating } = CbaAPI.useGenerateCbaReport(cbaId);
+const SHEET_COLUMNS: [string, string][] = [
+  ["technical_eligibility", "Technically eligible"],
+  ["experience_evaluation", "Experience"],
+  ["bank_account_evaluation", "Bank account"],
+  ["quality_score", "Quality score"],
+  ["price_responsiveness", "Price responsiveness"],
+];
 
-  const handleGenerateReport = async () => {
-    await generateCbaReport();
+const CbaReportGenerator: React.FC<{ cbaId: string }> = ({ cbaId }) => {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["cba-report", cbaId],
+    enabled: !!cbaId,
+    queryFn: async () => {
+      const cba = unwrap(await AxiosWithToken.get(`procurements/cba/${cbaId}/`));
+      const solId = cba?.solicitation?.id ?? cba?.solicitation;
+      const [sol, bids, evals] = await Promise.all([
+        solId ? AxiosWithToken.get(`procurements/solicitations/${solId}/`).then(unwrap).catch(() => null) : null,
+        solId ? AxiosWithToken.get("procurements/vendor-bid-submissions/", { params: { solicitation: solId, size: 200 } }).then(rows).catch(() => []) : [],
+        AxiosWithToken.get(`procurements/cba/${cbaId}/member-evaluations/`, { params: { size: 200 } }).then(rows).catch(() => []),
+      ]);
+      return { cba, sol, bids: bids as any[], evals: evals as any[] };
+    },
+  });
+
+  if (isLoading) return <LoadingSpinner />;
+  if (error || !data?.cba) return <p className="text-sm text-red-700">The bid analysis could not be loaded.</p>;
+
+  const { cba, sol, bids, evals } = data;
+  const isRfp = (cba.request_type || sol?.request_type) === "REQUEST FOR PROPOSAL";
+  const selectedId = String(cba.selected_bid_submission?.id ?? cba.selected_bid_submission ?? "");
+  const sheet: any[] = Array.isArray(cba.analysis_sheet) ? cba.analysis_sheet : [];
+  const sheetFor = (b: any) => sheet.find((s) => String(s.vendor_id) === String(b.id) || s.vendor_name === b.vendor?.company_name);
+  const sheetCols = SHEET_COLUMNS.filter(([k]) => sheet.some((s) => s[k] != null && s[k] !== ""));
+
+  // RFP: committee-average technical score, financial score = lowest price / price x 100, combined by the RFP's weights
+  const submitted = evals.filter((e) => String(e.status).toUpperCase() === "SUBMITTED");
+  const tw = Number(sol?.technical_weight ?? 0), fw = Number(sol?.financial_weight ?? 0);
+  const minTech = sol?.minimum_technical_score != null ? Number(sol.minimum_technical_score) : null;
+  const prices = bids.map((b) => Number(b.total_amount) || 0).filter((p) => p > 0);
+  const lowest = prices.length ? Math.min(...prices) : 0;
+  const rfpRow = (b: any) => {
+    const scores = submitted.flatMap((e) => (Array.isArray(e.evaluation_criteria_data) ? e.evaluation_criteria_data : []))
+      .filter((r: any) => String(r?.bid_submission_id) === String(b.id) && r?.technical_score != null && r?.technical_score !== "")
+      .map((r: any) => Number(r.technical_score));
+    const tech = scores.length ? scores.reduce((a, c) => a + c, 0) / scores.length : null;
+    const fin = lowest && Number(b.total_amount) ? (lowest / Number(b.total_amount)) * 100 : 0;
+    return { tech, fin, combined: tech != null ? tech * tw / 100 + fin * fw / 100 : null,
+             acceptable: tech != null && (minTech == null || tech >= minTech) };
   };
+  const ordered = [...bids].sort((a, b) => {
+    if (isRfp) {
+      const ra = rfpRow(a), rb = rfpRow(b);
+      return Number(!ra.acceptable) - Number(!rb.acceptable) || (rb.combined ?? -1) - (ra.combined ?? -1);
+    }
+    return (Number(a.total_amount) || 0) - (Number(b.total_amount) || 0);
+  });
+  const selected = bids.find((b) => String(b.id) === selectedId);
 
-  const handlePrintReport = () => {
-    window.print();
-  };
+  const cell = "border border-gray-400 px-2 py-1 text-sm";
+  const signers = [
+    { role: "Reviewed by", who: cba.reviewed_by, date: cba.reviewed_date, note: cba.review_comments },
+    { role: "Authorised by", who: cba.authorised_by, date: cba.authorised_date, note: cba.authorisation_comments },
+    { role: "Approved by", who: cba.approved_by_user, date: cba.approved_date, note: cba.approval_comments },
+  ];
 
-  const handleExportPDF = () => {
-    // PDF export functionality
-    console.log("Export PDF functionality to be implemented");
-  };
-
-  if (cbaLoading || reportLoading) {
-    return <LoadingSpinner />;
-  }
-
-  const document = reportData?.data;
-  const cba = cbaData?.data;
-  const scores = scoresData?.data;
-  const priceRanking = priceRankingData?.data;
-  const workflow = workflowData?.data;
-
-  return (
-    <div className="space-y-6 print:space-y-4">
-      {/* Action Buttons */}
-      <div className="flex gap-3 print:hidden">
-        <Button onClick={handleGenerateReport} disabled={generating}>
-          {generating ? "Generating..." : "Generate Report"}
-        </Button>
-        <Button variant="outline" onClick={handlePrintReport}>
-          <FileText size={16} />
-          Print
-        </Button>
-        <Button variant="outline" onClick={handleExportPDF}>
-          <FileDown size={16} />
-          Export PDF
-        </Button>
-      </div>
-
-      {/* Report Document */}
-      <Card className="p-8 print:shadow-none print:border-none">
-        {/* Document Header */}
-        <div className="text-center mb-8 border-b-2 border-gray-200 pb-6">
-          <h1 className="text-2xl font-bold mb-2">
-            Achieving Health Nigeria Initiative (AHNi)
-          </h1>
-          <p className="text-xs text-gray-600 mb-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-
-          <h2 className="text-xl font-bold mb-2 mt-4">
-            {document?.title || "COMPARATIVE BID ANALYSIS (CBA)"}
-          </h2>
-          <p className="text-base mb-4">
-            {document?.subject || `Subject: ${cba?.title || "CBA Analysis"}`}
-          </p>
-          <div className="flex justify-between text-sm">
-            <span>{document?.pageInfo || "Page 1"}</span>
-            <span>Date: {document?.evaluationDate || cba?.cba_date}</span>
-          </div>
-          <p className="text-sm mt-2">
-            RFQ Reference: {document?.rfqReference || cba?.solicitation}
-          </p>
-        </div>
-
-        {/* Vendor Comparison Table */}
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">VENDOR COMPARISON</h2>
-          
-          {document?.vendorComparison ? (
-            <VendorComparisonTable comparison={document.vendorComparison} />
-          ) : cba?.vendor_submissions ? (
-            <VendorSubmissionsTable submissions={cba.vendor_submissions} />
-          ) : (
-            <p className="text-gray-500">No vendor data available</p>
-          )}
-        </div>
-
-        {/* Evaluation Criteria */}
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">EVALUATION CRITERIA</h2>
-          
-          {document?.evaluationCriteria ? (
-            <EvaluationCriteriaSection criteria={document.evaluationCriteria} />
-          ) : (
-            <DefaultEvaluationCriteria 
-              scores={scores} 
-              priceRanking={priceRanking}
-            />
-          )}
-        </div>
-
-        {/* Award Recommendation */}
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">AWARD RECOMMENDATION</h2>
-          <p className="text-base leading-relaxed">
-            {document?.awardRecommendation || 
-             `Based on the evaluation conducted, the recommendation is to award the contract to the vendor with the highest combined score.`}
-          </p>
-        </div>
-
-        {/* Approval Workflow / Signatures */}
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">APPROVAL WORKFLOW</h2>
-          
-          {workflow ? (
-            <ApprovalWorkflowSection workflow={workflow} />
-          ) : document?.approvalWorkflow ? (
-            <ApprovalWorkflowSection workflow={document.approvalWorkflow} />
-          ) : (
-            <DefaultApprovalWorkflow cba={cba} />
-          )}
-        </div>
-      </Card>
-    </div>
-  );
-};
-
-// Vendor Comparison Table Component
-const VendorComparisonTable: React.FC<{ comparison: VendorComparison }> = ({ comparison }) => {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse border border-gray-300">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="border border-gray-300 px-4 py-2">Item No.</th>
-            <th className="border border-gray-300 px-4 py-2">Description</th>
-            <th className="border border-gray-300 px-4 py-2">UOM</th>
-            {comparison.vendors.map(vendor => (
-              <th key={vendor.id} className="border border-gray-300 px-4 py-2">
-                {vendor.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {comparison.items.map((item, index) => (
-            <tr key={index}>
-              <td className="border border-gray-300 px-4 py-2 text-center">
-                {item.itemNo}
-              </td>
-              <td className="border border-gray-300 px-4 py-2">
-                {item.description}
-              </td>
-              <td className="border border-gray-300 px-4 py-2 text-center">
-                {item.uom}
-              </td>
-              {comparison.vendors.map(vendor => {
-                const vendorData = item.vendors[vendor.id];
-                return (
-                  <td key={vendor.id} className="border border-gray-300 px-4 py-2 text-right">
-                    {vendorData ? (
-                      <div>
-                        <div>Qty: {vendorData.qty}</div>
-                        <div>Unit Price: ${vendorData.unitPrice.toLocaleString()}</div>
-                        <div className="font-semibold">Total: ${vendorData.total.toLocaleString()}</div>
-                      </div>
-                    ) : (
-                      "No Bid"
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-          <tr className="bg-gray-50 font-semibold">
-            <td colSpan={3} className="border border-gray-300 px-4 py-2 text-right">
-              GRAND TOTAL
-            </td>
-            {comparison.vendors.map(vendor => (
-              <td key={vendor.id} className="border border-gray-300 px-4 py-2 text-right">
-                ${comparison.grandTotals[vendor.id]?.toLocaleString() || "0"}
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  );
-};
-
-// Vendor Submissions Table (fallback)
-const VendorSubmissionsTable: React.FC<{ submissions: any[] }> = ({ submissions }) => {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse border border-gray-300">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="border border-gray-300 px-4 py-2">Item</th>
-            <th className="border border-gray-300 px-4 py-2">Vendor Submissions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {submissions.map((submission, index) => (
-            <tr key={index}>
-              <td className="border border-gray-300 px-4 py-2">
-                <div>
-                  <div className="font-semibold">{submission.item.name}</div>
-                  <div className="text-sm text-gray-600">{submission.item.description}</div>
-                  <div className="text-sm">UOM: {submission.item.uom}</div>
-                </div>
-              </td>
-              <td className="border border-gray-300 px-4 py-2">
-                <div className="space-y-2">
-                  {submission.submissions.map((sub: any, subIndex: number) => (
-                    <div key={subIndex} className="border-l-2 border-blue-200 pl-3">
-                      <div className="font-medium">Vendor: {sub.vendor}</div>
-                      <div>Quantity: {sub.quantity}</div>
-                      <div>Unit Price: ${sub.unit_price.toLocaleString()}</div>
-                      <div className="font-semibold">Subtotal: ${sub.sub_total.toLocaleString()}</div>
-                    </div>
-                  ))}
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-};
-
-// Evaluation Criteria Section
-const EvaluationCriteriaSection: React.FC<{ criteria: EvaluationCriteria }> = ({ criteria }) => {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-6">
-        <Card className="p-4">
-          <h3 className="font-semibold mb-2">Technical Evaluation</h3>
-          <p className="text-2xl font-bold text-blue-600">{criteria.technicalEvaluation}%</p>
-        </Card>
-        <Card className="p-4">
-          <h3 className="font-semibold mb-2">Price Reasonableness</h3>
-          <p className="text-2xl font-bold text-green-600">{criteria.priceReasonableness}%</p>
-        </Card>
-      </div>
-
-      <div>
-        <h3 className="font-semibold mb-3">Price Responsiveness Ranking</h3>
-        <div className="grid grid-cols-3 gap-4">
-          <div className="text-center">
-            <Badge className="bg-gold text-white mb-2">1st</Badge>
-            <p className="text-sm">{criteria.priceResponsiveness.firstMostResponsive}</p>
-          </div>
-          <div className="text-center">
-            <Badge className="bg-silver text-white mb-2">2nd</Badge>
-            <p className="text-sm">{criteria.priceResponsiveness.secondMostResponsive}</p>
-          </div>
-          <div className="text-center">
-            <Badge className="bg-bronze text-white mb-2">3rd</Badge>
-            <p className="text-sm">{criteria.priceResponsiveness.thirdMostResponsive}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-6">
-        <div>
-          <h3 className="font-semibold mb-3">Technical Eligibility</h3>
-          <div className="space-y-2">
-            {Object.entries(criteria.technicalEligibility).map(([vendor, eligible]) => (
-              <div key={vendor} className="flex justify-between">
-                <span>{vendor}</span>
-                <Badge className={eligible ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"}>
-                  {eligible ? "Eligible" : "Not Eligible"}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        <div>
-          <h3 className="font-semibold mb-3">Financial Eligibility</h3>
-          <div className="space-y-2">
-            {Object.entries(criteria.financialEligibility).map(([vendor, eligible]) => (
-              <div key={vendor} className="flex justify-between">
-                <span>{vendor}</span>
-                <Badge className={eligible ? "bg-green-200 text-green-800" : "bg-red-200 text-red-800"}>
-                  {eligible ? "Eligible" : "Not Eligible"}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Default Evaluation Criteria (fallback)
-const DefaultEvaluationCriteria: React.FC<{ scores?: any; priceRanking?: any }> = ({ scores, priceRanking }) => {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-6">
-        <Card className="p-4">
-          <h3 className="font-semibold mb-2">Technical Evaluation</h3>
-          <p className="text-2xl font-bold text-blue-600">70%</p>
-        </Card>
-        <Card className="p-4">
-          <h3 className="font-semibold mb-2">Price Reasonableness</h3>
-          <p className="text-2xl font-bold text-green-600">30%</p>
-        </Card>
+      <div className="flex gap-3 print:hidden">
+        <Button variant="outline" onClick={() => window.print()}><Printer size={16} /> Print / save as PDF</Button>
       </div>
 
-      {scores && (
-        <div>
-          <h3 className="font-semibold mb-3">Vendor Scores</h3>
-          <div className="space-y-2">
-            {scores.map((score: any, index: number) => (
-              <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded">
-                <span className="font-medium">{score.vendor_name}</span>
-                <div className="flex gap-4 text-sm">
-                  <span>Technical: {score.technical_score}</span>
-                  <span>Price: {score.price_score}</span>
-                  <Badge className={score.recommended ? "bg-green-200 text-green-800" : ""}>
-                    Combined: {score.combined_score}
-                  </Badge>
-                </div>
-              </div>
-            ))}
-          </div>
+      <div className="bg-white p-8 text-black print:p-0" style={{ fontFamily: "Calibri, Carlito, Arial, Helvetica, sans-serif" }}>
+        <div className="text-center mb-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={(logoPng as any).src || (logoPng as any)} alt="AHNi" style={{ height: 64, margin: "0 auto 6px", display: "block" }} />
+          <div className="font-bold">Achieving Health Nigeria Initiative (AHNi)</div>
+          <div className="text-sm">30 Anthony Enahoro Street, Utako, Abuja, Nigeria.</div>
+          <div className="font-black mt-3">COMPETITIVE BID ANALYSIS (CBA)</div>
         </div>
-      )}
 
-      {priceRanking && (
-        <div>
-          <h3 className="font-semibold mb-3">Price Responsiveness Ranking</h3>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="text-center">
-              <Badge className="bg-gold text-white mb-2">1st</Badge>
-              <p className="text-sm">{priceRanking.first_most_responsive}</p>
+        <table className="w-full border-collapse mb-5">
+          <tbody>
+            <tr><td className={`${cell} font-semibold w-1/4`}>{isRfp ? "RFP number" : "RFQ number"}</td><td className={cell}>{sol?.rfq_id || cba.solicitation?.rfq_id || ""}</td>
+                <td className={`${cell} font-semibold w-1/6`}>Date</td><td className={cell}>{day(cba.cba_date)}</td></tr>
+            <tr><td className={`${cell} font-semibold`}>Subject</td><td className={cell} colSpan={3}>{sol?.title || cba.solicitation?.title || ""}</td></tr>
+            <tr><td className={`${cell} font-semibold`}>Method</td><td className={cell}>{[label(sol?.tender_type), sol?.procurement_band?.label].filter(Boolean).join("; ")}</td>
+                <td className={`${cell} font-semibold`}>Status</td><td className={cell}>{label(cba.status)}</td></tr>
+            {isRfp && (
+              <tr><td className={`${cell} font-semibold`}>Scoring</td>
+                <td className={cell} colSpan={3}>Technical {tw}%, financial {fw}%{minTech != null ? `; minimum technical score ${minTech}` : ""} (Manual 4.9.2, 4.10.6)</td></tr>
+            )}
+          </tbody>
+        </table>
+
+        <div className="font-bold mb-2">{isRfp ? "Proposals received and ranking" : "Bids received"}</div>
+        <table className="w-full border-collapse mb-5">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className={`${cell} text-left`}>S/N</th>
+              <th className={`${cell} text-left`}>Supplier</th>
+              <th className={`${cell} text-right`}>{isRfp ? "Proposal price" : "Total quoted"}</th>
+              {isRfp ? (<>
+                <th className={`${cell} text-right`}>Technical (average)</th>
+                <th className={`${cell} text-right`}>Financial</th>
+                <th className={`${cell} text-right`}>Combined</th>
+                <th className={cell}>Technically acceptable</th>
+              </>) : sheetCols.map(([, h]) => <th key={h} className={cell}>{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {ordered.map((b, i) => {
+              const r = isRfp ? rfpRow(b) : null;
+              const s = isRfp ? null : sheetFor(b);
+              return (
+                <tr key={b.id} className={String(b.id) === selectedId ? "bg-green-50 font-semibold" : ""}>
+                  <td className={cell}>{i + 1}</td>
+                  <td className={cell}>{b.vendor?.company_name || b.vendor_name || ""}</td>
+                  <td className={`${cell} text-right`}>{money(b.total_amount)}</td>
+                  {isRfp && r ? (<>
+                    <td className={`${cell} text-right`}>{r.tech != null ? r.tech.toFixed(2) : ""}</td>
+                    <td className={`${cell} text-right`}>{r.fin.toFixed(2)}</td>
+                    <td className={`${cell} text-right`}>{r.combined != null ? r.combined.toFixed(2) : ""}</td>
+                    <td className={cell}>{r.tech == null ? "" : r.acceptable ? "Yes" : "No"}</td>
+                  </>) : sheetCols.map(([k]) => <td key={k} className={cell}>{label(s?.[k])}</td>)}
+                </tr>
+              );
+            })}
+            {ordered.length === 0 && <tr><td className={cell} colSpan={7}>No bids recorded.</td></tr>}
+          </tbody>
+        </table>
+
+        <div className="font-bold mb-2">Recommendation</div>
+        <table className="w-full border-collapse mb-5">
+          <tbody>
+            <tr><td className={`${cell} font-semibold w-1/4`}>Recommended supplier</td><td className={cell}>{selected?.vendor?.company_name || ""}</td></tr>
+            <tr><td className={`${cell} font-semibold`}>Amount</td><td className={cell}>{cba.selected_total ? money(cba.selected_total) : selected ? money(selected.total_amount) : ""}</td></tr>
+            <tr><td className={`${cell} font-semibold`}>Basis</td>
+              <td className={cell}>{isRfp
+                ? "Highest combined score among technically acceptable proposals, unanimous committee decision (Manual 4.9.2, 4.10.6, 4.10.11)."
+                : "Lowest-priced technically acceptable bid (Manual 4.9.1, 4.10.6)."}{cba.recommendation_note ? ` ${cba.recommendation_note}` : ""}</td></tr>
+          </tbody>
+        </table>
+
+        {(cba.committee_members || []).length > 0 && (<>
+          <div className="font-bold mb-2">Procurement committee</div>
+          <table className="w-full border-collapse mb-5">
+            <thead><tr className="bg-gray-100"><th className={`${cell} text-left`}>Member</th><th className={`${cell} text-left`}>Recommended</th><th className={`${cell} text-left`}>Submitted</th></tr></thead>
+            <tbody>
+              {cba.committee_members.map((m: any) => {
+                const e = submitted.find((x) => String(x.member) === String(m.id));
+                const pick = e ? bids.find((b) => String(b.id) === String(e.selected_bid_submission)) : null;
+                return (
+                  <tr key={m.id}>
+                    <td className={cell}>{m.name || `${m.first_name || ""} ${m.last_name || ""}`.trim()}</td>
+                    <td className={cell}>{pick?.vendor?.company_name || e?.selected_vendor_name || ""}</td>
+                    <td className={cell}>{e ? day(e.submitted_at) : ""}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {cba.minutes_document && (
+            <p className="text-sm mb-5">Signed committee minutes: <a className="underline" href={cba.minutes_document} target="_blank" rel="noreferrer">{cba.minutes_document}</a></p>
+          )}
+        </>)}
+
+        <div className="grid grid-cols-3 gap-6 mt-8 text-sm">
+          {signers.map((s) => (
+            <div key={s.role} className="space-y-1">
+              <div className="font-bold">{s.role}</div>
+              <div>Name: {s.who?.name || ""}</div>
+              <div>Date: {day(s.date)}</div>
+              {s.note && <div className="text-gray-700">Comment: {s.note}</div>}
+              <div>Signed: {s.who ? <i>Approved in AHNi ERP</i> : ""}</div>
             </div>
-            <div className="text-center">
-              <Badge className="bg-silver text-white mb-2">2nd</Badge>
-              <p className="text-sm">{priceRanking.second_most_responsive}</p>
-            </div>
-            <div className="text-center">
-              <Badge className="bg-bronze text-white mb-2">3rd</Badge>
-              <p className="text-sm">{priceRanking.third_most_responsive}</p>
-            </div>
-          </div>
+          ))}
         </div>
-      )}
-    </div>
-  );
-};
-
-// Approval Workflow Section
-const ApprovalWorkflowSection: React.FC<{ workflow: ApprovalWorkflow }> = ({ workflow }) => {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-6">
-        <SignatureBlockComponent title="Prepared By" signature={workflow.preparedBy} />
-        <SignatureBlockComponent title="Reviewed By" signature={workflow.reviewedBy} />
       </div>
-      
-      <div className="grid grid-cols-2 gap-6">
-        <SignatureBlockComponent title="Authorized By" signature={workflow.authorizedBy} />
-        <SignatureBlockComponent title="Approved By" signature={workflow.approvedBy} />
-      </div>
-
-      {workflow.procurementCommittee && workflow.procurementCommittee.length > 0 && (
-        <div>
-          <h3 className="font-semibold mb-4">Procurement Committee</h3>
-          <div className="grid grid-cols-2 gap-4">
-            {workflow.procurementCommittee.map((member, index) => (
-              <SignatureBlockComponent 
-                key={index} 
-                title={member.title} 
-                signature={member} 
-              />
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Signature Block Component
-const SignatureBlockComponent: React.FC<{ title: string; signature: any }> = ({ title, signature }) => {
-  return (
-    <div className="border border-gray-300 p-4 min-h-[120px]">
-      <h4 className="font-semibold mb-2">{title}</h4>
-      <div className="space-y-2">
-        <div>
-          <span className="text-sm text-gray-600">Name: </span>
-          <span className="border-b border-dotted border-gray-400 inline-block w-32">
-            {signature?.name || ""}
-          </span>
-        </div>
-        <div>
-          <span className="text-sm text-gray-600">Date: </span>
-          <span className="border-b border-dotted border-gray-400 inline-block w-24">
-            {signature?.date || signature?.signed_at || ""}
-          </span>
-        </div>
-        <div>
-          <span className="text-sm text-gray-600">Signature: </span>
-          <span className="border-b border-dotted border-gray-400 inline-block w-32">
-            {signature?.signature || ""}
-          </span>
-        </div>
-        {signature?.status && (
-          <Badge className={cn(
-            signature.status === 'signed' && "bg-green-200 text-green-800",
-            signature.status === 'pending' && "bg-yellow-200 text-yellow-800",
-            signature.status === 'rejected' && "bg-red-200 text-red-800"
-          )}>
-            {signature.status}
-          </Badge>
-        )}
-      </div>
-    </div>
-  );
-};
-
-// Default Approval Workflow (fallback)
-const DefaultApprovalWorkflow: React.FC<{ cba?: any }> = ({ cba }) => {
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-6">
-        <SignatureBlockComponent title="Prepared By" signature={{ title: "Procurement Officer" }} />
-        <SignatureBlockComponent title="Reviewed By" signature={{ title: "Procurement Manager" }} />
-      </div>
-      
-      <div className="grid grid-cols-2 gap-6">
-        <SignatureBlockComponent title="Authorized By" signature={{ title: "Department Head" }} />
-        <SignatureBlockComponent title="Approved By" signature={{ title: "Chief Executive" }} />
-      </div>
-
-      {cba?.committee_members && cba.committee_members.length > 0 && (
-        <div>
-          <h3 className="font-semibold mb-4">Procurement Committee</h3>
-          <div className="grid grid-cols-2 gap-4">
-            {cba.committee_members.map((member: any, index: number) => (
-              <SignatureBlockComponent 
-                key={index} 
-                title={member.designation} 
-                signature={{ name: `${member.first_name} ${member.last_name}` }} 
-              />
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
