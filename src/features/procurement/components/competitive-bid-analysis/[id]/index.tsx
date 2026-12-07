@@ -739,6 +739,15 @@ const CompetitiveBidAnalysisDetail = () => {
                                             </Badge>
                                         )}
                                     </div>
+                                    {/* The next step after approval: the order is raised from this CBA (supplier, lines and prices come with it). */}
+                                    {data?.data?.status === 'APPROVED' && (
+                                        <Button
+                                            onClick={() => router.push(`/dashboard/procurement/purchase-order/create?cba=${id}`)}
+                                            className="bg-green-600 hover:bg-green-700 text-white gap-2"
+                                        >
+                                            Create Purchase Order
+                                        </Button>
+                                    )}
                                     {data?.data?.status === 'PENDING' && !workflowStatus?.data?.can_user_act && (
                                         <Button
                                             onClick={async () => {
