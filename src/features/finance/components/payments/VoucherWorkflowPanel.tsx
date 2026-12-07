@@ -30,9 +30,9 @@ import { apiMessage, getMe, sameId } from "@/features/finance/utils/financeApi";
 type Step = { status: string[]; action: string; label: string; who: string; named: string; verb: string };
 
 const STEPS: Step[] = [
-  { status: ["DRAFT", "PENDING_REVIEW"], action: "review", label: "Review", who: "Finance Manager", named: "reviewer", verb: "review" },
+  { status: ["DRAFT", "PENDING_REVIEW"], action: "review", label: "Review", who: "HQ Finance", named: "reviewer", verb: "review" },
   { status: ["PENDING_AUTHORISATION"], action: "authorise", label: "Authorise", who: "Director of Finance", named: "authorizer", verb: "authorise" },
-  { status: ["PENDING_APPROVAL"], action: "approve", label: "Approve", who: "Managing Director", named: "approver", verb: "approve" },
+  { status: ["PENDING_APPROVAL"], action: "approve", label: "Approve", who: "an approver whose Delegation of Authority covers the amount", named: "approver", verb: "approve" },
 ];
 
 export default function VoucherWorkflowPanel({ pv }: { pv: any }) {
@@ -119,9 +119,9 @@ export default function VoucherWorkflowPanel({ pv }: { pv: any }) {
   };
 
   const signers: [string, string, any, any][] = [
-    ["Reviewer (Finance Manager)", "reviewed", pv.reviewer, pv.reviewed_by_details],
+    ["Reviewer (HQ Finance)", "reviewed", pv.reviewer, pv.reviewed_by_details],
     ["Authoriser (Director of Finance)", "authorised", pv.authorizer, pv.authorised_by_details],
-    ["Approver (Managing Director)", "approved", pv.approver, pv.approved_by_details],
+    ["Approver (Delegation of Authority)", "approved", pv.approver, pv.approved_by_details],
   ];
 
   return (
@@ -164,7 +164,7 @@ export default function VoucherWorkflowPanel({ pv }: { pv: any }) {
 
       {step && (
         <p className="text-xs text-muted-foreground">
-          Next: {step.label.toLowerCase()} ({step.who}). The approver also needs an approval limit that covers this amount.
+          Next: {step.label.toLowerCase()} ({step.who}).
         </p>
       )}
 
