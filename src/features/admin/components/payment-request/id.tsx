@@ -88,6 +88,12 @@ export default function PaymentRequestDetails() {
     (a) => a.approval_level === "REVIEW" && (a.user?.id ?? a.user) === meId
   );
   const canAssign = canManageApprovals || isReviewer;
+  // Only the person assigned to the step the request is at may act on it (the server refuses anyone
+  // else); the panel used to show the next step to the reviewer and to approval managers.
+  const stepLevel: Record<string, string> = { PENDING: "REVIEW", REVIEWED: "AUTHORIZE", AUTHORIZED: "APPROVE" };
+  const isMyTurn = approvalsList.some(
+    (a) => a.approval_level === stepLevel[String(data?.data?.status || "")] && (a.user?.id ?? a.user) === meId
+  );
 
   // Check if payment request is in final state
   const isInFinalState = () => {
@@ -300,7 +306,7 @@ export default function PaymentRequestDetails() {
                       <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
                         <p className="text-sm font-medium text-gray-700 mb-1">Purchase Order</p>
                         <p className="text-lg font-semibold text-gray-900">
-                          {data.data.purchase_order.purchase_order_number}
+                          {typeof data.data.purchase_order === "string" ? data.data.purchase_order : (data.data.purchase_order as any)?.purchase_order_number || (data.data as any)?.purchase_order_details?.purchase_order_number}
                         </p>
                       </div>
                     )}
@@ -585,7 +591,7 @@ export default function PaymentRequestDetails() {
                 )}
 
                 {/* Approval Action Section - Only visible to users with approval management permissions */}
-                {(canManageApprovals || isReviewer) && !needsApprovers && getApprovalAction() && (
+                {isMyTurn && !needsApprovers && getApprovalAction() && (
                   <Card className="border-l-4 border-l-amber-500">
                     <CardHeader className="bg-amber-50">
                       <h3 className="text-xl font-semibold text-gray-900">
