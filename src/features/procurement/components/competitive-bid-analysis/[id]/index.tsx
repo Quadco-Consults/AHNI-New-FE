@@ -131,7 +131,11 @@ const CompetitiveBidAnalysisDetail = () => {
 
     // Use new signature workflow hooks
     const { data: workflowStatus } = CbaAPI.useGetWorkflowStatus(id as string, !!id);
-    const { data: signatureStatus } = CbaAPI.useGetSignatureStatus(id as string, !!id);
+    const { data: signatureStatusRaw } = CbaAPI.useGetSignatureStatus(id as string, !!id);
+    // the endpoint wraps its payload twice ({data: {data: {reviewers, ...}}}); read the inner one
+    const signatureStatus: any = (signatureStatusRaw as any)?.data?.reviewers
+        ? signatureStatusRaw
+        : { ...(signatureStatusRaw as any), data: (signatureStatusRaw as any)?.data?.data };
     const { reviewCba, isLoading: reviewLoading } = CbaAPI.useReviewCba(id as string);
     const { authoriseCba, isLoading: authoriseLoading } = CbaAPI.useAuthoriseCba(id as string);
     const { approveCba, isLoading: approveLoading } = CbaAPI.useApproveCba(id as string);
@@ -183,7 +187,7 @@ const CompetitiveBidAnalysisDetail = () => {
         if (!data?.data?.committee_members || !memberParticipation) return false;
 
         return data.data.committee_members.every(member =>
-            memberParticipation.submitted_members.includes(member.id)
+            memberParticipation.submitted_members.includes(String(member.id))
         );
     }, [data, memberParticipation]);
 
