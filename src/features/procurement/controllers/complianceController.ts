@@ -709,6 +709,21 @@ export const usePatchPurchaseRequest = (prId?: string) => {
   });
 };
 
+// The Procurement Unit accepts an approved PR (lead time starts) or returns it to the requester;
+// the requester sends a returned PR back.
+export const useProcurementDecision = (prId?: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ decision, reason }: { decision: "accept" | "return" | "resubmit"; reason?: string }) =>
+      unwrap<any>(await call(() => AxiosWithToken.post(`${BASE}purchase-request/${prId}/procurement-${decision}/`, reason ? { reason } : {}))),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["purchase-request", prId] });
+      qc.invalidateQueries({ queryKey: ["purchase-requests"] });
+      qc.invalidateQueries({ queryKey: ["purchaseRequest"] });
+    },
+  });
+};
+
 // Small lookups used by the compliance forms
 export const useVendorOptions = () =>
   useQuery<{ id: string; company_name: string; status?: string }[]>({

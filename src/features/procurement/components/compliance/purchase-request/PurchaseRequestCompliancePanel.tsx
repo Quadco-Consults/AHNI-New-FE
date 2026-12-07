@@ -11,7 +11,8 @@ import { ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useGetPurchaseRequestById } from "@/features/procurement/controllers/purchaseRequestController";
-import { problemsOf, usePatchPurchaseRequest } from "@/features/procurement/controllers/complianceController";
+import { problemsOf, usePatchPurchaseRequest, useProcurementDecision } from "@/features/procurement/controllers/complianceController";
+import { useGetUserProfile } from "@/features/auth/controllers/userController";
 import ProcurementBandPanel from "../ProcurementBandPanel";
 import { PolicyProblems, SectionCard, StatusBadge } from "../ComplianceUi";
 import { LinkedJustifications } from "../justifications/JustificationList";
@@ -31,10 +32,95 @@ const METHODS: [string, string][] = [
 const labelOf = (list: [string, string][], v?: string) => list.find(([k]) => k === v)?.[1] || "";
 const selectCls = "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm";
 
-// Filled in by the Procurement Unit once it receives the approved purchase request.
+const personName = (u: any) => u?.name || [u?.first_name, u?.last_name].filter(Boolean).join(" ") || u?.email || "";
+const when = (d?: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "");
+
+// The assigned procurement officer, the Head of Procurement and administrators act on the request.
+function useCanHandle(pr: any) {
+  const { data } = useGetUserProfile();
+  const me: any = (data as any)?.data ?? data;
+  const position = String(me?.position?.name ?? me?.position ?? "").toLowerCase();
+  const department = String(me?.department?.name ?? me?.department ?? "").toLowerCase();
+  const procurement = position.includes("procure") || department.includes("procure");
+  const head = procurement && ["head", "manager", "director", "lead"].some((w) => position.includes(w));
+  const assigned = !!me?.id && String(pr?.assigned_to?.id ?? pr?.assigned_to ?? "") === String(me.id);
+  return !!(me?.is_superuser || me?.is_staff || head || assigned);
+}
+
+// The Procurement Unit receives the approved request and accepts it (lead time starts, Manual 4.18)
+// or returns it to the requester as incomplete.
+function ProcurementAcceptance({ pr, prId }: { pr: any; prId: string }) {
+  const canHandle = useCanHandle(pr);
+  const decide = useProcurementDecision(prId);
+  const [returning, setReturning] = useState(false);
+  const [reason, setReason] = useState("");
+  const [problems, setProblems] = useState<string[]>([]);
+  if (String(pr?.status || "").toLowerCase() !== "approved") return null;
+  const officer = personName(pr?.assigned_to_detail);
+  const status = pr?.procurement_status as string | null;
+  const by = personName(pr?.procurement_status_by_detail);
+  const act = async (decision: "accept" | "return") => {
+    setProblems([]);
+    try {
+      await decide.mutateAsync({ decision, reason: decision === "return" ? reason.trim() : undefined });
+      toast.success(decision === "accept" ? "Accepted for procurement." : "Returned to the requester.");
+      setReturning(false);
+      setReason("");
+    } catch (e) {
+      setProblems(problemsOf(e));
+    }
+  };
+  const badge = status === "ACCEPTED" ? <StatusBadge status="APPROVED" label="Accepted" />
+    : status === "RETURNED" ? <StatusBadge status="REJECTED" label="Returned to requester" />
+    : <StatusBadge status="PENDING" label="Awaiting acceptance" />;
+  return (
+    <SectionCard
+      title={<span className="flex items-center gap-2"><ClipboardList size={16} /> Receipt by procurement</span>}
+      subtitle={officer ? `Assigned to ${officer}` : "Not yet assigned to a procurement officer."}
+      actions={badge}
+    >
+      <div className="space-y-3 text-sm">
+        {status === "ACCEPTED" && (
+          <p className="text-gray-700">Accepted by {by || "procurement"} on {when(pr?.procurement_accepted_at)}. The procurement lead time counts from this date.</p>
+        )}
+        {status === "RETURNED" && (
+          <p className="text-amber-800">Returned to the requester by {by || "procurement"} on {when(pr?.procurement_status_at)}: {pr?.procurement_return_reason}</p>
+        )}
+        {!status && (
+          <p className="text-gray-700">
+            Check the request is complete (specification, scope of work, bill of quantities or terms of reference attached where needed), then accept it or return it to the requester.
+          </p>
+        )}
+        <PolicyProblems problems={problems} title="Not saved" />
+        {canHandle && status !== "ACCEPTED" && (
+          returning ? (
+            <div className="space-y-2">
+              <Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What is missing or needs correcting" />
+              <div className="flex gap-2">
+                <Button size="sm" variant="destructive" onClick={() => act("return")} disabled={decide.isPending || !reason.trim()}>
+                  {decide.isPending ? "Returning..." : "Return to requester"}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setReturning(false)}>Cancel</Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => act("accept")} disabled={decide.isPending}>{decide.isPending ? "Saving..." : "Accept for procurement"}</Button>
+              <Button size="sm" variant="outline" onClick={() => setReturning(true)}>Return to requester</Button>
+            </div>
+          )
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+// Filled in by the Procurement Unit once it has accepted the approved purchase request.
 function ProcurementDetails({ pr, prId }: { pr: any; prId: string }) {
+  const canHandle = useCanHandle(pr);
   const patch = usePatchPurchaseRequest(prId);
   const approved = String(pr?.status || "").toLowerCase() === "approved";
+  const accepted = approved && pr?.procurement_status === "ACCEPTED";
   const initial = () => ({
     procurement_plan_reference: pr?.procurement_plan_reference || "",
     procurement_start_date: pr?.procurement_start_date || "",
@@ -65,8 +151,8 @@ function ProcurementDetails({ pr, prId }: { pr: any; prId: string }) {
   return (
     <SectionCard
       title={<span className="flex items-center gap-2"><ClipboardList size={16} /> Procurement details</span>}
-      subtitle={approved ? "Completed by the Procurement Unit for this approved request." : "Completed by the Procurement Unit once the request is approved."}
-      actions={approved && !editing ? (
+      subtitle={accepted ? "Completed by the procurement officer handling this request." : "Completed by the Procurement Unit once it has accepted the approved request."}
+      actions={accepted && canHandle && !editing ? (
         <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
           {rows.some(([, v]) => v) ? "Edit" : "Add details"}
         </Button>
@@ -197,6 +283,8 @@ export default function PurchaseRequestCompliancePanel({ prId }: { prId: string 
           )}
         </div>
       </SectionCard>
+
+      <ProcurementAcceptance pr={pr} prId={prId} />
 
       <ProcurementDetails pr={pr} prId={prId} />
 

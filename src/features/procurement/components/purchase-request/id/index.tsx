@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import React, { useRef } from "react";
 import { useDepartmentFeatures } from "@/hooks/useDepartmentFeatures";
+import ProcurementReturnNotice from "@/features/procurement/components/purchase-request/ProcurementReturnNotice";
 import AhniPurchaseRequestForm from "@/features/procurement/components/purchase-request/AhniPurchaseRequestForm";
 
 const PurchaseRequesttDetails = () => {
@@ -172,6 +173,7 @@ const PurchaseRequesttDetails = () => {
       {/* Procurement plan flag, band and justifications (Manual 4.3, 4.22) - not printed */}
       {/* Procurement plan and justifications are the Procurement Unit's work; requesters do not see them */}
       {id && canAccessProcurementFeatures && <PurchaseRequestCompliancePanel prId={id as string} />}
+      {id && !canAccessProcurementFeatures && <ProcurementReturnNotice pr={data?.data} prId={id as string} />}
 
       {/* Printable Content */}
       <div ref={printRef}>
