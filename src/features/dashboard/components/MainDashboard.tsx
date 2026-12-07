@@ -691,6 +691,9 @@ export default function Dashboard() {
       {/* Everyone: what is waiting for me, my trips */}
       <MyWorkBand firstName={user?.first_name} userId={(user as any)?.id} />
 
+      {(user as any)?.user_type === "ADHOC_STAFF" ? null : (
+      <>
+
       {/* Real Data Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Project Analytics */}
@@ -870,6 +873,8 @@ export default function Dashboard() {
         fundRequestsError={fundRequestsError}
         canAccessProgramsFeatures={canAccessProgramsFeatures}
       />
+      </>
+      )}
 
     </div>
   );

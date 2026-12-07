@@ -10,6 +10,8 @@ import Sidebar from "@/components/Sidebar";
 import Suspense from "@/components/Suspense";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
+import { useUnifiedPermissions } from "@/hooks/useUnifiedPermissions";
+import { removeAccessToken } from "@/utils/auth";
 import { useAuthInitialization } from "@/hooks/useAuthInitialization";
 import { useSessionManager } from "@/hooks/useSessionManager";
 import { toast } from "sonner";
@@ -37,6 +39,16 @@ export default function DashboardLayout({
             console.log("Session extended due to user activity");
         },
     });
+
+    // Consultants have their own portal (contract, timesheets, deliverables, payment requests); the staff
+    // dashboard showed them staff items such as payslips and leave. Sign them out here and send them there.
+    const { user } = useUnifiedPermissions();
+    useEffect(() => {
+        if (isInitialized && isAuthenticated && (user as any)?.user_type === "CONSULTANT") {
+            removeAccessToken();
+            window.location.replace("/consultant-portal/login?from=staff");
+        }
+    }, [isInitialized, isAuthenticated, user]);
 
     useEffect(() => {
         // Wait for auth initialization before checking

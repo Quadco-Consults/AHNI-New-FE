@@ -82,31 +82,35 @@ export const useDepartmentFeatures = () => {
   const isLeadership = ['MANAGEMENT', 'OPERATIONS', 'COMPLIANCE', 'EXECUTIVE'].includes(deptKey) ||
     /director|managing director|^md\b|chief of party/i.test(userPosition);
 
+  // Ad hoc staff (data clerks, testers, mentor mothers ...) work on their own items only: profile,
+  // timesheet, payments, trips. Their department (e.g. Programs) gave them the whole department menu.
+  const isAdhocStaff = (user as any)?.user_type === 'ADHOC_STAFF';
+
   // HR debug removed temporarily to fix scoping issue
 
   // Feature access checks - more permissive for departmental officers (memoized)
   const canAccessProgramsFeatures = useMemo(() =>
-    isProgramsDepartment || isProgramsOfficer || user?.is_superuser || user?.is_staff || isLeadership,
-    [isProgramsDepartment, isProgramsOfficer, user?.is_superuser, user?.is_staff, isLeadership]
+    !isAdhocStaff && (isProgramsDepartment || isProgramsOfficer || user?.is_superuser || user?.is_staff || isLeadership),
+    [isProgramsDepartment, isProgramsOfficer, user?.is_superuser, user?.is_staff, isLeadership, isAdhocStaff]
   );
 
   const canAccessContractsGrantsFeatures = useMemo(() =>
-    isContractsGrantsDepartment || isCGOfficer || user?.is_superuser || user?.is_staff || isLeadership,
-    [isContractsGrantsDepartment, isCGOfficer, user?.is_superuser, user?.is_staff, isLeadership]
+    !isAdhocStaff && (isContractsGrantsDepartment || isCGOfficer || user?.is_superuser || user?.is_staff || isLeadership),
+    [isContractsGrantsDepartment, isCGOfficer, user?.is_superuser, user?.is_staff, isLeadership, isAdhocStaff]
   );
 
   const canAccessHRFeatures = useMemo(() =>
-    isHRDepartment || isHROfficer || isHRPosition || user?.is_superuser || user?.is_staff || isLeadership,
-    [isHRDepartment, isHROfficer, isHRPosition, user?.is_superuser, user?.is_staff, isLeadership]
+    !isAdhocStaff && (isHRDepartment || isHROfficer || isHRPosition || user?.is_superuser || user?.is_staff || isLeadership),
+    [isHRDepartment, isHROfficer, isHRPosition, user?.is_superuser, user?.is_staff, isLeadership, isAdhocStaff]
   );
 
   const canAccessFinanceFeatures = useMemo(() =>
-    isFinanceDepartment || isFinanceOfficer || isFinancePosition || user?.is_superuser || user?.is_staff || isLeadership,
-    [isFinanceDepartment, isFinanceOfficer, isFinancePosition, user?.is_superuser, user?.is_staff, isLeadership]
+    !isAdhocStaff && (isFinanceDepartment || isFinanceOfficer || isFinancePosition || user?.is_superuser || user?.is_staff || isLeadership),
+    [isFinanceDepartment, isFinanceOfficer, isFinancePosition, user?.is_superuser, user?.is_staff, isLeadership, isAdhocStaff]
   );
 
   const canAccessAdminFeatures = useMemo(() => {
-    const result = isAdminDepartment || isAdminOfficer || isAdminPosition || user?.is_superuser || user?.is_staff || isLeadership;
+    const result = !isAdhocStaff && (isAdminDepartment || isAdminOfficer || isAdminPosition || user?.is_superuser || user?.is_staff || isLeadership);
 
     // Debug admin feature access (development only)
     if (process.env.NODE_ENV === 'development' && userEmail.includes('admin')) {
@@ -123,11 +127,11 @@ export const useDepartmentFeatures = () => {
     }
 
     return result;
-  }, [isAdminDepartment, isAdminOfficer, isAdminPosition, user?.is_superuser, user?.is_staff, userEmail, userPosition, isLeadership]);
+  }, [isAdminDepartment, isAdminOfficer, isAdminPosition, user?.is_superuser, user?.is_staff, userEmail, userPosition, isLeadership, isAdhocStaff]);
 
   const canAccessProcurementFeatures = useMemo(() =>
-    isProcurementDepartment || isProcurementOfficer || user?.is_superuser || user?.is_staff || isLeadership,
-    [isProcurementDepartment, isProcurementOfficer, user?.is_superuser, user?.is_staff, isLeadership]
+    !isAdhocStaff && (isProcurementDepartment || isProcurementOfficer || user?.is_superuser || user?.is_staff || isLeadership),
+    [isProcurementDepartment, isProcurementOfficer, user?.is_superuser, user?.is_staff, isLeadership, isAdhocStaff]
   );
 
   // Temporary HR debug for troubleshooting - placed after all feature access definitions
