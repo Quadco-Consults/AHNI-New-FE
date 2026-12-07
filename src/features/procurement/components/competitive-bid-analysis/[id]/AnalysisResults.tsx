@@ -64,7 +64,7 @@ const AnalysisResults = ({ cbaId: propCbaId }: AnalysisResultsProps) => {
       // Header - AHNi Logo and Title
       doc.setFontSize(18);
       doc.setFont("helvetica", "bold");
-      doc.text("ACHIEVING HEALTH INITIATIVE NIGERIA (AHNi)", pageWidth / 2, yPosition, { align: "center" });
+      doc.text("ACHIEVING HEALTH NIGERIA INITIATIVE (AHNi)", pageWidth / 2, yPosition, { align: "center" });
 
       yPosition += 8;
       doc.setFontSize(10);

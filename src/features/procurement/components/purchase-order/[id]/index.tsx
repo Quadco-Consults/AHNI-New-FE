@@ -171,7 +171,7 @@ const Order = ({
                   <td className={docTd}>{index + 1}</td>
                   <td className={docTd}>
                     <p className='font-semibold'>{item.item_detail?.name || 'Item'}</p>
-                    {item.description && item.description !== item.item_detail?.name && <p className='text-[12px]'>{item.description}</p>}
+                    {item.description && item.description !== item.item_detail?.name && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(item.description)) && <p className='text-[12px]'>{item.description}</p>}
                     {!poData && (
                       <div className='print:hidden' data-html2canvas-ignore='true'>
                         <DocumentClass compact document='purchase_order_item' id={item.id} projectId={po?.project}

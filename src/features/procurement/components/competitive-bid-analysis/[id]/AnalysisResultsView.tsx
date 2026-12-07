@@ -323,7 +323,7 @@ const AnalysisResultsView = () => {
           </div>
           <div className="text-left">
             <h1 className="text-2xl font-bold text-blue-800">
-              ACHIEVING HEALTH INITIATIVE NIGERIA (AHNi)
+              ACHIEVING HEALTH NIGERIA INITIATIVE (AHNi)
             </h1>
             <p className="text-gray-600 text-sm">Building Sustainable Health Systems Across Nigeria</p>
           </div>
