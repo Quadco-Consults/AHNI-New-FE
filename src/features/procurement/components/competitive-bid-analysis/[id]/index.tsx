@@ -407,13 +407,26 @@ const CompetitiveBidAnalysisDetail = () => {
                             <div className="h-8 w-px bg-gray-300" />
                             <div>
                                 <h1 className="text-xl font-bold text-gray-900">Competitive Bid Analysis</h1>
-                                <p className="text-sm text-gray-500">Analysis ID: {(id as string).slice(0, 13)}...</p>
+                                <p className="text-sm text-gray-500">
+                                    {[(data?.data as any)?.solicitation?.rfq_id, (data?.data as any)?.solicitation?.title].filter(Boolean).join(" - ")}
+                                </p>
                             </div>
                         </div>
                         <div className="flex items-center space-x-3">
                             <Badge variant={getStatusVariant(data?.data?.status) as any} className="px-4 py-2 text-sm font-medium">
                                 {data?.data?.status || 'PENDING'}
                             </Badge>
+                            {/* the analysis sheet and the results live on their own pages; this is the one CBA page that links them */}
+                            {(data?.data as any)?.solicitation?.id && (
+                                <>
+                                    <Link href={`/dashboard/procurement/competitive-bid-analysis/${id}/vendor-analysis?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
+                                        <Button variant="outline" className="gap-2 hover:bg-blue-50">Analysis sheet</Button>
+                                    </Link>
+                                    <Link href={`/dashboard/procurement/competitive-bid-analysis/${id}/analysis-results?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
+                                        <Button variant="outline" className="gap-2 hover:bg-blue-50">Results</Button>
+                                    </Link>
+                                </>
+                            )}
                             <Link href={generatePath(RouteEnum.PROCUREMENT_CBA_REPORT, { id: id as string })}>
                                 <Button variant="outline" className="gap-2 hover:bg-blue-50">
                                     <FileText size={18} />

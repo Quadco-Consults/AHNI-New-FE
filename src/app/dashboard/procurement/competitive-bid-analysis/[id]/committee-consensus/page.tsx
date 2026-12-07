@@ -1,29 +1,9 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-import { Suspense } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { CommitteeConsensus } from "@/features/procurement/components/competitive-bid-analysis/[id]/CommitteeConsensus";
-import { CBAErrorBoundary } from "@/features/procurement/components/competitive-bid-analysis/ErrorBoundary";
-import { CBALoadingState } from "@/features/procurement/components/competitive-bid-analysis/LoadingStates";
-
-export default function CommitteeConsensusPage() {
-  const params = useParams();
-  const router = useRouter();
-  const cbaId = params?.id as string;
-
-  const handleProgressToReview = () => {
-    router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/review-approval`);
-  };
-
-  return (
-    <CBAErrorBoundary>
-      <Suspense fallback={<CBALoadingState message="Loading committee consensus..." />}>
-        <CommitteeConsensus
-          cbaId={cbaId}
-          onProgressToReview={handleProgressToReview}
-        />
-      </Suspense>
-    </CBAErrorBoundary>
-  );
+// The CBA has one page: details, the analysis sheet and results links, the committee's work and the
+// review / authorise / approve workflow (with the procurement manual's checks) are all there. This
+// older page is kept only so bookmarks and earlier notifications still land on the CBA.
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/procurement/competitive-bid-analysis/${id}`);
 }

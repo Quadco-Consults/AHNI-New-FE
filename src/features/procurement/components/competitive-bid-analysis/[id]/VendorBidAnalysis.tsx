@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import CbaAPI from "@/features/procurement/controllers/cbaController";
 import * as CommitteeEvaluationController from "@/features/procurement/controllers/committeeEvaluationController";
 import { CommitteeMemberData } from "@/features/procurement/types/cba";
-import { useGetSolicitationSubmission, useGetVendorBidSubmissions } from "@/features/procurement/controllers/vendorBidSubmissionsController";
+import { useGetSolicitationSubmission } from "@/features/procurement/controllers/vendorBidSubmissionsController";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -89,12 +89,6 @@ const VendorBidAnalysis = () => {
     !!solicitationId // Enable when solicitation ID is available
   );
 
-  // Also try to get all vendor bid submissions as fallback
-  const { data: allBidData, isLoading: allBidLoading, error: allBidError } = useGetVendorBidSubmissions({
-    page: 1,
-    size: 100,
-    enabled: !!solicitationId // Enable when solicitation ID is available
-  });
 
   // Debug logging (development only)
   useEffect(() => {
@@ -110,26 +104,17 @@ const VendorBidAnalysis = () => {
   // Process real vendor submission data
   useEffect(() => {
     if (!solicitationId) {
-      const processedSampleData = sampleVendorData.map((vendor, vendorIndex) => ({
-        ...vendor,
-        id: vendor.id || `vendor-${vendorIndex + 1}`,
-        items: vendor.items.map((item, itemIndex) => ({
-          ...item,
-          id: item.id || `item-${vendorIndex + 1}-${itemIndex + 1}`
-        }))
-      }));
-      setVendorData(processedSampleData);
+      // no RFQ given: nothing to analyse (it used to show three invented suppliers)
+      setVendorData([]);
       return;
     }
 
     const apiResults = (submissionData as any)?.data?.data?.results || (submissionData as any)?.data?.results;
-    const fallbackResults = (allBidData as any)?.results;
 
+    // only this RFQ's bids (the "all bids" fallback could put other RFQs' suppliers on this sheet)
     let dataSource = null;
     if (apiResults && apiResults.length > 0) {
       dataSource = apiResults;
-    } else if (fallbackResults && fallbackResults.length > 0) {
-      dataSource = fallbackResults;
     }
 
     if (dataSource && dataSource.length > 0) {
@@ -179,18 +164,10 @@ const VendorBidAnalysis = () => {
         setVendorData(processedVendors);
       }
     } else {
-      const processedSampleData = sampleVendorData.map((vendor, vendorIndex) => ({
-        ...vendor,
-        id: vendor.id || `vendor-${vendorIndex + 1}`,
-        items: vendor.items.map((item, itemIndex) => ({
-          ...item,
-          id: item.id || `item-${vendorIndex + 1}-${itemIndex + 1}`
-        }))
-      }));
-
-      setVendorData(processedSampleData);
+      // no quotations for this RFQ (or they could not be loaded): show that, never sample suppliers
+      setVendorData([]);
     }
-  }, [submissionData, allBidData, solicitationId, submissionLoading, allBidLoading]);
+  }, [submissionData, solicitationId, submissionLoading]);
 
   // Handle select all items from a vendor
   const handleSelectAllVendorItems = (vendorId: string) => {
@@ -308,248 +285,6 @@ const VendorBidAnalysis = () => {
   // Calculate selected total
   const selectedTotal = selectedItems.reduce((sum, item) => sum + item.total, 0);
 
-  // Sample vendor data as fallback
-  const sampleVendorData: VendorData[] = [
-    {
-      id: "vendor-1",
-      name: "SOUTHGATE TECHNOLOGIES LIMITED",
-      items: [
-        {
-          id: "item-1",
-          description: "Laptop Computer",
-          specification: "15\" 4k OLED Display, Intel Core i9 Processor, 32-64GB RAM, 2TB SSD (XPS 15 9530)",
-          qty: 6,
-          brand: "Dell",
-          unitPrice: 3725192.50,
-          total: 22351155.00,
-          selected: false
-        },
-        {
-          id: "item-2",
-          description: "USB Headset",
-          specification: "Noise-Cancelling USB Headset (H540)",
-          qty: 6,
-          brand: "Logitech",
-          unitPrice: 69161.00,
-          total: 414966.00
-        },
-        {
-          id: "item-3",
-          description: "Wireless Mouse",
-          specification: "Wireless Mouse with USB Receiver",
-          qty: 6,
-          brand: "Logitech",
-          unitPrice: 71392.00,
-          total: 428352.00
-        },
-        {
-          id: "item-4",
-          description: "HD Computer Monitor",
-          specification: "27\" 4k Monitor with tilt and swivel",
-          qty: 6,
-          brand: "Dell",
-          unitPrice: 351191.00,
-          total: 2107146.00
-        },
-        {
-          id: "item-5",
-          description: "Wireless Table Phones",
-          specification: "Quality Wireless Table Phones",
-          qty: 6,
-          brand: "Panasonic",
-          unitPrice: 108203.50,
-          total: 649221.00
-        },
-        {
-          id: "item-6",
-          description: "12 Month Each Airtime Subscription for Table Phones",
-          specification: "N15,000 Airtime for each Wireless Phone(Preferable Airtel Network)",
-          qty: 72,
-          unitPrice: 0.00,
-          total: 0.00
-        },
-        {
-          id: "item-7",
-          description: "Extension Box",
-          specification: "High quality branded 3-way surge protector extension socket with 3M core and individual switches",
-          qty: 5,
-          brand: "Generic",
-          unitPrice: 17250.00,
-          total: 103500.00
-        }
-      ],
-      grandTotal: 25954340.00,
-      deliveryTime: "2-3 Weeks",
-      paymentTerms: "100% Payment After Delivery",
-      tin: "0336185-0001",
-      validityPeriod: "1 Week Exchange rate due too Volatility in Currency",
-      bankAccount: "YES",
-      cacRegistration: "YES",
-      workExperience: "YES",
-      currency: "Naira",
-      warranty: "OEM Warranty applicable",
-      technicalEvaluations: [
-        { criteria: "Technical Capability", response: "5 years experience in laptop supply and configuration" },
-        { criteria: "Delivery Capacity", response: "Can deliver within 2-3 weeks with full setup" }
-      ]
-    },
-    {
-      id: "vendor-2",
-      name: "SUNOK GLOBAL SYSTEMS LIMITED",
-      items: [
-        {
-          id: "item-1-vendor2",
-          description: "Laptop Computer",
-          specification: "15\" 4k OLED Display, Intel Core i9 Processor, 32-64GB RAM, 2TB SSD (XPS 15 9530)",
-          qty: 6,
-          brand: "HP",
-          unitPrice: 3150000.00,
-          total: 18900000.00
-        },
-        {
-          id: "item-2-vendor2",
-          description: "USB Headset",
-          specification: "Noise-Cancelling USB Headset (H540)",
-          qty: 6,
-          brand: "Generic",
-          unitPrice: 48000.00,
-          total: 288000.00
-        },
-        {
-          id: "item-3-vendor2",
-          description: "Wireless Mouse",
-          specification: "Wireless Mouse with USB Receiver",
-          qty: 6,
-          brand: "Generic",
-          unitPrice: 48000.00,
-          total: 288000.00
-        },
-        {
-          id: "item-4-vendor2",
-          description: "HD Computer Monitor",
-          specification: "27\" 4k Monitor with tilt and swivel",
-          qty: 6,
-          brand: "Samsung",
-          unitPrice: 225000.00,
-          total: 1350000.00
-        },
-        {
-          id: "item-5-vendor2",
-          description: "Wireless Table Phones",
-          specification: "Quality Wireless Table Phones",
-          qty: 6,
-          brand: "Motorola",
-          unitPrice: 45000.00,
-          total: 270000.00
-        },
-        {
-          id: "item-6",
-          description: "12 Month Each Airtime Subscription for Table Phones",
-          specification: "N15,000 Airtime for each Wireless Phone(Preferable Airtel Network)",
-          qty: 72,
-          unitPrice: 0.00,
-          total: 0.00
-        },
-        {
-          id: "item-7-vendor2",
-          description: "Extension Box",
-          specification: "High quality branded 3-way surge protector extension socket with 3M core and individual switches",
-          qty: 5,
-          brand: "Generic",
-          unitPrice: 15000.00,
-          total: 90000.00
-        }
-      ],
-      grandTotal: 21186000.00,
-      deliveryTime: "2-3 Weeks",
-      paymentTerms: "100% Payment After Delivery",
-      tin: "0336185-0001",
-      validityPeriod: "1 Week Exchange rate due too Volatility in Currency",
-      bankAccount: "YES",
-      cacRegistration: "YES",
-      workExperience: "YES",
-      currency: "Naira",
-      warranty: "OEM Warranty applicable"
-    },
-    {
-      id: "vendor-3",
-      name: "VIABLE TRUST INVESTMENTS LTD",
-      items: [
-        {
-          id: "item-1-vendor3",
-          description: "Laptop Computer",
-          specification: "15\" 4k OLED Display, Intel Core i9 Processor, 32-64GB RAM, 2TB SSD (XPS 15 9530)",
-          qty: 6,
-          brand: "Lenovo",
-          unitPrice: 5503680.00,
-          total: 33022080.00
-        },
-        {
-          id: "item-2-vendor3",
-          description: "USB Headset",
-          specification: "Noise-Cancelling USB Headset (H540)",
-          qty: 6,
-          brand: "Jabra",
-          unitPrice: 41350.00,
-          total: 248100.00
-        },
-        {
-          id: "item-3-vendor3",
-          description: "Wireless Mouse",
-          specification: "Wireless Mouse with USB Receiver",
-          qty: 6,
-          brand: "Microsoft",
-          unitPrice: 74500.00,
-          total: 447000.00
-        },
-        {
-          id: "item-4-vendor3",
-          description: "HD Computer Monitor",
-          specification: "27\" 4k Monitor with tilt and swivel",
-          qty: 6,
-          brand: "LG",
-          unitPrice: 465000.00,
-          total: 2790000.00
-        },
-        {
-          id: "item-5-vendor3",
-          description: "Wireless Table Phones",
-          specification: "Quality Wireless Table Phones",
-          qty: 6,
-          brand: "Cisco",
-          unitPrice: 25000.00,
-          total: 150000.00
-        },
-        {
-          id: "item-6",
-          description: "12 Month Each Airtime Subscription for Table Phones",
-          specification: "N15,000 Airtime for each Wireless Phone(Preferable Airtel Network)",
-          qty: 72,
-          unitPrice: 0.00,
-          total: 0.00
-        },
-        {
-          id: "item-7-vendor3",
-          description: "Extension Box",
-          specification: "High quality branded 3-way surge protector extension socket with 3M core and individual switches",
-          qty: 5,
-          brand: "Schneider",
-          unitPrice: 68000.00,
-          total: 408000.00
-        }
-      ],
-      grandTotal: 37065180.00,
-      deliveryTime: "2-3 Weeks",
-      paymentTerms: "100% Payment After Delivery",
-      tin: "0336185-0001",
-      validityPeriod: "1 Week Exchange rate due too Volatility in Currency",
-      bankAccount: "YES",
-      cacRegistration: "YES",
-      workExperience: "YES",
-      currency: "Naira",
-      warranty: "OEM Warranty applicable"
-    }
-  ];
 
   const { modifyCba, isLoading: submittingAnalysis } = CbaAPI.useModifyCba(cbaId as string);
   const { evaluateCba, isLoading: submittingEvaluation } = CbaAPI.useCbaEvaluation(cbaId as string);
@@ -801,6 +536,19 @@ const VendorBidAnalysis = () => {
 
   if (cbaLoading || submissionLoading) {
     return <Loading />;
+  }
+
+  if (!vendorData.length) {
+    return (
+      <div className="m-6 rounded-lg border bg-white p-8 text-center">
+        <h3 className="text-lg font-semibold text-gray-800">No quotations to analyse</h3>
+        <p className="mt-2 text-sm text-gray-600">
+          {solicitationId
+            ? "No supplier quotations were found for this RFQ. Enter them on the RFQ (Vendor Submission > Manual Bid Submission), then open the analysis again."
+            : "Open the analysis from the CBA page so it knows which RFQ to analyse."}
+        </p>
+      </div>
+    );
   }
 
   const maxItems = Math.max(...vendorData.map(v => v.items.length));
