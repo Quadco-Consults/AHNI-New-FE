@@ -1156,9 +1156,15 @@ const VendorBidAnalysis = () => {
           </div>
         )}
 
-        {/* Submit Analysis Button */}
+        {/* Submit Analysis Button (a CBA under review or approved is read-only; the server refuses changes) */}
         <div className="p-6 border-t bg-gray-50">
           <div className="flex justify-center">
+            {cbaData?.data?.status && cbaData.data.status !== "PENDING" ? (
+              <p className="text-sm text-gray-600">
+                This CBA is {String(cbaData.data.status).replace("_", " ").toLowerCase()}, so the sheet is read-only.
+                To change it, it must be rejected back to Procurement.
+              </p>
+            ) : (
             <Button
               onClick={handleSubmitAnalysis}
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2"
@@ -1170,6 +1176,7 @@ const VendorBidAnalysis = () => {
                   ? `Submit Evaluation (${selectedItems.length} items selected)`
                   : `Submit Analysis (${selectedItems.length} items selected)`}
             </Button>
+            )}
           </div>
         </div>
       </div>
