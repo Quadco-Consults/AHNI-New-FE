@@ -27,37 +27,10 @@ const generatePath = (route: string, params?: Record<string, any>): string => {
 const RFP = () => {
   const [page, setPage] = useState(1);
 
-  // First, get all solicitations to see what request_types exist
-  const { data: allData } = useGetAllSolicitations({
-    page: 1,
-    size: 50,
-    // No filter to see all
-  });
-
   const { data, isLoading } = useGetAllSolicitations({
     page,
     size: 10,
     request_type: "REQUEST FOR PROPOSAL",
-  });
-
-  // Enhanced Debug logging
-  console.log("RFP Listing Debug:", {
-    isLoading,
-    filteredData: data,
-    filteredResults: data?.data?.results,
-    filteredResultCount: data?.data?.results?.length,
-    allData: allData,
-    allResults: allData?.data?.results,
-    allResultCount: allData?.data?.results?.length,
-    uniqueRequestTypes: [...new Set(allData?.data?.results?.map(item => item.request_type) || [])],
-    filterApplied: "REQUEST FOR PROPOSAL",
-    hasResults: !!data?.data?.results?.length,
-    sampleItems: allData?.data?.results?.slice(0, 3)?.map(item => ({
-      id: item.id,
-      title: item.title,
-      request_type: item.request_type,
-      tender_type: item.tender_type
-    }))
   });
 
   if (isLoading) {
@@ -97,11 +70,12 @@ const RFP = () => {
 
                 <div className='flex items-center gap-3'>
                   <Icon icon='ooui:reference' fontSize={18} />{" "}
-                  <h6>{item.rfp_id || "N/A"}</h6>
+                  <h6>{(item as any).rfq_id || ""}</h6>
                 </div>
                 <div className='flex items-center gap-3'>
                   <Icon icon='iconamoon:location-pin-duotone' fontSize={18} />
-                  <h6>HEAD OFFICE ABUJA</h6>
+                  {/* the office whose thresholds apply (it always said HEAD OFFICE ABUJA) */}
+                  <h6>{(item as any).procurement_band?.office === "HQ" ? "Head Office" : (item as any).procurement_band?.office ? "Field office" : ""}</h6>
                 </div>
                 <div className='flex items-center gap-3'>
                   <Icon
@@ -137,31 +111,6 @@ const RFP = () => {
               Click "Create New" to create your first RFP.
             </p>
 
-            {/* Debug info for troubleshooting */}
-            {allData?.data?.results && allData.data.results.length > 0 && (
-              <div className='mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-left'>
-                <p className='text-yellow-800 text-sm font-medium mb-2'>
-                  Debug Info: Found {allData.data.results.length} total solicitations
-                </p>
-                <div className='text-xs text-yellow-700 space-y-1'>
-                  <div><strong>Available request types:</strong></div>
-                  {[...new Set(allData.data.results.map(item => item.request_type))].map((type, index) => (
-                    <div key={index} className="ml-2">• {type || 'No request_type'}</div>
-                  ))}
-                </div>
-                <div className='text-xs text-yellow-700 mt-3 space-y-1'>
-                  <div><strong>Sample solicitations:</strong></div>
-                  {allData.data.results.slice(0, 3).map((item, index) => (
-                    <div key={index} className="ml-2">
-                      <strong>{item.title || 'Untitled'}</strong>: {item.request_type || 'No request_type'}
-                    </div>
-                  ))}
-                </div>
-                <p className='text-xs text-yellow-600 mt-2'>
-                  Looking for solicitations with request_type: "REQUEST FOR PROPOSAL"
-                </p>
-              </div>
-            )}
           </div>
         )}
 

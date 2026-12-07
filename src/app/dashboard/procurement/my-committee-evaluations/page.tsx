@@ -66,21 +66,23 @@ export default function MyCommitteeEvaluationsPage() {
             }
           });
 
-          const submissions = submissionsResponse.data?.data?.results || [];
+          // this list comes unwrapped ({pagination, results}), unlike most
+          const submissions = submissionsResponse.data?.data?.results || submissionsResponse.data?.results || [];
+          // the CBA carries only the RFP's id, number and title: load its type and closing date
+          const sol = await AxiosWithToken.get(`/procurements/solicitations/${cba.solicitation.id}/`)
+            .then((r) => r.data?.data ?? r.data).catch(() => null);
 
           // Get my evaluations for this CBA
-          const myEvaluationsResponse = await AxiosWithToken.get('/procurements/committee-member-evaluations/', {
-            params: {
-              cba: cba.id,
-              member: session.user.id,
-            }
-          });
-
-          const myEvaluations = myEvaluationsResponse.data?.data?.results || [];
-          const completedCount = myEvaluations.filter((e: any) => e.status === 'SUBMITTED').length;
+          // one evaluation per member per CBA, holding a score for each supplier
+          const mine = await AxiosWithToken.get(`/procurements/cba/${cba.id}/member-evaluations/my-evaluation/`)
+            .then((r) => r.data?.data ?? r.data).catch(() => null);
+          const rows = Array.isArray(mine?.evaluation_criteria_data) ? mine.evaluation_criteria_data : [];
+          const scored = rows.filter((r: any) => r?.technical_score !== null && r?.technical_score !== undefined && r?.technical_score !== "").length;
+          const submitted = String(mine?.status || "").toUpperCase() === "SUBMITTED";
+          const completedCount = submitted ? submissions.length : Math.min(scored, submissions.length);
 
           let status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" = "NOT_STARTED";
-          if (completedCount === submissions.length && submissions.length > 0) {
+          if (submitted) {
             status = "COMPLETED";
           } else if (completedCount > 0) {
             status = "IN_PROGRESS";
@@ -89,7 +91,7 @@ export default function MyCommitteeEvaluationsPage() {
           return {
             id: cba.solicitation.id,
             cba_id: cba.id,
-            solicitation: cba.solicitation,
+            solicitation: { ...cba.solicitation, ...(sol || {}) },
             total_submissions: submissions.length,
             my_evaluations_completed: completedCount,
             evaluation_status: status,
@@ -99,7 +101,6 @@ export default function MyCommitteeEvaluationsPage() {
 
       setAssignedRFPs(rfpsWithDetails.filter(Boolean) as AssignedRFP[]);
     } catch (error: any) {
-      console.error("Error fetching assigned RFPs:", error);
       toast.error("Failed to load assigned RFPs");
     } finally {
       setIsLoading(false);
@@ -247,7 +248,7 @@ export default function MyCommitteeEvaluationsPage() {
                       <span className="font-medium">
                         {rfp.solicitation.closing_date
                           ? new Date(rfp.solicitation.closing_date).toLocaleDateString()
-                          : "N/A"}
+                          : ""}
                       </span>
                     </div>
                   </div>

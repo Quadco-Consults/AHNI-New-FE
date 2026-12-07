@@ -82,8 +82,17 @@ export const useGetAllMemberEvaluations = (cbaId: string, enabled: boolean = tru
           `${CBA_BASE_URL}${cbaId}/member-evaluations/`
         );
 
-        console.log("Member Evaluations Response:", response.data);
-        return response.data?.data || response.data?.results || [];
+        // the list comes paginated ({data: {pagination, results}}); each member's sheet is saved as
+        // {vendor_evaluations: [...]} by the evaluation screen - give the consensus code a plain list
+        const body: any = response.data;
+        const rows: any[] = body?.data?.results || body?.results || (Array.isArray(body?.data) ? body.data : []) || [];
+        return rows.map((r: any) => ({
+          ...r,
+          member_id: r.member_id ?? r.member,
+          evaluation_criteria_data: Array.isArray(r.evaluation_criteria_data)
+            ? r.evaluation_criteria_data
+            : r.evaluation_criteria_data?.vendor_evaluations || [],
+        }));
       } catch (error) {
         const axiosError = error as AxiosError;
         // Silently handle expected errors for non-committee CBAs
@@ -269,16 +278,16 @@ export const useCalculateConsensus = (memberEvaluations: ICommitteeMemberEvaluat
           };
         }
 
-        // Calculate technical score from quality score range
-        let technicalScore = 0;
-        if (vendorEval.quality_score) {
+        // Technical score: the member's own 0-100 score, else the middle of the quality score range
+        let technicalScore = Number(vendorEval.technical_score) || 0;
+        if (!technicalScore && vendorEval.quality_score) {
           const scores = vendorEval.quality_score.split('-').map(Number);
           technicalScore = scores.length === 2 ? (scores[0] + scores[1]) / 2 : 0;
         }
 
         // Calculate commercial score from price responsiveness (1st = 100, 2nd = 90, 3rd = 80, 4th = 70)
-        let commercialScore = 0;
-        if (vendorEval.price_responsiveness) {
+        let commercialScore = Number(vendorEval.price_score) || 0;
+        if (!commercialScore && vendorEval.price_responsiveness) {
           const rank = parseInt(vendorEval.price_responsiveness.charAt(0));
           commercialScore = Math.max(110 - (rank * 10), 70);
         }
@@ -379,14 +388,10 @@ export const useGenerateConsensus = (cbaId: string) => {
   return useMutation({
     mutationFn: async () => {
       try {
-        // Submit committee consensus to approve the committee step in workflow
-        const response = await AxiosWithToken.post(
-          `${CBA_SIGNATURE_WORKFLOW_BASE_URL}${cbaId}/approve-step/`,
-          {
-            step: 'committee',
-            signature_comment: 'Committee consensus reached and approved'
-          }
-        );
+        // Record the committee's consensus (every member must have submitted; the award decision is
+        // unanimous, Manual 4.10.11). It called a signature-workflow step that doesn't exist, so it
+        // always failed; moving the CBA on is then "Submit for Review" on the CBA page.
+        const response = await AxiosWithToken.post(`procurements/cba/${cbaId}/consensus-analysis/generate/`, {});
 
         return response.data;
       } catch (error) {
@@ -395,14 +400,14 @@ export const useGenerateConsensus = (cbaId: string) => {
       }
     },
     onSuccess: () => {
-      toast.success("Committee consensus approved successfully!");
+      toast.success("Committee consensus recorded. Procurement can now submit the CBA for review.");
       queryClient.invalidateQueries({ queryKey: ["all-member-evaluations", cbaId] });
       queryClient.invalidateQueries({ queryKey: ["member-participation", cbaId] });
       queryClient.invalidateQueries({ queryKey: ["cba-signature-workflow", cbaId] });
     },
     onError: (error) => {
       console.error("Error generating consensus:", error);
-      toast.error("The committee step was not approved", { description: (error as Error)?.message, duration: 15000 });
+      toast.error("The consensus could not be recorded", { description: (error as Error)?.message, duration: 15000 });
     }
   });
 };

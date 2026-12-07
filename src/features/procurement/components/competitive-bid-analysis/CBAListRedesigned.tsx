@@ -261,11 +261,11 @@ const CBAListRedesigned = () => {
               <DropdownMenuItem onClick={() => setStatusFilter(null)}>
                 All Statuses
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setStatusFilter("DRAFT")}>
-                Draft
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setStatusFilter("PENDING")}>
                 Pending
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setStatusFilter("UNDER_REVIEW")}>
+                Under review
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setStatusFilter("APPROVED")}>
                 Approved
@@ -294,7 +294,7 @@ const CBAListRedesigned = () => {
               <DropdownMenuItem onClick={() => setTypeFilter("COMMITTEE")}>
                 Committee
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTypeFilter("NON_COMMITTEE")}>
+              <DropdownMenuItem onClick={() => setTypeFilter("NON COMMITTEE")}>
                 Non-Committee
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -393,7 +393,7 @@ const columns: ColumnDef<CbaResultsData>[] = [
       return (
         <div className="space-y-1">
           {/* the RFQ number opens this CBA (only the ... menu did) */}
-          <a href={`/dashboard/procurement/competitive-bid-analysis/${row.original?.id}/details`} className="flex items-center gap-2 hover:underline">
+          <a href={`/dashboard/procurement/competitive-bid-analysis/${row.original?.id}`} className="flex items-center gap-2 hover:underline">
             <FileText className="w-4 h-4 text-slate-400" />
             <span className="font-semibold text-primary">{rfqId || ""}</span>
           </a>
@@ -446,7 +446,7 @@ const CBAActions = ({ data }: { data: CbaResultsData }) => {
   const router = useRouter();
 
   const handleViewDetails = () => {
-    router.push(`/dashboard/procurement/competitive-bid-analysis/${data.id}/details`);
+    router.push(`/dashboard/procurement/competitive-bid-analysis/${data.id}`);
   };
 
   const handleViewAnalysis = () => {

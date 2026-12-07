@@ -124,7 +124,7 @@ const CompetitiveBidAnalysisDetail = () => {
         : rfqData?.data?.purchase_request;
 
     // Fetch Purchase Request details to check if user is assigned
-    const { data: prData } = useGetPurchaseRequest(purchaseRequestId as string, !!purchaseRequestId);
+    const { data: prData, isLoading: prLoading } = useGetPurchaseRequest(purchaseRequestId as string, !!purchaseRequestId);
 
     // Fetch vendor submissions
     const { data: submissionsData } = useGetSolicitationSubmission(solicitationId as string, !!solicitationId);
@@ -265,7 +265,10 @@ const CompetitiveBidAnalysisDetail = () => {
 
     // ACCESS CONTROL: Check if user has permission to view this CBA
     useEffect(() => {
+        // decide only once the RFQ and its purchase request have loaded: deciding earlier sent the
+        // PR's procurement officer away before "assigned to the PR" could be known
         if (isLoading || !data?.data) return;
+        if (!rfqData?.data || (purchaseRequestId && (prLoading || !prData))) return;
 
         const hasAccess =
             userRole === 'ADMIN' ||  // Admin users
@@ -279,7 +282,7 @@ const CompetitiveBidAnalysisDetail = () => {
             toast.error('You are not authorized to view this CBA');
             router.push('/dashboard/procurement/competitive-bid-analysis');
         }
-    }, [isLoading, data, userRole, isCommitteeMember, isAssignedEvaluator, isAssignedToPR, isApprover, router]);
+    }, [isLoading, data, rfqData, purchaseRequestId, prLoading, prData, userRole, isCommitteeMember, isAssignedEvaluator, isAssignedToPR, isApprover, router]);
 
     const handleSendReminders = () => {
         // TODO: Implement reminder functionality
@@ -407,13 +410,26 @@ const CompetitiveBidAnalysisDetail = () => {
                             <div className="h-8 w-px bg-gray-300" />
                             <div>
                                 <h1 className="text-xl font-bold text-gray-900">Competitive Bid Analysis</h1>
-                                <p className="text-sm text-gray-500">Analysis ID: {(id as string).slice(0, 13)}...</p>
+                                <p className="text-sm text-gray-500">
+                                    {[(data?.data as any)?.solicitation?.rfq_id, (data?.data as any)?.solicitation?.title].filter(Boolean).join(" - ")}
+                                </p>
                             </div>
                         </div>
                         <div className="flex items-center space-x-3">
                             <Badge variant={getStatusVariant(data?.data?.status) as any} className="px-4 py-2 text-sm font-medium">
                                 {data?.data?.status || 'PENDING'}
                             </Badge>
+                            {/* the analysis sheet and the results live on their own pages; this is the one CBA page that links them */}
+                            {(data?.data as any)?.solicitation?.id && (
+                                <>
+                                    <Link href={`/dashboard/procurement/competitive-bid-analysis/${id}/vendor-analysis?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
+                                        <Button variant="outline" className="gap-2 hover:bg-blue-50">Analysis sheet</Button>
+                                    </Link>
+                                    <Link href={`/dashboard/procurement/competitive-bid-analysis/${id}/analysis-results?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
+                                        <Button variant="outline" className="gap-2 hover:bg-blue-50">Results</Button>
+                                    </Link>
+                                </>
+                            )}
                             <Link href={generatePath(RouteEnum.PROCUREMENT_CBA_REPORT, { id: id as string })}>
                                 <Button variant="outline" className="gap-2 hover:bg-blue-50">
                                     <FileText size={18} />
@@ -740,7 +756,24 @@ const CompetitiveBidAnalysisDetail = () => {
                                         )}
                                     </div>
                                     {/* The next step after approval: the order is raised from this CBA (supplier, lines and prices come with it). */}
-                                    {data?.data?.status === 'APPROVED' && (
+                                    {/* An RFP buys a service: its award becomes a contract / SLA that Contracts & Grants
+                                        prepares (Manual 4.6.3, 4.13); an RFQ or tender gets a purchase order */}
+                                    {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type === 'REQUEST FOR PROPOSAL' && (
+                                        (data?.data as any)?.contract ? (
+                                            <Button
+                                                variant="outline"
+                                                onClick={() => router.push(`/dashboard/c-and-g/agreements/${(data?.data as any).contract.id}/view`)}
+                                                className="gap-2"
+                                            >
+                                                Contract {(data?.data as any).contract.contract_number || ""} ({String((data?.data as any).contract.status).replace(/_/g, " ").toLowerCase()})
+                                            </Button>
+                                        ) : (
+                                            <span className="text-sm text-gray-700">
+                                                Awarded. Contracts &amp; Grants prepares the contract (Agreements &gt; Create from an RFP award).
+                                            </span>
+                                        )
+                                    )}
+                                    {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type !== 'REQUEST FOR PROPOSAL' && (
                                         <Button
                                             onClick={() => router.push(`/dashboard/procurement/purchase-order/create?cba=${id}`)}
                                             className="bg-green-600 hover:bg-green-700 text-white gap-2"
@@ -949,7 +982,8 @@ const CompetitiveBidAnalysisDetail = () => {
                     {/* Consensus Analysis Tab */}
                     <TabsContent value="consensus-analysis" className="space-y-6">
                         {allMembersSubmitted ? (
-                            <ConsensusAnalysis cbaId={id as string} />
+                            <ConsensusAnalysis cbaId={id as string}
+                                isRfp={(rfqData?.data as any)?.request_type === "REQUEST FOR PROPOSAL"} />
                         ) : (
                             <div className="text-center py-12">
                                 <div className="text-gray-400 text-lg mb-4">

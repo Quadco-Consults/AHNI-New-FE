@@ -15,21 +15,19 @@ const DetailsContent = (props: ISolicitationRFQData) => {
     opening_date,
     closing_date,
   } = props;
+  // the terms of reference saved with the RFP (scope, objectives, deliverables, criteria, documents)
+  const tor: any = (props as any).project_details || {};
+  const techWeight = (props as any).technical_weight;
+  const finWeight = (props as any).financial_weight;
+  const pct = (v: any) => (v === null || v === undefined || v === "" ? "" : `${Number(v)}%`);
+  const docs: { title: string; description?: string }[] = Array.isArray(tor.required_documents) ? tor.required_documents : [];
 
   // Enhanced Debug: Log the items data
-  console.log("RFP Details - FULL PROPS:", props);
-  console.log("RFP Details - solicitation_items:", solicitation_items);
-  console.log("RFP Details - solicitation_items length:", solicitation_items?.length);
-  console.log("RFP Details - solicitation_items type:", typeof solicitation_items);
 
   // Check if items exist in other possible field names
-  console.log("RFP Details - props.items:", (props as any).items);
-  console.log("RFP Details - all props keys:", Object.keys(props));
 
   // Deep inspection of first item
   if (solicitation_items && solicitation_items.length > 0) {
-    console.log("RFP Details - First item full structure:", JSON.stringify(solicitation_items[0], null, 2));
-    console.log("RFP Details - First item keys:", Object.keys(solicitation_items[0]));
   }
 
   return (
@@ -81,9 +79,10 @@ const DetailsContent = (props: ISolicitationRFQData) => {
                   <Icon icon='carbon:service-desk' className='text-blue-500' />
                   Project Scope
                 </h3>
-                <p className='text-gray-600 text-sm'>
-                  {background || 'Detailed project scope and requirements will be provided in the RFP document.'}
-                </p>
+                <p className='text-gray-600 text-sm whitespace-pre-line'>{tor.scope || ''}</p>
+                {tor.objectives && (<><h4 className='font-medium text-gray-700 text-sm'>Objectives</h4><p className='text-gray-600 text-sm whitespace-pre-line'>{tor.objectives}</p></>)}
+                {tor.deliverables && (<><h4 className='font-medium text-gray-700 text-sm'>Expected deliverables</h4><p className='text-gray-600 text-sm whitespace-pre-line'>{tor.deliverables}</p></>)}
+                {tor.technical_requirements && (<><h4 className='font-medium text-gray-700 text-sm'>Technical requirements</h4><p className='text-gray-600 text-sm whitespace-pre-line'>{tor.technical_requirements}</p></>)}
               </div>
             </Card>
 
@@ -94,8 +93,10 @@ const DetailsContent = (props: ISolicitationRFQData) => {
                   Project Timeline
                 </h3>
                 <div className='text-sm text-gray-600'>
-                  <div><strong>Opening Date:</strong> {opening_date ? new Date(opening_date).toLocaleDateString() : 'TBD'}</div>
-                  <div><strong>Closing Date:</strong> {closing_date ? new Date(closing_date).toLocaleDateString() : 'TBD'}</div>
+                  <div><strong>Opening Date:</strong> {opening_date ? new Date(opening_date).toLocaleDateString('en-GB') : ''}</div>
+                  <div><strong>Closing Date:</strong> {closing_date ? new Date(closing_date).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''}</div>
+                  {tor.timeline && <div><strong>Project duration:</strong> {tor.timeline}</div>}
+                  {tor.budget_range && <div><strong>Budget range:</strong> {tor.budget_range}</div>}
                 </div>
               </div>
             </Card>
@@ -107,11 +108,13 @@ const DetailsContent = (props: ISolicitationRFQData) => {
                   Submission Requirements
                 </h3>
                 <ul className='text-sm text-gray-600 space-y-1'>
-                  <li>• Technical Proposal</li>
-                  <li>• Commercial Proposal</li>
-                  <li>• Company Profile & Experience</li>
-                  <li>• Team Qualifications</li>
+                  <li>• Technical proposal</li>
+                  <li>• Financial proposal</li>
+                  {docs.map((d, i) => (
+                    <li key={i}>• {d.title}{d.description ? <span className='text-gray-500'> - {d.description}</span> : null}</li>
+                  ))}
                 </ul>
+                {tor.qualification_criteria && (<><h4 className='font-medium text-gray-700 text-sm'>Qualification criteria</h4><p className='text-gray-600 text-sm whitespace-pre-line'>{tor.qualification_criteria}</p></>)}
               </div>
             </Card>
 
@@ -122,8 +125,9 @@ const DetailsContent = (props: ISolicitationRFQData) => {
                   Evaluation Criteria
                 </h3>
                 <div className='text-sm text-gray-600 space-y-1'>
-                  <div><strong>Technical Proposal:</strong> 70%</div>
-                  <div><strong>Commercial Proposal:</strong> 30%</div>
+                  <div><strong>Technical proposal:</strong> {pct(techWeight)}</div>
+                  <div><strong>Financial proposal:</strong> {pct(finWeight)}</div>
+                  {tor.evaluation_criteria && <p className='whitespace-pre-line pt-1'>{tor.evaluation_criteria}</p>}
                 </div>
               </div>
             </Card>

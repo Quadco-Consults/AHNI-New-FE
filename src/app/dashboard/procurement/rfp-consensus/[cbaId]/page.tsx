@@ -54,15 +54,21 @@ export default function RFPConsensusPage() {
       setCBADetails(cba);
 
       // 2. Fetch all committee member evaluations for this CBA
-      const evaluationsResponse = await AxiosWithToken.get('/procurements/committee-member-evaluations/', {
-        params: {
-          cba: cbaId,
-          page: 1,
-          size: 1000,
-        }
+      // (the flat committee-member-evaluations list always came back empty: evaluations are per CBA)
+      const evaluationsResponse = await AxiosWithToken.get(`/procurements/cba/${cbaId}/member-evaluations/`, {
+        params: { page: 1, size: 1000 },
       });
 
-      const evaluations = evaluationsResponse.data?.data?.results || [];
+      // only submitted evaluations count (drafts stay private to their author)
+      const evaluations = (evaluationsResponse.data?.data?.results || evaluationsResponse.data?.results || [])
+        .filter((e: any) => String(e.status).toUpperCase() === "SUBMITTED");
+      const solicitationId = cba?.solicitation?.id ?? cba?.solicitation;
+      const bidsResponse = solicitationId
+        ? await AxiosWithToken.get('/procurements/vendor-bid-submissions/', { params: { solicitation: solicitationId, size: 1000 } })
+        : null;
+      const bidName = new Map<string, string>(
+        (bidsResponse?.data?.data?.results || bidsResponse?.data?.results || []).map((b: any) => [String(b.id), b.vendor_name || b.vendor?.company_name || ""])
+      );
 
       // 3. Fetch committee members
       const membersData = cba?.committee_members || [];
@@ -71,32 +77,23 @@ export default function RFPConsensusPage() {
       // 4. Group evaluations by vendor
       const vendorMap = new Map<string, any>();
 
+      // each member scored every supplier (evaluation_criteria_data.vendor_scores, keyed by bid id)
       evaluations.forEach((evaluation: any) => {
-        const vendorId = evaluation.selected_bid_submission?.id;
-        const vendorName = evaluation.selected_bid_submission?.vendor?.company_name || "Unknown Vendor";
-
-        if (!vendorId) return;
-
-        if (!vendorMap.has(vendorId)) {
-          vendorMap.set(vendorId, {
-            vendor_id: vendorId,
-            vendor_name: vendorName,
-            member_scores: [],
+        const perVendor: Record<string, any> = evaluation.evaluation_criteria_data?.vendor_scores || {};
+        Object.entries(perVendor).forEach(([vendorId, sc]) => {
+          if (!vendorMap.has(vendorId)) {
+            vendorMap.set(vendorId, { vendor_id: vendorId, vendor_name: bidName.get(vendorId) || "", member_scores: [] });
+          }
+          const technical = Number(sc?.technical_score) || 0;
+          const financial = Number(sc?.financial_score) || 0;
+          const commercial = Number(sc?.commercial_score) || 0;
+          const documents = Number(sc?.documents_score) || 0;
+          vendorMap.get(vendorId).member_scores.push({
+            member_name: evaluation.member_name,
+            technical, financial, commercial, documents,
+            total: technical + financial + commercial + documents,
+            recommended: String(evaluation.selected_bid_submission) === vendorId,
           });
-        }
-
-        const technicalScore = evaluation.technical_score || 0;
-        const financialScore = evaluation.financial_score || 0;
-        const commercialScore = evaluation.commercial_score || 0;
-        const documentsScore = evaluation.evaluation_criteria_data?.documents_score || 0;
-
-        vendorMap.get(vendorId).member_scores.push({
-          member_name: evaluation.member_name,
-          technical: technicalScore,
-          financial: financialScore,
-          commercial: commercialScore,
-          documents: documentsScore,
-          total: technicalScore + financialScore + commercialScore + documentsScore,
         });
       });
 

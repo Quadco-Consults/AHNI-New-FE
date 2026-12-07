@@ -55,6 +55,7 @@ const ManualBidSubmission = () => {
     defaultValues: {
       solicitation: id,
       vendor: "",
+      total_amount: "" as any,
       evaluations: [],
     },
   });
@@ -81,7 +82,6 @@ const ManualBidSubmission = () => {
 
   const onSubmit = async (data: z.infer<typeof RFPSubmissionSchema>) => {
     try {
-      console.log("Submitting RFP proposal data:", data);
 
       // Validate that vendor is selected
       if (!data.vendor) {
@@ -104,6 +104,7 @@ const ManualBidSubmission = () => {
       const formData = new FormData();
       formData.append("solicitation", data.solicitation);
       formData.append("vendor", data.vendor);
+      formData.append("total_amount", String(data.total_amount));
 
       // Append technical documents
       Array.from(technicalFiles).forEach((file, index) => {
@@ -120,20 +121,13 @@ const ManualBidSubmission = () => {
         formData.append("evaluations", JSON.stringify(data.evaluations));
       }
 
-      console.log("FormData prepared with files:", {
-        technicalFilesCount: technicalFiles.length,
-        commercialFilesCount: commercialFiles.length,
-        vendor: data.vendor,
-        solicitation: data.solicitation,
-      });
 
       await createSolicitationSubmission(formData);
 
       toast.success("RFP proposal submitted successfully!");
       router.back();
     } catch (error) {
-      console.error("Error submitting proposal:", error);
-      toast.error("Failed to submit proposal. Please try again.");
+      toast.error("The proposal was not saved", { description: (error as any)?.message, duration: 15000 });
     }
   };
 
@@ -230,6 +224,13 @@ const ManualBidSubmission = () => {
               </h4>
               <p className='text-gray-600'>Please upload your commercial proposal documents.</p>
             </div>
+            <FormInput
+              name='total_amount'
+              label='Proposal price (NGN, as stated in the commercial proposal)'
+              type='number'
+              placeholder='e.g. 3200000'
+              required
+            />
 
             <div className='space-y-4'>
               <div className='border-2 border-dashed border-green-300 rounded-lg p-8 text-center bg-green-50/30'>
@@ -313,7 +314,7 @@ const ManualBidSubmission = () => {
               <div className='grid grid-cols-1 md:grid-cols-2 gap-4 text-sm'>
                 <div>
                   <span className='text-gray-600'>RFP ID:</span>
-                  <div className='font-semibold text-gray-800'>{singleSolicitation?.data?.rfq_id || 'N/A'}</div>
+                  <div className='font-semibold text-gray-800'>{singleSolicitation?.data?.rfq_id || ''}</div>
                 </div>
                 <div>
                   <span className='text-gray-600'>Vendor:</span>

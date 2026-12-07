@@ -9,6 +9,7 @@ export type CommitteeMemberData = {
 
 // Committee Individual Evaluation Types
 export interface ICommitteeMemberEvaluation {
+  member_id?: string;
   id: string;
   cba: string;  // Backend sends "cba" not "cba_id"
   member: string;  // Backend sends "member" not "member_id"

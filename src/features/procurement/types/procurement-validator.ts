@@ -481,6 +481,8 @@ export const SolicitationSubmissionSchema = z.object({
 export const RFPSubmissionSchema = z.object({
   solicitation: z.string().min(1, "Solicitation is required"),
   vendor: z.string().min(1, "Vendor is required"),
+  // the price in the commercial proposal: the financial score is worked out from it (Manual 4.10.6)
+  total_amount: z.coerce.number({ invalid_type_error: "Enter the proposal's price" }).positive("Enter the proposal's price"),
   evaluations: z.array(
     z.object({
       response: z.string().optional(),

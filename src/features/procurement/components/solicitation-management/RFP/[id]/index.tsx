@@ -2,7 +2,11 @@
 
 import SolicitationCompliancePanel from "@/features/procurement/components/compliance/solicitation/SolicitationCompliancePanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
 import { LoadingSpinner } from "@/components/Loading";
 // import { SolicitationResultsData } from "definitions/procurement-types/solicitation";
@@ -11,7 +15,7 @@ import VendorSubmission from "./tab-contents/Vendor-submission";
 import ApprovalWorkflowContent from "./tab-contents/ApprovalWorkflow";
 import CommitteeEvaluation from "./tab-contents/CommitteeEvaluation";
 import BreadcrumbCard from "@/components/Breadcrumb";
-import { useGetSingleSolicitation } from "@/features/procurement/controllers/solicitationController";
+import { useGetSingleSolicitation, useCloseSolicitation } from "@/features/procurement/controllers/solicitationController";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import GoBack from "@/components/GoBack";
 import EOIVendorSubmission from "@/features/procurement/components/vendor-management/eoi/eoi-tabs-contents/EOIVendorSubmission";
@@ -29,6 +33,30 @@ const RFPDetails = () => {
   ];
 
   const { data, isLoading, error } = useGetSingleSolicitation(solicitationId ?? skipToken);
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  // an RFP is closed once its response period ends; only then are the proposals evaluated and the
+  // CBA can go to review (there was no way to close an RFP)
+  const { closeSolicitation, isLoading: isClosing } = useCloseSolicitation(solicitationId as string);
+  const handleClose = async () => {
+    try {
+      await closeSolicitation();
+      toast.success("RFP closed. The committee can now evaluate the proposals.");
+      queryClient.invalidateQueries({ queryKey: ["solicitations"] });
+      queryClient.invalidateQueries({ queryKey: ["solicitation"] });
+      queryClient.invalidateQueries({ queryKey: ["single-solicitation"] });
+      router.refresh();
+    } catch (e: any) {
+      const msg = e?.response?.data?.detail || e?.response?.data?.message || e?.message;
+      toast.error(msg || "The RFP could not be closed.");
+    }
+  };
+  const openBidAnalysis = async () => {
+    const r = await AxiosWithToken.get("/procurements/cbas/", { params: { solicitation: solicitationId } }).catch(() => null);
+    const cba = (r?.data?.data?.results || r?.data?.results || [])[0];
+    if (cba) router.push(`/dashboard/procurement/competitive-bid-analysis/${cba.id}`);
+    else toast.error("Form the evaluation committee first (Committee Evaluation tab).");
+  };
 
   if (isLoading) return <LoadingSpinner />;
 
@@ -58,28 +86,20 @@ const RFPDetails = () => {
     );
   }
 
-  console.log("RFP MAIN PAGE DEBUG:", {
-    solicitationId,
-    fullResponse: data,
-    responseData: data?.data,
-    error,
-    isLoading,
-    title: data?.data?.title,
-    tender_type: data?.data?.tender_type,
-    status: data?.data?.status,
-    rfq_id: data?.data?.rfq_id,
-    background: data?.data?.background,
-    solicitation_items: data?.data?.solicitation_items,
-    allDataKeys: data?.data ? Object.keys(data.data) : [],
-    hasData: !!data?.data,
-    apiEndpoint: `procurements/solicitations/${solicitationId}`
-  });
   return (
     <div className='space-y-5'>
       <BreadcrumbCard list={breadcrumbs} />
       <GoBack />
-      <div className='flex justify-between'>
+      <div className='flex justify-between items-center'>
         <h4 className='text-lg font-bold'>{data?.data?.title}</h4>
+        <div className='flex gap-2'>
+          {String(data?.data?.status || "").toUpperCase() === "OPEN" && (
+            <Button variant='outline' onClick={handleClose} disabled={isClosing}>
+              {isClosing ? "Closing..." : "Close RFP"}
+            </Button>
+          )}
+          <Button onClick={openBidAnalysis}>View bid analysis</Button>
+        </div>
       </div>
 
       <Tabs defaultValue='rfp-details'>

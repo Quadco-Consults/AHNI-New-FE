@@ -31,6 +31,7 @@ import { useGetAllCategories } from "@/features/modules/controllers/config/categ
 import { useGetVendors } from "@/features/procurement/controllers/vendorController";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 
+import { useRfpAwardsAwaitingContract } from "./RfpAwardsAwaitingContract";
 import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
 const agreementTypeOptions = [
     { label: "Consultant", value: "CONSULTANT" },
@@ -55,6 +56,22 @@ export default function CreateAgreementSimple() {
     const searchParams = useSearchParams();
     const agreementId = searchParams?.get("id");
     const isEditMode = !!agreementId;
+
+    // A contract from an RFP award (Manual 4.6.3, 4.13): the supplier, sum, service and office come
+    // from the approved bid analysis; it is saved as a draft, submitted with the signed contract and
+    // approved within the signing limits (MD up to N500m)
+    const { data: awards = [] } = useRfpAwardsAwaitingContract();
+    const [awardCba, setAwardCba] = useState<string>(searchParams?.get("cba") || "");
+    const award = awards.find((a) => a.cba === awardCba) || null;
+    const [contractValue, setContractValue] = useState<string>("");
+    const [technicalMonitor, setTechnicalMonitor] = useState<string>("");
+    const [staff, setStaff] = useState<any[]>([]);
+    useEffect(() => {
+        if (!award) return;
+        AxiosWithToken.get("/users/", { params: { page: 1, size: 200 } })
+            .then((r) => setStaff((r.data?.data?.results || r.data?.results || []).filter((u: any) => u.user_type !== "VENDOR")))
+            .catch(() => setStaff([]));
+    }, [award?.cba]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const [documents, setDocuments] = useState<DocumentFile[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -125,6 +142,14 @@ export default function CreateAgreementSimple() {
 
     // Watch for agreement type and service type changes
     const agreementType = form.watch("type");
+    useEffect(() => {
+        if (!award || isEditMode) return;
+        form.setValue("type", "SLA");
+        form.setValue("service", award.title || "");
+        if (award.vendor) form.setValue("vendor_id", award.vendor);
+        if (award.location) form.setValue("location", award.location);
+        setContractValue(award.contract_value || "");
+    }, [award?.cba]); // eslint-disable-line react-hooks/exhaustive-deps
     const serviceType = form.watch("service_type");
     const isServiceAgreement = ["SLA", "SECURITY", "INSURANCE", "LEASE", "HMO", "TICKETING"].includes(agreementType);
 
@@ -334,10 +359,19 @@ export default function CreateAgreementSimple() {
                 location: data.location,
                 status: 'ACTIVE', // Set as ACTIVE immediately, no DRAFT
             };
+            if (award && !isEditMode) {
+                // an awarded contract goes through submission and approval (the server saves it as a draft)
+                transformedData.status = 'DRAFT';
+                transformedData.cba = award.cba;
+                transformedData.contract_value = contractValue;
+                transformedData.technical_monitor = technicalMonitor || null;
+            }
 
             // Only include service fields for service agreements (SLA, SECURITY, etc.)
             const isServiceAgreement = ['SLA', 'SECURITY', 'INSURANCE', 'LEASE', 'HMO', 'TICKETING'].includes(data.type);
-            if (isServiceAgreement) {
+            if (isServiceAgreement && award && !isEditMode) {
+                transformedData.service = award.title;
+            } else if (isServiceAgreement) {
                 if (data.service_type) {
                     transformedData.service_type = data.service_type;
                 }
@@ -457,6 +491,48 @@ export default function CreateAgreementSimple() {
 
                         <Form {...form}>
                             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                                {!isEditMode && awards.length > 0 && (
+                                    <Card className="border-amber-200 bg-amber-50">
+                                        <CardContent className="p-6 space-y-4">
+                                            <h3 className="font-semibold text-amber-900">From an RFP award</h3>
+                                            <select className="w-full border rounded-md p-2 text-sm bg-white" value={awardCba}
+                                                onChange={(e) => setAwardCba(e.target.value)}>
+                                                <option value="">Not from an RFP award</option>
+                                                {awards.map((a) => (
+                                                    <option key={a.cba} value={a.cba}>
+                                                        {[a.rfp_number, a.title, a.vendor_name].filter(Boolean).join(" - ")}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {award && (
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                                    <div><b>Supplier:</b> {award.vendor_name}</div>
+                                                    <div><b>Service:</b> {award.title}</div>
+                                                    <label className="space-y-1">
+                                                        <span className="font-medium">Contract value (NGN) *</span>
+                                                        <input type="number" className="w-full border rounded-md p-2 bg-white" value={contractValue}
+                                                            onChange={(e) => setContractValue(e.target.value)} />
+                                                        <span className="text-xs text-gray-600">At most the awarded sum ({Number(award.contract_value || 0).toLocaleString("en-NG")}). Milestones are added after saving.</span>
+                                                    </label>
+                                                    <label className="space-y-1">
+                                                        <span className="font-medium">Technical monitor (user department) *</span>
+                                                        <select className="w-full border rounded-md p-2 bg-white" value={technicalMonitor}
+                                                            onChange={(e) => setTechnicalMonitor(e.target.value)}>
+                                                            <option value="">Choose...</option>
+                                                            {staff.map((u) => (
+                                                                <option key={u.id} value={u.id}>{`${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span className="text-xs text-gray-600">Signs off each milestone's job completion report (Manual 4.17.10).</span>
+                                                    </label>
+                                                    {award.due_diligence_problems?.length > 0 && (
+                                                        <p className="md:col-span-2 text-red-700">{award.due_diligence_problems.join(" ")}</p>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                )}
                                 {/* Agreement Type */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <FormSelect
@@ -470,7 +546,7 @@ export default function CreateAgreementSimple() {
                                 </div>
 
                                 {/* SLA Service Type Selection */}
-                                {agreementType === "SLA" && (
+                                {agreementType === "SLA" && !award && (
                                     <Card className="border-blue-200 bg-blue-50">
                                         <CardContent className="p-6 space-y-4">
                                             <h3 className="font-semibold text-blue-900">
