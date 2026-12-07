@@ -18,6 +18,11 @@ import MemoPeople from "@/features/procurement/components/activity-memo/MemoPeop
 import MemoBudgetCheck from "@/features/procurement/components/activity-memo/MemoBudgetCheck";
 import MemoExpenseTable from "@/features/procurement/components/activity-memo/MemoExpenseTable";
 
+// AHNi's internal memo and expense sheet are set in Century Gothic.
+const MEMO_FONT = '"Century Gothic", CenturyGothic, "URW Gothic", "Avenir Next", Avenir, "Trebuchet MS", sans-serif';
+const SHEET_BLUE = "#b8cce4";
+const plain = (v?: string) => (v && v !== "N/A" ? v : "");
+
 const ActivityMemoView = () => {
   const params = useParams();
   const router = useRouter();
@@ -213,74 +218,50 @@ const ActivityMemoView = () => {
         {/* Stage 1: Internal Memo Format (always in the printed/PDF copy) */}
         <div className={currentStage === 1 ? "" : "hidden print:block"}>
           <>
-            {/* Memo Header */}
-            <div className="bg-white border border-gray-200 rounded-lg p-8 page-break-avoid print:p-4 print:border-0">
-              {/* Logo and Title */}
-              <div className="flex items-center justify-between mb-8 print:mb-4">
-                <img src={(logoPng as any).src || logoPng} alt="logo" width={120} />
-                <div className="flex-1 text-center">
-                  <h2 className="text-2xl font-bold text-gray-900 border-b-2 border-black pb-2 inline-block">Internal Memo</h2>
-                </div>
-                <div className="w-30"></div>
+            {/* AHNi internal memo (laid out as AHNi's sample memo) */}
+            <div className="bg-white border border-gray-200 rounded-lg px-12 py-10 page-break-avoid print:p-0 print:border-0" style={{ fontFamily: MEMO_FONT }}>
+              <div className="flex items-end gap-12">
+                <img src={(logoPng as any).src || logoPng} alt="AHNi" width={175} />
+                <span className="mb-2 text-[17px] font-bold">Internal Memo</span>
               </div>
 
-              {/* Memo Header Information */}
-              <div className="mb-6">
+              <div className="mt-8">
                 <MemoPeople memo={memoData} />
               </div>
 
-              {/* Budget Information */}
-              <div className="grid grid-cols-2 gap-8 mb-6 text-sm">
-                <div className="space-y-2">
-                  <div><span className="font-semibold">Budget Line #:</span> {md.budgetLine}</div>
-                  <div><span className="font-semibold">Module:</span> {md.module}</div>
-                  <div><span className="font-semibold">Intervention:</span> {md.intervention}</div>
-                  <div><span className="font-semibold">Cost Category:</span> {md.costCategory}</div>
-                  <div><span className="font-semibold">Cost Grouping #:</span> {md.costGrouping}</div>
-                </div>
-                <div className="space-y-2">
-                  <div><span className="font-semibold">FCO#:</span> {md.fco}</div>
-                  <div><span className="font-semibold">Cost Input #:</span> {md.costInput}</div>
-                  <div><span className="font-semibold">Funding Source:</span> {md.fundingSource}</div>
-                  <div><span className="font-semibold">Activity:</span> {md.activity}</div>
-                  {md.project && <div><span className="font-semibold">Project:</span> {md.project}</div>}
-                </div>
+              <div className="mt-8 space-y-0.5 text-[14px]">
+                <p className="font-bold">
+                  Budget Line #: {plain(md.budgetLine)}<span className="ml-10">FCO#: {plain(md.fco)}</span>
+                </p>
+                <p><span className="font-bold">Module:</span> {plain(md.module)}</p>
+                <p><span className="font-bold">Intervention:</span> {plain(md.intervention)}</p>
+                <p className="font-bold">
+                  Cost Grouping #: {plain(md.costGrouping)}<span className="ml-24">Cost Input #: {plain(md.costInput)}</span>
+                </p>
               </div>
 
-              {/* Date */}
-              <div className="mb-6">
-                <span className="font-semibold text-base">Date:</span>
-                <span className="text-base ml-2">
-                  {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : "N/A"}
-                </span>
-              </div>
+              <p className="mt-5 text-[14px]">
+                <span className="font-bold">Date:</span> {memoData.requested_date ? format(new Date(memoData.requested_date), "dd/MM/yyyy") : ""}.
+              </p>
 
-              {/* Subject */}
-              <div className="mb-6">
-                <div className="font-semibold text-base">
-                  Subject: <span className="font-normal">{memoData.subject || "Activity Memo Request"}</span>
-                </div>
-              </div>
+              <p className="mt-5 text-[14px] font-bold">
+                Subject: <span className="underline">{memoData.subject || ""}</span>
+              </p>
 
-              {/* Memo Content */}
-              <div className="space-y-4 mb-8 text-justify leading-relaxed text-base">
+              <div className="mt-1 space-y-4 text-justify text-[14px] leading-snug">
                 {memoData.comment ? (
                   <div dangerouslySetInnerHTML={{ __html: memoData.comment.replace(/\n/g, '<br />') }} />
-                ) : (
-                  <p>
-                    To ensure smooth, efficient, and uninterrupted service delivery/program implementation, this request is submitted for approval to implement operational cost items as per the attached expense breakdown.
-                  </p>
-                )}
+                ) : null}
 
-                <p className="mt-4">
+                <p>
                   This is therefore a request to approve the sum of{" "}
-                  <span className="font-bold">{amountInWords(memoTotal)} (₦{memoTotal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>{" "}
-                  only to be charged to {md.budgetLineCode} for immediate procurement of listed items/execution of activities for effective operations in the state.
+                  <span className="font-bold">{amountInWords(memoTotal)} (₦{memoTotal.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} )</span>{" "}
+                  only to be charged to {plain(md.budgetLineCode)} for immediate purchase of listed items/execution of activities for effective operations in the state.
                 </p>
 
                 <p>Please, attached is the activity budget for your review and approval.</p>
 
-                <p className="mt-3">Thank you.</p>
+                <p>Thank you.</p>
               </div>
             </div>
           </>
@@ -288,7 +269,7 @@ const ActivityMemoView = () => {
 
         {/* Budget page (Programs/Finance): under the letter on screen, its own page in the PDF */}
         <div className={currentStage === 1 ? "mt-6" : "hidden print:block"}>
-          <div className="bg-white border border-gray-200 rounded-lg p-8 print:p-4 print:border-0 print:break-before-page">
+          <div className="bg-white border border-gray-200 rounded-lg px-12 py-10 print:p-0 print:border-0 print:break-before-page" style={{ fontFamily: MEMO_FONT }}>
             <MemoBudgetCheck memo={memoData} />
           </div>
         </div>
@@ -296,97 +277,57 @@ const ActivityMemoView = () => {
         {/* Stage 2: Expense Breakdown Table (always in the printed/PDF copy, on its own page) */}
         <div className={currentStage === 2 ? "" : "hidden print:block print:break-before-page"}>
           <>
-            <div className="bg-white border-2 border-black rounded-lg overflow-hidden print:border print:rounded-none">
-              {/* Organization Header */}
-              <div className="border-b-2 border-black p-4 bg-white">
-                <div className="flex items-center justify-between mb-3">
-                  <img src={(logoPng as any).src || logoPng} alt="logo" width={120} />
-                  <div className="text-right">
-                    <h1 className="text-2xl font-bold text-gray-900">ACTIVITY MEMO</h1>
-                  </div>
-                </div>
-                <div className="text-center border-t pt-3">
-                  <h2 className="text-xl font-bold text-gray-900">Achieving Health Nigeria Initiative (AHNi)</h2>
-                  <p className="text-xs text-gray-600 mt-1">No. 30 Anthony Enahoro Street, Utako District, Abuja, Nigeria</p>
-                  <p className="text-xs text-gray-600">Tel: +234-09-4615555 / +234-09-461500 | Fax: +234-09-4615511 | Email: info@ahnigeria.org.ng</p>
-                </div>
-              </div>
-
-              {/* Activity Header */}
-              <div className="border-b border-black p-3 bg-blue-200">
-                <div className="font-bold text-base">
-                  Activity: {md.activity}
-                </div>
-              </div>
-
-              {/* Request Details Table */}
-              <table className="w-full border-collapse text-base">
+            <div className="bg-white px-6 py-6 print:p-0" style={{ fontFamily: MEMO_FONT }}>
+              <table className="w-full border-collapse text-[13px]">
+                <colgroup>
+                  <col style={{ width: "38%" }} />
+                  <col style={{ width: "62%" }} />
+                </colgroup>
                 <tbody>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-4 bg-blue-100 font-semibold w-1/4">Request Date:</td>
-                    <td className="p-4">
-                      {memoData.requested_date ? format(new Date(memoData.requested_date), "PP") : "N/A"}
+                  <tr>
+                    <td colSpan={2} className="border border-black px-2 py-2">
+                      <img src={(logoPng as any).src || logoPng} alt="AHNi" width={165} />
                     </td>
                   </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">Location:</td>
-                    <td className="p-4">{md.location}</td>
+                  <tr style={{ background: SHEET_BLUE }}>
+                    <td colSpan={2} className="border border-black px-1.5 py-0.5 font-bold">
+                      Activity: {memoData.subject || md.activity}
+                    </td>
                   </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">Duration:</td>
-                    <td className="p-4">{md.period}</td>
-                  </tr>
-                  {md.project && (
-                    <tr className="border-b border-black">
-                      <td className="border-r border-black p-4 bg-blue-100 font-semibold">Project:</td>
-                      <td className="p-4">{md.project}</td>
+                  {[
+                    ["Request Date:", memoData.requested_date ? format(new Date(memoData.requested_date), "dd/MM/yyyy") : ""],
+                    ["Location:", memoData.location || plain(md.location)],
+                    ["Duration:", plain(md.period)],
+                    ["FCO #:", plain(md.fco)],
+                  ].map(([k, v]) => (
+                    <tr key={k} className="h-7">
+                      <td className="border border-black px-1.5 font-bold">{k}</td>
+                      <td className="border border-black px-1.5">{v}</td>
                     </tr>
-                  )}
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-4 bg-blue-100 font-semibold">FCO #:</td>
-                    <td className="p-4">{md.fco}</td>
+                  ))}
+                  <tr style={{ background: SHEET_BLUE }} className="h-5">
+                    <td className="border border-black" />
+                    <td className="border border-black" />
                   </tr>
-                </tbody>
-              </table>
-
-              {/* Budget Information Grid */}
-              <table className="w-full border-collapse text-base">
-                <tbody>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-3 bg-blue-100 font-semibold w-1/2">
-                      Budget Line #: {md.budgetLine}
-                    </td>
-                    <td className="p-3 bg-blue-100 font-semibold">
-                      Module: {md.module}
-                    </td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-3 bg-blue-100 font-semibold">
-                      Intervention: {md.intervention}
-                    </td>
-                    <td className="p-3 bg-blue-100 font-semibold">
-                      Cost Grouping #: {md.costGrouping}
-                    </td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-3 bg-blue-100 font-semibold" colSpan={2}>
-                      Cost Category: {md.costCategory}
-                    </td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-3 bg-blue-100 font-semibold">
-                      Cost Input #: {md.costInput}
-                    </td>
-                    <td className="p-3 bg-blue-100 font-semibold">
-                      Funding Source: {md.fundingSource}
-                    </td>
-                  </tr>
+                  <tr className="h-5"><td className="border border-black" /><td className="border border-black" /></tr>
+                  {[
+                    [["Module:", md.module], ["Intervention:", md.intervention]],
+                    [["Budget Line #:", md.budgetLine], ["Cost Grouping #:", md.costGrouping]],
+                    [["Cost Input #:", md.costInput], ["Funding Source:", md.fundingSource]],
+                  ].map((pair, i) => (
+                    <tr key={i} className="h-8">
+                      {pair.map(([k, v]) => (
+                        <td key={k as string} className="border border-black px-1.5">
+                          <span className="font-bold">{k as string}</span> {plain(v as string)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
 
               <MemoExpenseTable expenses={expensesData} />
 
-              {/* Signature Section */}
               <MemoSignOff memo={memoData} />
             </div>
           </>

@@ -1,57 +1,76 @@
 "use client";
 
-import { expenseFactors, expenseKind, expenseName, uomOf } from "@/features/procurement/utils/memoDisplay";
+import { expenseFactors, expenseName } from "@/features/procurement/utils/memoDisplay";
 
-// The memo's expense lines as the AHNi expense sheet prints them:
-// Quantity × # of days × # of Facility × # Frequency × Unit cost = Total cost.
+// The memo's expense lines as AHNi's expense sheet prints them: light-blue heading row, a peach row
+// with the naira signs, Quantity x # of days x # of Facility x # Frequency x Unit cost = Total Cost,
+// and the green OVERALL TOTAL.
+const BLUE = "#b8cce4";
+const PEACH = "#f8cbad";
+const GREEN = "#92d050";
+const whole = (v: any) => (Number(v) || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 });
 const money = (v: any) => (Number(v) || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function MemoExpenseTable({ expenses }: { expenses: any[] }) {
   const lines = expenses || [];
   const total = lines.reduce((sum, e) => sum + (Number(e?.total_cost ?? e?.amount) || 0), 0);
-  const th = "border border-black px-2 py-1 text-center font-bold";
-  const td = "border border-black px-2 py-1";
+  const cell = "border border-black px-1.5 py-0.5";
   return (
-    <table className="w-full border-collapse text-xs">
+    <table className="w-full border-collapse text-[12.5px]">
+      <colgroup>
+        <col style={{ width: "38%" }} />
+        <col style={{ width: "9%" }} />
+        <col style={{ width: "8%" }} />
+        <col style={{ width: "10%" }} />
+        <col style={{ width: "10%" }} />
+        <col style={{ width: "10%" }} />
+        <col style={{ width: "15%" }} />
+      </colgroup>
       <thead>
-        <tr className="bg-blue-200">
-          <th className={`${th} text-left`}>Expense Item</th>
-          <th className={th}>UOM</th>
-          <th className={th}>Quantity</th>
-          <th className={th}># of days</th>
-          <th className={th}># of Facility</th>
-          <th className={th}># Frequency</th>
-          <th className={th}>Unit cost (₦)</th>
-          <th className={th}>Total Cost (₦)</th>
+        <tr style={{ background: BLUE }}>
+          <th className={`${cell} text-left align-bottom font-bold`}>Expense Item</th>
+          <th className={`${cell} text-right align-bottom font-bold`}>Quantity</th>
+          <th className={`${cell} text-center align-bottom font-bold`}># of days</th>
+          <th className={`${cell} text-center align-bottom font-bold`}># of Facility</th>
+          <th className={`${cell} text-center align-bottom font-bold`}># Frequency</th>
+          <th className={`${cell} text-center align-bottom font-bold`}>Unit cost</th>
+          <th className={`${cell} text-center align-bottom font-bold`}>Total Cost</th>
+        </tr>
+        <tr style={{ background: PEACH }}>
+          <th className={cell} />
+          <th className={cell} />
+          <th className={cell} />
+          <th className={cell} />
+          <th className={cell} />
+          <th className={`${cell} text-right font-bold`}>₦</th>
+          <th className={`${cell} text-right font-bold`}>₦</th>
         </tr>
       </thead>
       <tbody>
         {lines.length === 0 ? (
           <tr>
-            <td colSpan={8} className={`${td} text-center text-gray-600`}>No expense lines on this memo.</td>
+            <td colSpan={7} className={`${cell} h-6`} />
           </tr>
         ) : (
           lines.map((e, i) => {
             const f = expenseFactors(e);
             return (
-              <tr key={e?.id || i}>
-                <td className={td}>
-                  {expenseName(e)} <span className="text-[10px] text-gray-500 print:text-black">({expenseKind(e)})</span>
-                </td>
-                <td className={`${td} text-center`}>{uomOf(e)}</td>
-                <td className={`${td} text-right`}>{f.quantity.toLocaleString()}</td>
-                <td className={`${td} text-right`}>{f.days}</td>
-                <td className={`${td} text-right`}>{f.facility}</td>
-                <td className={`${td} text-right`}>{f.frequency}</td>
-                <td className={`${td} text-right`}>{money(e?.unit_cost)}</td>
-                <td className={`${td} text-right`}>{money(e?.total_cost ?? e?.amount)}</td>
+              <tr key={e?.id || i} className="break-inside-avoid">
+                <td className={cell}>{expenseName(e)}</td>
+                <td className={`${cell} text-right`}>{f.quantity.toLocaleString()}</td>
+                <td className={`${cell} text-right`}>{f.days}</td>
+                <td className={`${cell} text-right`}>{f.facility}</td>
+                <td className={`${cell} text-right`}>{f.frequency}</td>
+                <td className={`${cell} text-right`}>{whole(e?.unit_cost)}</td>
+                <td className={`${cell} text-right`}>{money(e?.total_cost ?? e?.amount)}</td>
               </tr>
             );
           })
         )}
-        <tr className="bg-green-200 font-bold">
-          <td colSpan={7} className={td}>OVERALL TOTAL</td>
-          <td className={`${td} text-right`}>₦ {money(total)}</td>
+        <tr style={{ background: GREEN }} className="font-bold">
+          <td className={cell}>OVERALL TOTAL</td>
+          <td className={cell} colSpan={5} />
+          <td className={`${cell} text-right`}>₦ &nbsp;{money(total)}</td>
         </tr>
       </tbody>
     </table>
