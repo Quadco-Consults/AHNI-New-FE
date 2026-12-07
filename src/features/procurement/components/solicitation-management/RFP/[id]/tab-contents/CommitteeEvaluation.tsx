@@ -22,6 +22,9 @@ interface CommitteeEvaluationProps {
 
 const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationId, rfpData }) => {
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  // who reviews, authorises and approves the CBA (Manual 4.22): without them the CBA could never be
+  // submitted for review
+  const [flow, setFlow] = useState<{ reviewer: string; authoriser: string; approver: string }>({ reviewer: "", authoriser: "", approver: "" });
   const [isLoading, setIsLoading] = useState(true);
   const [users, setUsers] = useState<any[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -57,9 +60,10 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
           setCommitteeMembers(cba.committee_members);
           setSelectedMembers(cba.committee_members.map((m: any) => m.id));
         }
+        const first = (xs: any[]) => (xs && xs.length ? (typeof xs[0] === "string" ? xs[0] : xs[0]?.id) : "");
+        setFlow({ reviewer: first(cba.reviewers), authoriser: first(cba.authorisers), approver: first(cba.approvers) });
       }
     } catch (error: any) {
-      console.error("Error fetching CBA:", error);
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +87,6 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
 
       setUsers(internalUsers);
     } catch (error: any) {
-      console.error("Error fetching users:", error);
       toast.error("Failed to load users");
     } finally {
       setUsersLoading(false);
@@ -102,6 +105,11 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
       toast.error("Please select at least one committee member");
       return;
     }
+    if (!flow.reviewer || !flow.authoriser || !flow.approver) {
+      toast.error("Choose who reviews, authorises and approves the bid analysis");
+      return;
+    }
+    const chain = { reviewers: [flow.reviewer], authorisers: [flow.authoriser], approvers: [flow.approver] };
 
     setIsLoading(true);
     try {
@@ -119,7 +127,8 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
         const cbaId = existingCBAs[0].id;
         await AxiosWithToken.patch(`/procurements/cbas/${cbaId}/`, {
           committee_members: selectedMembers,
-          cba_type: "COMMITTEE"
+          cba_type: "COMMITTEE",
+          ...chain,
         });
         toast.success(`Committee updated with ${selectedMembers.length} members`);
       } else {
@@ -128,6 +137,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
           solicitation: solicitationId,
           committee_members: selectedMembers,
           cba_type: "COMMITTEE",
+          ...chain,
           cba_date: localISODate(),
           remarks: `Committee evaluation for RFP: ${rfpData?.title}`
         });
@@ -137,8 +147,8 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
       setIsDialogOpen(false);
       window.location.reload(); // Refresh to show updated committee
     } catch (error: any) {
-      console.error("Error creating/updating committee:", error);
-      toast.error(error.response?.data?.message || "Failed to create/update committee");
+      const d = error.response?.data;
+      toast.error("The committee was not saved", { description: d?.message || d?.error || (d && JSON.stringify(d)), duration: 15000 });
     } finally {
       setIsLoading(false);
     }
@@ -271,13 +281,42 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
                 </div>
               )}
 
+              {/* the bid analysis' approval chain */}
+              <div className="mx-6 mt-4 rounded-lg border p-4 space-y-3">
+                <h4 className="font-semibold text-gray-900">Who approves the bid analysis</h4>
+                <p className="text-xs text-gray-600">
+                  The CBA is reviewed, then authorised, then approved. The approver needs authority for this amount (Manual 4.22).
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {([["reviewer", "Reviewed by"], ["authoriser", "Authorised by"], ["approver", "Approved by"]] as const).map(([k, label]) => (
+                    <label key={k} className="text-sm space-y-1">
+                      <span className="font-medium text-gray-700">{label} *</span>
+                      <select
+                        className="w-full border rounded-md p-2 text-sm"
+                        value={flow[k]}
+                        onChange={(e) => setFlow((f) => ({ ...f, [k]: e.target.value }))}
+                      >
+                        <option value="">Choose...</option>
+                        {users
+                          .filter((u) => !selectedMembers.includes(u.id))
+                          .map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {`${u.first_name} ${u.last_name}`.trim()}{(() => { const t = typeof u.position === "object" ? (u.position?.name || u.position?.title) : (u.designation || u.position); return t ? ` - ${t}` : ""; })()}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
               {/* Action Buttons */}
               <div className="flex justify-end gap-3 mx-6 mt-4">
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Cancel
                 </Button>
                 <Button onClick={handleCreateCommittee} disabled={isLoading || selectedMembers.length === 0}>
-                  {isLoading ? <LoadingSpinner /> : `Assign ${selectedMembers.length} Members`}
+                  {isLoading ? <LoadingSpinner /> : `Save committee (${selectedMembers.length}) and approvers`}
                 </Button>
               </div>
             </DialogContent>
