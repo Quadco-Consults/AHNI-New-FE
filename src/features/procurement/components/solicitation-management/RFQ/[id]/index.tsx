@@ -11,7 +11,8 @@ import { LoadingSpinner } from "@/components/Loading";
 import DetailsContent from "./tab-contents/Details-content";
 import VendorSubmission from "./tab-contents/Vendor-submission";
 import BreadcrumbCard from "@/components/Breadcrumb";
-import { useGetSingleSolicitation } from "@/features/procurement/controllers/solicitationController";
+import { useGetSingleSolicitation, useCloseSolicitation } from "@/features/procurement/controllers/solicitationController";
+import { useQueryClient } from "@tanstack/react-query";
 import GoBack from "@/components/GoBack";
 import EOIVendorSubmission from "@/features/procurement/components/vendor-management/eoi/eoi-tabs-contents/EOIVendorSubmission";
 import TechnicalEvaluationMatrix from "./tab-contents/TechnicalEvaluationMatrix";
@@ -32,6 +33,8 @@ const RFQDetails = () => {
 
   // Check if there's an existing CBA for this solicitation
   const { data: cbaData } = CbaAPI.useGetAllCbas({});
+  const { closeSolicitation, isLoading: isClosing } = useCloseSolicitation(id as string);
+  const queryClient = useQueryClient();
   const existingCba = cbaData?.results?.find(
     (cba: any) => cba.solicitation?.id === id
   );
@@ -68,6 +71,20 @@ const RFQDetails = () => {
   const submissions = (submissionsData as any)?.data?.data?.results || (submissionsData as any)?.data?.results || [];
   const hasSubmissions = submissions && submissions.length > 0;
 
+  const handleClose = async () => {
+    try {
+      await closeSolicitation();
+      toast.success("RFQ closed. The quotations can now be analysed.");
+      queryClient.invalidateQueries({ queryKey: ["solicitations"] });
+      queryClient.invalidateQueries({ queryKey: ["solicitation"] });
+      queryClient.invalidateQueries({ queryKey: ["single-solicitation"] });
+      router.refresh();
+    } catch (e: any) {
+      const msg = e?.response?.data?.detail || e?.response?.data?.message || e?.message;
+      toast.error(msg || "The RFQ could not be closed.");
+    }
+  };
+
   const handleCreateEvaluation = () => {
     if (!hasSubmissions) {
       toast.error("No vendor submissions found for evaluation");
@@ -80,7 +97,7 @@ const RFQDetails = () => {
     } else {
       // Navigate to create CBA
       const eoiId = (data?.data as any)?.eoi_id || (data?.data as any)?.eoi_tender || (data?.data as any)?.eoi;
-      router.push(`/dashboard/procurement/solicitation-management/rfq/create/create-cba?rfq_id=${id}&eoi_id=${eoiId}`);
+      router.push(`/dashboard/procurement/solicitation-management/rfq/create/create-cba?rfq_id=${id}${eoiId ? `&eoi_id=${eoiId}` : ""}`);
     }
   };
 
@@ -101,16 +118,24 @@ const RFQDetails = () => {
       <div className="flex justify-between items-center">
         <h4 className="text-lg font-bold">{data?.data?.title}</h4>
 
-        {/* Show evaluation button only for EOI-sourced RFQs with submissions */}
-        {isFromEOI && hasSubmissions && (
-          <Button
-            onClick={handleCreateEvaluation}
-            className="bg-primary text-white hover:bg-primary/90"
-          >
-            <ClipboardCheck size={16} />
-            {existingCba ? "View Evaluation" : "Create Vendor Evaluation"}
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {/* Close the RFQ once the response period is over (or every invited supplier has quoted) */}
+          {String(data?.data?.status || "").toUpperCase() === "OPEN" && (
+            <Button variant="outline" onClick={handleClose} disabled={isClosing}>
+              {isClosing ? "Closing..." : "Close RFQ"}
+            </Button>
+          )}
+          {/* The committee's bid analysis, for every RFQ with quotations (it was only offered for EOI RFQs) */}
+          {hasSubmissions && (
+            <Button
+              onClick={handleCreateEvaluation}
+              className="bg-primary text-white hover:bg-primary/90"
+            >
+              <ClipboardCheck size={16} />
+              {existingCba ? "View bid analysis" : "Create bid analysis"}
+            </Button>
+          )}
+        </div>
       </div>
 
       <Tabs defaultValue="rfq-details">
