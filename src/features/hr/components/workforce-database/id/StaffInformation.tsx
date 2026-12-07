@@ -417,7 +417,15 @@ const StaffInformation = ({ info }: { info: EmployeeOnboarding }) => {
         />
         <DescriptionCard
           label='Employment Status'
-          description={data?.employment_status || data?.user?.employment_status || "---"}
+          description={
+            data?.employment_status || data?.user?.employment_status ||
+            // No stored status on the employee: derive it from the account and probation state.
+            (data?.user?.is_active === false ? "Inactive"
+              : data?.probation_status === "terminated" ? "Exited (not confirmed)"
+              : data?.probation_status === "confirmed" ? "Active (confirmed)"
+              : data?.probation_status === "on_probation" || data?.probation_status === "extended" ? "Active (on probation)"
+              : "---")
+          }
         />
         <ProbationDetails data={data} />
       </div>
