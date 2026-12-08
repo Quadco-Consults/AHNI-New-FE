@@ -318,6 +318,14 @@ export default function PaymentRequestDetails() {
                                      label={(data.data as any).charge_class_label} classId={(data.data as any).charge_class} />
                     </div>
 
+                    {/* what it is charged to (asked on the form; it was never shown) */}
+                    {((data.data as any).project_name || (data.data as any).fco_code || (data.data as any).budget_line_name) && (
+                      <p className="mt-3 text-sm text-gray-700">
+                        <span className="font-medium">Charged to: </span>
+                        {[(data.data as any).project_name, (data.data as any).fco_code, (data.data as any).budget_line_name].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+
                     {data.data.payment_reason && (
                       <div className="mt-6">
                         <p className="text-sm font-medium text-gray-700 mb-2">Payment Reason</p>
@@ -485,7 +493,16 @@ export default function PaymentRequestDetails() {
                             Payment Request Status: <strong>{data.data.status}</strong>
                           </p>
                           <p className="text-blue-600 text-sm mt-1">
-                            Your payment request has been submitted successfully. You will be notified when there are updates.
+                            {(() => {
+                              const st = String(data.data.status || "").toUpperCase();
+                              // the rejecting step's comment is the most recently updated one
+                              const latest = [...((data.data as any).approvals || [])].filter((a: any) => a?.comments)
+                                .sort((a: any, b: any) => String(b.updated_datetime).localeCompare(String(a.updated_datetime)))[0];
+                              if (st === "REJECTED") return `Not approved.${latest ? " Reason: " + latest.comments : ""}`;
+                              if (st === "APPROVED") return "Approved. Finance will pay it.";
+                              if (st === "PAID") return "Paid.";
+                              return "Waiting for approval. You will be notified at each step.";
+                            })()}
                           </p>
                         </div>
                       </div>
