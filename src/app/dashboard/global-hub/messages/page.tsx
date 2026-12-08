@@ -483,7 +483,13 @@ export default function MessagesPage() {
                                         : 'bg-gray-100 hover:bg-gray-200'
                                     }`}
                                   >
-                                    <Paperclip className="h-4 w-4" />
+                                    {/\.(png|jpe?g|gif|webp)$/i.test(attachment.file_name || '') ? (
+                                      // pictures show as a thumbnail instead of a bare file chip
+                                      <img src={attachment.url} alt={attachment.file_name}
+                                        className="h-16 w-24 shrink-0 rounded object-cover bg-white" />
+                                    ) : (
+                                      <Paperclip className="h-4 w-4 shrink-0" />
+                                    )}
                                     <div className="flex-1 min-w-0">
                                       <p className="text-xs font-medium truncate">
                                         {attachment.file_name}

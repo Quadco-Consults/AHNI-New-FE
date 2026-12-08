@@ -135,7 +135,16 @@ export const useGetMyAdhocRequisitions = ({
         const response = await AxiosWithToken.get(`${BASE_URL}my_requisitions/`, {
           params: { page, size },
         });
-        return response.data;
+        // The reply comes wrapped twice ({data: {data: {pagination, results}}}), so the page found no
+        // results and showed 0 requisitions. Find the level holding results and give the page the
+        // shape it reads ({data: {results, paginator}}).
+        let body: any = response.data;
+        while (body && !Array.isArray(body.results) && body.data && typeof body.data === "object") {
+          body = body.data;
+        }
+        const results = Array.isArray(body?.results) ? body.results : [];
+        const paginator = body?.paginator || body?.pagination || { count: results.length };
+        return { ...response.data, data: { ...(body || {}), results, paginator } };
       } catch (error) {
         const axiosError = error as AxiosError;
         throw new Error(
