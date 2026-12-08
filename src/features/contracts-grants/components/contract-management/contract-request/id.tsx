@@ -253,7 +253,8 @@ export default function ContractRequestDetails() {
 
           <DescriptionCard
             label="Technical Monitor"
-            description={contractRequest.technical_monitor || "N/A"}
+            description={(() => { const m: any = contractRequest.technical_monitor; if (!m) return "N/A";
+              return typeof m === "string" ? m : (m.full_name || [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email); })()}
           />
 
           <DescriptionCard label="Email" description={contractRequest.email || "N/A"} />

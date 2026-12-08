@@ -284,7 +284,10 @@ export default function ContractRequestDetail() {
                   </div>
                   <div>
                     <strong>Technical Monitor:</strong>
-                    <p>{contractRequest.technical_monitor || contractRequest.project_manager || "Not assigned"}</p>
+                    {/* the monitor comes as a person object (rendering it crashed the page) */}
+                    <p>{(() => { const m: any = contractRequest.technical_monitor || contractRequest.project_manager;
+                      if (!m) return "Not assigned";
+                      return typeof m === "string" ? m : (m.full_name || [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email); })()}</p>
                   </div>
                   <div>
                     <strong>Department Contact:</strong>

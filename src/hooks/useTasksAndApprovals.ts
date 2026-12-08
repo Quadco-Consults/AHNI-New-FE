@@ -588,7 +588,8 @@ export const useTasksAndApprovals = () => {
         fetchLeaveRequests(),
         fetchTimesheets(),
         fetchVehicleRequests(),
-        fetchContractRequests(),
+        // contract requests come from waiting-on-me (the named person for the step only)
+        Promise.resolve([] as UnifiedTask[]),
         fetchCBATasks(),
         fetchInterviewPanelTasks(),
         fetchStaffRequisitions(),
