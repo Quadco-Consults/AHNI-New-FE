@@ -26,7 +26,7 @@ import {
 } from "@/features/programs/types/site-visit";
 
 // Controllers
-import { useCreateSiteVisit, useGetEligibleTeamMembers } from "@/features/programs/controllers/siteVisitController";
+import { useCreateSiteVisit, useUpdateSiteVisit, useGetEligibleTeamMembers } from "@/features/programs/controllers/siteVisitController";
 import { useGetAllFacility } from "@/features/modules/controllers/program/facilityController";
 import { useGetAllUsers } from "@/features/auth/controllers/userController";
 import { useGetAllAnnualPlans } from "@/features/programs/controllers/annualSupervisionPlanController";
@@ -69,6 +69,8 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
 
   // API Calls
   const createSiteVisit = useCreateSiteVisit();
+  const updateSiteVisit = useUpdateSiteVisit(siteVisitId || "");
+  const isEdit = mode === 'edit' && !!siteVisitId;
 
   // Data fetching hooks - all stable without dependencies that cause re-renders
   const { data: facilitiesData } = useGetAllFacility({ page: 1, size: 1000 });
@@ -314,14 +316,17 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
         unplanned_activity: data.unplanned_activity || null,
         // Use state as location since backend expects location field but we're using state names
         location: data.state,
-        status: SiteVisitStatus.DRAFT,
+        // editing keeps the request's status; a new request starts as a draft
+        ...(isEdit ? {} : { status: SiteVisitStatus.DRAFT }),
         annual_supervision_plan_id: selectedPlan || null,
         planned_visit_id: selectedPlannedVisit || null,
       };
 
-      const result = await createSiteVisit.mutateAsync(submissionData);
+      const result = isEdit
+        ? await updateSiteVisit.mutateAsync(submissionData as any)
+        : await createSiteVisit.mutateAsync(submissionData as any);
 
-      toast.success("Site Visit application submitted successfully!");
+      toast.success(isEdit ? "Travel request updated" : "Site Visit application submitted successfully!");
 
       if (onSuccess) {
         onSuccess(result);
@@ -639,18 +644,18 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
                                   <Button
                                     type="submit"
                                     disabled={
-                                      createSiteVisit.isPending ||
+                                      createSiteVisit.isPending || updateSiteVisit.isPending ||
                                       ['basic', 'location', 'dates', 'team', 'travel', 'approval', 'additional'].some(tab => !isTabComplete(tab))
                                     }
                                     className="px-8"
                                   >
-                                    {createSiteVisit.isPending ? (
+                                    {(createSiteVisit.isPending || updateSiteVisit.isPending) ? (
                                       <div className="flex items-center gap-2">
                                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                        Submitting...
+                                        {isEdit ? 'Saving...' : 'Submitting...'}
                                       </div>
                                     ) : (
-                                      'Submit Application'
+                                      isEdit ? 'Save changes' : 'Submit Application'
                                     )}
                                   </Button>
                                 )}

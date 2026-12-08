@@ -7,11 +7,11 @@ export async function generateStaticParams() {
   return [];
 }
 interface SiteVisitEditPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function SiteVisitEditPage({
   params
 }: SiteVisitEditPageProps) {
-  return <SiteVisitEdit siteVisitId={params?.id} />;
+  return <SiteVisitEdit />;
 }
