@@ -320,7 +320,12 @@ function buildSnapshot(q: ReturnType<typeof useLeaveQueries>): Snapshot {
     if (uid) userToEmployee.set(String(uid), String(e.id));
   });
   const meUserId = meRaw?.id ? String(meRaw.id) : '';
-  const isAdminUser = !!(meRaw?.is_staff || meRaw?.is_superuser);
+  // HR: Django staff / superuser, or a role holding HR's leave permissions (the HR team has these,
+  // not the staff flag, so they could not configure leave or act on other people's leave)
+  const hrCodes = new Set(['change_leavepackage', 'approve_leave_request']);
+  const holdsHrLeavePerm = (meRaw?.permissions || []).some((m: any) =>
+    m?.module === 'hr' && (m.permissions || []).some((p: any) => hrCodes.has(p?.codename)));
+  const isAdminUser = !!(meRaw?.is_staff || meRaw?.is_superuser || holdsHrLeavePerm);
   const directReportUserIds: string[] = (meRaw?.direct_reports || []).map((r: any) => String(r?.id ?? r));
   const supervisorUserId = meRaw?.supervisor?.id ? String(meRaw.supervisor.id) : undefined;
 
