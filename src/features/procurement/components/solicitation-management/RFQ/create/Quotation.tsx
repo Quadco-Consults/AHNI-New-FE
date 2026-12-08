@@ -58,6 +58,7 @@ import FadedButton from "@/components/FadedButton";
 import DeleteIcon from "@/components/icons/DeleteIcon";
 import { motion } from "framer-motion";
 import { Upload as UploadFile, Search } from 'lucide-react';
+import VendorPicker from "../../VendorPicker";
 import { CategoryResultsData } from "@/features/admin/types/configs-types/category";
 import Image from "next/image";
 import { FieldLabel } from '@/components/ui/info-tip';
@@ -438,7 +439,7 @@ const Quotation = () => {
 
             <div className="grid grid-cols-2 gap-6">
               {["CLOSED SOURCE", "SINGLE SOURCE"].includes(tender_type) && (
-                <div className="space-y-2">
+                <div className="space-y-2 col-span-2">
                   <FormField
                     control={form.control}
                     name="selected_vendors"
@@ -448,30 +449,17 @@ const Quotation = () => {
                           Select Vendors
                         </FieldLabel>
                         <FormControl>
-                          <select
-                            multiple
-                            className="flex h-32 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          <VendorPicker
+                            // @ts-ignore
+                            vendors={vendors?.data?.results || []}
                             value={field.value || []}
-                            onChange={(e) => {
-                              const selected = Array.from(
-                                e.target.selectedOptions,
-                                (option) => option.value
-                              );
-                              field.onChange(selected);
-                            }}
-                          >
-                            {vendorsIsLoading && <option disabled>Loading vendors...</option>}
-                            {/* @ts-ignore */}
-                            {vendors?.data?.results?.map((vendor: VendorsResultsData) => (
-                              <option key={vendor?.id} value={String(vendor?.id)}>
-                                {vendor?.company_name}
-                              </option>
-                            ))}
-                          </select>
+                            onChange={field.onChange}
+                            loading={vendorsIsLoading}
+                            single={tender_type === "SINGLE SOURCE"}
+                            purchaseRequestId={form.watch("purchase_request") || null}
+                            procuringOffice={form.watch("procuring_office") || null}
+                          />
                         </FormControl>
-                        <p className="text-xs text-muted-foreground">
-                          Hold Ctrl/Cmd to select multiple vendors. Selected: {field.value?.length || 0}
-                        </p>
                         <FormMessage />
                       </FormItem>
                     )}
