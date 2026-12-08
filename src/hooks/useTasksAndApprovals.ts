@@ -25,6 +25,7 @@ export type ApprovalModule =
   | 'travel_expense_report'
   | 'asset_maintenance'
   | 'fuel_request'
+  | 'activity_memo'
   | 'custom_task';
 
 export type TaskPriority = 'low' | 'medium' | 'high';

@@ -812,7 +812,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
-                  <FieldLabel className="font-semibold" info={procurementFormHelp.budgetLine}>Budget Line</FieldLabel>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.budgetLine}>Budget Line <span className="text-red-500">*</span></FieldLabel>
                   <FormField
                     control={control}
                     name="budget_line"
@@ -827,6 +827,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                             variant="inverted"
                           />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -914,7 +915,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                 </div>
 
                 <div>
-                  <FieldLabel className="font-semibold" info={procurementFormHelp.costInput}>Cost Input</FieldLabel>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.costInput}>Cost Input <span className="text-red-500">*</span></FieldLabel>
                   <FormField
                     control={control}
                     name="cost_input"
@@ -929,6 +930,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                             variant="inverted"
                           />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -937,7 +939,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
 
               <div className="grid grid-cols-2 gap-5">
                 <div>
-                  <FieldLabel className="font-semibold" info={procurementFormHelp.fundingSource}>Funding Source</FieldLabel>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.fundingSource}>Funding Source <span className="text-red-500">*</span></FieldLabel>
                   <FormField
                     control={control}
                     name="funding_source"
@@ -952,13 +954,14 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                             variant="inverted"
                           />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
                 </div>
 
                 <div>
-                  <FieldLabel className="font-semibold" info={procurementFormHelp.interventionArea}>Intervention Area</FieldLabel>
+                  <FieldLabel className="font-semibold" info={procurementFormHelp.interventionArea}>Intervention Area <span className="text-red-500">*</span></FieldLabel>
                   <FormField
                     control={control}
                     name="intervention_areas"
@@ -973,6 +976,7 @@ const CreateActivityMemoForm = ({ editMode = false, existingData, memoId }: Crea
                             variant="inverted"
                           />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
