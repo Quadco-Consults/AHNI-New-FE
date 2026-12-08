@@ -341,15 +341,18 @@ function PurchaseRequest({
                 </Button>
               </Link>
 
-              {/* Delete - Always last for both tabs */}
-              <Button
-                className='flex w-full items-center justify-start gap-2'
-                variant='ghost'
-                onClick={deletePurchaseRequestHandler}
-              >
-                <DeleteIcon />
-                Delete
-              </Button>
+              {/* Delete: only a pending request nobody has reviewed yet (the server allows only its
+                  requester then); approved requests offered Delete to everyone */}
+              {String(data?.status || '').toLowerCase() === 'pending' && !data?.reviewed_by && (
+                <Button
+                  className='flex w-full items-center justify-start gap-2'
+                  variant='ghost'
+                  onClick={deletePurchaseRequestHandler}
+                >
+                  <DeleteIcon />
+                  Delete
+                </Button>
+              )}
             </div>
           </PopoverContent>
         </Popover>
