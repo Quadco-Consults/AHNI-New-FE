@@ -259,6 +259,9 @@ export const useCalculateConsensus = (memberEvaluations: ICommitteeMemberEvaluat
     memberEvaluations.forEach(evaluation => {
       // Get the selected vendor from this evaluation
       const selectedVendorId = evaluation.selected_bid_submission || '';
+      // the sheet's vendor_id is the supplier, the evaluation's choice is a bid: match by either
+      const chosenName = String((evaluation as any).selected_vendor_name || '');
+      const isChosen = (ve: any) => ve.vendor_id === selectedVendorId || (!!chosenName && ve.vendor_name === chosenName);
       const evaluationCriteria = evaluation.evaluation_criteria_data || [];
 
       // Process each vendor's evaluation criteria
@@ -295,13 +298,13 @@ export const useCalculateConsensus = (memberEvaluations: ICommitteeMemberEvaluat
         vendorScores[vendorId].technical_scores.push(technicalScore);
         vendorScores[vendorId].commercial_scores.push(commercialScore);
         vendorScores[vendorId].price_scores.push(commercialScore); // For backward compatibility
-        vendorScores[vendorId].recommendations.push(vendorId === selectedVendorId);
+        vendorScores[vendorId].recommendations.push(isChosen(vendorEval));
         vendorScores[vendorId].member_scores.push({
           member_id: evaluation.member || evaluation.member_id || '',  // Backend uses "member", not "member_id"
           member_name: evaluation.member_name,
           technical: technicalScore,
           price: commercialScore,
-          recommended: vendorId === selectedVendorId
+          recommended: isChosen(vendorEval)
         });
 
         // Store detailed criteria
