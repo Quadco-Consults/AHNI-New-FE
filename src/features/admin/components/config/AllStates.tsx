@@ -138,14 +138,6 @@ export default function AllStates() {
             </p>
           </div>
           <div className="flex space-x-3">
-            <Button
-              onClick={handleTestAPI}
-              disabled={isSeedingStates || isDeleteLoading || isManualSeedingLoading}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-              size="sm"
-            >
-              Test API
-            </Button>
             {isIncomplete && (
               <Button
                 onClick={handleSeedStates}

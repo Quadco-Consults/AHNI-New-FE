@@ -289,6 +289,12 @@ export default function CreateAsset() {
       selectedParentCategory || undefined
     );
 
+    // a parent with no sub-categories (e.g. "Vehicles") is itself the category: the asset could not
+    // be registered at all ("No categories available")
+    if (childCategories.length === 0 && selectedParentCategory) {
+      const parent = categories.data.results.filter((c: any) => c.id === selectedParentCategory);
+      return buildCategoryOptions(parent as any);
+    }
     return buildCategoryOptions(childCategories);
   }, [categories, selectedItemType, selectedParentCategory]);
 

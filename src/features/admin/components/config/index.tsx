@@ -42,7 +42,8 @@ const Config = () => {
       </div>
       <div>
         <Tabs defaultValue='categories'>
-          <TabsList>
+          {/* 15 tabs do not fit one row: wrap them (the row pushed the page sideways, cutting off its left edge) */}
+          <TabsList className='h-auto flex-wrap justify-start gap-1'>
             <TabsTrigger value='categories'>Categories</TabsTrigger>
             <TabsTrigger value='subcategories'>Subcategories</TabsTrigger>
             <TabsTrigger value='department'>Department</TabsTrigger>

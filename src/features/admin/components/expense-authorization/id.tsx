@@ -32,6 +32,7 @@ import {
   HomeIcon,
 } from "lucide-react";
 import { format } from "date-fns";
+import TravelAdvanceCard from "./TravelAdvanceCard";
 
 export default function ExpenseAuthorizationDetailsPage() {
   const { id } = useParams() as { id: string };
@@ -277,6 +278,8 @@ export default function ExpenseAuthorizationDetailsPage() {
               </CardContent>
             </Card>
 
+            <TravelAdvanceCard ea={data.data} />
+
             {/* Special Requests */}
             <Card>
               <CardHeader>
@@ -311,7 +314,7 @@ export default function ExpenseAuthorizationDetailsPage() {
               <Card>
                 <CardHeader>
                   <h3 className="text-xl font-semibold text-gray-900">
-                    Approval History
+                    Approval Steps
                   </h3>
                 </CardHeader>
                 <Separator />
@@ -319,8 +322,9 @@ export default function ExpenseAuthorizationDetailsPage() {
                   {data.data.approvals.map((approval, index) => (
                     <div key={approval.id} className="flex gap-4">
                       <div className="flex flex-col items-center">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                          <CheckCircleIcon className="w-5 h-5 text-blue-600" />
+                        {/* a step is done once its approval is recorded (all were shown ticked and dated) */}
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${(approval as any).approved ? "bg-green-100" : "bg-gray-100"}`}>
+                          <CheckCircleIcon className={`w-5 h-5 ${(approval as any).approved ? "text-green-600" : "text-gray-300"}`} />
                         </div>
                         {index < data.data.approvals.length - 1 && (
                           <div className="w-0.5 h-full bg-gray-200 my-2" />
@@ -342,12 +346,18 @@ export default function ExpenseAuthorizationDetailsPage() {
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm text-gray-600">
-                                {format(new Date(approval.updated_datetime), "dd MMM yyyy")}
-                              </p>
-                              <p className="text-xs text-gray-500">
-                                {format(new Date(approval.updated_datetime), "HH:mm")}
-                              </p>
+                              {(approval as any).approved ? (
+                                <>
+                                  <p className="text-sm text-gray-600">
+                                    {format(new Date(approval.updated_datetime), "dd MMM yyyy")}
+                                  </p>
+                                  <p className="text-xs text-gray-500">
+                                    {format(new Date(approval.updated_datetime), "HH:mm")}
+                                  </p>
+                                </>
+                              ) : (
+                                <Badge variant="outline" className="text-amber-700 border-amber-300">Waiting</Badge>
+                              )}
                             </div>
                           </div>
                           {approval.comments && (
@@ -365,7 +375,17 @@ export default function ExpenseAuthorizationDetailsPage() {
               </Card>
             )}
 
-            {/* Approval Actions */}
+            {/* Approval Actions: only for someone named on a step still open, or the Admin team (security
+                clearance). The traveller saw Review / Authorize buttons on their own request. */}
+            {(() => {
+              let me: any = null;
+              try { me = JSON.parse(localStorage.getItem("user") || "null"); } catch { /* signed out */ }
+              const myId = String(me?.id || "");
+              const openStepMine = (data.data.approvals || []).some((a: any) =>
+                !a.approved && String(a.user?.id ?? a.user) === myId);
+              const adminTeam = /admin/i.test(String(me?.department?.name || me?.department || ""));
+              return openStepMine || adminTeam;
+            })() && (
             <Card className="border-l-4 border-l-amber-500">
               <CardHeader className="bg-amber-50">
                 <h3 className="text-xl font-semibold text-gray-900">
@@ -594,6 +614,7 @@ export default function ExpenseAuthorizationDetailsPage() {
                 </Form>
               </CardContent>
             </Card>
+            )}
           </>
         )
       )}

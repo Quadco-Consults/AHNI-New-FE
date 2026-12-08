@@ -58,7 +58,7 @@ export default function FuelConsumptionFilters({
   const { data: assets } = useGetAllItemsQuery({
     page: 1,
     size: 2000000,
-    category: "b0983944-f926-4141-8e28-093960d75246",
+    vehicles: true, // any category named "Vehicle(s)"
   });
 
   const { data: users } = useGetAllUsers({

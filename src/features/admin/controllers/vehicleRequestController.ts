@@ -113,7 +113,9 @@ export const useCreateVehicleRequest = () => {
     try {
       await callApi(details);
     } catch (error) {
+      // pass it on: the form showed "Vehicle Request Submitted" and left the page when the server refused
       console.error("Vehicle request create error:", error);
+      throw error;
     }
   };
 
@@ -138,6 +140,7 @@ export const useEditVehicleRequest = (id: string) => {
       await callApi(details);
     } catch (error) {
       console.error("Vehicle request edit error:", error);
+      throw error;
     }
   };
 

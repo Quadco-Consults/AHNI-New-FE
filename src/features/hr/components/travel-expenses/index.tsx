@@ -45,13 +45,16 @@ export default function TravelExpenses() {
   });
 
   const expenses = expensesData?.data?.results || [];
+  const [tab, setTab] = useState("expenses");
 
   // Statistics
   const stats = React.useMemo(() => {
     const total = expenses.length;
     const pending = expenses.filter((e: any) => e.status === "PENDING").length;
     const approved = expenses.filter((e: any) => e.status === "APPROVED").length;
-    const awaitingReconciliation = expenses.filter((e: any) => e.status === "APPROVED" && !e.reconciliation).length;
+    // settled once Finance has processed it (the list has no "reconciliation" object, so all counted)
+    const awaitingReconciliation = expenses.filter((e: any) =>
+    e.status === "APPROVED" && !["PROCESSED", "COMPLETED"].includes(String(e.reconciliationStatus || "").toUpperCase())).length;
 
     return { total, pending, approved, awaitingReconciliation };
   }, [expenses]);
@@ -159,7 +162,7 @@ export default function TravelExpenses() {
       </div>
 
       {/* Main Content */}
-      <Tabs defaultValue="expenses" className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="expenses">My TER Submissions</TabsTrigger>
           <TabsTrigger value="reconciliation">Reconciliation Status</TabsTrigger>
@@ -233,16 +236,17 @@ export default function TravelExpenses() {
                           {expense.travel_purpose}
                         </TableCell>
                         <TableCell>
-                          {expense.activities?.length || 0} day{expense.activities?.length !== 1 ? 's' : ''}
+                          {(() => {
+                            // the trip's length (the list carries no days, so it showed 0)
+                            const sv = expense.site_visit || {};
+                            const n = sv.start_date && sv.end_date
+                              ? Math.round((new Date(sv.end_date).getTime() - new Date(sv.start_date).getTime()) / 86400000) + 1
+                              : expense.activities?.length || 0;
+                            return `${n} day${n !== 1 ? "s" : ""}`;
+                          })()}
                         </TableCell>
                         <TableCell>
-                          ₦{(expense.activities?.reduce((total: number, activity: any) => {
-                            return total +
-                              parseFloat(activity.airport_taxi_fee || 0) +
-                              parseFloat(activity.registration_fee || 0) +
-                              parseFloat(activity.inter_city_taxi_fee || 0) +
-                              parseFloat(activity.others || 0);
-                          }, 0) || 0).toLocaleString()}
+                          ₦{Number(expense.actualTotal ?? 0).toLocaleString()}
                         </TableCell>
                         <TableCell>{getStatusBadge(expense.status)}</TableCell>
                         <TableCell>
@@ -259,7 +263,7 @@ export default function TravelExpenses() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => {/* Navigate to reconciliation */}}
+                                onClick={() => setTab("reconciliation")}
                               >
                                 <DollarSign className="h-4 w-4" />
                                 Reconcile

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// amounts: number boxes hand over numbers, older data strings; both are fine (sent as text)
+const money = z.union([z.string(), z.number()]).optional().transform(v => (v === undefined || v === null || (typeof v === "number" && isNaN(v)) ? "" : String(v)));
+
 const ActivitySchema = z.object({
     id: z.string().optional(), // Activity ID (present when editing)
     date: z.string().min(1, "Please select date"),
@@ -13,36 +16,18 @@ const ActivitySchema = z.object({
         .string()
         .optional().or(z.literal("")),
     visa_free: z.string().optional().or(z.literal("")),
-    visa_fee: z
-        .string()
-        .optional().or(z.literal("")),
-    airport_taxi_fee: z
-        .string()
-        .optional().or(z.literal("")),
-    registration_fee: z
-        .string()
-        .optional().or(z.literal("")),
-    inter_city_taxi_fee: z
-        .string()
-        .optional().or(z.literal("")),
+    visa_fee: money,
+    airport_taxi_fee: money,
+    registration_fee: money,
+    inter_city_taxi_fee: money,
     // New expense fields
-    mileage_cost: z
-        .string()
-        .optional().or(z.literal("")),
-    hotel_accommodation: z
-        .string()
-        .optional().or(z.literal("")),
-    per_diem: z
-        .string()
-        .optional().or(z.literal("")),
-    communication_costs: z
-        .string()
-        .optional().or(z.literal("")),
-    within_city_taxi_fee: z
-        .string()
-        .optional().or(z.literal("")),
-    total_amount: z.string().optional().or(z.literal("")),
-    others: z.string().optional().or(z.literal("")), // Make others optional
+    mileage_cost: money,
+    hotel_accommodation: money,
+    per_diem: money,
+    communication_costs: money,
+    within_city_taxi_fee: money,
+    total_amount: money,
+    others: money, // an amount (number boxes give numbers: "Expected string, received number" blocked every report)
 });
 
 const TravelerSchema = z.object({

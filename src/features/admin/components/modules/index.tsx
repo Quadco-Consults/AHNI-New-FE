@@ -34,10 +34,10 @@ const Admin = () => {
                 <Tabs defaultValue="conditions">
                     <TabsList>
                         <TabsTrigger value="conditions">
-                            Asset Conditions inventory-asset-conditions
+                            Asset Conditions
                         </TabsTrigger>
                         <TabsTrigger value="types">
-                            Asset types inventory-asset-types
+                            Asset Types
                         </TabsTrigger>
                         <TabsTrigger value="classification">
                             Asset Classifications

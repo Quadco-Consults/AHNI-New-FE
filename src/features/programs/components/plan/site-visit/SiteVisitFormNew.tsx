@@ -99,6 +99,8 @@ const SiteVisitFormNew: React.FC<SiteVisitFormNewProps> = ({
       end_date: initialData?.end_date || "",
       project: initialData?.project || "none",
       estimated_budget: initialData?.estimated_budget || 0,
+      advance_requested: (initialData as any)?.advance_requested ?? false,
+      advance_percentage: Number((initialData as any)?.advance_percentage ?? 80),
       special_requirements: initialData?.special_requirements || "",
       expected_outcomes: initialData?.expected_outcomes || "",
       comments: initialData?.comments || "",

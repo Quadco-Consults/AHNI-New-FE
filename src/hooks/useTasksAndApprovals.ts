@@ -24,6 +24,7 @@ export type ApprovalModule =
   | 'adhoc_staff'
   | 'travel_expense_report'
   | 'asset_maintenance'
+  | 'fuel_request'
   | 'custom_task';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
@@ -283,20 +284,33 @@ export const useTasksAndApprovals = () => {
         params: { status: 'PENDING' }
       });
       const me = getCurrentUserId();
+      // only the requests this user is the named supervisor for (it listed every pending request
+      // they could see, with blank names and purposes: the fields are requesting_staff, purpose_of_travel ...)
+      let myName = '';
+      try {
+        const u = JSON.parse(localStorage.getItem('user') || 'null');
+        myName = [u?.first_name, u?.last_name].filter(Boolean).join(' ').trim().toLowerCase();
+      } catch { /* signed out */ }
+      const supervisorOf = (v: any) => {
+        const s = v.supervisor;
+        if (!s) return false;
+        if (typeof s === 'object') return String(s.id) === String(me);
+        return !!myName && String(s).trim().toLowerCase() === myName;
+      };
       const data = extractRows(response.data).filter(
-        (v: any) => hasStatus(v, ['PENDING']) && !isMine(v, me)
+        (v: any) => hasStatus(v, ['PENDING']) && !isMine(v, me) && supervisorOf(v)
       );
 
       return data.map((vehicle: any) => ({
         id: `vehicle_${vehicle.id}`,
         type: 'vehicle_request' as const,
-        title: `Vehicle Request - ${personName(vehicle.requested_by) || 'Staff'}`,
+        title: `Vehicle Request - ${personName(vehicle.requesting_staff) || 'Staff'}`,
         documentType: 'Vehicle Request',
-        description: `${vehicle.purpose || 'Vehicle request'} - ${vehicle.destination || ''}`,
+        description: `${vehicle.purpose_of_travel || 'Vehicle request'} - ${vehicle.travel_destination || ''}`,
         status: 'pending' as const,
         priority: 'medium' as TaskPriority,
-        requestor: personName(vehicle.requested_by),
-        dueDate: vehicle.start_date || vehicle.travel_date,
+        requestor: personName(vehicle.requesting_staff),
+        dueDate: vehicle.departure_datetime,
         createdAt: vehicle.created_datetime || vehicle.created_at,
         metadata: vehicle,
         detailsUrl: `/dashboard/admin/fleet-management/vehicle-request/${vehicle.id}`,

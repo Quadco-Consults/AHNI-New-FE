@@ -68,6 +68,11 @@ const CreateTER: React.FC<CreateTERProps> = ({ onSuccess, onCancel }) => {
           registration_fee: "",
           inter_city_taxi_fee: "",
           others: "",
+          per_diem: "",
+          hotel_accommodation: "",
+          within_city_taxi_fee: "",
+          communication_costs: "",
+          mileage_cost: "",
         },
       ],
     },
@@ -86,9 +91,11 @@ const CreateTER: React.FC<CreateTERProps> = ({ onSuccess, onCancel }) => {
     if (!siteVisitsData?.data?.results) return [];
 
     return siteVisitsData.data.results
-      .filter((visit: any) => visit.status === "APPROVED") // Only approved travel requests
+      // approved trips: final approval moves a trip on to EA_GENERATED, so "APPROVED" alone matched none
+      .filter((visit: any) => ["APPROVED", "EA_GENERATED", "IN_PROGRESS", "COMPLETED"].includes(visit.status))
       .map((visit: any) => ({
-        label: `${visit.location} - ${format(new Date(visit.start_date), "MMM dd, yyyy")} (${visit.purpose})`,
+        // the trip's title and dates (it showed the location's id)
+        label: `${visit.title || visit.purpose} · ${visit.location_name || ""} · ${format(new Date(visit.start_date), "dd MMM")} to ${format(new Date(visit.end_date || visit.start_date), "dd MMM yyyy")}`,
         value: visit.id,
       }));
   }, [siteVisitsData]);
@@ -102,6 +109,28 @@ const CreateTER: React.FC<CreateTERProps> = ({ onSuccess, onCancel }) => {
       if (selected) {
         setSelectedSiteVisit(selected);
         form.setValue("travel_purpose", selected.purpose || "");
+        // one day per trip date, per diem from AHNi's Per Diem Guide: 75% on the first and last day
+        const start = selected.start_date ? new Date(selected.start_date) : null;
+        const end = selected.end_date ? new Date(selected.end_date) : start;
+        const rate = Number(selected.my_daily_rate || 0);
+        if (start && end && end >= start) {
+          const days: any[] = [];
+          const count = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+          for (let i = 0; i < Math.min(count, 31); i++) {
+            const d = new Date(start.getTime() + i * 86400000);
+            const travelDay = i === 0 || i === count - 1;
+            days.push({
+              date: d.toISOString().slice(0, 10),
+              activity: selected.title || selected.purpose || "",
+              departure_datetime: "", departure_point: "", arrival_datetime: "",
+              assignment_location: selected.facility_name || selected.location_name || "",
+              visa_free: "false", airport_taxi_fee: "", registration_fee: "", inter_city_taxi_fee: "", others: "",
+              per_diem: rate ? String(travelDay ? rate * 0.75 : rate) : "",
+              hotel_accommodation: "", within_city_taxi_fee: "", communication_costs: "", mileage_cost: "",
+            });
+          }
+          form.setValue("activities", days as any);
+        }
       }
     }
   }, [watchSiteVisitId, siteVisitsData, form]);
@@ -112,15 +141,16 @@ const CreateTER: React.FC<CreateTERProps> = ({ onSuccess, onCancel }) => {
     const registration = parseFloat(activity.registration_fee || 0);
     const interCityTaxi = parseFloat(activity.inter_city_taxi_fee || 0);
     const others = parseFloat(activity.others || 0);
-    return airportTaxi + registration + interCityTaxi + others;
+    const n = (v: any) => parseFloat(v || 0) || 0;
+    return airportTaxi + registration + interCityTaxi + others + n(activity.per_diem) + n(activity.hotel_accommodation)
+      + n(activity.within_city_taxi_fee) + n(activity.communication_costs) + n(activity.mileage_cost);
   }, []);
 
   // Calculate grand total
-  const grandTotal = React.useMemo(() => {
-    return watchActivities.reduce((total, activity) => {
-      return total + calculateActivityTotal(activity);
-    }, 0);
-  }, [watchActivities, calculateActivityTotal]);
+  // recomputed on every render: watch() can return the same array while its rows change, so the
+  // memoised total stayed at the first figure while the day totals moved
+  const grandTotal = (watchActivities || []).reduce(
+    (total: number, activity: any) => total + calculateActivityTotal(activity), 0);
 
   // Add new activity
   const addActivity = () => {
@@ -136,6 +166,11 @@ const CreateTER: React.FC<CreateTERProps> = ({ onSuccess, onCancel }) => {
       registration_fee: "",
       inter_city_taxi_fee: "",
       others: "",
+      per_diem: "",
+      hotel_accommodation: "",
+      within_city_taxi_fee: "",
+      communication_costs: "",
+      mileage_cost: "",
     });
   };
 
@@ -404,6 +439,13 @@ const CreateTER: React.FC<CreateTERProps> = ({ onSuccess, onCancel }) => {
                         step="0.01"
                         placeholder="0.00"
                       />
+                      {/* the rest of AHNi's TER lines (the form had none of these, so a per diem
+                          advance could not be retired) */}
+                      <FormInput label="Per Diem (₦)" name={`activities.${index}.per_diem`} type="number" step="0.01" placeholder="0.00" />
+                      <FormInput label="Hotel Accommodation (₦)" name={`activities.${index}.hotel_accommodation`} type="number" step="0.01" placeholder="0.00" />
+                      <FormInput label="Taxi within the city (₦)" name={`activities.${index}.within_city_taxi_fee`} type="number" step="0.01" placeholder="0.00" />
+                      <FormInput label="Communication (₦)" name={`activities.${index}.communication_costs`} type="number" step="0.01" placeholder="0.00" />
+                      <FormInput label="Mileage (₦30/km)" name={`activities.${index}.mileage_cost`} type="number" step="0.01" placeholder="0.00" />
                     </div>
 
                     {/* Activity Total */}

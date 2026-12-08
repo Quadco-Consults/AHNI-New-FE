@@ -91,23 +91,22 @@ const NewVehicleRequest = () => {
     page: 1,
     size: 2000000,
     project: selectedProject, // Filter activities by selected project
+    // the whole work plan is ~8 MB: only fetch it once a project is chosen
+    enabled: !!selectedProject,
   });
 
   const activityOptions = useMemo(() => {
-    console.log("Activity Query Data:", activity);
-    console.log("Selected Project:", selectedProject);
-    console.log("Activity Results:", activity?.data?.results);
 
     // Ensure we always return an array and filter out null/undefined entries
     const results = activity?.data?.results || [];
     const options = results
       .filter((item) => item != null && item.activity_name && item.id)
-      .map(({ activity_name, id }) => ({
-        label: activity_name,
+      // work plan lines repeat the same name for each month and location: show what tells them apart
+      .map(({ activity_name, id, activity_code, location, month }: any) => ({
+        label: [activity_code, activity_name, location, month].filter(Boolean).join(" · "),
         value: id,
       }));
 
-    console.log("Activity Options Generated:", options);
     return options;
   }, [activity, selectedProject]);
 
@@ -190,7 +189,7 @@ const NewVehicleRequest = () => {
     page: 1,
     size: 500,
     search: "", // Remove search filter to see all vehicles
-    category: "b0983944-f926-4141-8e28-093960d75246", // Direct vehicle category ID
+    vehicles: true, // any category named "Vehicle(s)"
     expand: "category,assignee,asset_type,project,donor,asset_condition,location,classification,implementer",
   });
 
@@ -285,21 +284,6 @@ const NewVehicleRequest = () => {
     useEditVehicleRequestMutation(id);
 
   const onSubmit: SubmitHandler<TVehicleRequestFormValues> = async (data) => {
-    console.log("Form submission data:", data);
-    console.log("Team members from store:", teamMembers);
-    console.log("Team member FULL objects:", JSON.stringify(teamMembers, null, 2));
-    console.log("Team member IDs being sent:", data.travel_team_members);
-
-    // Check each team member ID against available users
-    const allUsers = (user as any)?.data?.results || user?.results || [];
-    console.log("Total users available:", allUsers.length);
-    console.log("Sample users:", allUsers.slice(0, 3).map((u: any) => ({ id: u.id, name: `${u.first_name} ${u.last_name}`, user_type: u.user_type })));
-
-    data.travel_team_members.forEach((memberId, idx) => {
-      const userExists = allUsers.find((u: any) => u.id === memberId);
-      console.log(`Team member ${idx + 1} (ID: ${memberId}):`, userExists ? `Found - ${userExists.first_name} ${userExists.last_name}` : 'NOT FOUND IN DATABASE');
-    });
-
     try {
       if (id) {
         await editVehicleRequest(data);
@@ -313,7 +297,7 @@ const NewVehicleRequest = () => {
     } catch (error: any) {
       console.error("Submission error:", error);
       console.error("Error details:", error?.response?.data || error?.data);
-      toast.error(error?.data?.message ?? error?.response?.data?.message ?? "Something went wrong");
+      toast.error(error?.data?.message ?? error?.response?.data?.message ?? error?.message ?? "Something went wrong");
     }
   };
 

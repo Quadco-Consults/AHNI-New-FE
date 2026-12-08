@@ -26,6 +26,7 @@ import {
   Eye,
 } from "lucide-react";
 import { toast } from "sonner";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import DataTable from "@/components/Table/DataTable";
 
 // Import controllers
@@ -86,6 +87,25 @@ export default function DisbursementsPage() {
   ).length;
 
   // Columns
+  const setStatus = async (d: any, next: "COMPLETED" | "FAILED") => {
+    let reason = "";
+    if (next === "FAILED") {
+      reason = window.prompt("Why did the payment fail?") || "";
+      if (!reason.trim()) return;
+    }
+    try {
+      await AxiosWithToken.post(`finance/payment-disbursements/${d.id}/update_status/`, {
+        status: next,
+        bank_confirmation_date: next === "COMPLETED" ? new Date().toISOString().slice(0, 10) : null,
+        failure_reason: reason || null,
+      });
+      toast.success(next === "COMPLETED" ? `${d.disbursement_number} marked paid` : `${d.disbursement_number} marked failed`);
+      refetch();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.detail || e?.response?.data?.message || "The status could not be changed.");
+    }
+  };
+
   const columns = [
     {
       header: "Disbursement #",
@@ -192,16 +212,16 @@ export default function DisbursementsPage() {
       id: "actions",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              // TODO: Navigate to disbursement details
-              toast.info("View details coming soon");
-            }}
-          >
-            <Eye className="h-4 w-4" />
-          </Button>
+          {/* Finance confirms the payment went out (or failed); a paid travel advance then shows as
+              paid on the traveller's My Advances. The only action was a "coming soon" eye. */}
+          {String(row.original?.status) === "PROCESSING" ? (
+            <>
+              <Button size="sm" onClick={() => setStatus(row.original, "COMPLETED")}>Mark paid</Button>
+              <Button size="sm" variant="outline" className="text-red-600" onClick={() => setStatus(row.original, "FAILED")}>Failed</Button>
+            </>
+          ) : (
+            <span className="text-xs text-gray-500">{row.original?.bank_confirmation_date ? `Paid ${row.original.bank_confirmation_date}` : ""}</span>
+          )}
         </div>
       ),
     },
