@@ -516,16 +516,18 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
                     .map((expense: any) => (
                       <div key={expense.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex-1">
-                          <div className="font-medium">{expense.user?.full_name}</div>
+                          <div className="font-medium">{expense.user?.full_name || (typeof expense.user === 'string' ? expense.user : '')}</div>
                           <div className="text-sm text-gray-500">{expense.travel_purpose}</div>
                         </div>
                         <div className="text-right">
                           <div className="font-medium text-red-600">₦{expense.reconciliationAmount.toLocaleString()}</div>
                           <div className="text-sm text-gray-500">Reimbursement due</div>
                         </div>
-                        <Button size="sm" className="ml-4">
+                        {/* processing the reconciliation raises the payment; Finance marks it paid under
+                            Payment Disbursements (this button did nothing) */}
+                        <Button size="sm" className="ml-4" onClick={() => { window.location.href = "/dashboard/finance/disbursements"; }}>
                           <CreditCard className="h-4 w-4 mr-1" />
-                          Process Payment
+                          Pay in Disbursements
                         </Button>
                       </div>
                     ))
@@ -560,7 +562,7 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
                     .map((expense: any) => (
                       <div key={expense.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex-1">
-                          <div className="font-medium">{expense.user?.full_name}</div>
+                          <div className="font-medium">{expense.user?.full_name || (typeof expense.user === 'string' ? expense.user : '')}</div>
                           <div className="text-sm text-gray-500">{expense.travel_purpose}</div>
                         </div>
                         <div className="text-right">
@@ -651,7 +653,7 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
               <div className="grid grid-cols-2 gap-4 p-4 border rounded-lg">
                 <div>
                   <Label className="text-sm font-medium">Employee</Label>
-                  <div>{selectedExpense.user?.full_name}</div>
+                  <div>{selectedExpense.user?.full_name || (typeof selectedExpense.user === 'string' ? selectedExpense.user : '')}</div>
                 </div>
                 <div>
                   <Label className="text-sm font-medium">Travel Purpose</Label>
