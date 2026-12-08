@@ -87,7 +87,8 @@ export function AddEntitlementPage() {
       employees.filter(
         e => (department === ALL || e.department === department) && (location === ALL || e.location === location)
       ),
-    [department, location]
+    // recomputed when the staff list arrives (it was computed once, before loading, on a direct visit)
+    [department, location, employees.length] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const existingFor = (empId: string) =>
