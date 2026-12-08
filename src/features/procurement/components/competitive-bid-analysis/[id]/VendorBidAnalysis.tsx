@@ -458,7 +458,7 @@ const VendorBidAnalysis = () => {
 
         await submitMemberEvaluation(memberEvaluationPayload);
 
-        toast.success(`Committee evaluation submitted successfully!`);
+        toast.success(`Your evaluation is submitted. The CBA goes forward once every member has submitted and the committee agrees.`);
 
         // Invalidate queries
         await queryClient.invalidateQueries({ queryKey: ["cba", cbaId] });
@@ -467,7 +467,8 @@ const VendorBidAnalysis = () => {
 
         // Redirect to analysis results page
         setTimeout(() => {
-          router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
+          // back to the member's list: the CBA's results exist only after the committee's consensus
+          router.push(`/dashboard/procurement/my-committee-evaluations`);
         }, 1500);
 
         return; // Exit early for committee member submission
