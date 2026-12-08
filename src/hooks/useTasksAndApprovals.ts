@@ -590,11 +590,13 @@ export const useTasksAndApprovals = () => {
         fetchVehicleRequests(),
         // contract requests come from waiting-on-me (the named person for the step only)
         Promise.resolve([] as UnifiedTask[]),
-        fetchCBATasks(),
+        // CBAs come from waiting-on-me (the next signer at each stage; this loader linked to a missing page)
+        Promise.resolve([] as UnifiedTask[]),
         fetchInterviewPanelTasks(),
         // staff requisitions come from waiting-on-me (current approver only)
         Promise.resolve([] as UnifiedTask[]),
-        fetchAdhocStaffRequests(),
+        // adhoc requisitions come from waiting-on-me (the named person for the step)
+        Promise.resolve([] as UnifiedTask[]),
         // item requisitions come from waiting-on-me (named approver only)
         Promise.resolve([] as UnifiedTask[]),
       ]);
