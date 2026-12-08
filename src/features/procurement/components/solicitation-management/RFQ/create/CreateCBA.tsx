@@ -567,14 +567,20 @@ const CreateCBA = () => {
               {!isLoading && (!rfqData?.data?.results || rfqData?.data?.results?.length === 0) && (
                 <div className="p-2 text-gray-500">No RFQs available</div>
               )}
-              {rfqData?.data?.results?.map((rfq) => {
-                console.log("DEBUG: Rendering RFQ in dropdown:", { id: rfq.id, rfq_id: rfq.rfq_id, title: rfq.title });
-                return (
-                  <SelectItem key={rfq?.id} value={rfq?.id}>
-                    {rfq?.rfq_id} - {rfq?.title}
-                  </SelectItem>
-                );
-              })}
+              {rfqData?.data?.results
+                // an awarded solicitation already has its CBA (unless it is the one being edited)
+                ?.filter((rfq: any) => String(rfq?.status || "").toUpperCase() !== "AWARDED" || rfq?.id === effectiveRfqId)
+                .map((rfq: any) => {
+                  // bids are opened only after the closing date (the server refuses earlier)
+                  const closes = rfq?.closing_date ? new Date(rfq.closing_date) : null;
+                  const stillOpen = !!closes && closes.getTime() > Date.now();
+                  return (
+                    <SelectItem key={rfq?.id} value={rfq?.id} disabled={stillOpen && rfq?.id !== effectiveRfqId}>
+                      {rfq?.rfq_id} - {rfq?.title}
+                      {stillOpen ? ` (open for bids until ${closes!.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})` : ""}
+                    </SelectItem>
+                  );
+                })}
             </SelectContent>
           </FormSelect>
           <div className="grid grid-cols-1 gap-4 w-full md:grid-cols-3">

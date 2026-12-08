@@ -376,7 +376,7 @@ const Quotation = () => {
           >
             <div className="grid grid-cols-2 gap-5">
               <FormInput name="title" label="RFQ Title" required />
-              <FormInput name="rfq_id" label="RFQ ID" required />
+              <FormInput name="rfq_id" label="RFQ ID" placeholder="Leave blank: numbered automatically when saved" />
             </div>
 
             <FormTextArea name="background" label="Background" required />

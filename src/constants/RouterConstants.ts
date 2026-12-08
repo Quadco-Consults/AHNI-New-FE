@@ -312,7 +312,7 @@ export const RouteEnum = {
     "/dashboard/procurement/solicitation-management/rfq/create/items",
   RFQ_DETAILS: "/dashboard/procurement/solicitation-management/rfq/:id",
   RFQ_CREATE_CBA:
-    "/dashboard/procurement/solicitation-management/rfq/create/create-cba?id=:id",
+    "/dashboard/procurement/solicitation-management/rfq/create/create-cba",
   RFQ_COMPETITIVE_BID_ANALYSIS:
     "/dashboard/procurement/competitive-bid-analysis/:id",
   RFQ_DETAILS_BID_SUBMISSION:

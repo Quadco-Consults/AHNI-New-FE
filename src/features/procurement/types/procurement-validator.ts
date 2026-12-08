@@ -366,7 +366,7 @@ export const SolicitationItemsSchema = z.object({
 
 export const SolicitationQuotationSchema = z.object({
   title: z.string().min(1, "Please enter title"),
-  rfq_id: z.string().min(1, "Please enter rfq id"),
+  rfq_id: z.string().optional(), // numbered automatically when left blank (e.g. RFQ-ADSO-2026-002)
   background: z.string().min(1, "Please enter background"),
   request_type: z.string().min(1, "Please select request type"),
   tender_type: z.string().min(1, "Please select tender type"),
