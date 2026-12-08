@@ -303,6 +303,10 @@ export default function VehicleRequestDetails() {
                       ["Departure point", data?.data.departure_point],
                       ["Departure date and time", docDateTime(data?.data.departure_datetime)],
                       ["Return date and time", docDateTime(data?.data.return_datetime)],
+                      // what the trip is charged to (asked on the form, never shown)
+                      ...((data?.data as any)?.project_title ? ([["Project", (data?.data as any).project_title]] as [ReactNode, ReactNode][]) : []),
+                      ...((data?.data as any)?.activity_label ? ([["Work plan activity", (data?.data as any).activity_label]] as [ReactNode, ReactNode][]) : []),
+                      ...((data?.data as any)?.vendor_name ? ([["Vendor", (data?.data as any).vendor_name]] as [ReactNode, ReactNode][]) : []),
                       ...(data?.data.recommendations ? ([["Recommendations", data?.data.recommendations]] as [ReactNode, ReactNode][]) : []),
                     ]}
                   />
@@ -373,8 +377,9 @@ export default function VehicleRequestDetails() {
                   title='Approvals'
                   signatories={[
                     { label: "Requested by", name: staffName(data?.data?.requesting_staff), position: renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation), date: data?.data?.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
-                    { label: "Reviewed by (Supervisor)", name: staffName(data?.data?.supervisor), position: renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation), date: data?.data?.updated_datetime },
-                    { label: "Approved by", name: data?.data?.approved_by ? "Fleet Manager" : "Pending Approval", position: "Fleet Management Unit", date: data?.data?.approved_datetime, done: !!data?.data?.approved_by },
+                    // signed once the supervisor (or whoever approved) acted; the approver is named, not "Fleet Manager"
+                    { label: "Reviewed by (Supervisor)", name: staffName(data?.data?.supervisor), position: renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation), date: data?.data?.approved_datetime || (data?.data as any)?.rejected_datetime, done: !!(data?.data?.approved_by || (data?.data as any)?.rejected_by) },
+                    { label: "Approved by", name: (data?.data as any)?.approved_by?.first_name ? staffName((data?.data as any).approved_by) : "Pending Approval", position: renderValue((data?.data as any)?.approved_by?.position) || "", date: data?.data?.approved_datetime, done: !!data?.data?.approved_by },
                   ]}
                 />
 
@@ -583,7 +588,11 @@ export default function VehicleRequestDetails() {
                     </div>
                     {isRequestOwner && (
                       <p className="text-sm text-gray-600 mt-2">
-                        Your request is being reviewed. You will be notified once a decision is made.
+                        {String(data?.data?.status).toUpperCase() === "APPROVED"
+                          ? "Your request has been approved. The vehicle and driver are listed below."
+                          : String(data?.data?.status).toUpperCase() === "REJECTED"
+                          ? "Your request was not approved."
+                          : "Your request is being reviewed. You will be notified once a decision is made."}
                       </p>
                     )}
 
