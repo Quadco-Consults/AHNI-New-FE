@@ -13,7 +13,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle, Plus, Save, Send, XCircle } from 'lucide-react';
 import { addDays, format, parseISO } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -174,6 +174,17 @@ export function TimesheetDetailPage() {
   const [showErrors, setShowErrors] = useState(false);
   const [approverId, setApproverId] = useState(DEFAULT_APPROVER);
   const [showSubmitDialog, setShowSubmitDialog] = useState(false);
+  // "Submit" on an unsaved timesheet saves it first, then asks to confirm (it said "save first")
+  const searchParams = useSearchParams();
+  const submitAfterSave = searchParams?.get('submit') === '1';
+  // arrived from "Submit" on a new timesheet: ask to confirm once it has loaded
+  useEffect(() => {
+    if (submitAfterSave && stored && stored.status === 'draft') {
+      setShowSubmitDialog(true);
+      router.replace(`${LIST_PATH}/${stored.id}`);
+    }
+  }, [submitAfterSave, stored?.id, stored?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [rejectionComment, setRejectionComment] = useState('');
 
@@ -240,15 +251,15 @@ export function TimesheetDetailPage() {
     setRows(prev => [...prev, newEntry(periodStart, periodEnd, blockedDates)]);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (thenSubmit = false): Promise<boolean> => {
     if (rows.length === 0) {
       toast.error('Please add at least one timesheet entry');
-      return;
+      return false;
     }
     if (firstError) {
       setShowErrors(true);
       toast.error(firstError);
-      return;
+      return false;
     }
     const clean = rows.map(r =>
       r.activityType === 'custom'
@@ -266,21 +277,24 @@ export function TimesheetDetailPage() {
       });
       if (isCreate) {
         toast.success('Timesheet created');
-        router.replace(`${LIST_PATH}/${saved.id}`);
+        router.replace(`${LIST_PATH}/${saved.id}${thenSubmit ? '?submit=1' : ''}`);
       } else {
         setRows(saved.entries);
         toast.success('Timesheet saved');
       }
+      return true;
     } catch (e) {
       toast.error(apiError(e, "The timesheet couldn't be saved."));
+      return false;
     }
   };
 
-  const handleSubmitClick = () => {
-    if (isCreate || isDirty) {
-      toast.error('Please save the timesheet first before submitting');
+  const handleSubmitClick = async () => {
+    if (isCreate) {
+      await handleSave(true); // the saved timesheet opens with the confirmation
       return;
     }
+    if (isDirty && !(await handleSave())) return;
     setShowSubmitDialog(true);
   };
 
@@ -383,7 +397,7 @@ export function TimesheetDetailPage() {
               <Button size="sm" variant="outline" onClick={() => setRows([])} disabled={rows.length === 0}>
                 Clear All
               </Button>
-              <Button size="sm" variant="outline" onClick={handleSave} disabled={(!isDirty && !isCreate) || save.isPending}>
+              <Button size="sm" variant="outline" onClick={() => handleSave()} disabled={(!isDirty && !isCreate) || save.isPending}>
                 <Save className="h-4 w-4 mr-1.5" />
                 {save.isPending ? 'Saving…' : 'Save'}
               </Button>

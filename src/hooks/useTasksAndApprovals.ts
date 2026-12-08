@@ -253,17 +253,22 @@ export const useTasksAndApprovals = () => {
         (t: any) => hasStatus(t, ['submitted', 'pending']) && !isMine(t, me)
       );
 
+      // the timesheet carries employee_detail (legal names), start_date and total_hours; the inbox read
+      // employee.full_name and week_start_date, so it showed "Timesheet - Employee, Week of undefined"
+      const tsName = (t: any) =>
+        [t.employee_detail?.legal_firstname, t.employee_detail?.legal_lastname].filter(Boolean).join(' ') ||
+        t.employee_name || t.employee?.full_name || 'Employee';
       return data.map((timesheet: any) => ({
         id: `timesheet_${timesheet.id}`,
         type: 'timesheet' as const,
-        title: `Timesheet - ${timesheet.employee?.full_name || 'Employee'}`,
-        description: `Week of ${timesheet.week_start_date || timesheet.period_start}`,
+        title: `Timesheet - ${tsName(timesheet)}`,
+        description: `Week of ${timesheet.start_date || timesheet.week_start_date || timesheet.period_start || ''}, ${Number(timesheet.total_hours || 0)} hours`,
         status: 'pending' as const,
         priority: 'low' as TaskPriority,
-        requestor: timesheet.employee?.full_name,
-        createdAt: timesheet.created_datetime || timesheet.created_at,
+        requestor: tsName(timesheet),
+        createdAt: timesheet.submitted_datetime || timesheet.created_datetime || timesheet.created_at,
         metadata: timesheet,
-        detailsUrl: `/dashboard/time-management/approvals`,
+        detailsUrl: `/dashboard/time-management/${timesheet.id}`,
       }));
     } catch (error) {
       console.error('Error fetching timesheets:', error);
