@@ -31,6 +31,7 @@ import { Search, Info, Edit, ClipboardList, Building, Inbox, CheckCircle, XCircl
 import { Icon } from "@iconify/react";
 import { LoadingSpinner } from "@/components/Loading";
 import { Checkbox } from "@/components/ui/checkbox";
+import PeoplePicker from "@/components/PeoplePicker";
 
 import { z } from "zod";
 // import { CbaSchema } from "definitions/procurement-validator";
@@ -915,52 +916,22 @@ const CreateCBA = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-3 bg-gray-50 max-h-64 overflow-y-auto">
-                    {usersLoading ? (
-                      <LoadingSpinner />
-                    ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNi staff found</p>
-                    ) : (
-                      <FormField
-                        control={form.control}
-                        name="reviewers"
-                        render={() => (
-                          <FormItem className="space-y-2">
-                            {internalUsers.map((user) => (
-                              <FormField
-                                key={user.id}
-                                control={form.control}
-                                name="reviewers"
-                                render={({ field }) => (
-                                  <FormItem className="flex items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(user.id)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, user.id])
-                                            : field.onChange(
-                                                field.value?.filter((value) => value !== user.id)
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <div className="text-sm leading-none">
-                                      <span className="font-medium">{user.first_name} {user.last_name}</span>
-                                      <span className="text-gray-500 ml-1 text-xs">
-                                        {typeof user.designation === 'string' ? user.designation : ''}
-                                      </span>
-                                    </div>
-                                  </FormItem>
-                                )}
-                              />
-                            ))}
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <FormField
+                    control={form.control}
+                    name="reviewers"
+                    render={({ field }) => (
+                      <FormItem>
+                        <PeoplePicker
+                          people={internalUsers as any}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={usersLoading}
+                          emptyHint="Choose at least one reviewer"
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
+                  />
                 </div>
 
                 {/* Authorisers */}
@@ -976,52 +947,22 @@ const CreateCBA = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-3 bg-gray-50 max-h-64 overflow-y-auto">
-                    {usersLoading ? (
-                      <LoadingSpinner />
-                    ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNi staff found</p>
-                    ) : (
-                      <FormField
-                        control={form.control}
-                        name="authorisers"
-                        render={() => (
-                          <FormItem className="space-y-2">
-                            {internalUsers.map((user) => (
-                              <FormField
-                                key={user.id}
-                                control={form.control}
-                                name="authorisers"
-                                render={({ field }) => (
-                                  <FormItem className="flex items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(user.id)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, user.id])
-                                            : field.onChange(
-                                                field.value?.filter((value) => value !== user.id)
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <div className="text-sm leading-none">
-                                      <span className="font-medium">{user.first_name} {user.last_name}</span>
-                                      <span className="text-gray-500 ml-1 text-xs">
-                                        {typeof user.designation === 'string' ? user.designation : ''}
-                                      </span>
-                                    </div>
-                                  </FormItem>
-                                )}
-                              />
-                            ))}
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <FormField
+                    control={form.control}
+                    name="authorisers"
+                    render={({ field }) => (
+                      <FormItem>
+                        <PeoplePicker
+                          people={internalUsers as any}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={usersLoading}
+                          emptyHint="Choose at least one authoriser"
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
+                  />
                 </div>
 
                 {/* Approvers */}
@@ -1037,52 +978,22 @@ const CreateCBA = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-3 bg-gray-50 max-h-64 overflow-y-auto">
-                    {usersLoading ? (
-                      <LoadingSpinner />
-                    ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNi staff found</p>
-                    ) : (
-                      <FormField
-                        control={form.control}
-                        name="approvers"
-                        render={() => (
-                          <FormItem className="space-y-2">
-                            {internalUsers.map((user) => (
-                              <FormField
-                                key={user.id}
-                                control={form.control}
-                                name="approvers"
-                                render={({ field }) => (
-                                  <FormItem className="flex items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(user.id)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, user.id])
-                                            : field.onChange(
-                                                field.value?.filter((value) => value !== user.id)
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <div className="text-sm leading-none">
-                                      <span className="font-medium">{user.first_name} {user.last_name}</span>
-                                      <span className="text-gray-500 ml-1 text-xs">
-                                        {typeof user.designation === 'string' ? user.designation : ''}
-                                      </span>
-                                    </div>
-                                  </FormItem>
-                                )}
-                              />
-                            ))}
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <FormField
+                    control={form.control}
+                    name="approvers"
+                    render={({ field }) => (
+                      <FormItem>
+                        <PeoplePicker
+                          people={internalUsers as any}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={usersLoading}
+                          emptyHint="Choose at least one approver"
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
+                  />
                 </div>
               </div>
             </div>
