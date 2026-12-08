@@ -101,7 +101,7 @@ export default function MyCommitteeEvaluationsPage() {
 
       setAssignedRFPs(rfpsWithDetails.filter(Boolean) as AssignedRFP[]);
     } catch (error: any) {
-      toast.error("Failed to load assigned RFPs");
+      toast.error("Failed to load your evaluations");
     } finally {
       setIsLoading(false);
     }
@@ -147,12 +147,12 @@ export default function MyCommitteeEvaluationsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">My Committee Evaluations</h1>
-          <p className="text-gray-600 mt-1">RFP proposals assigned to you for evaluation</p>
+          <p className="text-gray-600 mt-1">Bid analyses (RFQs and RFPs) where you sit on the evaluation committee</p>
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="text-lg px-4 py-2">
             <Icon icon="mdi:clipboard-list" className="w-5 h-5 mr-2" />
-            {assignedRFPs.length} RFPs Assigned
+            {assignedRFPs.length} assigned
           </Badge>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function MyCommitteeEvaluationsPage() {
       {assignedRFPs.length === 0 ? (
         <Card className="p-12 text-center">
           <Icon icon="mdi:clipboard-alert-outline" className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-          <h3 className="text-lg font-semibold text-gray-600 mb-2">No RFPs Assigned</h3>
+          <h3 className="text-lg font-semibold text-gray-600 mb-2">No evaluations assigned</h3>
           <p className="text-sm text-gray-500">
             You have not been assigned to any RFP evaluation committees yet.
           </p>
