@@ -34,6 +34,8 @@ const TravelFeesSection: React.FC = () => {
   const state = watch("state");
   const teamMembers = (watch("team_members") || []) as any[];
   const startDate = watch("start_date");
+  const advanceRequested = watch("advance_requested" as any);
+  const advancePct = watch("advance_percentage" as any) ?? 80;
   const endDate = watch("end_date");
 
   const { data: travelRatesData, isLoading } = useGetAllTravelRatesManager({ page: 1, size: 100 });
@@ -134,6 +136,32 @@ const TravelFeesSection: React.FC = () => {
               <InfoIcon className="h-3.5 w-3.5 mt-0.5 shrink-0" />
               Each traveller&apos;s allowance is saved with the request. To change one person&apos;s amounts, edit them on the Team tab.
             </p>
+
+            {/* AHNi's EA form: "Travel Advance? Yes / No / %" (AHNi's EAs advance 80%) */}
+            <div className="rounded-lg border border-gray-200 p-4 space-y-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={!!advanceRequested}
+                  onChange={(e) => setValue("advance_requested" as any, e.target.checked, { shouldDirty: true })}
+                />
+                I need a travel advance
+              </label>
+              {advanceRequested && (
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span>Advance</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    className="w-20 rounded-md border px-2 py-1"
+                    value={advancePct}
+                    onChange={(e) => setValue("advance_percentage" as any, Number(e.target.value), { shouldDirty: true })}
+                  />
+                  <span>% of the allowance: about <b>{naira((total * Number(advancePct || 0)) / 100)}</b>. Finance pays it once the expense authorization is approved.</span>
+                </div>
+              )}
+            </div>
           </>
         )}
       </CardContent>

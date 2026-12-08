@@ -335,6 +335,9 @@ export const SiteVisitApplicationSchema = z.object({
   end_date: z.string().min(1, "End date is required"),
   project: z.string().optional(),
   estimated_budget: z.number().optional(),
+  // AHNi EA form: 'Travel Advance? Yes/No %' (80% on AHNi's EAs)
+  advance_requested: z.boolean().optional(),
+  advance_percentage: z.number().min(1).max(100).optional(),
   special_requirements: z.string().optional(),
   expected_outcomes: z.string().optional(),
   comments: z.string().optional(),
