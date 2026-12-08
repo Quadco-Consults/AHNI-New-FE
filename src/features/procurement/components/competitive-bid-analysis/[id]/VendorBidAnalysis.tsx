@@ -867,11 +867,11 @@ const VendorBidAnalysis = () => {
         {/* Award Recommendation Section */}
         <div className="p-6 border-t bg-orange-50">
           <div className="border border-gray-300 p-4">
-            <div className="font-bold mb-3 text-lg">M &nbsp;&nbsp; Award Recommendation:</div>
+            <div className="font-bold mb-3 text-lg">M &nbsp;&nbsp; Recommendation:</div>
             <Textarea
               value={awardRecommendation}
               onChange={(e) => setAwardRecommendation(e.target.value)}
-              placeholder="Enter award recommendation based on the committee's evaluation of vendor submissions. Include details about the procurement process, evaluation criteria, vendor performance, and justification for the recommended award..."
+              placeholder="Enter the recommendation from the committee's evaluation of the bids: the procurement process, evaluation criteria, and why this supplier is recommended (the purchase order is the award)..."
               className="w-full min-h-[120px] text-sm"
               rows={6}
             />

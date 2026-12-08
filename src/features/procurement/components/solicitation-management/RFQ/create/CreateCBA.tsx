@@ -574,8 +574,8 @@ const CreateCBA = () => {
                 <div className="p-2 text-gray-500">No RFQs available</div>
               )}
               {rfqData?.data?.results
-                // an awarded solicitation already has its CBA (unless it is the one being edited)
-                ?.filter((rfq: any) => String(rfq?.status || "").toUpperCase() !== "AWARDED" || rfq?.id === effectiveRfqId)
+                // an evaluated (or awarded) solicitation already has its CBA (unless it is the one being edited)
+                ?.filter((rfq: any) => !["AWARDED", "EVALUATED"].includes(String(rfq?.status || "").toUpperCase()) || rfq?.id === effectiveRfqId)
                 .map((rfq: any) => {
                   // bids are opened only after the closing date (the server refuses earlier)
                   const closes = rfq?.closing_date ? new Date(rfq.closing_date) : null;

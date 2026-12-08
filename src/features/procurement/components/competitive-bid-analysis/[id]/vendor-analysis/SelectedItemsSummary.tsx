@@ -33,7 +33,7 @@ export const SelectedItemsSummary = ({
             </div>
             <div>
               <h3 className="text-xl font-bold text-slate-900">Selected Items Summary</h3>
-              <p className="text-sm text-slate-600">Review items selected for award</p>
+              <p className="text-sm text-slate-600">Review the items recommended</p>
             </div>
           </div>
           <div className="flex items-center gap-4">

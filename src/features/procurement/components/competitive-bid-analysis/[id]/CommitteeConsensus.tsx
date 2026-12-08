@@ -57,7 +57,7 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
 
   const handleMoveToReview = async () => {
     if (!consensus.consensus_reached) {
-      toast.error("The committee has not decided unanimously. Every member must submit and choose the same bid before the award (Manual 4.10.11).");
+      toast.error("The committee has not decided unanimously. Every member must submit and choose the same bid before it goes for review (Manual 4.10.11).");
       return;
     }
 
