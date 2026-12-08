@@ -310,7 +310,12 @@ export default function ContractRequestDetail() {
                       {contractRequest.status_display || contractRequest.status}
                     </Badge>
                     <p className="text-gray-600">
-                      Your contract request is currently being processed. You will be notified of any updates.
+                      {({
+                        DRAFT: "This request is a draft. Submit it for review from the Contract Requests list (row menu, Submit for Review).",
+                        APPROVED: "Approved. Contracts & Grants will take it forward.",
+                        REJECTED: "This request was not approved.",
+                      } as Record<string, string>)[String(contractRequest.status)] ||
+                        "Your contract request is with the reviewer, authoriser and approver. You will be notified at each step."}
                     </p>
                   </div>
                 </CardContent>
