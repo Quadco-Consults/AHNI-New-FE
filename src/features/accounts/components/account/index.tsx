@@ -216,10 +216,8 @@ export default function Account() {
 
         formData.append("first_name", data.first_name);
         formData.append("last_name", data.last_name);
-        formData.append("email", data.email);
         formData.append("gender", data.gender);
         formData.append("mobile_number", data.mobile_number);
-        data.role.forEach((role) => formData.append("roles", role));
         formData.append("profile_picture", file);
 
         console.log('Submitting FormData via updateUser hook...');
@@ -229,14 +227,12 @@ export default function Account() {
         const jsonData = {
           first_name: data.first_name,
           last_name: data.last_name,
-          email: data.email,
           gender: data.gender,
           mobile_number: data.mobile_number,
-          roles: data.role, // Note: roles not role for JSON
         };
 
         console.log('Submitting JSON data via updateUser hook...');
-        result = await updateUser(jsonData);
+        result = await updateUser(jsonData as any);
       }
       console.log('Form submission completed:', result);
 
@@ -314,18 +310,25 @@ export default function Account() {
                 backgroundPosition: "center",
               }}
             /> */}
-            <div
-              className='w-[200px] h-[200px] flex-shrink-0 rounded-full bg-primary'
-              style={{
-                backgroundImage: file
-                  ? `url(${URL.createObjectURL(file)})`
-                  : (profile as any)?.profile_picture
-                  ? `url(${(profile as any)?.profile_picture})`
-                  : "none",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            />
+            {(() => {
+              // the photo, or the person's initials (it showed a blank red circle: the picture was read
+              // from the response wrapper, not the profile inside it)
+              const me: any = (profile as any)?.data ?? profile;
+              const pic = file ? URL.createObjectURL(file) : me?.profile_picture;
+              const initials = `${(me?.first_name || "").charAt(0)}${(me?.last_name || "").charAt(0)}`.toUpperCase();
+              return (
+                <div
+                  className='w-[200px] h-[200px] flex-shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-6xl font-semibold text-primary'
+                  style={{
+                    backgroundImage: pic ? `url(${pic})` : "none",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
+                >
+                  {!pic && initials}
+                </div>
+              );
+            })()}
 
             <div
               onClick={handlePaperclipClick}
@@ -391,15 +394,18 @@ export default function Account() {
                       disabled={true}
                     />
 
-                    <FormMultiSelect
-                      label='Role'
-                      placeholder='Select Role'
-                      name='role'
-                      info={accountsFormHelp.role}
-                      required
-                      options={roleOptions}
-                      disabled={true}
-                    />
+                    {/* roles are set by user administrators; shown here, not edited */}
+                    <div className='space-y-2'>
+                      <p className='text-sm font-medium text-gray-700'>Roles</p>
+                      <div className='flex flex-wrap gap-2'>
+                        {(((profile as any)?.data ?? profile)?.roles || []).map((r: any) => (
+                          <span key={r?.id || r} className='rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700'>
+                            {r?.name || r?.group?.name || "Role"}
+                          </span>
+                        ))}
+                      </div>
+                      <p className='text-xs text-gray-500'>Roles, department, position and location are set by HR and IT. Ask them to change these.</p>
+                    </div>
 
                     <FormSelect
                       label='Gender'
