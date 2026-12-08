@@ -592,7 +592,8 @@ export const useTasksAndApprovals = () => {
         Promise.resolve([] as UnifiedTask[]),
         fetchCBATasks(),
         fetchInterviewPanelTasks(),
-        fetchStaffRequisitions(),
+        // staff requisitions come from waiting-on-me (current approver only)
+        Promise.resolve([] as UnifiedTask[]),
         fetchAdhocStaffRequests(),
         // item requisitions come from waiting-on-me (named approver only)
         Promise.resolve([] as UnifiedTask[]),
