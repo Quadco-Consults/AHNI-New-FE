@@ -353,6 +353,7 @@ function buildSnapshot(q: ReturnType<typeof useLeaveQueries>): Snapshot {
       location: e.location?.name || '',
       supervisorId: uid === meUserId && supervisorUserId ? personFromUser(supervisorUserId, fullName(meRaw.supervisor)) : undefined,
       role: uid === meUserId ? (isAdminUser ? 'admin' : directReportUserIds.length ? 'supervisor' : 'employee') : 'employee',
+      gender: uid === meUserId ? String(meRaw?.gender || '').toUpperCase() : (e.user?.gender || e.gender || undefined),
     } as LeaveEmployee;
   });
   // direct reports point at me

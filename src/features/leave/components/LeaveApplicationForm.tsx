@@ -95,7 +95,16 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
   const [files, setFiles] = useState<File[]>([]);
 
   const activeTypes = useActiveLeaveTypes(state);
-  const leaveTypes = effectiveEmployeeId ? activeTypes : [];
+  // Manual 5.5.5: maternity leave for female staff, paternity leave for male staff (the server checks too)
+  const fitsGender = (name: string) => {
+    const g = String(employee?.gender || '').toUpperCase();
+    const n = name.toLowerCase();
+    if (!g) return true;
+    if (n.includes('maternity')) return g === 'FEMALE';
+    if (n.includes('paternity')) return g === 'MALE';
+    return true;
+  };
+  const leaveTypes = effectiveEmployeeId ? activeTypes.filter(t => fitsGender(t.name)) : [];
   const code = leaveTypes.find(t => t.id === leaveTypeId)?.code ?? '';
   const skipBalance = NO_BALANCE_CODES.includes(code);
   const isSingle = !!fromDate && fromDate === toDate;

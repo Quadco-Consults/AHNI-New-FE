@@ -13,6 +13,7 @@ export interface LeaveEmployee {
   department: string;
   location: string;
   supervisorId?: string; // reporting-to — default leave approver
+  gender?: string; // MALE / FEMALE (known for the signed-in person)
   role: UserRole;
 }
 

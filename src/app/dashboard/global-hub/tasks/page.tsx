@@ -72,6 +72,9 @@ export default function TasksPage() {
   const [taskToReject, setTaskToReject] = useState<UnifiedTask | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  // the request being reviewed before a decision (approving straight from the list showed nothing of it)
+  const [reviewing, setReviewing] = useState<UnifiedTask | null>(null);
+  const [reviewReject, setReviewReject] = useState(false);
   const [isApproving, setIsApproving] = useState<string | null>(null);
   const [isRejecting, setIsRejecting] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -93,6 +96,7 @@ export default function TasksPage() {
     try {
       await approveTask(task);
       setFetchError(null);
+      setReviewing(null);
     } catch (error) {
       console.error('Error approving task:', error);
       setFetchError('Failed to approve task. Please try again.');
@@ -112,6 +116,8 @@ export default function TasksPage() {
       try {
         await rejectTask(taskToReject, rejectReason);
         setIsRejectDialogOpen(false);
+        setReviewing(null);
+        setReviewReject(false);
         setTaskToReject(null);
         setRejectReason('');
         setFetchError(null);
@@ -684,25 +690,15 @@ export default function TasksPage() {
                       <div className="flex justify-end gap-1">
                         <Button
                           size="sm"
-                          onClick={() => handleApprove(task)}
+                          onClick={() => { setReviewing(task); setReviewReject(false); setRejectReason(''); }}
                           disabled={isApproving === task.id}
                           className="bg-green-600 hover:bg-green-700 text-white h-8"
                         >
                           {isApproving === task.id ? (
                             <RefreshCw className="h-3 w-3 animate-spin" />
                           ) : (
-                            <Check className="h-3 w-3" />
+                            <><Check className="h-3 w-3 mr-1" />Review</>
                           )}
-                        </Button>
-
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleRejectClick(task)}
-                          disabled={isApproving === task.id || isRejecting}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8"
-                        >
-                          <X className="h-3 w-3" />
                         </Button>
 
                         <Button
@@ -722,6 +718,72 @@ export default function TasksPage() {
           </Table>
         )}
       </Card>
+
+      {/* Review: what is being decided, then approve or reject */}
+      <AlertDialog open={!!reviewing} onOpenChange={(open) => { if (!open) { setReviewing(null); setReviewReject(false); setRejectReason(''); } }}>
+        <AlertDialogContent className="max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{reviewing?.step ? `${reviewing.step}: ` : ''}{reviewing?.title}</AlertDialogTitle>
+            <AlertDialogDescription>Check the request before you decide.</AlertDialogDescription>
+          </AlertDialogHeader>
+          {reviewing && (
+            <div className="space-y-3 text-sm">
+              <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+                <dt className="text-gray-500">Request</dt>
+                <dd className="col-span-2 font-medium">{reviewing.documentType || String(reviewing.type).replace(/_/g, ' ')}{reviewing.documentNumber ? ` ${reviewing.documentNumber}` : ''}</dd>
+                {reviewing.requestor && (<><dt className="text-gray-500">Requested by</dt><dd className="col-span-2">{reviewing.requestor}</dd></>)}
+                {reviewing.amount != null && Number(reviewing.amount) > 0 && (<><dt className="text-gray-500">Amount</dt><dd className="col-span-2 font-medium">₦{Number(reviewing.amount).toLocaleString('en-NG', { minimumFractionDigits: 2 })}</dd></>)}
+                {reviewing.description && (<><dt className="text-gray-500">Details</dt><dd className="col-span-2 whitespace-pre-line">{reviewing.description}</dd></>)}
+                {reviewing.dueDate && (<><dt className="text-gray-500">Date</dt><dd className="col-span-2">{new Date(reviewing.dueDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</dd></>)}
+                <dt className="text-gray-500">Submitted</dt>
+                <dd className="col-span-2">{reviewing.createdAt ? new Date(reviewing.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}</dd>
+              </dl>
+              {reviewing.detailsUrl && (
+                <button type="button" className="text-blue-700 hover:underline" onClick={() => handleViewDetails(reviewing)}>
+                  Open the full request, with its documents and history
+                </button>
+              )}
+              {reviewReject && (
+                <div>
+                  <Label htmlFor="review-reason">Reason for rejecting</Label>
+                  <Textarea id="review-reason" rows={3} className="mt-1" placeholder="Tell the requester what to fix..."
+                    value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} />
+                </div>
+              )}
+            </div>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={!!isApproving || isRejecting}>Close</AlertDialogCancel>
+            {!reviewReject ? (
+              <>
+                <Button variant="outline" className="text-red-600 hover:bg-red-50" onClick={() => setReviewReject(true)}>
+                  <X className="h-4 w-4 mr-1" />Reject
+                </Button>
+                <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!!isApproving}
+                  onClick={() => reviewing && handleApprove(reviewing)}>
+                  {isApproving ? <RefreshCw className="h-4 w-4 mr-1 animate-spin" /> : <Check className="h-4 w-4 mr-1" />}Approve
+                </Button>
+              </>
+            ) : (
+              <Button className="bg-red-600 hover:bg-red-700 text-white" disabled={!rejectReason.trim() || isRejecting}
+                onClick={async () => {
+                  if (!reviewing) return;
+                  setIsRejecting(true);
+                  try {
+                    await rejectTask(reviewing, rejectReason);
+                    setReviewing(null); setReviewReject(false); setRejectReason(''); setFetchError(null);
+                  } catch {
+                    setFetchError('Failed to reject task. Please try again.');
+                  } finally {
+                    setIsRejecting(false);
+                  }
+                }}>
+                {isRejecting ? 'Rejecting...' : 'Reject request'}
+              </Button>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Reject Confirmation Dialog */}
       <AlertDialog
