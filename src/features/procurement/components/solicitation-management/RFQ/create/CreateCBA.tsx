@@ -285,7 +285,10 @@ const CreateCBA = () => {
   const internalUsers = allUsers.filter((user: any) =>
     user?.user_type === 'AHNI_STAFF' || user?.user_type === 'ADMIN'
   );
-  const procurementOfficers = internalUsers; // For backward compatibility
+  // the CBA is run by procurement staff: offer them only, by name (every staff member was listed)
+  const procurementOfficers = [...internalUsers]
+    .filter((u: any) => /procure/i.test(String((typeof u?.department === "object" ? u?.department?.name : u?.department) || "")))
+    .sort((a: any, b: any) => `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`));
   // Search the committee picker by name, position, department, office or email.
   const [memberSearch, setMemberSearch] = useState("");
   const memberMatches = (user: any) => {
@@ -301,7 +304,9 @@ const CreateCBA = () => {
   // Auto-populate assignee from purchase request (only in create mode)
   useEffect(() => {
     if (!isEditMode && purchaseRequestData?.data?.assigned_to) {
-      const assignedOfficer = purchaseRequestData.data.assigned_to;
+      // the request carries the officer as {id, name}: the field takes the id (an object never matched)
+      const raw: any = purchaseRequestData.data.assigned_to;
+      const assignedOfficer = typeof raw === "object" ? raw?.id : raw;
       console.log("Auto-populating assignee from purchase request:", assignedOfficer);
 
       // Find the officer's name for logging
@@ -873,9 +878,10 @@ const CreateCBA = () => {
                 {!usersLoading && procurementOfficers.length === 0 && (
                   <div className="p-2 text-gray-500 text-sm">No AHNi staff found</div>
                 )}
-                {procurementOfficers?.map((user) => (
+                {procurementOfficers?.map((user: any) => (
                   <SelectItem key={user?.id} value={user?.id}>
                     {user?.first_name} {user?.last_name}
+                    {user?.position ? ` · ${typeof user.position === "object" ? user.position?.name : user.position}` : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
