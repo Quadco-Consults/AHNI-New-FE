@@ -12,7 +12,8 @@ import { TSiteVisitApplicationFormValues } from "@/features/programs/types/site-
 /**
  * Travel allowance estimate. Same rule the server applies when the request is saved
  * (modules/programs/trip_costs.py):
- *   per person = lodging rate x nights + M&IE rate x days    (nights = end - start, days = nights + 1)
+ *   per person = lodging rate x nights + per diem    (nights = end - start, days = nights + 1)
+ *   per diem = rate for each full day, 75% on the travel days at either end (AHNi Per Diem Guide)
  * The rate table has two daily figures per state: lodging and M&IE. This screen used to add M&IE
  * twice, cost one day only, and leave out the requester; its override boxes were never saved.
  */
@@ -62,7 +63,11 @@ const TravelFeesSection: React.FC = () => {
   const requesterListed = teamMembers.some((m: any) => String(m.user) === String(requesterId));
   const teamSize = teamMembers.length + (requesterListed ? 0 : 1);
 
-  const perPerson = lodging * nights + mie * days;
+  // AHNi Per Diem Guide: the first and last day are travel days at 75% (a same-day trip is one)
+  const travelDays = days <= 0 ? 0 : days === 1 ? 1 : 2;
+  const fullDays = Math.max(days - travelDays, 0);
+  const perDiem = mie * fullDays + mie * 0.75 * travelDays;
+  const perPerson = lodging * nights + perDiem;
   const total = perPerson * teamSize;
 
   React.useEffect(() => {
@@ -89,7 +94,7 @@ const TravelFeesSection: React.FC = () => {
           Travel Allowance
         </CardTitle>
         <p className="text-sm text-gray-600">
-          Worked out from the destination state&apos;s travel rate: lodging for each night and M&amp;IE (meals and incidentals) for each day.
+          Worked out from the destination state&apos;s travel rate: lodging for each night, and the per diem for each day, with 75% on the first and last (travel) days.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -107,7 +112,7 @@ const TravelFeesSection: React.FC = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
                 { label: `Lodging (${rate.state_name || "rate"})`, value: `${naira(lodging)} / night` },
-                { label: "M&IE", value: `${naira(mie)} / day` },
+                { label: "Per diem", value: `${naira(mie)} / full day, ${naira(mie * 0.75)} / travel day` },
                 { label: "Trip length", value: start && end ? `${days} day${days === 1 ? "" : "s"}, ${nights} night${nights === 1 ? "" : "s"}` : "Pick the dates" },
                 { label: "Travellers", value: `${teamSize}${requesterListed ? "" : " (incl. you)"}` },
               ].map((t) => (
@@ -120,7 +125,7 @@ const TravelFeesSection: React.FC = () => {
 
             <div className="rounded-lg border border-gray-200 p-4 text-sm space-y-1">
               <div className="flex justify-between"><span>Lodging per person ({naira(lodging)} × {nights})</span><span>{naira(lodging * nights)}</span></div>
-              <div className="flex justify-between"><span>M&amp;IE per person ({naira(mie)} × {days})</span><span>{naira(mie * days)}</span></div>
+              <div className="flex justify-between"><span>Per diem per person ({fullDays} full × {naira(mie)} + {travelDays} travel × {naira(mie * 0.75)})</span><span>{naira(perDiem)}</span></div>
               <div className="flex justify-between border-t pt-2 font-medium"><span>Per person</span><span>{naira(perPerson)}</span></div>
               <div className="flex justify-between text-base font-semibold"><span>Total for {teamSize} traveller{teamSize === 1 ? "" : "s"}</span><span>{naira(total)}</span></div>
             </div>
