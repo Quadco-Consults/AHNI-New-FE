@@ -6,6 +6,7 @@ import { FilterParams, TPaginatedResponse, TResponse, ApiResponse } from "../../
 
 // Extended filter params to support category name filtering
 interface ExtendedFilterParams extends FilterParams {
+  vehicles?: boolean;
   category__name?: string;
   expand?: string;
   enabled?: boolean;
@@ -31,9 +32,10 @@ export const useGetAllItemsManager = ({
   parent_category_id,
   is_asset,
   location,
+  vehicles,
 }: ExtendedFilterParams = {}) => {
   return useQuery<ApiResponse<TPaginatedResponse<ItemData>>>({
-    queryKey: ["items", page, size, search, category, category__job_category, category__name, expand, _timestamp, parent_category, parent_category_id, is_asset, location],
+    queryKey: ["items", page, size, search, category, category__job_category, category__name, expand, _timestamp, parent_category, parent_category_id, is_asset, location, vehicles],
     queryFn: async () => {
       console.log("ITEMS API - RECEIVED PARAMS:", {
         page,
@@ -57,6 +59,8 @@ export const useGetAllItemsManager = ({
         ...(parent_category_id && { parent_category_id }),
         ...(is_asset && { is_asset: true }),
         ...(location && { location }),
+        // items in a "Vehicle" category, found by name (a fixed category id only exists on one database)
+        ...(vehicles && { vehicles: true }),
       };
 
       console.log("ITEMS API - FINAL PARAMS OBJECT:", params);

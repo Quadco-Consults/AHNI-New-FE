@@ -61,7 +61,7 @@ export default function CreateFuelConsumption() {
   const { data: asset } = useGetAllItemsQuery({
     page: 1,
     size: PAGINATION_DEFAULTS.DROPDOWN_SIZE,
-    category: CATEGORY_IDS.VEHICLE,
+    vehicles: true, // any category named "Vehicle(s)"
     expand: "category,assignee,asset_type,project,donor,asset_condition,location,classification,implementer",
   });
 

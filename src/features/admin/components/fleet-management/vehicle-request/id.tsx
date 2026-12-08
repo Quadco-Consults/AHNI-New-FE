@@ -118,7 +118,7 @@ export default function VehicleRequestDetails() {
   const { data: vehicleData } = useGetAllItemsQuery({
     page: 1,
     size: 2000000,
-    category: "b0983944-f926-4141-8e28-093960d75246", // Vehicle category
+    vehicles: true, // any category named "Vehicle(s)"
     // Filter by location if we have officer's location
     ...(officerLocation && { location: officerLocation }),
   });
@@ -253,7 +253,9 @@ export default function VehicleRequestDetails() {
 
   // Determine if current user can approve/manage vehicle assignments
   const isRequestOwner = currentUser?.id === data?.data?.requesting_staff?.id;
-  const canManageVehicleAssignments = (isAdmin || canApprove || canAuthorize) && !isRequestOwner;
+  // the named supervisor approves too (the server allows it; the page hid the form from them)
+  const isNamedSupervisor = !!currentUser?.id && currentUser?.id === data?.data?.supervisor?.id;
+  const canManageVehicleAssignments = (isAdmin || canApprove || canAuthorize || isNamedSupervisor) && !isRequestOwner;
 
   return (
     <div className='space-y-4'>

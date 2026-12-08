@@ -92,6 +92,11 @@ export default function TasksPage() {
   const [activeTab, setActiveTab] = useState<string>('all');
 
   const handleApprove = async (task: UnifiedTask) => {
+    // a vehicle is approved by assigning the vehicle and driver, on the request's own page
+    if (task.type === 'vehicle_request' && task.detailsUrl) {
+      window.location.href = task.detailsUrl;
+      return;
+    }
     setIsApproving(task.id);
     try {
       await approveTask(task);
