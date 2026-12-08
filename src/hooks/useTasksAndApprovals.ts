@@ -24,6 +24,7 @@ export type ApprovalModule =
   | 'adhoc_staff'
   | 'travel_expense_report'
   | 'asset_maintenance'
+  | 'fuel_request'
   | 'custom_task';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
