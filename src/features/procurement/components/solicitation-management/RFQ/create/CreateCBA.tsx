@@ -176,6 +176,24 @@ const CreateCBA = () => {
       approvers: [],
     },
   });
+
+  // The officer assigned on the chosen RFQ's purchase request runs the CBA (and the PO, to delivery):
+  // it is shown, not chosen. The default looked up the purchase request from the address bar, so it
+  // never applied when the RFQ was picked in the form.
+  const chosenRfqId = form.watch("solicitation") as string | undefined;
+  const chosenRfq: any = (rfqData as any)?.data?.results?.find((r: any) => r.id === chosenRfqId);
+  const chosenPrId: string = (typeof chosenRfq?.purchase_request === "object"
+    ? chosenRfq?.purchase_request?.id : chosenRfq?.purchase_request) || "";
+  const { data: chosenPrData } = useGetPurchaseRequest(chosenPrId, !!chosenPrId);
+  const prOfficerRaw: any = (chosenPrData as any)?.data?.assigned_to;
+  const prOfficerId: string = (typeof prOfficerRaw === "object" ? prOfficerRaw?.id : prOfficerRaw) || "";
+  const prOfficerName: string = (typeof prOfficerRaw === "object" && (prOfficerRaw?.name || prOfficerRaw?.full_name)) ||
+    (() => { const u: any = (users as any)?.data?.results?.find((x: any) => x.id === prOfficerId); return u ? `${u.first_name} ${u.last_name}` : ""; })();
+  const prRef: string = (chosenPrData as any)?.data?.ref_number || "";
+  useEffect(() => {
+    if (prOfficerId) form.setValue("assignee", prOfficerId);
+  }, [prOfficerId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const { handleSubmit, watch, reset } = form;
 
   // Populate form with existing CBA data when in edit mode (PRIORITY)
@@ -576,6 +594,10 @@ const CreateCBA = () => {
               {rfqData?.data?.results
                 // an evaluated (or awarded) solicitation already has its CBA (unless it is the one being edited)
                 ?.filter((rfq: any) => !["AWARDED", "EVALUATED"].includes(String(rfq?.status || "").toUpperCase()) || rfq?.id === effectiveRfqId)
+                // one CBA per RFQ: leave out RFQs that already have one under way (unless rejected)
+                .filter((rfq: any) => rfq?.id === effectiveRfqId || !((allCbasData as any)?.data?.results || []).some((c: any) =>
+                  (typeof c?.solicitation === "object" ? c?.solicitation?.id : c?.solicitation) === rfq?.id &&
+                  String(c?.status || "").toUpperCase() !== "REJECTED"))
                 .map((rfq: any) => {
                   // bids are opened only after the closing date (the server refuses earlier)
                   const closes = rfq?.closing_date ? new Date(rfq.closing_date) : null;
@@ -872,6 +894,15 @@ const CreateCBA = () => {
           )}
 
           <div className="space-y-2">
+            {prOfficerId ? (
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Procurement officer</label>
+                <div className="rounded-md border bg-gray-50 px-3 py-2 text-sm">
+                  <span className="font-medium">{prOfficerName || "Assigned officer"}</span>
+                  <span className="text-gray-500"> · assigned on {prRef || "the purchase request"}; runs the CBA and the purchase order to delivery. Change it on the purchase request.</span>
+                </div>
+              </div>
+            ) : (
             <FormSelect name="assignee" label="Assignee (Procurement Officer)">
               <SelectContent>
                 {usersLoading && <LoadingSpinner />}
@@ -886,6 +917,7 @@ const CreateCBA = () => {
                 ))}
               </SelectContent>
             </FormSelect>
+            )}
             {!isEditMode && purchaseRequestData?.data?.assigned_to && watch("assignee") === purchaseRequestData.data.assigned_to && (
               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                 <div className="flex items-center gap-2">
