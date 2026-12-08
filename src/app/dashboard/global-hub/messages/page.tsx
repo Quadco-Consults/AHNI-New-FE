@@ -1,7 +1,7 @@
 'use client';
 import { toast } from "sonner";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { MessageSquare, Users, Search, Plus, Send, Paperclip, MoreVertical, Loader2, X, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useMessaging } from '@/hooks/useMessaging';
 import { useAuth } from '@/hooks/useAuth';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 import { useGetAllUsers, useGetCurrentUser } from '@/features/auth/controllers/userController';
 
 export default function MessagesPage() {
@@ -49,7 +49,7 @@ export default function MessagesPage() {
     createConversation,
   } = useMessaging();
 
-  const { data: usersData, isLoading: isLoadingUsers } = useGetAllUsers({ page: 1, size: 100 });
+  const { data: usersData, isLoading: isLoadingUsers } = useGetAllUsers({ page: 1, size: 1000 });
   const [messageInput, setMessageInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [isNewConversationModalOpen, setIsNewConversationModalOpen] = useState(false);
@@ -215,6 +215,22 @@ export default function MessagesPage() {
     }
   };
 
+  // oldest first, as in any chat (the API gives newest first, so replies appeared above the message)
+  const orderedMessages = useMemo(
+    () => [...(messages || [])].sort((a: any, b: any) =>
+      new Date(a.created_datetime).getTime() - new Date(b.created_datetime).getTime()),
+    [messages]
+  );
+  // keep the latest message in view
+  const bottomRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [orderedMessages.length, currentConversation?.id]);
+  const dayLabel = (d: string) => {
+    const dt = new Date(d);
+    return isToday(dt) ? "Today" : isYesterday(dt) ? "Yesterday" : format(dt, "EEEE d MMMM yyyy");
+  };
+
   const filteredConversations = Array.isArray(conversations)
     ? conversations.filter((conv) =>
         getConversationName(conv).toLowerCase().includes(searchQuery.toLowerCase())
@@ -223,7 +239,9 @@ export default function MessagesPage() {
 
 
   // Filter users for the modal
-  const availableUsers = usersData?.data?.results?.filter((u: any) => u.id !== user?.id) || [];
+  // staff only: vendor and other outside accounts were offered as chat contacts
+  const availableUsers = usersData?.data?.results?.filter((u: any) =>
+    u.id !== user?.id && !["VENDOR", "SUPPLIER"].includes(String(u.user_type || "").toUpperCase())) || [];
   const filteredUsers = availableUsers.filter((u: any) => {
     const fullName = u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim();
     return (
@@ -233,9 +251,9 @@ export default function MessagesPage() {
   });
 
   return (
-    <div className="flex h-[calc(100vh-120px)] bg-gray-50">
+    <div className="flex h-[calc(100vh-150px)] min-h-[480px] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
       {/* Sidebar - Conversations List */}
-      <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
+      <div className="w-80 shrink-0 bg-white border-r border-gray-200 flex flex-col min-h-0">
         {/* Sidebar Header */}
         <div className="p-4 border-b border-gray-200">
           <div className="flex items-center justify-between mb-3">
@@ -267,7 +285,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Conversations List */}
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 min-h-0 [&_[data-radix-scroll-area-viewport]>div]:!block">
           <div className="p-2">
             {isLoading && !currentConversation ? (
               <div className="flex items-center justify-center py-8">
@@ -283,7 +301,7 @@ export default function MessagesPage() {
                   key={conversation.id}
                   className={`relative group w-full p-3 rounded-lg mb-1 transition-colors ${
                     currentConversation?.id === conversation.id
-                      ? 'bg-blue-50 border border-blue-200'
+                      ? 'bg-primary/5 border border-primary/30'
                       : 'hover:bg-gray-100'
                   }`}
                 >
@@ -293,17 +311,17 @@ export default function MessagesPage() {
                   >
                     <div className="flex items-start gap-3">
                       <Avatar className="h-10 w-10">
-                        <AvatarFallback className="bg-blue-600 text-white text-sm">
+                        <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
                           {getConversationAvatar(conversation)}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium text-gray-900 truncate">
+                          <span className="font-medium text-gray-900 truncate min-w-0">
                             {getConversationName(conversation)}
                           </span>
                           {conversation.last_message && (
-                            <span className="text-xs text-gray-500">
+                            <span className="ml-2 shrink-0 text-xs text-gray-500">
                               {formatMessageTime(conversation.last_message.created_datetime)}
                             </span>
                           )}
@@ -313,7 +331,7 @@ export default function MessagesPage() {
                             {conversation.last_message?.content || 'No messages yet'}
                           </p>
                           {conversation.unread_count > 0 && (
-                            <span className="ml-2 bg-blue-600 text-white text-xs rounded-full px-2 py-0.5 min-w-[20px] text-center">
+                            <span className="ml-2 bg-primary text-primary-foreground text-xs rounded-full px-2 py-0.5 min-w-[20px] text-center">
                               {conversation.unread_count}
                             </span>
                           )}
@@ -325,7 +343,7 @@ export default function MessagesPage() {
                   {/* Delete button - appears on hover */}
                   <button
                     onClick={(e) => handleDeleteConversationClick(e, conversation.id)}
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 z-10"
+                    className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white border border-gray-200 text-gray-500 hover:text-red-600 rounded-full p-1.5 z-10"
                     title="Delete conversation"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -338,15 +356,15 @@ export default function MessagesPage() {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {currentConversation ? (
           <>
             {/* Chat Header */}
-            <div className="bg-white border-b border-gray-200 p-4">
+            <div className="shrink-0 bg-white border-b border-gray-200 px-5 py-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-blue-600 text-white">
+                    <AvatarFallback className="bg-primary/10 text-primary font-semibold">
                       {getConversationAvatar(currentConversation)}
                     </AvatarFallback>
                   </Avatar>
@@ -355,7 +373,9 @@ export default function MessagesPage() {
                       {getConversationName(currentConversation)}
                     </h3>
                     <p className="text-sm text-gray-500">
-                      {currentConversation.participants.length} participant{currentConversation.participants.length !== 1 ? 's' : ''}
+                      {currentConversation.type === 'group'
+                        ? `Group · ${currentConversation.participants.length} people`
+                        : (currentConversation.participants?.find((p: any) => p.user.id !== user?.id)?.user?.email || 'Direct message')}
                     </p>
                   </div>
                 </div>
@@ -373,7 +393,8 @@ export default function MessagesPage() {
             </div>
 
             {/* Messages Area */}
-            <ScrollArea className="flex-1 p-4 bg-gray-50">
+            <ScrollArea className="flex-1 min-h-0 bg-gray-50 [&_[data-radix-scroll-area-viewport]>div]:!block">
+              <div className="px-5 py-4">
               {isLoading ? (
                 <div className="flex items-center justify-center h-full">
                   <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
@@ -383,32 +404,41 @@ export default function MessagesPage() {
                   <p>No messages yet. Start the conversation!</p>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {messages.map((message) => {
+                <div className="space-y-3">
+                  {orderedMessages.map((message: any, idx: number) => {
+                    const prev: any = orderedMessages[idx - 1];
+                    const newDay = !prev || new Date(prev.created_datetime).toDateString() !== new Date(message.created_datetime).toDateString();
                     const isOwn = message.sender.id === user?.id;
                     const senderInitials = message.sender.full_name
                       .split(' ')
-                      .map((n) => n[0])
+                      .map((n: string) => n[0])
                       .join('')
                       .toUpperCase()
                       .slice(0, 2);
 
                     return (
+                      <div key={message.id}>
+                      {newDay && (
+                        <div className="my-3 flex items-center gap-3 text-xs text-gray-500">
+                          <div className="h-px flex-1 bg-gray-200" />
+                          <span>{dayLabel(message.created_datetime)}</span>
+                          <div className="h-px flex-1 bg-gray-200" />
+                        </div>
+                      )}
                       <div
-                        key={message.id}
                         className={`flex items-end gap-2 group ${
                           isOwn ? 'flex-row-reverse' : 'flex-row'
                         }`}
                       >
                         {!isOwn && (
                           <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-gray-400 text-white text-xs">
+                            <AvatarFallback className="bg-gray-200 text-gray-700 text-xs font-semibold">
                               {senderInitials}
                             </AvatarFallback>
                           </Avatar>
                         )}
                         <div
-                          className={`max-w-md ${
+                          className={`max-w-[70%] ${
                             isOwn ? 'items-end' : 'items-start'
                           } flex flex-col gap-1 relative`}
                         >
@@ -428,10 +458,10 @@ export default function MessagesPage() {
                             </span>
                           )}
                           <div
-                            className={`px-4 py-2 rounded-lg ${
+                            className={`px-4 py-2 rounded-2xl shadow-sm ${
                               isOwn
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-white text-gray-900 border border-gray-200'
+                                ? 'bg-primary text-primary-foreground rounded-br-sm'
+                                : 'bg-white text-gray-900 border border-gray-200 rounded-bl-sm'
                             }`}
                           >
                             {message.content && (
@@ -440,8 +470,8 @@ export default function MessagesPage() {
 
                             {/* Display attachments */}
                             {message.attachments && message.attachments.length > 0 && (
-                              <div className={`mt-2 space-y-2 ${message.content ? 'pt-2 border-t' : ''} ${isOwn ? 'border-blue-500' : 'border-gray-200'}`}>
-                                {message.attachments.map((attachment) => (
+                              <div className={`mt-2 space-y-2 ${message.content ? 'pt-2 border-t' : ''} ${isOwn ? 'border-white/30' : 'border-gray-200'}`}>
+                                {message.attachments.map((attachment: any) => (
                                   <a
                                     key={attachment.id}
                                     href={attachment.url}
@@ -449,7 +479,7 @@ export default function MessagesPage() {
                                     rel="noopener noreferrer"
                                     className={`flex items-center gap-2 p-2 rounded ${
                                       isOwn
-                                        ? 'bg-blue-500 hover:bg-blue-400'
+                                        ? 'bg-white/15 hover:bg-white/25'
                                         : 'bg-gray-100 hover:bg-gray-200'
                                     }`}
                                   >
@@ -458,7 +488,7 @@ export default function MessagesPage() {
                                       <p className="text-xs font-medium truncate">
                                         {attachment.file_name}
                                       </p>
-                                      <p className={`text-xs ${isOwn ? 'text-blue-100' : 'text-gray-500'}`}>
+                                      <p className={`text-xs ${isOwn ? 'text-white/80' : 'text-gray-500'}`}>
                                         {(attachment.file_size / 1024).toFixed(1)} KB
                                       </p>
                                     </div>
@@ -479,14 +509,18 @@ export default function MessagesPage() {
                           </div>
                         </div>
                       </div>
+                      </div>
                     );
                   })}
+                  <div ref={bottomRef} />
                 </div>
               )}
+              </div>
             </ScrollArea>
 
             {/* Message Input */}
-            <div className="bg-white border-t border-gray-200 p-4">
+            {/* right padding keeps the send button clear of the floating help button */}
+            <div className="shrink-0 bg-white border-t border-gray-200 py-3 pl-4 pr-20">
               {/* File Previews */}
               {selectedFiles.length > 0 && (
                 <div className="mb-3 flex flex-wrap gap-2">
@@ -534,7 +568,7 @@ export default function MessagesPage() {
                     <Paperclip className="h-5 w-5 text-gray-600" />
                   </Button>
                   {selectedFiles.length > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center">
                       {selectedFiles.length}
                     </span>
                   )}
@@ -557,7 +591,7 @@ export default function MessagesPage() {
                 <Button
                   onClick={handleSendMessage}
                   disabled={(!messageInput.trim() && selectedFiles.length === 0) || isSending}
-                  className="bg-blue-600 hover:bg-blue-700"
+                  className="bg-primary hover:bg-primary/90"
                 >
                   {isSending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -579,7 +613,7 @@ export default function MessagesPage() {
               <p className="text-gray-500 mb-4">
                 Choose a conversation from the sidebar to start messaging
               </p>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setIsNewConversationModalOpen(true)}>
+              <Button className="bg-primary hover:bg-primary/90" onClick={() => setIsNewConversationModalOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Start New Conversation
               </Button>
@@ -678,13 +712,13 @@ export default function MessagesPage() {
                         onClick={() => toggleUserSelection(u.id)}
                         className={`w-full p-3 rounded-lg mb-1 text-left transition-colors ${
                           isSelected
-                            ? 'bg-blue-50 border border-blue-200'
+                            ? 'bg-primary/5 border border-primary/30'
                             : 'hover:bg-gray-100'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <Avatar className="h-10 w-10">
-                            <AvatarFallback className="bg-blue-600 text-white text-sm">
+                            <AvatarFallback className="bg-primary/10 text-primary text-sm font-semibold">
                               {initials}
                             </AvatarFallback>
                           </Avatar>
@@ -695,7 +729,7 @@ export default function MessagesPage() {
                             <p className="text-sm text-gray-500 truncate">{u.email}</p>
                           </div>
                           {isSelected && (
-                            <div className="h-5 w-5 bg-blue-600 rounded-full flex items-center justify-center">
+                            <div className="h-5 w-5 bg-primary rounded-full flex items-center justify-center">
                               <svg
                                 className="h-3 w-3 text-white"
                                 fill="none"
@@ -744,7 +778,7 @@ export default function MessagesPage() {
                   (conversationType === 'group' && !groupName.trim()) ||
                   isLoading
                 }
-                className="bg-blue-600 hover:bg-blue-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 {isLoading ? (
                   <>
