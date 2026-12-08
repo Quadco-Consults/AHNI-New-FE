@@ -285,6 +285,20 @@ const VendorBidAnalysis = () => {
   // Calculate selected total
   const selectedTotal = selectedItems.reduce((sum, item) => sum + item.total, 0);
 
+  // The recommendation states, item by item, the supplier chosen and why (items may come from different
+  // suppliers). Offered as an outline to complete while the box is empty or still holds the outline.
+  const outline = useMemo(() => selectedItems.length === 0 ? "" : selectedItems.map((it: any) => {
+    return `- ${it.description || "Item"} (${it.qty ?? ""}) from ${it.vendorName}, \u20a6${Number(it.total || 0).toLocaleString()}: reason - `;
+  }).join("\n"), [selectedItems, vendorData]);
+  const lastOutline = useRef("");
+  useEffect(() => {
+    if (!awardRecommendation.trim() || awardRecommendation === lastOutline.current) {
+      setAwardRecommendation(outline);
+    }
+    lastOutline.current = outline;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [outline]);
+
 
   const { modifyCba, isLoading: submittingAnalysis } = CbaAPI.useModifyCba(cbaId as string);
   const { evaluateCba, isLoading: submittingEvaluation } = CbaAPI.useCbaEvaluation(cbaId as string);
@@ -375,7 +389,7 @@ const VendorBidAnalysis = () => {
     const analysisPayload = {
       selected_bid_submission: selectedSubmissionId, // Send submission ID directly
       selected_items: selectedItems.map(item => item.itemId),
-      recommendation_note: awardRecommendation || `Award recommended to ${selectedVendorItems.vendorName} for ${selectedItems.length} items with total value of ₦${selectedTotal.toLocaleString()}`,
+      recommendation_note: awardRecommendation || `Recommended: ${selectedVendorItems.vendorName}, ${selectedItems.length} item(s), ₦${selectedTotal.toLocaleString()}`,
       selected_total: selectedTotal,
       vendor_evaluations: vendorEvaluations, // Include all evaluation criteria
       evaluation_metadata: {
@@ -435,7 +449,7 @@ const VendorBidAnalysis = () => {
           selected_bid_submission: selectedSubmissionId,
           selected_items: selectedItems.map(item => item.itemId),
           selected_total: selectedTotal,
-          overall_recommendation: awardRecommendation || `Award recommended to ${selectedVendorItems.vendorName}`,
+          overall_recommendation: awardRecommendation || `Recommended: ${selectedVendorItems.vendorName}`,
           technical_score: technicalScore,
           commercial_score: commercialScore,
           evaluation_criteria_data: evaluationCriteriaData,

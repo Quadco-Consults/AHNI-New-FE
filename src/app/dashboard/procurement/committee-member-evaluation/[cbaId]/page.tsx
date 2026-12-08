@@ -67,7 +67,13 @@ function CommitteeMemberEvaluationPageInner() {
           AxiosWithToken.get("/procurements/vendor-bid-submissions/", { params: { solicitation: solId, size: 100 } }),
           AxiosWithToken.get(`/procurements/cba/${cbaId}/member-evaluations/my-evaluation/`).catch(() => null),
         ]);
-        setSolicitation(solRes.data?.data ?? solRes.data);
+        const sol = solRes.data?.data ?? solRes.data;
+        // an RFQ is evaluated on the AHNi CBA sheet, not by proposal scores
+        if (sol && !String(sol.request_type || "").toUpperCase().includes("PROPOSAL")) {
+          router.replace(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/vendor-analysis?id=${solId}&cba=${cbaId}`);
+          return;
+        }
+        setSolicitation(sol);
         // this list comes unwrapped ({pagination, results}); RFP placeholders without a price are not proposals
         const list: Bid[] = (bidRes.data?.data?.results || bidRes.data?.results || []);
         setBids(list);

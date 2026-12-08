@@ -277,7 +277,11 @@ export default function MyCommitteeEvaluationsPage() {
 
                 {/* Action Button */}
                 <div className="ml-6">
-                  <Link href={`/dashboard/procurement/committee-member-evaluation/${rfp.cba_id}?solicitation=${rfp.id}`}>
+                  {/* an RFQ is evaluated on the AHNi CBA sheet (each member's own copy, items may come from
+                      different suppliers); an RFP on the proposal scoring page */}
+                  <Link href={String((rfp.solicitation as any)?.request_type || "").toUpperCase().includes("PROPOSAL")
+                    ? `/dashboard/procurement/committee-member-evaluation/${rfp.cba_id}?solicitation=${rfp.id}`
+                    : `/dashboard/procurement/competitive-bid-analysis/${rfp.cba_id}/vendor-analysis?id=${rfp.id}&cba=${rfp.cba_id}`}>
                     <Button className="bg-blue-600 hover:bg-blue-700">
                       <Icon icon="mdi:pencil" className="w-4 h-4 mr-2" />
                       {rfp.evaluation_status === "COMPLETED" ? "Review Evaluations" : "Start Evaluation"}
