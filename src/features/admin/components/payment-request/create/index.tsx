@@ -48,6 +48,10 @@ import {
 import { filterAhniStaffOnly } from "@/utils/userFilters";
 import BulkUploadSection from "./BulkUploadSection";
 import BackNavigation from "@/components/BackNavigation";
+import { useGetAllProjectsQuery } from "@/features/projects/controllers/projectController";
+import { useQuery } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { useGetFCONumbersDropdown, useGetBudgetLinesDropdown } from "@/features/modules/controllers/config/allConfigController";
 
 import { adminFormHelp } from "@/content/fieldHelp/admin";
 import { FieldLabel } from "@/components/ui/info-tip";
@@ -321,6 +325,34 @@ export default function CreatePaymentRequest() {
     }
     return null;
   }, [expenseAccountOptions]);
+
+  // charge-to options (project, FCO, budget line)
+  const { data: chargeProjects } = useGetAllProjectsQuery({ page: 1, size: 500 } as any);
+  const { data: chargeFcos } = useGetFCONumbersDropdown();
+  const { data: chargeBudgetLines } = useGetBudgetLinesDropdown();
+  const chargeProjectOptions = useMemo(
+    () => ((chargeProjects as any)?.data?.results || []).filter((p: any) => p?.id && p?.title)
+      .map((p: any) => ({ label: p.title, value: p.id })),
+    [chargeProjects]
+  );
+  const chargeFcoOptions = useMemo(
+    () => ((chargeFcos as any[]) || []).map((f: any) => ({ label: f.display || f.name || f.fco_number || f.code, value: f.id })),
+    [chargeFcos]
+  );
+  // once a project is chosen, only the budget lines it has money on (any other line was refused at final
+  // approval: "... has no budget on ...")
+  const chargeProject = form.watch("project" as any) as string | undefined;
+  const { data: fundedLines } = useQuery({
+    queryKey: ["funded-budget-lines", chargeProject],
+    queryFn: async () => (await AxiosWithToken.get("projects/budget-lines/funded-lines/", { params: { project: chargeProject } })).data?.data || [],
+    enabled: !!chargeProject,
+  });
+  const chargeBudgetLineOptions = useMemo(() => {
+    if (chargeProject && Array.isArray(fundedLines)) {
+      return fundedLines.map((b: any) => ({ label: `${b.name} (₦${Number(b.budget || 0).toLocaleString()} budget)`, value: b.id }));
+    }
+    return ((chargeBudgetLines as any[]) || []).map((b: any) => ({ label: b.name || b.budget_line_name, value: b.id }));
+  }, [chargeBudgetLines, chargeProject, fundedLines]);
 
   const onSubmit: SubmitHandler<TPaymentRequestFormData> = (data) => {
     sessionStorage.setItem("paymentRequestFormData", JSON.stringify(data));
@@ -918,6 +950,16 @@ export default function CreatePaymentRequest() {
                   required
                   className='mt-5'
                 />
+              )}
+
+              {/* Charge to: printed on AHNi's payment request form (FCO, budget line); a purchase order
+                  payment takes them from the order */}
+              {paymentType !== "PURCHASE_ORDER" && (
+                <div className='grid grid-cols-1 md:grid-cols-3 gap-5 mt-5'>
+                  <FormSelect label='Project charged' name='project' placeholder='Select project' options={chargeProjectOptions} />
+                  <FormSelect label='FCO' name='fco' placeholder='Select FCO' options={chargeFcoOptions} />
+                  <FormSelect label='Budget line' name='budget_line' placeholder='Select budget line' options={chargeBudgetLineOptions} />
+                </div>
               )}
 
               {/* Bulk Upload Section - show when mode is bulk */}

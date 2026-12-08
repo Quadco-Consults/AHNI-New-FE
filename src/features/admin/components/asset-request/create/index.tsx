@@ -34,9 +34,11 @@ import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/con
 export default function CreateAssetRequestDetails() {
   const { data: asset } = useGetAllItemsQuery({
     page: 1,
-    size: 20000000,
+    size: 2000,
     search: "",
-    category: CATEGORY_IDS.VEHICLE, // Filter to show only vehicles
+    // every registered asset (it asked for one database's vehicle category id: a 400 elsewhere, and
+    // only vehicles could be moved or disposed of)
+    is_asset: true,
     expand: "category,assignee,asset_type,project,donor,asset_condition,location,classification,implementer",
   });
 

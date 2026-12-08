@@ -44,7 +44,8 @@ import { toast } from "sonner";
 import { useApprovalPeople, withSavedApprovalOptions } from "@/features/auth/controllers/useApprovalPeople";
 
 const getYearOptions = () => {
-  const currentYear = new Date().getFullYear();
+  // next year first: funds are requested ahead (in December for January), and the list stopped at this year
+  const currentYear = new Date().getFullYear() + 1;
   const startYear = 2000;
   return new Array(currentYear - startYear + 1).fill(_).map((_, i) => {
     const value = String(currentYear - i);

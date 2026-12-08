@@ -163,18 +163,11 @@ export const getNextSequenceNumber = async (
     console.log('Searching for fund requests with prefix:', searchPrefix);
 
     // Fetch all fund requests to find matching ones
-    const response = await fetch(`${API_BASE_URL}/programs/fund-requests/?size=1000`, {
-      method: 'GET',
-      headers,
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`API call failed with status ${response.status}:`, errorText);
-      throw new Error(`API call failed: ${response.status} - ${errorText}`);
-    }
-
-    const data = await response.json();
+    // through the app's API client: NEXT_PUBLIC_API_BASE_URL is not set, so this called
+    // https://127.0.0.1:8000 and always failed (every identifier fell back to sequence 01)
+    const { default: AxiosWithToken } = await import("@/constants/api_management/MyHttpHelperWithToken");
+    const data = (await AxiosWithToken.get("programs/fund-requests/", { params: { size: 1000 } })).data;
+    void API_BASE_URL; void headers;
     const fundRequests = data?.data?.results || data?.results || [];
 
     console.log(`Found ${fundRequests.length} total fund requests`);

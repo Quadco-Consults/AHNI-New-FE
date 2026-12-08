@@ -89,6 +89,9 @@ export default function FileUploads() {
       formData.append("reviewer", reviewer || "");
       formData.append("authorizer", authorizer || "");
       formData.append("approver", approver || "");
+      // what it is charged to (asked on step 1)
+      const chargeTo = JSON.parse(sessionStorage.getItem("paymentRequestFormData") || "{}");
+      ["project", "fco", "budget_line"].forEach((k) => { if (chargeTo?.[k]) formData.append(k, chargeTo[k]); });
 
       if (vendor_invoice_number) formData.append("vendor_invoice_number", vendor_invoice_number);
       if (vendor_invoice_date) formData.append("vendor_invoice_date", vendor_invoice_date);

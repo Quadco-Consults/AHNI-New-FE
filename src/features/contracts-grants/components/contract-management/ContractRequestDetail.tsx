@@ -284,7 +284,10 @@ export default function ContractRequestDetail() {
                   </div>
                   <div>
                     <strong>Technical Monitor:</strong>
-                    <p>{contractRequest.technical_monitor || contractRequest.project_manager || "Not assigned"}</p>
+                    {/* the monitor comes as a person object (rendering it crashed the page) */}
+                    <p>{(() => { const m: any = contractRequest.technical_monitor || contractRequest.project_manager;
+                      if (!m) return "Not assigned";
+                      return typeof m === "string" ? m : (m.full_name || [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email); })()}</p>
                   </div>
                   <div>
                     <strong>Department Contact:</strong>
@@ -307,7 +310,12 @@ export default function ContractRequestDetail() {
                       {contractRequest.status_display || contractRequest.status}
                     </Badge>
                     <p className="text-gray-600">
-                      Your contract request is currently being processed. You will be notified of any updates.
+                      {({
+                        DRAFT: "This request is a draft. Submit it for review from the Contract Requests list (row menu, Submit for Review).",
+                        APPROVED: "Approved. Contracts & Grants will take it forward.",
+                        REJECTED: "This request was not approved.",
+                      } as Record<string, string>)[String(contractRequest.status)] ||
+                        "Your contract request is with the reviewer, authoriser and approver. You will be notified at each step."}
                     </p>
                   </div>
                 </CardContent>

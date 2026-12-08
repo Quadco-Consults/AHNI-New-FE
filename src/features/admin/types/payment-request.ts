@@ -41,6 +41,10 @@ export const PaymentRequestSchema = z.object({
     payment_date: z.string().min(1, "Please select date"),
     payment_reason: z.string().min(1, "Please enter payment reason"),
     purchase_order: z.string().optional(),
+    // what the payment is charged to (AHNi's form prints the FCO and budget line; nothing filled them)
+    project: z.string().optional(),
+    fco: z.string().optional(),
+    budget_line: z.string().optional(),
     vendor_invoice_number: z.string().optional(),
     vendor_invoice_date: z.string().optional(),
     reviewer: z.string().min(1, "Please select reviewer"),

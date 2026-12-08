@@ -131,13 +131,13 @@ export const SampleMemoSchema = z.object({
   requested_date: z.string().min(1, "Field is required"),
   fconumber: z.array(z.string().min(1, "Field is required")),
   modules: z.array(z.string()).optional(), // Optional - auto-populated from workplan or manual selection (plural to match backend)
-  intervention_areas: z.array(z.string().min(1, "Field is required")),
-  budget_line: z.array(z.string().min(1, "Field is required")),
+  intervention_areas: z.array(z.string().min(1, "Field is required")).min(1, "Choose an intervention area"),
+  budget_line: z.array(z.string().min(1, "Field is required")).min(1, "Choose a budget line"),
   cost_categories: z.array(z.string().min(1, "Field is required")),
   cost_grouping: z.array(z.string()).optional(),
-  cost_input: z.array(z.string().min(1, "Field is required")),
-  funding_source: z.array(z.string().min(1, "Field is required")),
-  comment: z.string().min(1, "Field is required"),
+  cost_input: z.array(z.string().min(1, "Field is required")).min(1, "Choose a cost input"),
+  funding_source: z.array(z.string().min(1, "Field is required")).min(1, "Choose a funding source"),
+  comment: z.string().optional(), // optional on the server too (it was demanded here but not marked)
   copy: z.array(z.string().min(1, "Field is required")).min(1, "Choose at least one reviewer (CC)"), // CC = Reviewers
   created_by: z.string().min(1, "Field is required"),
   approved_by: z.string().min(1, "Field is required"), // TO = Approver

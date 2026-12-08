@@ -178,21 +178,12 @@ export default function CreateFacilityManagementTicket() {
     },
   });
 
+  // the AHNi office whose building needs work (there were no "AHNi" facility records, so the list was
+  // empty and no request could be raised); the server keeps one "<office> - Office Building" record per office
   const facilityOptions = useMemo(() => {
-    if (!facility?.data?.results) {
-      return [];
-    }
-
-    // Filter for AHNi facilities client-side
-    const ahniFacilities = facility.data.results.filter((facilityItem: any) =>
-      facilityItem.name && facilityItem.name.toLowerCase().includes('ahni')
-    );
-
-    return ahniFacilities.map((facilityItem: any) => ({
-      label: facilityItem.name, // e.g., "AHNi Adamawa State Office - Office Building"
-      value: facilityItem.id,
-    }));
-  }, [facility]);
+    const offices = locations?.data?.results || [];
+    return offices.map((loc: any) => ({ label: `${loc.name} - Office Building`, value: loc.id }));
+  }, [locations]);
 
   const { createFacilityMaintenance, isLoading: isCreateLoading } =
     useCreateFacilityMaintenanceMutation();
@@ -204,11 +195,14 @@ export default function CreateFacilityManagementTicket() {
     data
   ) => {
     try {
+      // the chosen office goes as "office"; the server finds or creates its building record
+      const payload: any = { ...data, office: data.facility, location: data.facility };
+      delete payload.facility;
       if (id) {
-        await modifyFacilityMaintenance(data);
+        await modifyFacilityMaintenance(payload);
         toast.success("Facility Maintenance Ticket Updated");
       } else {
-        await createFacilityMaintenance(data);
+        await createFacilityMaintenance(payload);
         toast.success("Facility Maintenance Ticket Raised");
       }
       router.push(AdminRoutes.INDEX_FACILITY_MAINTENANCE);
@@ -258,7 +252,7 @@ export default function CreateFacilityManagementTicket() {
 
       form.reset({
         maintenance_datetime: data.maintenance_datetime,
-        facility: data.facility.id,
+        facility: data.location?.id || data.facility?.location?.id || "",
         location: data.facility.location?.id || data.location?.id || "", // Get location from facility
         maintenance_type: data.maintenance_type,
         rate: data.rate,
@@ -326,7 +320,7 @@ export default function CreateFacilityManagementTicket() {
                   }
                   required
                   options={facilityOptions}
-                  disabled={facilityLoading || !facilityOptions || facilityOptions.length === 0}
+                  disabled={locationsLoading || !facilityOptions || facilityOptions.length === 0}
                 />
 
                 <FormSelect

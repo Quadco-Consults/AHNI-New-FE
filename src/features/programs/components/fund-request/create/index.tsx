@@ -1,5 +1,6 @@
 "use client";
 
+import { useOfficeBalance } from "@/features/programs/controllers/officeFundsController";
 import { programsFormHelp } from "@/content/fieldHelp/programs";
 import { useRouter, usePathname } from "next/navigation";
 import { Form } from "@/components/ui/form";
@@ -50,7 +51,8 @@ import {
 import { useFundRequestValidation, useCurrencyValidationAlerts } from "@/hooks/useFundRequestValidation";
 
 const getYearOptions = () => {
-  const currentYear = new Date().getFullYear();
+  // next year first: funds are requested ahead (in December for January), and the list stopped at this year
+  const currentYear = new Date().getFullYear() + 1;
   const startYear = 2000;
   return new Array(currentYear - startYear + 1).fill(_).map((_, i) => {
     const value = String(currentYear - i);
@@ -272,6 +274,13 @@ const CreateFundRequest = () => {
 
   // Watch form values for currency validation
   const selectedCurrency = watch("currency");
+  // the office's cash for this project (opening balance + transfers in - payments out); it was typed by hand
+  const { data: officeBalance } = useOfficeBalance(selectedLocationId as any, selectedProjectId as any, (selectedCurrency as any) || "NGN");
+  useEffect(() => {
+    if (officeBalance && officeBalance.balance !== undefined && officeBalance.balance !== null) {
+      setValue("available_balance" as any, String(Number(officeBalance.balance) || 0));
+    }
+  }, [officeBalance, setValue]);
   const availableBalance = watch("available_balance");
 
   // Fund request validation with cross-currency support
@@ -306,7 +315,9 @@ const CreateFundRequest = () => {
           try {
             // Get year and month (with defaults)
             const year = selectedYear ? parseInt(selectedYear) : new Date().getFullYear();
-            const month = selectedMonth ? selectedMonth : String(new Date().getMonth() + 1);
+            // the month is a name ("January"): parseInt gave NaN, so the code used the current month
+            const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+            const month = selectedMonth ? String(MONTHS.indexOf(String(selectedMonth)) + 1 || parseInt(String(selectedMonth)) || new Date().getMonth() + 1) : String(new Date().getMonth() + 1);
 
             // Generate new format identifier
             // Format: {PROJECT_ID}-{LOCATION_CODE}-{YEAR}-{MONTH}-{SEQUENCE}
@@ -324,7 +335,8 @@ const CreateFundRequest = () => {
             // Fallback to simpler format if API call fails
             const locationCode = getLocationCode(selectedLocation);
             const year = selectedYear ? selectedYear.slice(-2) : String(new Date().getFullYear()).slice(-2);
-            const monthFormatted = selectedMonth ? String(parseInt(selectedMonth)).padStart(2, '0') : String(new Date().getMonth() + 1).padStart(2, '0');
+            const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+            const monthFormatted = String(selectedMonth ? (MONTH_NAMES.indexOf(String(selectedMonth)) + 1 || parseInt(String(selectedMonth)) || new Date().getMonth() + 1) : new Date().getMonth() + 1).padStart(2, '0');
 
             const fallbackCode = `${selectedProject.project_id}-${locationCode}-${year}-${monthFormatted}-01`;
             setValue("uuid_code", fallbackCode);

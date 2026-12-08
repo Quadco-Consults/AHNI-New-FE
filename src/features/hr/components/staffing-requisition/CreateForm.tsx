@@ -121,10 +121,11 @@ export default function CreateStaffingRequisitionForm() {
     user.position_title?.toLowerCase().includes('operations')
   );
 
-  const managingDirectors = users.filter(user =>
-    user.position_title?.toLowerCase().includes('managing director') ||
-    user.position_title?.trim().toLowerCase() === 'md'  // position titled just "MD"
-  );
+  // "MD, Chief of Party ACE-1 Project" (AHNi's MD) was not found: the title starts with "MD"
+  const managingDirectors = users.filter(user => {
+    const t = (user.position_title || "").trim().toLowerCase();
+    return t.includes('managing director') || t === 'md' || /^md\b/.test(t);
+  });
 
   const spmStlDirectors = users.filter(user =>
     user.position_title?.toLowerCase().includes('spm') ||

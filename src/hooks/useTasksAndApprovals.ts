@@ -25,6 +25,7 @@ export type ApprovalModule =
   | 'travel_expense_report'
   | 'asset_maintenance'
   | 'fuel_request'
+  | 'activity_memo'
   | 'custom_task';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
@@ -587,12 +588,15 @@ export const useTasksAndApprovals = () => {
         fetchLeaveRequests(),
         fetchTimesheets(),
         fetchVehicleRequests(),
-        fetchContractRequests(),
+        // contract requests come from waiting-on-me (the named person for the step only)
+        Promise.resolve([] as UnifiedTask[]),
         fetchCBATasks(),
         fetchInterviewPanelTasks(),
-        fetchStaffRequisitions(),
+        // staff requisitions come from waiting-on-me (current approver only)
+        Promise.resolve([] as UnifiedTask[]),
         fetchAdhocStaffRequests(),
-        fetchItemRequisitions(),
+        // item requisitions come from waiting-on-me (named approver only)
+        Promise.resolve([] as UnifiedTask[]),
       ]);
 
       const allTasks = [

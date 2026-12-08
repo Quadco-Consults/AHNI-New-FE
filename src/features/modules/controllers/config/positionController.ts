@@ -139,10 +139,8 @@ export const useGetAllPositionsUnrestricted = ({
     queryFn: async () => {
       // Try multiple endpoint patterns that might bypass permission filtering
       const endpoints = [
-        "/admins/config/positions/",  // Admin endpoint pattern
-        "/config/positions/all/",     // All positions endpoint
-        "/hr/positions/",             // HR-specific endpoint
-        "/config/positions/"          // Original with special params
+        // the only one that exists (the other three gave a 404, a 500 and a 404 on every load)
+        "/config/positions/"
       ];
 
       const params = [

@@ -19,6 +19,13 @@ export default function SupportDetails() {
   const router = useRouter();
   const id = params.id as string;
   const [isUpdating, setIsUpdating] = useState(false);
+  const [response, setResponse] = useState("");
+  // IT answers tickets (the server allows IT, or the raiser on their own ticket)
+  let me: any = null;
+  try { me = JSON.parse(localStorage.getItem("user") || "null"); } catch { /* signed out */ }
+  const myDept = String(me?.department?.name || me?.department || "").trim().toUpperCase();
+  const isIT = !!me?.is_superuser || ["IT", "ICT", "INFORMATION TECHNOLOGY", "INFORMATION AND COMMUNICATION TECHNOLOGY"].includes(myDept)
+    || myDept.includes("INFORMATION TECHNOLOGY");
 
   const { data: ticket, isLoading, refetch } = useGetSingleTicket(id, !!id);
   const { editTicket } = useEditTicket(id);
@@ -36,6 +43,25 @@ export default function SupportDetails() {
       await refetch(); // Refresh the ticket data
     } catch (error: any) {
       toast.error(error.response?.data?.message ?? error.message ?? "Failed to close ticket");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleITUpdate = async (status: "IN_PROGRESS" | "RESOLVED") => {
+    if (!ticket) return;
+    if (status === "RESOLVED" && !response.trim() && !ticket.data.remark) {
+      toast.error("Write what was done before resolving the ticket.");
+      return;
+    }
+    setIsUpdating(true);
+    try {
+      await editTicket({ status, ...(response.trim() ? { remark: response.trim() } : {}) } as any);
+      toast.success(status === "RESOLVED" ? "Ticket resolved; the staff member is told." : "Marked in progress; the staff member is told.");
+      setResponse("");
+      await refetch();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message ?? error.response?.data?.detail ?? error.message ?? "Failed to update ticket");
     } finally {
       setIsUpdating(false);
     }
@@ -201,6 +227,29 @@ export default function SupportDetails() {
           />
         </CardContent>
       </Card>
+
+      {/* IT's response */}
+      {isIT && !["RESOLVED", "CLOSED"].includes(String(ticket.data.status)) && (
+        <Card>
+          <CardHeader className="font-bold">
+            Respond (IT)
+            <Separator className="mt-4" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <textarea
+              className="w-full rounded-md border p-3 text-sm"
+              rows={3}
+              placeholder="What you found or did. The staff member sees this."
+              value={response}
+              onChange={(e) => setResponse(e.target.value)}
+            />
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" disabled={isUpdating} onClick={() => handleITUpdate("IN_PROGRESS")}>Mark in progress</Button>
+              <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={isUpdating} onClick={() => handleITUpdate("RESOLVED")}>Resolve</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Action Buttons */}
       <Card>
