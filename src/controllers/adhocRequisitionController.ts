@@ -132,7 +132,7 @@ export const useGetMyAdhocRequisitions = ({
     queryKey: ["myAdhocRequisitions", page, size],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}my-requisitions/`, {
+        const response = await AxiosWithToken.get(`${BASE_URL}my_requisitions/`, {
           params: { page, size },
         });
         return response.data;
@@ -163,7 +163,7 @@ export const useGetPendingApprovals = ({
     queryKey: ["pendingAdhocApprovals", page, size],
     queryFn: async () => {
       try {
-        const response = await AxiosWithToken.get(`${BASE_URL}pending-approvals/`, {
+        const response = await AxiosWithToken.get(`${BASE_URL}pending_approvals/`, {
           params: { page, size },
         });
         return response.data;
