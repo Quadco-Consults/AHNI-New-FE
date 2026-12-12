@@ -45,8 +45,6 @@ export default function BulkAssignToStoreDialog({
     skipped: number;
   }>({ success: 0, failed: 0, skipped: 0 });
 
-  // Consumables category UUID
-  const CONSUMABLES_CATEGORY_ID = "fadb6228-23de-4b04-9eac-b75940cf622f";
 
   // Fetch stores (only when dialog is open)
   const { data: storesData } = useGetAllStores({
@@ -56,12 +54,19 @@ export default function BulkAssignToStoreDialog({
     enabled: open,
   });
 
-  // Fetch all consumables
-  const { data: itemsData } = useGetAllItemsQuery({
+  // Fetch the catalogue (a fixed "Consumables" category id was sent here: it exists on no database but
+  // the one it was copied from, so the Consumable page failed to load with a 400). Consumables are the
+  // catalogue items that are not assets.
+  const { data: allItemsData } = useGetAllItemsQuery({
     page: 1,
-    size: 10000,
-    category: CONSUMABLES_CATEGORY_ID,
+    size: 1000,
   });
+  const itemsData = useMemo(() => {
+    const results = ((allItemsData as any)?.data?.results || []).filter(
+      (it: any) => !it?.asset_type && !it?.asset_code
+    );
+    return { ...((allItemsData as any) || {}), data: { ...((allItemsData as any)?.data || {}), results } } as any;
+  }, [allItemsData]);
 
   // Store options
   const storeOptions = useMemo(() => {
