@@ -633,7 +633,7 @@ const AnalysisResultsView = () => {
             <Award size={16} />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Awarded Vendor</h3>
+            <h3 className="text-lg font-bold text-gray-900">Recommended Vendor</h3>
             <p className="text-xl font-bold text-green-700">{vendorData.name}</p>
           </div>
         </div>
@@ -643,7 +643,7 @@ const AnalysisResultsView = () => {
             <p className="text-2xl font-bold text-gray-900">{selectedItems.length}</p>
           </div>
           <div className="bg-white rounded-lg p-4 border border-green-200">
-            <p className="text-sm text-gray-600">Total Award Value</p>
+            <p className="text-sm text-gray-600">Recommended Value</p>
             <p className="text-2xl font-bold text-green-600">₦{selectedTotal.toLocaleString()}</p>
           </div>
         </div>
@@ -703,7 +703,7 @@ const AnalysisResultsView = () => {
         <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
           <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
             <ClipboardList size={16} />
-            Award Recommendation
+            Recommendation
           </h3>
           <div className="bg-white rounded-lg p-4 border border-orange-200">
             <p className="text-sm text-gray-700 whitespace-pre-wrap">{analysisData.recommendation_note}</p>

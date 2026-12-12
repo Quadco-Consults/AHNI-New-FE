@@ -402,7 +402,7 @@ const AnalysisResults = ({ cbaId: propCbaId }: AnalysisResultsProps) => {
             <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
               <ClipboardList size={16} />
             </div>
-            <h3 className="text-lg font-bold text-gray-900">Award Recommendation</h3>
+            <h3 className="text-lg font-bold text-gray-900">Recommendation</h3>
           </div>
           <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-4 border border-orange-200">
             {result?.recommendation_note ? (

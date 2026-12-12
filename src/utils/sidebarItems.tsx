@@ -2225,6 +2225,8 @@ export const globalHubLinks: GlobalHubItem[] = [
 
   // ==================== APPROVALS & TASKS ====================
   { label: "Approvals and Tasks", path: "/dashboard/global-hub/tasks", icon: <CheckSquare className="w-4 h-4" />, category: "approvals" },
+  // bid evaluation committees draw on any department: members score bids here (it was in no menu)
+  { label: "My Committee Evaluations", path: "/dashboard/procurement/my-committee-evaluations", icon: <Users className="w-4 h-4" />, category: "approvals" },
   {
     label: "Pending Exit Clearances",
     path: "/dashboard/global-hub/pending-exit-clearances",

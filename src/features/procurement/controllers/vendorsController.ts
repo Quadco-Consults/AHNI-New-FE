@@ -180,7 +180,7 @@ export const useUpdateVendor = (id: string) => {
     endpoint: `${BASE_URL}${id}/`,
     queryKey: ["vendors", "vendor-list", "vendor"],
     isAuth: true,
-    method: "PUT",
+    method: "PATCH", // registration steps send only their own fields
   });
 
   const updateVendor = async (details: any) => {

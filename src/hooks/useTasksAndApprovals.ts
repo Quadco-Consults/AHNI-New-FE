@@ -4,6 +4,8 @@ import { useToast } from '@/hooks/use-toast';
 
 export type ApprovalModule =
   | 'purchase_request'
+  | 'purchase_order'
+  | 'goods_received_note'
   | 'leave_request'
   | 'timesheet'
   | 'payment_request'
@@ -590,11 +592,13 @@ export const useTasksAndApprovals = () => {
         fetchVehicleRequests(),
         // contract requests come from waiting-on-me (the named person for the step only)
         Promise.resolve([] as UnifiedTask[]),
-        fetchCBATasks(),
+        // CBAs come from waiting-on-me (the next signer at each stage; this loader linked to a missing page)
+        Promise.resolve([] as UnifiedTask[]),
         fetchInterviewPanelTasks(),
         // staff requisitions come from waiting-on-me (current approver only)
         Promise.resolve([] as UnifiedTask[]),
-        fetchAdhocStaffRequests(),
+        // adhoc requisitions come from waiting-on-me (the named person for the step)
+        Promise.resolve([] as UnifiedTask[]),
         // item requisitions come from waiting-on-me (named approver only)
         Promise.resolve([] as UnifiedTask[]),
       ]);
@@ -640,8 +644,11 @@ export const useTasksAndApprovals = () => {
       // Documents from the waiting-on-me endpoint carry the exact action for their current step
       if (task.approveEndpoint) {
         const note = comments?.trim() || `${task.step || 'Approved'} from Approvals waiting on me`;
-        if (task.type === 'purchase_request') {
+        if (task.type === 'purchase_request' || task.type === 'purchase_order') {
           await AxiosWithToken.patch(task.approveEndpoint, { action: task.prAction || 'review', comments: note });
+        } else if (task.type === 'goods_received_note') {
+          // a GRN is accepted with a PATCH
+          await AxiosWithToken.patch(task.approveEndpoint, { comments: note });
         } else {
           await AxiosWithToken.post(task.approveEndpoint, { comments: note });
         }
@@ -739,7 +746,14 @@ export const useTasksAndApprovals = () => {
         if (!task.rejectEndpoint) {
           throw new Error('This document cannot be rejected from here. Please open it to reject.');
         }
-        await AxiosWithToken.post(task.rejectEndpoint, { reason, comments: reason, comment: reason });
+        if (task.type === 'purchase_order') {
+          // a purchase order is rejected with the same PATCH as its other steps
+          await AxiosWithToken.patch(task.rejectEndpoint, { action: 'reject', comments: reason, reason });
+        } else if (task.type === 'goods_received_note') {
+          await AxiosWithToken.patch(task.rejectEndpoint, { comments: reason, reason });
+        } else {
+          await AxiosWithToken.post(task.rejectEndpoint, { reason, comments: reason, comment: reason });
+        }
         setTasks(prev => prev.filter(t => t.id !== task.id));
         toast({ title: 'Success', description: `${task.title} has been rejected` });
         return;

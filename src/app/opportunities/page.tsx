@@ -98,7 +98,8 @@ export default function OpportunitiesPage() {
         id: item.id,
         title: item.name || item.title, // Backend returns 'name', fallback to 'title'
         type: displayType,
-        project: item.project || "AHNi Programs",
+        project: item.project || (/EOI|RFQ|RFP|TENDER|EXPRESSION|QUOT|PROPOSAL/i.test(String(item.opportunity_type || displayType || ""))
+          ? "AHNi Procurement" : "AHNi Programs"),
         location: location,
         postedDate: item.created_at || item.opening_date,
         deadline: item.closing_date,

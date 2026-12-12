@@ -25,7 +25,7 @@ export const AwardRecommendationPanel = ({
               <Award className="w-6 h-6 text-amber-600" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900">Award Recommendation</h3>
+              <h3 className="text-xl font-bold text-slate-900">Recommendation</h3>
               <p className="text-sm text-slate-600">Final recommendation for contract award</p>
             </div>
           </div>

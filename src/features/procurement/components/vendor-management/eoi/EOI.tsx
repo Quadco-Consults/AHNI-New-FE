@@ -468,7 +468,12 @@ const EOI = () => {
                   <hr />
                   <Form {...form}>
                     <form
-                      onSubmit={form.handleSubmit(onSubmit)}
+                      onSubmit={form.handleSubmit(onSubmit, (errors) => {
+                        // the form refused silently: say which fields need attention
+                        const labels: Record<string, string> = { name: "Title", description: "Background", financial_year: "Financial Year", type: "Tender", categories: "Category" };
+                        const which = Object.keys(errors).map((k) => labels[k] || k).join(", ");
+                        toast.error(`Please complete: ${which}`);
+                      })}
                       className="space-y-5"
                     >
                       <div className="grid grid-cols-1 gap-5 items-center md:grid-cols-2">
@@ -855,6 +860,11 @@ const EOI = () => {
                         </div>
                       </div>
 
+                      {/* the advert is required: creating without it failed with only "No file selected" */}
+                      <label className="text-sm font-medium">
+                        Advertisement document <span className="text-red-500">*</span>
+                        <span className="ml-1 text-xs font-normal text-gray-500">(the EOI advert as published, PDF or Word)</span>
+                      </label>
                       <div className="w-full relative gap-x-3 h-[52px] rounded-[16.2px] border flex justify-center items-center">
                         <UploadFile size={20} />
                         <div>

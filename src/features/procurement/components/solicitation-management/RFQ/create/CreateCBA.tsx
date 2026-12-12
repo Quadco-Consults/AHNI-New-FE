@@ -31,6 +31,7 @@ import { Search, Info, Edit, ClipboardList, Building, Inbox, CheckCircle, XCircl
 import { Icon } from "@iconify/react";
 import { LoadingSpinner } from "@/components/Loading";
 import { Checkbox } from "@/components/ui/checkbox";
+import PeoplePicker from "@/components/PeoplePicker";
 
 import { z } from "zod";
 // import { CbaSchema } from "definitions/procurement-validator";
@@ -175,6 +176,24 @@ const CreateCBA = () => {
       approvers: [],
     },
   });
+
+  // The officer assigned on the chosen RFQ's purchase request runs the CBA (and the PO, to delivery):
+  // it is shown, not chosen. The default looked up the purchase request from the address bar, so it
+  // never applied when the RFQ was picked in the form.
+  const chosenRfqId = form.watch("solicitation") as string | undefined;
+  const chosenRfq: any = (rfqData as any)?.data?.results?.find((r: any) => r.id === chosenRfqId);
+  const chosenPrId: string = (typeof chosenRfq?.purchase_request === "object"
+    ? chosenRfq?.purchase_request?.id : chosenRfq?.purchase_request) || "";
+  const { data: chosenPrData } = useGetPurchaseRequest(chosenPrId, !!chosenPrId);
+  const prOfficerRaw: any = (chosenPrData as any)?.data?.assigned_to;
+  const prOfficerId: string = (typeof prOfficerRaw === "object" ? prOfficerRaw?.id : prOfficerRaw) || "";
+  const prOfficerName: string = (typeof prOfficerRaw === "object" && (prOfficerRaw?.name || prOfficerRaw?.full_name)) ||
+    (() => { const u: any = (users as any)?.data?.results?.find((x: any) => x.id === prOfficerId); return u ? `${u.first_name} ${u.last_name}` : ""; })();
+  const prRef: string = (chosenPrData as any)?.data?.ref_number || "";
+  useEffect(() => {
+    if (prOfficerId) form.setValue("assignee", prOfficerId);
+  }, [prOfficerId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const { handleSubmit, watch, reset } = form;
 
   // Populate form with existing CBA data when in edit mode (PRIORITY)
@@ -284,7 +303,10 @@ const CreateCBA = () => {
   const internalUsers = allUsers.filter((user: any) =>
     user?.user_type === 'AHNI_STAFF' || user?.user_type === 'ADMIN'
   );
-  const procurementOfficers = internalUsers; // For backward compatibility
+  // the CBA is run by procurement staff: offer them only, by name (every staff member was listed)
+  const procurementOfficers = [...internalUsers]
+    .filter((u: any) => /procure/i.test(String((typeof u?.department === "object" ? u?.department?.name : u?.department) || "")))
+    .sort((a: any, b: any) => `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`));
   // Search the committee picker by name, position, department, office or email.
   const [memberSearch, setMemberSearch] = useState("");
   const memberMatches = (user: any) => {
@@ -300,7 +322,9 @@ const CreateCBA = () => {
   // Auto-populate assignee from purchase request (only in create mode)
   useEffect(() => {
     if (!isEditMode && purchaseRequestData?.data?.assigned_to) {
-      const assignedOfficer = purchaseRequestData.data.assigned_to;
+      // the request carries the officer as {id, name}: the field takes the id (an object never matched)
+      const raw: any = purchaseRequestData.data.assigned_to;
+      const assignedOfficer = typeof raw === "object" ? raw?.id : raw;
       console.log("Auto-populating assignee from purchase request:", assignedOfficer);
 
       // Find the officer's name for logging
@@ -567,14 +591,24 @@ const CreateCBA = () => {
               {!isLoading && (!rfqData?.data?.results || rfqData?.data?.results?.length === 0) && (
                 <div className="p-2 text-gray-500">No RFQs available</div>
               )}
-              {rfqData?.data?.results?.map((rfq) => {
-                console.log("DEBUG: Rendering RFQ in dropdown:", { id: rfq.id, rfq_id: rfq.rfq_id, title: rfq.title });
-                return (
-                  <SelectItem key={rfq?.id} value={rfq?.id}>
-                    {rfq?.rfq_id} - {rfq?.title}
-                  </SelectItem>
-                );
-              })}
+              {rfqData?.data?.results
+                // an evaluated (or awarded) solicitation already has its CBA (unless it is the one being edited)
+                ?.filter((rfq: any) => !["AWARDED", "EVALUATED"].includes(String(rfq?.status || "").toUpperCase()) || rfq?.id === effectiveRfqId)
+                // one CBA per RFQ: leave out RFQs that already have one under way (unless rejected)
+                .filter((rfq: any) => rfq?.id === effectiveRfqId || !((allCbasData as any)?.data?.results || []).some((c: any) =>
+                  (typeof c?.solicitation === "object" ? c?.solicitation?.id : c?.solicitation) === rfq?.id &&
+                  String(c?.status || "").toUpperCase() !== "REJECTED"))
+                .map((rfq: any) => {
+                  // bids are opened only after the closing date (the server refuses earlier)
+                  const closes = rfq?.closing_date ? new Date(rfq.closing_date) : null;
+                  const stillOpen = !!closes && closes.getTime() > Date.now();
+                  return (
+                    <SelectItem key={rfq?.id} value={rfq?.id} disabled={stillOpen && rfq?.id !== effectiveRfqId}>
+                      {rfq?.rfq_id} - {rfq?.title}
+                      {stillOpen ? ` (open for bids until ${closes!.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})` : ""}
+                    </SelectItem>
+                  );
+                })}
             </SelectContent>
           </FormSelect>
           <div className="grid grid-cols-1 gap-4 w-full md:grid-cols-3">
@@ -860,19 +894,30 @@ const CreateCBA = () => {
           )}
 
           <div className="space-y-2">
+            {prOfficerId ? (
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Procurement officer</label>
+                <div className="rounded-md border bg-gray-50 px-3 py-2 text-sm">
+                  <span className="font-medium">{prOfficerName || "Assigned officer"}</span>
+                  <span className="text-gray-500"> · assigned on {prRef || "the purchase request"}; runs the CBA and the purchase order to delivery. Change it on the purchase request.</span>
+                </div>
+              </div>
+            ) : (
             <FormSelect name="assignee" label="Assignee (Procurement Officer)">
               <SelectContent>
                 {usersLoading && <LoadingSpinner />}
                 {!usersLoading && procurementOfficers.length === 0 && (
                   <div className="p-2 text-gray-500 text-sm">No AHNi staff found</div>
                 )}
-                {procurementOfficers?.map((user) => (
+                {procurementOfficers?.map((user: any) => (
                   <SelectItem key={user?.id} value={user?.id}>
                     {user?.first_name} {user?.last_name}
+                    {user?.position ? ` · ${typeof user.position === "object" ? user.position?.name : user.position}` : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
             </FormSelect>
+            )}
             {!isEditMode && purchaseRequestData?.data?.assigned_to && watch("assignee") === purchaseRequestData.data.assigned_to && (
               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                 <div className="flex items-center gap-2">
@@ -909,52 +954,22 @@ const CreateCBA = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-3 bg-gray-50 max-h-64 overflow-y-auto">
-                    {usersLoading ? (
-                      <LoadingSpinner />
-                    ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNi staff found</p>
-                    ) : (
-                      <FormField
-                        control={form.control}
-                        name="reviewers"
-                        render={() => (
-                          <FormItem className="space-y-2">
-                            {internalUsers.map((user) => (
-                              <FormField
-                                key={user.id}
-                                control={form.control}
-                                name="reviewers"
-                                render={({ field }) => (
-                                  <FormItem className="flex items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(user.id)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, user.id])
-                                            : field.onChange(
-                                                field.value?.filter((value) => value !== user.id)
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <div className="text-sm leading-none">
-                                      <span className="font-medium">{user.first_name} {user.last_name}</span>
-                                      <span className="text-gray-500 ml-1 text-xs">
-                                        {typeof user.designation === 'string' ? user.designation : ''}
-                                      </span>
-                                    </div>
-                                  </FormItem>
-                                )}
-                              />
-                            ))}
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <FormField
+                    control={form.control}
+                    name="reviewers"
+                    render={({ field }) => (
+                      <FormItem>
+                        <PeoplePicker
+                          people={internalUsers as any}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={usersLoading}
+                          emptyHint="Choose at least one reviewer"
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
+                  />
                 </div>
 
                 {/* Authorisers */}
@@ -970,52 +985,22 @@ const CreateCBA = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-3 bg-gray-50 max-h-64 overflow-y-auto">
-                    {usersLoading ? (
-                      <LoadingSpinner />
-                    ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNi staff found</p>
-                    ) : (
-                      <FormField
-                        control={form.control}
-                        name="authorisers"
-                        render={() => (
-                          <FormItem className="space-y-2">
-                            {internalUsers.map((user) => (
-                              <FormField
-                                key={user.id}
-                                control={form.control}
-                                name="authorisers"
-                                render={({ field }) => (
-                                  <FormItem className="flex items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(user.id)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, user.id])
-                                            : field.onChange(
-                                                field.value?.filter((value) => value !== user.id)
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <div className="text-sm leading-none">
-                                      <span className="font-medium">{user.first_name} {user.last_name}</span>
-                                      <span className="text-gray-500 ml-1 text-xs">
-                                        {typeof user.designation === 'string' ? user.designation : ''}
-                                      </span>
-                                    </div>
-                                  </FormItem>
-                                )}
-                              />
-                            ))}
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <FormField
+                    control={form.control}
+                    name="authorisers"
+                    render={({ field }) => (
+                      <FormItem>
+                        <PeoplePicker
+                          people={internalUsers as any}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={usersLoading}
+                          emptyHint="Choose at least one authoriser"
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
+                  />
                 </div>
 
                 {/* Approvers */}
@@ -1031,52 +1016,22 @@ const CreateCBA = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="border rounded-lg p-3 bg-gray-50 max-h-64 overflow-y-auto">
-                    {usersLoading ? (
-                      <LoadingSpinner />
-                    ) : internalUsers.length === 0 ? (
-                      <p className="text-sm text-gray-500">No AHNi staff found</p>
-                    ) : (
-                      <FormField
-                        control={form.control}
-                        name="approvers"
-                        render={() => (
-                          <FormItem className="space-y-2">
-                            {internalUsers.map((user) => (
-                              <FormField
-                                key={user.id}
-                                control={form.control}
-                                name="approvers"
-                                render={({ field }) => (
-                                  <FormItem className="flex items-center space-x-3 space-y-0">
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(user.id)}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([...field.value, user.id])
-                                            : field.onChange(
-                                                field.value?.filter((value) => value !== user.id)
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <div className="text-sm leading-none">
-                                      <span className="font-medium">{user.first_name} {user.last_name}</span>
-                                      <span className="text-gray-500 ml-1 text-xs">
-                                        {typeof user.designation === 'string' ? user.designation : ''}
-                                      </span>
-                                    </div>
-                                  </FormItem>
-                                )}
-                              />
-                            ))}
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <FormField
+                    control={form.control}
+                    name="approvers"
+                    render={({ field }) => (
+                      <FormItem>
+                        <PeoplePicker
+                          people={internalUsers as any}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={usersLoading}
+                          emptyHint="Choose at least one approver"
+                        />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                  </div>
+                  />
                 </div>
               </div>
             </div>

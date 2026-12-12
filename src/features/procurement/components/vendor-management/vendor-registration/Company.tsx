@@ -85,10 +85,8 @@ const Company = () => {
           ...data
         });
 
-        const updatedVendorData = {
-          ...currentVendor,
-          ...data
-        };
+          // only this step's fields: resending the whole cached supplier overwrote what earlier steps saved
+        const updatedVendorData = { branches: data.branches };
 
         await updateVendorMutation(updatedVendorData);
         console.log("Vendor updated successfully with company data");

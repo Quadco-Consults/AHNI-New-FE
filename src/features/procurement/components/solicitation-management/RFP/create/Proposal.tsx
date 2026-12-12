@@ -25,6 +25,9 @@ import { useGetPurchaseRequests } from "@/features/procurement/controllers/purch
 import { createSolicitationWithPolicy, problemsOf } from "@/features/procurement/controllers/complianceController";
 import { PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
 import SolicitationPolicyFields from "@/features/procurement/components/compliance/solicitation/SolicitationPolicyFields";
+import VendorPicker from "@/features/procurement/components/solicitation-management/VendorPicker";
+import { useGetVendors } from "@/features/procurement/controllers/vendorsController";
+import { FormField, FormItem, FormControl, FormMessage } from "@/components/ui/form";
 import RfpScoringFields, { rfpScoringProblems } from "@/features/procurement/components/compliance/solicitation/RfpScoringFields";
 
 // Schema for RFP Proposal matching backend requirements
@@ -34,6 +37,8 @@ const RFPProposalFormSchema = z.object({
   rfp_id: z.string().optional(),
   background: z.string().min(1, "Background/description is required"),
   tender_type: z.string().min(1, "Tender type is required"),
+  // single source names its one supplier (the form had nowhere to choose it)
+  selected_vendors: z.array(z.string()).optional(),
   request_type: z.string().min(1, "Request type is required"),
   eoi_tender: z.string().optional(),
   categories: z.array(z.string()).optional(),
@@ -188,6 +193,7 @@ const Proposal = () => {
 
   // Create solicitation hook
   const { createSolicitation, isLoading: isCreating } = useCreateSolicitation();
+  const { data: vendorsData, isLoading: vendorsLoading } = useGetVendors({ status: "Approved" } as any);
 
   const onSubmit: SubmitHandler<RFPProposalFormData> = async (data) => {
     try {
@@ -199,6 +205,9 @@ const Proposal = () => {
       if (!data.background) {
         throw new Error("RFP background/description is required");
       }
+      if (data.tender_type === "SINGLE SOURCE" && !(data.selected_vendors || []).length) {
+        throw new Error("Choose the supplier for a single source RFP");
+      }
 
       // Prepare final solicitation data matching Django REST API requirements
       const finalData = {
@@ -206,6 +215,7 @@ const Proposal = () => {
         title: data.title,
         background: data.background,
         tender_type: data.tender_type,
+        selected_vendors: data.tender_type === "SINGLE SOURCE" ? (data.selected_vendors || []) : [],
         request_type: data.request_type,
         eoi_tender: data.eoi_tender || null,
         categories: data.categories || [],
@@ -465,6 +475,30 @@ const Proposal = () => {
                   ))}
                 </SelectContent>
               </FormSelect>
+
+              {form.watch("tender_type") === "SINGLE SOURCE" && (
+                <FormField
+                  control={form.control}
+                  name="selected_vendors"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2">
+                      <label className="text-sm font-medium">Supplier <span className="text-red-500">*</span></label>
+                      <p className="text-xs text-muted-foreground">Single source: the one supplier invited to submit a proposal (needs an MD-approved justification, Manual 4.5.4).</p>
+                      <FormControl>
+                        <VendorPicker
+                          // @ts-ignore
+                          vendors={vendorsData?.data?.results || []}
+                          value={field.value || []}
+                          onChange={field.onChange}
+                          loading={vendorsLoading}
+                          single
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               {/* Manual 4.22: procuring office, response period and the band of the purchase */}
               <SolicitationPolicyFields

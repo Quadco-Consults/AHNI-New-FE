@@ -318,8 +318,8 @@ const PurchaseOrderNew = () => {
       const normalizeFCO = () => {
         const fcoValue = extractFCO();
         if (!fcoValue) return [];
-        // If it's already an array, return it as-is
-        if (Array.isArray(fcoValue)) return fcoValue;
+        // If it's already an array, keep the ids (entries may be {id, name})
+        if (Array.isArray(fcoValue)) return fcoValue.map((f: any) => (f && typeof f === "object" ? String(f.id || "") : f)).filter(Boolean);
         // If it's a string, wrap it in an array
         return [fcoValue];
       };
@@ -635,8 +635,11 @@ const PurchaseOrderNew = () => {
       if (Array.isArray(it?.fco_number) && it.fco_number.length > 0 && it.fco_number[0]) return;
       const prLine = prLines.find((l: any) =>
         String(l?.item_detail?.id || l?.item || "") === String(it?.item_id || it?.description || ""));
-      const lineFco = (prLine?.fconumber_details || []).map((f: any) => String(f?.id || f)).find(Boolean)
-        || (Array.isArray(prLine?.fco_number) ? String(prLine.fco_number[0] || "") : "");
+      // the request lists its FCOs as {module_id, module_name}: String(f) gave "[object Object]"
+      const lineFco = (prLine?.fconumber_details || []).map((f: any) =>
+        typeof f === "object" ? String(f?.id || f?.module_id || "") : String(f || "")).find(Boolean)
+        || (Array.isArray(prLine?.fco_number)
+          ? ((f: any) => String((f && typeof f === "object" ? f.id : f) || ""))(prLine.fco_number[0]) : "");
       const fco = lineFco || projectFco;
       if (fco) setValue(`items.${k}.fco_number` as any, [fco] as any);
     });
@@ -757,7 +760,8 @@ const PurchaseOrderNew = () => {
           item: item?.item_id || "",  // The actual item UUID (backend expects 'item' not 'item_id')
           description: item?.description || item?.name || "",  // Item description/name
           uom: item?.uom || "",  // Unit of measurement
-          fco_number: item?.fco_number?.[0] || "",  // FCO number
+          // the FCO may be held as {id, ...}: send its id ("[object Object]" was refused)
+          fco_number: ((f: any) => (f && typeof f === "object" ? f.id : f) || "")(item?.fco_number?.[0]),  // FCO number
           unit_price: unitPrice,
           quantity: quantity,
           total_price: totalPrice,

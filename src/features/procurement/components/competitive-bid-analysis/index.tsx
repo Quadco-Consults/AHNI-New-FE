@@ -338,11 +338,12 @@ const ActionListAction = ({ data }: any) => {
                 </Link>
               )}
 
-              {/* Generate Purchase Order - Only procurement staff and admin */}
-              {showPurchaseOrderAction && (
+              {/* Generate Purchase Order - procurement staff and admin, once the CBA is approved
+                  (the purchase order is the award) */}
+              {showPurchaseOrderAction && String(data?.status || '').toUpperCase() === 'APPROVED' && (
                 <Link
                   className='w-full'
-                  href={`/dashboard/procurement/purchase-order/create?cba_id=${data?.id}&solicitation_id=${data?.solicitation?.id}`}
+                  href={`/dashboard/procurement/purchase-order/create?cba=${data?.id}`}
                 >
                   <Button
                     className='w-full flex items-center justify-start gap-2'

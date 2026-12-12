@@ -501,7 +501,8 @@ const columns: ColumnDef<VendorsResultsData>[] = [
     accessorKey: "mobile_number_1",
     cell: ({ row }) => (
       <div className='space-y-2'>
-        {(row.original.key_staff?.length > 0 &&
+        {String((row.original as any).phone_numbers || "").split(",").map((x) => x.trim()).filter(Boolean)[0] ||
+          (row.original.key_staff?.length > 0 &&
           row.original.key_staff[0]?.phone_number) ||
           "-"}
       </div>
@@ -513,7 +514,8 @@ const columns: ColumnDef<VendorsResultsData>[] = [
     accessorKey: "mobile_number_2",
     cell: ({ row }) => (
       <div className='space-y-2'>
-        {(row.original.key_staff?.length > 1 &&
+        {String((row.original as any).phone_numbers || "").split(",").map((x) => x.trim()).filter(Boolean)[1] ||
+          (row.original.key_staff?.length > 1 &&
           row.original.key_staff[1]?.phone_number) ||
           "-"}
       </div>
@@ -525,7 +527,8 @@ const columns: ColumnDef<VendorsResultsData>[] = [
     accessorKey: "mobile_number_3",
     cell: ({ row }) => (
       <div className='space-y-2'>
-        {(row.original.key_staff?.length > 2 &&
+        {String((row.original as any).phone_numbers || "").split(",").map((x) => x.trim()).filter(Boolean)[2] ||
+          (row.original.key_staff?.length > 2 &&
           row.original.key_staff[2]?.phone_number) ||
           "-"}
       </div>

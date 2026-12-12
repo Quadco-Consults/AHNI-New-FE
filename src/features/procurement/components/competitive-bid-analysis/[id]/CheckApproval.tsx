@@ -459,7 +459,7 @@ const TableComponent = () => {
     }
 
     if (!recommendationNote.trim()) {
-      toast.error("Please provide an award recommendation.");
+      toast.error("Please provide a recommendation.");
       return;
     }
 
@@ -841,10 +841,10 @@ const TableComponent = () => {
 
         {/* Award Recommendation Section */}
         <div className="flex my-4 max-w-full justify-between items-center bg-white rounded-lg shadow-sm p-6">
-          <p className="text-sm font-semibold uppercase text-gray-700">Award Recommendation:</p>
+          <p className="text-sm font-semibold uppercase text-gray-700">Recommendation:</p>
           <Textarea
             className="border rounded-md p-3 flex-1 ml-4"
-            placeholder="Enter your recommendation for award approval here..."
+            placeholder="Enter your recommendation here..."
             rows={3}
             onChange={(e) => setRecommendationNote(e.target.value)}
           />

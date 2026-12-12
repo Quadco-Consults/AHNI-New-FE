@@ -285,6 +285,20 @@ const VendorBidAnalysis = () => {
   // Calculate selected total
   const selectedTotal = selectedItems.reduce((sum, item) => sum + item.total, 0);
 
+  // The recommendation states, item by item, the supplier chosen and why (items may come from different
+  // suppliers). Offered as an outline to complete while the box is empty or still holds the outline.
+  const outline = useMemo(() => selectedItems.length === 0 ? "" : selectedItems.map((it: any) => {
+    return `- ${it.description || "Item"} (${it.qty ?? ""}) from ${it.vendorName}, \u20a6${Number(it.total || 0).toLocaleString()}: reason - `;
+  }).join("\n"), [selectedItems, vendorData]);
+  const lastOutline = useRef("");
+  useEffect(() => {
+    if (!awardRecommendation.trim() || awardRecommendation === lastOutline.current) {
+      setAwardRecommendation(outline);
+    }
+    lastOutline.current = outline;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [outline]);
+
 
   const { modifyCba, isLoading: submittingAnalysis } = CbaAPI.useModifyCba(cbaId as string);
   const { evaluateCba, isLoading: submittingEvaluation } = CbaAPI.useCbaEvaluation(cbaId as string);
@@ -375,7 +389,7 @@ const VendorBidAnalysis = () => {
     const analysisPayload = {
       selected_bid_submission: selectedSubmissionId, // Send submission ID directly
       selected_items: selectedItems.map(item => item.itemId),
-      recommendation_note: awardRecommendation || `Award recommended to ${selectedVendorItems.vendorName} for ${selectedItems.length} items with total value of ₦${selectedTotal.toLocaleString()}`,
+      recommendation_note: awardRecommendation || `Recommended: ${selectedVendorItems.vendorName}, ${selectedItems.length} item(s), ₦${selectedTotal.toLocaleString()}`,
       selected_total: selectedTotal,
       vendor_evaluations: vendorEvaluations, // Include all evaluation criteria
       evaluation_metadata: {
@@ -435,7 +449,7 @@ const VendorBidAnalysis = () => {
           selected_bid_submission: selectedSubmissionId,
           selected_items: selectedItems.map(item => item.itemId),
           selected_total: selectedTotal,
-          overall_recommendation: awardRecommendation || `Award recommended to ${selectedVendorItems.vendorName}`,
+          overall_recommendation: awardRecommendation || `Recommended: ${selectedVendorItems.vendorName}`,
           technical_score: technicalScore,
           commercial_score: commercialScore,
           evaluation_criteria_data: evaluationCriteriaData,
@@ -444,7 +458,7 @@ const VendorBidAnalysis = () => {
 
         await submitMemberEvaluation(memberEvaluationPayload);
 
-        toast.success(`Committee evaluation submitted successfully!`);
+        toast.success(`Your evaluation is submitted. The CBA goes forward once every member has submitted and the committee agrees.`);
 
         // Invalidate queries
         await queryClient.invalidateQueries({ queryKey: ["cba", cbaId] });
@@ -453,7 +467,8 @@ const VendorBidAnalysis = () => {
 
         // Redirect to analysis results page
         setTimeout(() => {
-          router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
+          // back to the member's list: the CBA's results exist only after the committee's consensus
+          router.push(`/dashboard/procurement/my-committee-evaluations`);
         }, 1500);
 
         return; // Exit early for committee member submission
@@ -867,11 +882,11 @@ const VendorBidAnalysis = () => {
         {/* Award Recommendation Section */}
         <div className="p-6 border-t bg-orange-50">
           <div className="border border-gray-300 p-4">
-            <div className="font-bold mb-3 text-lg">M &nbsp;&nbsp; Award Recommendation:</div>
+            <div className="font-bold mb-3 text-lg">M &nbsp;&nbsp; Recommendation:</div>
             <Textarea
               value={awardRecommendation}
               onChange={(e) => setAwardRecommendation(e.target.value)}
-              placeholder="Enter award recommendation based on the committee's evaluation of vendor submissions. Include details about the procurement process, evaluation criteria, vendor performance, and justification for the recommended award..."
+              placeholder="Enter the recommendation from the committee's evaluation of the bids: the procurement process, evaluation criteria, and why this supplier is recommended (the purchase order is the award)..."
               className="w-full min-h-[120px] text-sm"
               rows={6}
             />

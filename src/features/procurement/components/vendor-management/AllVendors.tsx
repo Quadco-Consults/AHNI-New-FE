@@ -319,17 +319,23 @@ const columns: ColumnDef<VendorsResultsData>[] = [
     header: "Area of Specialization",
     size: 300,
     accessorKey: "area_of_specialization",
-    cell: ({ row }) => (
-      <div className='space-y-2'>
-        {row.original.approved_categories_details?.map(({ name }, idx) => {
-          return (
-            <div className='' key={idx}>
+    cell: ({ row }) => {
+      // approved categories once vetted; until then, what the supplier applied for
+      const approved = row.original.approved_categories_details || [];
+      const applied = (row.original as any).submitted_categories_details || [];
+      const list = approved.length ? approved : applied;
+      if (!list.length) return "-";
+      return (
+        <div className='space-y-2'>
+          {list.map(({ name }: { name: string }, idx: number) => (
+            <div key={idx}>
               {idx + 1}. {name}
             </div>
-          );
-        }) || "-"}
-      </div>
-    ),
+          ))}
+          {!approved.length && <div className='text-xs text-amber-600'>Applied for, not yet approved</div>}
+        </div>
+      );
+    },
   },
   {
     header: "Main Office Address",

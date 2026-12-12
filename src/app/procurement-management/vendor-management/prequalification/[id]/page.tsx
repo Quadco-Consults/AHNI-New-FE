@@ -1,8 +1,8 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-import PrequalificationDetails from "@/features/procurement/components/vendor-management/prequalification/id/index";
-
-export default function PrequalificationDetailsPage() {
-  return <PrequalificationDetails />;
+// Old address of the supplier profile: it rendered the staff page outside the dashboard (and, signed out,
+// tried the public registration API). The profile lives under the dashboard.
+export default async function OldPrequalificationDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/procurement/vendor-management/prequalification/${id}`);
 }

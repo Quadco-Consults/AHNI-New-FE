@@ -42,6 +42,7 @@ function CommitteeMemberEvaluationPageInner() {
   const cbaId = params?.cbaId as string;
   const solicitationParam = searchParams?.get("solicitation");
 
+  const [notMember, setNotMember] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [solicitation, setSolicitation] = useState<any>(null);
@@ -57,17 +58,26 @@ function CommitteeMemberEvaluationPageInner() {
       setIsLoading(true);
       try {
         let solId = solicitationParam;
-        if (!solId) {
-          const c = await AxiosWithToken.get(`/procurements/cbas/${cbaId}/`);
-          const cba = c.data?.data ?? c.data;
-          solId = cba?.solicitation?.id ?? cba?.solicitation;
-        }
+        const c = await AxiosWithToken.get(`/procurements/cbas/${cbaId}/`);
+        const cba = c.data?.data ?? c.data;
+        if (!solId) solId = cba?.solicitation?.id ?? cba?.solicitation;
+        // only the CBA's committee members score; anyone else reads the proposals
+        let me = "";
+        try { me = String(JSON.parse(localStorage.getItem("user") || "{}")?.id || ""); } catch { me = ""; }
+        const memberIds = (cba?.committee_members || []).map((m: any) => String(m?.id ?? m));
+        setNotMember(!!me && !memberIds.includes(me));
         const [solRes, bidRes, evRes] = await Promise.all([
           AxiosWithToken.get(`/procurements/solicitations/${solId}/`),
           AxiosWithToken.get("/procurements/vendor-bid-submissions/", { params: { solicitation: solId, size: 100 } }),
           AxiosWithToken.get(`/procurements/cba/${cbaId}/member-evaluations/my-evaluation/`).catch(() => null),
         ]);
-        setSolicitation(solRes.data?.data ?? solRes.data);
+        const sol = solRes.data?.data ?? solRes.data;
+        // an RFQ is evaluated on the AHNi CBA sheet, not by proposal scores
+        if (sol && !String(sol.request_type || "").toUpperCase().includes("PROPOSAL")) {
+          router.replace(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/vendor-analysis?id=${solId}&cba=${cbaId}`);
+          return;
+        }
+        setSolicitation(sol);
         // this list comes unwrapped ({pagination, results}); RFP placeholders without a price are not proposals
         const list: Bid[] = (bidRes.data?.data?.results || bidRes.data?.results || []);
         setBids(list);
@@ -198,6 +208,12 @@ function CommitteeMemberEvaluationPageInner() {
         {isSubmitted && <Badge className="bg-green-600">Submitted</Badge>}
       </div>
 
+      {notMember && (
+        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          You are not on this evaluation committee, so you can read the proposals but not score them.
+        </div>
+      )}
+
       <Card className="p-4 text-sm text-gray-700 space-y-1">
         <div>
           <b>How proposals are scored (announced in the RFP, Manual 4.9.2, 4.10.6):</b> technical {tw}% and financial {fw}%.
@@ -236,13 +252,13 @@ function CommitteeMemberEvaluationPageInner() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
                 <label className="text-sm font-medium text-gray-700">Technical score (0-100)</label>
-                <Input type="number" min={0} max={100} disabled={isSubmitted}
+                <Input type="number" min={0} max={100} disabled={isSubmitted || notMember}
                   value={e?.technical_score ?? ""}
                   onChange={(ev) => setEntry(b.id, { technical_score: ev.target.value === "" ? "" : Number(ev.target.value) })} />
               </div>
               <div className="md:col-span-3">
                 <label className="text-sm font-medium text-gray-700">Comments on the technical proposal</label>
-                <Textarea rows={2} disabled={isSubmitted}
+                <Textarea rows={2} disabled={isSubmitted || notMember}
                   placeholder="Approach, workplan, team, experience with similar assignments"
                   value={e?.technical_comments || ""}
                   onChange={(ev) => setEntry(b.id, { technical_comments: ev.target.value })} />
@@ -291,7 +307,7 @@ function CommitteeMemberEvaluationPageInner() {
           )}
           <div>
             <label className="text-sm font-medium text-gray-700">Your recommendation *</label>
-            <Textarea rows={3} disabled={isSubmitted} value={recommendation}
+            <Textarea rows={3} disabled={isSubmitted || notMember} value={recommendation}
               placeholder="Why the recommended proposal should be awarded the contract"
               onChange={(ev) => setRecommendation(ev.target.value)} />
           </div>
@@ -299,10 +315,10 @@ function CommitteeMemberEvaluationPageInner() {
             <p className="text-sm text-green-700">Your evaluation is submitted and can no longer be changed.</p>
           ) : (
             <div className="flex flex-wrap gap-3 justify-end">
-              <Button variant="outline" disabled={isSaving} onClick={() => save(false)}>
+              <Button variant="outline" disabled={isSaving || notMember} onClick={() => save(false)}>
                 {isSaving ? "Saving..." : "Save scores"}
               </Button>
-              <Button className="bg-green-600 hover:bg-green-700" disabled={isSaving || !allScored} onClick={() => save(true)}>
+              <Button className="bg-green-600 hover:bg-green-700" disabled={isSaving || !allScored || notMember} onClick={() => save(true)}>
                 {allScored ? "Submit my evaluation" : "Score every proposal to submit"}
               </Button>
             </div>

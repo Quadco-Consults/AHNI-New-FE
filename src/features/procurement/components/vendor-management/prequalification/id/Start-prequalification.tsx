@@ -14,7 +14,7 @@ import { LoadingSpinner } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   useGetAllVendorPrequalifications,
@@ -77,6 +77,20 @@ const StartPrequalification = () => {
     size: 20,
     vendor: id as string,
   });
+
+  // A re-review (after a return) starts from the earlier answers: before, the radios showed them
+  // but the score ignored them until each point was clicked again
+  useEffect(() => {
+    const cats: any[] = (vendors as any)?.categories || [];
+    if (!cats.length) return;
+    setFormData((prev) => {
+      if (prev && prev.length) return prev;
+      return cats.filter((c) => c.evaluated).map((c) => ({
+        criteria: c.id, passed: !!c.score, remark: c.remark || "", not_applicable: !!c.not_applicable, evaluated: true,
+      }));
+    });
+    if ((vendors as any)?.vendor?.is_small_business) setSmallBusiness(true);
+  }, [vendors]);
 
   const { createVendorPrequalification, isLoading: loading } =
     useCreateVendorPrequalification();
@@ -154,6 +168,10 @@ const StartPrequalification = () => {
 
       if (!decision) {
         toast.error("Choose a decision: approve, return for missing documents, or reject.");
+        return;
+      }
+      if (decision === "approve" && !(data as any)?.approved_categories?.length) {
+        toast.error("Tick the categories you approve this supplier for: a supplier approved for no category is never invited to quote.");
         return;
       }
       if (decision === "return" && !missingDocs.length && !decisionNote.trim()) {
@@ -693,6 +711,12 @@ const StartPrequalification = () => {
         </label>
       </div>
 
+      {vendors && !(vendors?.categories?.length) && (
+        <div className='rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900'>
+          The 14 prequalification points have not been set up in the system, so this supplier cannot be scored.
+          Ask the system administrator to load AHNi's EOI registration checklist.
+        </div>
+      )}
       {vendors?.categories?.map((criteria: any, index: number) => {
         const currentRemark = formData?.find(item => item.criteria === criteria.id)?.remark || "";
 
@@ -914,7 +938,7 @@ const StartPrequalification = () => {
                           className='accent-green-500 w-5 h-5 cursor-pointer'
                           name={criteria.id}
                           onChange={handleInputChange}
-                          defaultChecked={criteria.score === true}
+                          checked={!!formData?.find((f) => f.criteria === criteria.id && f.evaluated && f.passed && !f.not_applicable)}
                         />
                         <label htmlFor={`${criteria.id}-pass`} className='text-base font-semibold text-green-700 cursor-pointer'>
                           ✓ Pass
@@ -928,7 +952,7 @@ const StartPrequalification = () => {
                           name={criteria.id}
                           className='accent-red-500 w-5 h-5 cursor-pointer'
                           onChange={handleInputChange}
-                          defaultChecked={criteria.score === false && criteria.remark !== ""}
+                          checked={!!formData?.find((f) => f.criteria === criteria.id && f.evaluated && !f.passed && !f.not_applicable)}
                         />
                         <label htmlFor={`${criteria.id}-fail`} className='text-base font-semibold text-red-700 cursor-pointer'>
                           ✗ Fail
@@ -943,6 +967,7 @@ const StartPrequalification = () => {
                             name={criteria.id}
                             className='accent-gray-500 w-5 h-5 cursor-pointer'
                             onChange={handleInputChange}
+                            checked={!!formData?.find((f) => f.criteria === criteria.id && f.evaluated && f.not_applicable)}
                           />
                           <label htmlFor={`${criteria.id}-na`} className='text-base font-semibold text-gray-600 cursor-pointer' title='Does not apply to this supplier; left out of the score'>
                             N/A
@@ -976,7 +1001,8 @@ const StartPrequalification = () => {
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className='bg-white border shadow-sm rounded-2xl dark:bg-[hsl(15,13%,6%)]'>
             <div className='p-5 '>
-              <h4 className='font-bold text-lg'>Selected Category</h4>
+              <h4 className='font-bold text-lg'>Categories applied for</h4>
+              <p className='text-sm text-gray-500'>Tick each category you approve this supplier for. They are invited to quote only in approved categories.</p>
             </div>
 
             <hr />

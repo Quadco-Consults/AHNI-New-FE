@@ -33,6 +33,8 @@ const Attestation = () => {
 
   const currentVendor = useSelector((state: RootState) => state.vendors.currentVendor);
   const { updateVendor: updateVendorMutation } = VendorsAPI.useUpdateVendor(vendorId || "");
+  // a supplier returning through the "documents needed" link has nothing in the form store
+  const { data: savedVendor } = VendorsAPI.useGetVendor(vendorId || "");
 
   // Get current date formatted for display
   const getCurrentDate = () => {
@@ -55,10 +57,11 @@ const Attestation = () => {
 
   useEffect(() => {
     // Auto-populate company name from current vendor data
-    if (currentVendor?.company_name) {
-      form.setValue("organisation_name", currentVendor.company_name);
+    const name = currentVendor?.company_name || (savedVendor as any)?.data?.company_name || (savedVendor as any)?.company_name;
+    if (name) {
+      form.setValue("organisation_name", name);
     }
-  }, [currentVendor, form]);
+  }, [currentVendor, savedVendor, form]);
 
   const { handleSubmit } = form;
 
@@ -88,10 +91,8 @@ const Attestation = () => {
           ...attestationData
         });
 
-        const updatedVendorData = {
-          ...currentVendor,
-          ...attestationData
-        };
+          // only this step's fields: resending the whole cached supplier overwrote what earlier steps saved
+        const updatedVendorData = { ...attestationData };
 
         if (isPublicRegistration()) {
           // supplier's own registration: submit it (stores the attestation, sends the emails)

@@ -410,8 +410,12 @@ export const useProcurementRole = () => {
   const department = String(user?.department?.name ?? user?.department ?? "").trim().toLowerCase();
   // The backend also counts the position the approval thresholds give the MD level; position
   // names cover the usual case, and the backend refuses anyone else in any event.
-  const isMD = MD_POSITION_NAMES.includes(position);
-  const isManagement = isMD || MANAGEMENT_KEYWORDS.some((k) => position.includes(k));
+  // the server says who is MD / management (it also counts the position the approval thresholds put
+  // at MD level, e.g. "MD, Chief of Party"); position names are the fallback
+  const isMD = typeof user?.is_managing_director === "boolean" ? user.is_managing_director : MD_POSITION_NAMES.includes(position);
+  const isManagement = typeof user?.is_management === "boolean"
+    ? user.is_management || isMD
+    : isMD || MANAGEMENT_KEYWORDS.some((k) => position.includes(k));
   const isProcurement = position.includes("procurement") || department.includes("procurement");
   return {
     isLoading,
@@ -736,7 +740,14 @@ export const useVendorOptions = () =>
 export const useStaffOptions = () =>
   useQuery<{ id: string; first_name?: string; last_name?: string; email?: string; position?: any; department?: any }[]>({
     queryKey: ["compliance-staff-options"],
-    queryFn: async () => unwrapList<any>(await call(() => AxiosWithToken.get("users/", { params: { page: 1, size: 1000 } }))),
+    queryFn: async () => {
+      const all = unwrapList<any>(await call(() => AxiosWithToken.get("users/", { params: { page: 1, size: 1000 } })));
+      // AHNi staff only: supplier and consultant portal accounts never sit on committees or sign off
+      const external = ["VENDOR", "CONSULTANT", "FACILITATOR", "ADHOC_STAFF"];
+      const byType = all.filter((u) => u?.user_type && !external.includes(String(u.user_type).toUpperCase()));
+      if (all.some((u) => u?.user_type)) return byType;
+      return all.some((u) => u?.position) ? all.filter((u) => u?.position) : all;
+    },
     refetchOnWindowFocus: false,
     staleTime: 5 * 60_000,
   });
