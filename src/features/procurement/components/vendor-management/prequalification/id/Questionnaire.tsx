@@ -34,7 +34,7 @@ const Questionnaire = (data: VendorsResultsData) => {
             <h2 className='text-yellow-darker font-semibold'>
               Contact Telephone
             </h2>
-            <h6>{data?.mobile_number_1 || data?.phone_number || "-"}</h6>
+            <h6>{(data as any)?.phone_numbers || data?.mobile_number_1 || data?.phone_number || "-"}</h6>
           </div>
           <div className='space-y-2'>
             <h2 className='text-yellow-darker font-semibold'>

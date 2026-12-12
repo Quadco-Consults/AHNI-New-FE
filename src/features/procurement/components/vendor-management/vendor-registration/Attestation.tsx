@@ -88,10 +88,8 @@ const Attestation = () => {
           ...attestationData
         });
 
-        const updatedVendorData = {
-          ...currentVendor,
-          ...attestationData
-        };
+          // only this step's fields: resending the whole cached supplier overwrote what earlier steps saved
+        const updatedVendorData = { ...attestationData };
 
         if (isPublicRegistration()) {
           // supplier's own registration: submit it (stores the attestation, sends the emails)

@@ -50,6 +50,9 @@ import AxiosWithoutToken from "@/constants/api_management/MyHttpHelper";
 import { isPublicRegistration } from "@/features/procurement/controllers/publicVendorRegistration";
 // import { skipToken } from "@reduxjs/toolkit/query";
 
+const splitPhones = (v: any): string[] =>
+  String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+
 const Registration = () => {
   const query = useQuery();
   const vendorId = query.get("id");
@@ -151,9 +154,10 @@ const Registration = () => {
           vendor?.data?.company_registration_number || "",
         website: vendor?.data?.website || "",
         email: vendor?.data?.email || "",
-        mobile_number_1: vendor?.data?.mobile_number_1 || "",
-        mobile_number_2: vendor?.data?.mobile_number_2 || "",
-        mobile_number_3: vendor?.data?.mobile_number_3 || "",
+        // the supplier record keeps one phone_numbers field ("a, b, c")
+        mobile_number_1: vendor?.data?.mobile_number_1 || splitPhones((vendor?.data as any)?.phone_numbers)[0] || "",
+        mobile_number_2: vendor?.data?.mobile_number_2 || splitPhones((vendor?.data as any)?.phone_numbers)[1] || "",
+        mobile_number_3: vendor?.data?.mobile_number_3 || splitPhones((vendor?.data as any)?.phone_numbers)[2] || "",
         nature_of_business: vendor?.data?.nature_of_business || "",
         company_address: vendor?.data?.company_address || "",
         tin: vendor?.data?.tin || "",
@@ -234,6 +238,9 @@ const Registration = () => {
 
       const vendorData = {
         ...data,
+        // the mobile numbers were dropped: the supplier record stores them together as phone_numbers
+        phone_numbers: [data.mobile_number_1, data.mobile_number_2, data.mobile_number_3]
+          .map((n: any) => String(n || "").trim()).filter(Boolean).join(", "),
         ...(eoiId && { eoi: eoiId }), // Include EOI ID if vendor is registering from an EOI
       };
 

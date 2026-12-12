@@ -95,9 +95,9 @@ const Reference = () => {
           ...data
         });
 
+          // only this step's fields: resending the whole cached supplier overwrote what earlier steps saved
         const updatedVendorData = {
-          ...currentVendor,
-          ...data,
+          key_clients: data.key_clients,
           key_client: data.key_clients, // the vendor record stores references as key_client
         };
 
