@@ -1,477 +1,242 @@
 "use client";
 
-import logoPng from "@/assets/svgs/logo-bg.svg";
-import Card from "@/components/Card";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ResponsiveContainer,
-} from "recharts";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+/**
+ * Procurement report, from AHNi's records (GET procurements/report/).
+ *
+ * The page used to show fixed sample figures (N50M spent, 98% on time, "Group A" to "Group E") that
+ * were not from the system. Every figure here is counted from purchase requests, solicitations, CBAs,
+ * purchase orders and goods received notes, for the period and office chosen.
+ */
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import BreadcrumbCard from "@/components/Breadcrumb";
+import { LoadingSpinner } from "@/components/Loading";
+import { Input } from "@/components/ui/input";
+
+type Row = { name: string; value: number };
+type ReportData = {
+  period: { from: string; to: string; location: string | null };
+  summary: {
+    total_awarded: number;
+    orders: number;
+    suppliers_used: number;
+    savings: number;
+    savings_rate: number | null;
+    average_cycle_days: number | null;
+    on_time_deliveries: number;
+    late_deliveries: number;
+    on_time_rate: number | null;
+    approved_suppliers: number;
+    registrations_pending: number;
+  };
+  in_progress: Record<string, number>;
+  by_month: { month: string; value: number }[];
+  by_project: Row[];
+  by_office: Row[];
+  by_category: Row[];
+  by_method: Row[];
+  top_suppliers: Row[];
+};
+
+// one series: a single hue (validated against the light and dark surfaces)
+const SERIES = "#257de0";
+
+const naira = (n: number) => `₦${(n || 0).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
+const compact = (n: number) =>
+  n >= 1_000_000 ? `₦${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `₦${Math.round(n / 1_000)}k` : naira(n);
+
+const isoDaysAgo = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+};
+
+const IN_PROGRESS_LABELS: Record<string, string> = {
+  requests_awaiting_officer: "Approved requests waiting for an officer",
+  requests_in_procurement: "Requests being bought (no order yet)",
+  solicitations_open: "RFQs and RFPs open for bids",
+  cbas_awaiting_approval: "Bid analyses not yet approved",
+  orders_awaiting_approval: "Purchase orders awaiting approval",
+  deliveries_awaiting_acceptance: "Deliveries awaiting inspection",
+};
+
+function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="rounded-xl border bg-white p-4 dark:bg-[hsl(15,13%,6%)]">
+      <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">{value}</p>
+      {note && <p className="mt-1 text-xs text-gray-500">{note}</p>}
+    </div>
+  );
+}
+
+/** A ranked list with a thin bar per row: the value is always written, so the bar never carries it alone. */
+function Ranked({ title, rows, empty }: { title: string; rows: Row[]; empty: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <div className="rounded-xl border bg-white p-4 dark:bg-[hsl(15,13%,6%)]">
+      <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="text-sm text-gray-500">{empty}</p>
+      ) : (
+        <ul className="space-y-3">
+          {rows.map((r) => (
+            <li key={r.name} title={`${r.name}: ${naira(r.value)}`}>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="truncate text-gray-700 dark:text-gray-300">{r.name}</span>
+                <span className="shrink-0 tabular-nums text-gray-900 dark:text-gray-100">{naira(r.value)}</span>
+              </div>
+              <div className="mt-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800">
+                <div className="h-2 rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: SERIES }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 const Report = () => {
+  const [from, setFrom] = useState(isoDaysAgo(364));
+  const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
+  const [location, setLocation] = useState("");
+
+  const { data: locations = [] } = useQuery({
+    queryKey: ["report-locations"],
+    queryFn: async () => {
+      const r: any = (await AxiosWithToken.get("config/locations/", { params: { page: 1, size: 1000 } })).data;
+      const list = r?.data?.results ?? r?.results ?? r?.data ?? r ?? [];
+      return (Array.isArray(list) ? list : []) as { id: string; name: string }[];
+    },
+    staleTime: 10 * 60_000,
+  });
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["procurement-report", from, to, location],
+    queryFn: async () =>
+      ((await AxiosWithToken.get("procurements/report/", { params: { from, to, location: location || undefined } })).data as any)
+        ?.data as ReportData,
+  });
+
+  const s = data?.summary;
+  const anyMonth = useMemo(() => (data?.by_month || []).some((m) => m.value > 0), [data]);
+
   return (
-    <div className="space-y-10">
-      <div>
-        <h4 className="text-lg font-bold">Reporting and Analytics</h4>
-        <h6>
-          Procurement -{" "}
-          <span className="text-black font-medium dark:text-grey-dark">
-            Reporting and Analytics
-          </span>
-        </h6>
-      </div>
+    <section className="space-y-6">
+      <BreadcrumbCard list={[{ name: "Procurement", icon: true }, { name: "Procurement Report", icon: false }]} />
 
-      <Card className="flex gap-5 py-10">
-        <div>
-          <img src={logoPng.src} alt="logo" width={200} />
-        </div>
-        <div className="space-y-2 max-w-3xl">
-          <h4 className="text-base font-bold">Reporting and Analytics</h4>
-          <div className="flex flex-wrap items-center">
-            {[
-              {
-                name: "Total Spent",
-                amount: "50M",
-                sign: "₦",
-              },
-              {
-                name: "Avg. procurement Cycle",
-                amount: "45 Days",
-                sign: "",
-              },
-              {
-                name: "Bulk Purchase Savings",
-                amount: "5M",
-                sign: "₦",
-              },
-              {
-                name: "On-Time Delivery Rate",
-                amount: "98",
-                sign: "%",
-              },
-              {
-                name: "Quality Compliance Rate",
-                amount: "95",
-                sign: "%",
-              },
-              {
-                name: "Inventory Turnover",
-                amount: "12x",
-                sign: "",
-              },
-              {
-                name: "Supplier Diversity Count",
-                amount: "40",
-                sign: "",
-              },
-              {
-                name: "Risk Management Efficiency",
-                amount: "high",
-                sign: "",
-              },
-              {
-                name: "Spend by Project",
-                amount: "30M",
-                sign: "₦",
-              },
-              {
-                name: "Grant Utilization",
-                amount: "85",
-                sign: "%",
-              },
-            ].map(({ name, amount, sign }) => (
-              <div
-                key={name}
-                className="py-2 px-5 border-2 border-dashed rounded-lg"
-              >
-                <div className="">
-                  {sign === "%" ? (
-                    <h4 className="text-lg font-bold">
-                      {amount}
-                      <span>{sign}</span>
-                    </h4>
-                  ) : (
-                    <h4 className="text-lg font-bold">
-                      <span>{sign}</span>
-                      {amount}
-                    </h4>
-                  )}
-                </div>
-                <h4>{name}</h4>
-              </div>
+      {/* filters: one row above everything they control */}
+      <div className="flex flex-wrap items-end gap-4 rounded-xl border bg-white p-4 dark:bg-[hsl(15,13%,6%)]">
+        <label className="text-sm">
+          <span className="mb-1 block text-gray-600">From</span>
+          <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block text-gray-600">To</span>
+          <Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block text-gray-600">Office</span>
+          <select
+            className="h-10 rounded-md border bg-transparent px-3 text-sm"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          >
+            <option value="">All offices</option>
+            {locations.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
             ))}
-          </div>
-        </div>
-      </Card>
-
-      <div className="grid gap-5 grid-cols-1 md:grid-cols-2">
-        <Card className="p-3 space-y-10 md:p-10">
-          <div className="flex justify-between">
-            <div>
-              <h4 className="font-bold text-lg">Recent Statistics</h4>
-              <h4 className="text-xs">More than 400 new members</h4>
-            </div>
-            <div>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button size="icon" variant="ghost">
-                    <svg
-                      width="21"
-                      height="20"
-                      viewBox="0 0 21 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g opacity="0.3">
-                        <path
-                          d="M13.8107 1.8934H16.1723C16.8061 1.8934 17.3486 2.10979 17.8 2.54257C18.2496 2.97535 18.4744 3.50664 18.4744 4.13646V6.4191C18.4744 7.03836 18.2496 7.56701 17.8 8.00507C17.3486 8.44488 16.8061 8.66479 16.1723 8.66479H13.8107C13.1751 8.66479 12.6325 8.44488 12.1829 8.00507C11.7316 7.56701 11.5059 7.03836 11.5059 6.4191V4.13646C11.5059 3.50664 11.7316 2.97535 12.1829 2.54257C12.6325 2.10979 13.1751 1.8934 13.8107 1.8934Z"
-                          fill="#FD4A36"
-                        />
-                      </g>
-                      <g opacity="0.3">
-                        <path
-                          d="M4.51497 10.929H6.87664C7.5122 10.929 8.05477 11.1489 8.50435 11.5887C8.95574 12.0267 9.18143 12.5554 9.18143 13.1746V15.4573C9.18143 16.0871 8.95574 16.6184 8.50435 17.0512C8.05477 17.484 7.5122 17.7003 6.87664 17.7003H4.51497C3.88122 17.7003 3.33865 17.484 2.88727 17.0512C2.43768 16.6184 2.21289 16.0871 2.21289 15.4573V13.1746C2.21289 12.5554 2.43768 12.0267 2.88727 11.5887C3.33865 11.1489 3.88122 10.929 4.51497 10.929Z"
-                          fill="#FD4A36"
-                        />
-                      </g>
-                      <path
-                        d="M13.8107 10.9474H16.1723C16.8061 10.9474 17.3486 11.1673 17.8 11.6071C18.2496 12.0452 18.4744 12.5739 18.4744 13.1931V15.4942C18.4744 16.1117 18.2496 16.6404 17.8 17.0802C17.3486 17.5183 16.8061 17.7373 16.1723 17.7373H13.8107C13.1751 17.7373 12.6325 17.5183 12.1829 17.0802C11.7316 16.6404 11.5059 16.1117 11.5059 15.4942V13.1931C11.5059 12.5739 11.7316 12.0452 12.1829 11.6071C12.6325 11.1673 13.1751 10.9474 13.8107 10.9474Z"
-                        fill="#FD4A36"
-                      />
-                      <path
-                        d="M4.51497 1.85645H6.87664C7.5122 1.85645 8.05477 2.07547 8.50435 2.51353C8.95574 2.95334 9.18143 3.482 9.18143 4.0995V6.40061C9.18143 7.01987 8.95574 7.54853 8.50435 7.98658C8.05477 8.4264 7.5122 8.64631 6.87664 8.64631H4.51497C3.88122 8.64631 3.33865 8.4264 2.88727 7.98658C2.43768 7.54853 2.21289 7.01987 2.21289 6.40061V4.0995C2.21289 3.482 2.43768 2.95334 2.88727 2.51353C3.33865 2.07547 3.88122 1.85645 4.51497 1.85645Z"
-                        fill="#FD4A36"
-                      />
-                    </svg>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-64">
-                  <h4 className="font-medium p-5 text-base">Filter Options</h4>
-                  <hr />
-
-                  <div className="p-5 space-y-5">
-                    <div className="space-y-1">
-                      <h4 className="font-medium">Status:</h4>
-                      <Select>
-                        <SelectTrigger className="w-[200px]">
-                          <SelectValue placeholder="Select Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {/* <SelectLabel>Fruits</SelectLabel> */}
-                            <SelectItem value="apple">Approved</SelectItem>
-                            <SelectItem value="banana">Pending</SelectItem>
-                            <SelectItem value="blueberry">
-                              In Progress
-                            </SelectItem>
-                            <SelectItem value="grapes">Rejected</SelectItem>
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="font-medium">Member Type:</h4>
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1">
-                          <Checkbox />{" "}
-                          <h6 className="text-grey-light">Author</h6>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Checkbox checked />{" "}
-                          <h6 className="text-grey-light">Customer</h6>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="font-medium">Notifications:</h4>
-                      <div className="flex items-center space-x-2">
-                        <Switch id="notifications-mode" checked />
-                        <Label htmlFor="notifications-mode">Enabled</Label>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end gap-4">
-                      <Button variant="ghost">Reset</Button>
-                      <Button>Apply</Button>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart width={500} data={data}>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                opacity={0.4}
-              />
-              <XAxis dataKey="name" axisLine={false} tickLine={false} />
-              <YAxis axisLine={false} tickLine={false} />
-              <Tooltip />
-              <Bar
-                dataKey="pv"
-                fill="hsl(var(--primary))"
-                barSize={10}
-                radius={[8, 8, 0, 0]}
-                // activeBar={<Rectangle fill="pink" stroke="blue" />}
-              />
-              <Bar
-                dataKey="uv"
-                fill="#B5B5C3"
-                barSize={10}
-                className=" rounded-t-full"
-                radius={[8, 8, 0, 0]}
-                // activeBar={<Rectangle fill="gold" stroke="purple" />}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </Card>
-
-        <Card className="p-3 space-y-10 md:p-10">
-          <div className="flex justify-between">
-            <div>
-              <h4 className="font-bold text-lg">Projects Expenditure</h4>
-              <h4 className="text-xs">
-                Total Funds Expended on Major Initiatives
-              </h4>
-            </div>
-            <div>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button size="icon" variant="ghost">
-                    <svg
-                      width="21"
-                      height="20"
-                      viewBox="0 0 21 20"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g opacity="0.3">
-                        <path
-                          d="M13.8107 1.8934H16.1723C16.8061 1.8934 17.3486 2.10979 17.8 2.54257C18.2496 2.97535 18.4744 3.50664 18.4744 4.13646V6.4191C18.4744 7.03836 18.2496 7.56701 17.8 8.00507C17.3486 8.44488 16.8061 8.66479 16.1723 8.66479H13.8107C13.1751 8.66479 12.6325 8.44488 12.1829 8.00507C11.7316 7.56701 11.5059 7.03836 11.5059 6.4191V4.13646C11.5059 3.50664 11.7316 2.97535 12.1829 2.54257C12.6325 2.10979 13.1751 1.8934 13.8107 1.8934Z"
-                          fill="#FD4A36"
-                        />
-                      </g>
-                      <g opacity="0.3">
-                        <path
-                          d="M4.51497 10.929H6.87664C7.5122 10.929 8.05477 11.1489 8.50435 11.5887C8.95574 12.0267 9.18143 12.5554 9.18143 13.1746V15.4573C9.18143 16.0871 8.95574 16.6184 8.50435 17.0512C8.05477 17.484 7.5122 17.7003 6.87664 17.7003H4.51497C3.88122 17.7003 3.33865 17.484 2.88727 17.0512C2.43768 16.6184 2.21289 16.0871 2.21289 15.4573V13.1746C2.21289 12.5554 2.43768 12.0267 2.88727 11.5887C3.33865 11.1489 3.88122 10.929 4.51497 10.929Z"
-                          fill="#FD4A36"
-                        />
-                      </g>
-                      <path
-                        d="M13.8107 10.9474H16.1723C16.8061 10.9474 17.3486 11.1673 17.8 11.6071C18.2496 12.0452 18.4744 12.5739 18.4744 13.1931V15.4942C18.4744 16.1117 18.2496 16.6404 17.8 17.0802C17.3486 17.5183 16.8061 17.7373 16.1723 17.7373H13.8107C13.1751 17.7373 12.6325 17.5183 12.1829 17.0802C11.7316 16.6404 11.5059 16.1117 11.5059 15.4942V13.1931C11.5059 12.5739 11.7316 12.0452 12.1829 11.6071C12.6325 11.1673 13.1751 10.9474 13.8107 10.9474Z"
-                        fill="#FD4A36"
-                      />
-                      <path
-                        d="M4.51497 1.85645H6.87664C7.5122 1.85645 8.05477 2.07547 8.50435 2.51353C8.95574 2.95334 9.18143 3.482 9.18143 4.0995V6.40061C9.18143 7.01987 8.95574 7.54853 8.50435 7.98658C8.05477 8.4264 7.5122 8.64631 6.87664 8.64631H4.51497C3.88122 8.64631 3.33865 8.4264 2.88727 7.98658C2.43768 7.54853 2.21289 7.01987 2.21289 6.40061V4.0995C2.21289 3.482 2.43768 2.95334 2.88727 2.51353C3.33865 2.07547 3.88122 1.85645 4.51497 1.85645Z"
-                        fill="#FD4A36"
-                      />
-                    </svg>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-64">
-                  <h4 className="font-medium p-5 text-base">Filter Options</h4>
-                  <hr />
-
-                  <div className="p-5 space-y-5">
-                    <div className="space-y-1">
-                      <h4 className="font-medium">Status:</h4>
-                      <Select>
-                        <SelectTrigger className="w-[200px]">
-                          <SelectValue placeholder="Select Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {/* <SelectLabel>Fruits</SelectLabel> */}
-                            <SelectItem value="apple">Approved</SelectItem>
-                            <SelectItem value="banana">Pending</SelectItem>
-                            <SelectItem value="blueberry">
-                              In Progress
-                            </SelectItem>
-                            <SelectItem value="grapes">Rejected</SelectItem>
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="font-medium">Member Type:</h4>
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1">
-                          <Checkbox />{" "}
-                          <h6 className="text-grey-light">Author</h6>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Checkbox checked />{" "}
-                          <h6 className="text-grey-light">Customer</h6>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="font-medium">Notifications:</h4>
-                      <div className="flex items-center space-x-2">
-                        <Switch id="notifications-mode" checked />
-                        <Label htmlFor="notifications-mode">Enabled</Label>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end gap-4">
-                      <Button variant="ghost">Reset</Button>
-                      <Button>Apply</Button>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-
-          <div className="flex relative gap-5 flex-col md:flex-row">
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart width={400} height={400}>
-                <Tooltip />
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={renderCustomizedLabel}
-                  outerRadius={120}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-
-            <div className="block md:hidden">
-              {pieData.map(({ name, color }) => (
-                <div key={name} className="flex items-center gap-2">
-                  <div
-                    style={{ backgroundColor: color }}
-                    className="h-3 w-3 rounded-full"
-                  />
-                  <h4>{name}</h4>
-                </div>
-              ))}
-            </div>
-            <div className="absolute hidden top-5 right-5 md:block">
-              {pieData.map(({ name, color }) => (
-                <div key={name} className="flex items-center gap-2">
-                  <div
-                    style={{ backgroundColor: color }}
-                    className="h-3 w-3 rounded-full"
-                  />
-                  <h4>{name}</h4>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Card>
+          </select>
+        </label>
+        <p className="ml-auto max-w-md text-xs text-gray-500">
+          Awards are approved purchase orders, at their gross value. Savings compare each order with its purchase
+          request&apos;s estimate. On time compares accepted deliveries with the order&apos;s delivery date.
+        </p>
       </div>
-    </div>
+
+      {isLoading && <LoadingSpinner />}
+      {error && <p className="text-sm text-red-600">The report could not be loaded. Try again.</p>}
+
+      {s && data && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Tile label="Value awarded" value={naira(s.total_awarded)} note={`${s.orders} purchase order(s), ${s.suppliers_used} supplier(s)`} />
+            <Tile
+              label="Savings against estimates"
+              value={naira(s.savings)}
+              note={s.savings_rate === null ? "No order with an estimate yet" : `${s.savings_rate.toFixed(1)}% below the requests' estimates`}
+            />
+            <Tile
+              label="Average time to award"
+              value={s.average_cycle_days === null ? "-" : `${s.average_cycle_days} days`}
+              note="From the request's approval to the order's approval"
+            />
+            <Tile
+              label="Delivered on time"
+              value={s.on_time_rate === null ? "-" : `${s.on_time_rate}%`}
+              note={`${s.on_time_deliveries} on time, ${s.late_deliveries} late`}
+            />
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="rounded-xl border bg-white p-4 lg:col-span-2 dark:bg-[hsl(15,13%,6%)]">
+              <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">Value awarded by month</h3>
+              {anyMonth ? (
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={data.by_month} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+                      <CartesianGrid vertical={false} stroke="currentColor" strokeOpacity={0.08} />
+                      <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} interval="preserveStartEnd" />
+                      <YAxis tickFormatter={compact} tickLine={false} axisLine={false} fontSize={11} width={64} />
+                      <Tooltip
+                        cursor={{ fill: "currentColor", fillOpacity: 0.05 }}
+                        formatter={(v: any) => [naira(Number(v)), "Awarded"] as any}
+                      />
+                      <Bar dataKey="value" fill={SERIES} maxBarSize={24} radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">Nothing was awarded in this period.</p>
+              )}
+            </div>
+            <div className="rounded-xl border bg-white p-4 dark:bg-[hsl(15,13%,6%)]">
+              <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">In progress now</h3>
+              <ul className="space-y-2 text-sm">
+                {Object.entries(data.in_progress).map(([k, v]) => (
+                  <li key={k} className="flex justify-between gap-3">
+                    <span className="text-gray-600 dark:text-gray-400">{IN_PROGRESS_LABELS[k] || k}</span>
+                    <span className="font-semibold tabular-nums">{v}</span>
+                  </li>
+                ))}
+                <li className="flex justify-between gap-3 border-t pt-2">
+                  <span className="text-gray-600 dark:text-gray-400">Approved suppliers</span>
+                  <span className="font-semibold tabular-nums">{s.approved_suppliers}</span>
+                </li>
+                <li className="flex justify-between gap-3">
+                  <span className="text-gray-600 dark:text-gray-400">Supplier registrations to review</span>
+                  <span className="font-semibold tabular-nums">{s.registrations_pending}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Ranked title="By project" rows={data.by_project} empty="No awards in this period." />
+            <Ranked title="By office" rows={data.by_office} empty="No awards in this period." />
+            <Ranked title="By category" rows={data.by_category} empty="No awards in this period." />
+            <Ranked title="By procurement method" rows={data.by_method} empty="No awards in this period." />
+            <Ranked title="Top suppliers" rows={data.top_suppliers} empty="No awards in this period." />
+          </div>
+        </>
+      )}
+    </section>
   );
 };
 
 export default Report;
-
-const pieData = [
-  { name: "Group A", value: 400, color: "#0088FE" },
-  { name: "Group B", value: 300, color: "#00C49F" },
-  { name: "Group C", value: 300, color: "#FFBB28" },
-  { name: "Group D", value: 200, color: "#FF8042" },
-  { name: "Group E", value: 100, color: "#775DD0" },
-];
-
-const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#775DD0"];
-
-const RADIAN = Math.PI / 180;
-const renderCustomizedLabel = ({
-  cx,
-  cy,
-  midAngle,
-  innerRadius,
-  outerRadius,
-  percent,
-}: any) => {
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-  const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
-  return (
-    <text
-      x={x}
-      y={y}
-      fill="white"
-      textAnchor={x > cx ? "start" : "end"}
-      dominantBaseline="central"
-    >
-      {`${(percent * 100).toFixed(0)}%`}
-    </text>
-  );
-};
-
-const data = [
-  {
-    name: "Feb",
-    uv: 4000,
-    pv: 2400,
-    amt: 2400,
-  },
-  {
-    name: "Mar",
-    uv: 3000,
-    pv: 1398,
-    amt: 2210,
-  },
-  {
-    name: "Apr",
-    uv: 2000,
-    pv: 9800,
-    amt: 2290,
-  },
-  {
-    name: "May",
-    uv: 2780,
-    pv: 3908,
-    amt: 2000,
-  },
-  {
-    name: "Jun",
-    uv: 1890,
-    pv: 4800,
-    amt: 2181,
-  },
-  {
-    name: "Jul",
-    uv: 2390,
-    pv: 3800,
-    amt: 2500,
-  },
-];
