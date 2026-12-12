@@ -144,7 +144,11 @@ export default function JustificationForm({ id }: { id?: string }) {
   const onSave = async () => {
     setTouched(true);
     setProblems([]);
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) {
+      // the messages sit under their fields, out of sight from the Save button
+      toast.error(Object.values(errors)[0] as string);
+      return;
+    }
     const payload: Record<string, any> = {
       justification_type: t,
       title: form.title.trim(),
