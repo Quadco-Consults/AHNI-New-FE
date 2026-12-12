@@ -1,20 +1,62 @@
 "use client";
 
-import React from "react";
-import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import React, { useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useGetSingleSiteVisit } from "../../../controllers/siteVisitController";
 import { LoadingSpinner } from "@/components/Loading";
+import SiteVisitFormNew from "./SiteVisitFormNew";
 
 interface SiteVisitEditProps {
-  siteVisitId: string;
+  siteVisitId?: string;
 }
 
+const idOf = (v: any) => (v && typeof v === "object" ? v.id : v) || "";
+const stepPerson = (sv: any, kind: string) =>
+  idOf((sv?.approvals || []).find((a: any) => a.approval_type === kind)?.approver);
+
+/** Edit a draft or submitted travel request (this page said "coming soon"). It opens the request in
+ *  the same form used to raise it; the server refuses once anyone has acted on it. */
 export default function SiteVisitEdit({ siteVisitId }: SiteVisitEditProps) {
   const router = useRouter();
-  const { data: siteVisit, isLoading, error } = useGetSingleSiteVisit(siteVisitId);
+  const params = useParams();
+  const id = siteVisitId || (params?.id as string);
+  const { data: siteVisit, isLoading, error } = useGetSingleSiteVisit(id);
+  const sv: any = siteVisit?.data;
+
+  const initialData = useMemo(() => {
+    if (!sv) return undefined;
+    return {
+      title: sv.title || "",
+      visit_type: sv.visit_type,
+      other_visit_type: sv.other_visit_type || "",
+      purpose: sv.purpose || "",
+      location: idOf(sv.location),
+      // the form sends its "state" as the location; the server accepts the office's name
+      state: sv.location_name || sv.location_details?.name || "",
+      facility: sv.facility || "no-facility",
+      specific_address: sv.specific_address || "",
+      start_date: sv.start_date || "",
+      end_date: sv.end_date || "",
+      project: idOf(sv.project) || "none",
+      estimated_budget: Number(sv.estimated_budget || 0),
+      advance_requested: !!sv.advance_requested,
+      advance_percentage: Number(sv.advance_percentage ?? 80),
+      special_requirements: sv.special_requirements || "",
+      expected_outcomes: sv.expected_outcomes || "",
+      comments: sv.comments || "",
+      workplan_activity: sv.workplan_activity || undefined,
+      unplanned_activity: sv.unplanned_activity || undefined,
+      team_members: (sv.team_members || []).map((m: any) => ({
+        user: idOf(m.user) || m.user_id || m.user_details?.id || "",
+        role: m.role,
+        comments: m.comments || "",
+      })).filter((m: any) => m.user),
+      // the named people live on the approval steps (the request's own reviewer fields come back empty)
+      reviewer: stepPerson(sv, "REVIEW") || sv.reviewer_id || idOf(sv.reviewer) || "",
+      authorizer: stepPerson(sv, "AUTHORIZATION") || sv.authorizer_id || idOf(sv.authorizer) || "",
+      approver: stepPerson(sv, "APPROVAL") || sv.approver_id || idOf(sv.approver) || "",
+    } as any;
+  }, [sv]);
 
   if (isLoading) {
     return (
@@ -24,7 +66,7 @@ export default function SiteVisitEdit({ siteVisitId }: SiteVisitEditProps) {
     );
   }
 
-  if (error) {
+  if (error || !sv) {
     return (
       <div className="text-center py-8 text-red-600">
         <p>Error loading travel request</p>
@@ -33,61 +75,29 @@ export default function SiteVisitEdit({ siteVisitId }: SiteVisitEditProps) {
     );
   }
 
+  const editable = ["DRAFT", "SUBMITTED"].includes(sv.status) &&
+    !(sv.approvals || []).some((a: any) => a.status && a.status !== "PENDING");
+
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-6">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => router.back()}
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">Edit Travel Request</h1>
-          <p className="text-gray-600">
-            {siteVisit?.data?.title || "Travel Request"}
-          </p>
+    <div className="p-6 space-y-4">
+      <p className="text-sm text-gray-600">
+        Editing {sv.full_visit_number ? <strong>{sv.full_visit_number}</strong> : "travel request"}: {sv.title}
+      </p>
+
+      {editable ? (
+        <SiteVisitFormNew
+          mode="edit"
+          siteVisitId={id}
+          initialData={initialData}
+          onSuccess={() => router.push(`/dashboard/programs/plan/site-visit/${id}`)}
+          onCancel={() => router.back()}
+        />
+      ) : (
+        <div className="rounded-lg border bg-amber-50 border-amber-200 p-4 text-sm text-amber-900">
+          This travel request is {sv.status_display || sv.status} and can no longer be edited. A request can be
+          changed only while it is a draft or submitted, before anyone has reviewed it.
         </div>
-      </div>
-
-      {/* Edit Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Edit Form</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <p className="text-gray-600">
-              Edit functionality is being implemented. For now, you can view the details and go back.
-            </p>
-
-            {siteVisit?.data && (
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h3 className="font-semibold mb-2">Current Details:</h3>
-                <ul className="space-y-1 text-sm">
-                  <li><strong>Title:</strong> {siteVisit.data.title}</li>
-                  <li><strong>Status:</strong> {siteVisit.data.status}</li>
-                  <li><strong>Type:</strong> {siteVisit.data.visit_type}</li>
-                  <li><strong>Start Date:</strong> {new Date(siteVisit.data.start_date).toLocaleDateString()}</li>
-                  <li><strong>End Date:</strong> {new Date(siteVisit.data.end_date).toLocaleDateString()}</li>
-                </ul>
-              </div>
-            )}
-
-            <div className="flex gap-2 pt-4">
-              <Button variant="outline" onClick={() => router.back()}>
-                Cancel
-              </Button>
-              <Button disabled>
-                Save Changes (Coming Soon)
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      )}
     </div>
   );
 }

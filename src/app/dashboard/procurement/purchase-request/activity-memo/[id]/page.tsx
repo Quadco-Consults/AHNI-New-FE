@@ -1,11 +1,12 @@
-import ActivityMemoDetail from "@/features/procurement/components/purchase-request/activity-memo/id";
-
+import { redirect } from "next/navigation";
 
 export async function generateStaticParams() {
-  // Return empty array to generate no static pages by default
-  // Pages will be generated on-demand in development
   return [];
 }
-export default function ActivityMemoDetailPage() {
-  return <ActivityMemoDetail />;
+
+// This old address rendered an empty component and crashed ("Element type is invalid").
+// The activity memo lives at /dashboard/procurement/activity-memo/<id>.
+export default async function ActivityMemoDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/procurement/activity-memo/${id}`);
 }
