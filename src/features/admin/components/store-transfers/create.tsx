@@ -180,6 +180,8 @@ export default function CreateStoreTransfer() {
       // Transform data for backend - rename items to transfer_items and fields
       const payload = {
         ...data,
+        // optional: a blank date was sent as "" and refused, so no transfer could be saved without one
+        expected_delivery_date: data.expected_delivery_date || null,
         transfer_items: data.items.map(item => ({
           item: item.item,
           quantity_requested: item.quantity,
@@ -191,17 +193,18 @@ export default function CreateStoreTransfer() {
       delete (payload as any).items;
 
       if (isEdit) {
-        await updateStoreTransfer(payload);
+        await updateStoreTransfer(payload as any);
         toast.success("Store transfer updated successfully");
       } else {
-        await createStoreTransfer(payload);
+        await createStoreTransfer(payload as any);
         toast.success("Store transfer created successfully");
       }
 
       router.push(AdminRoutes.STORE_TRANSFERS);
     } catch (error: any) {
       toast.error(
-        error?.data?.message ||
+        error?.response?.data?.message ||
+          error?.data?.message ||
           error?.message ||
           `Failed to ${isEdit ? "update" : "create"} store transfer`
       );
