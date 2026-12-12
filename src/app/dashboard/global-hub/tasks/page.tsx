@@ -105,7 +105,8 @@ export default function TasksPage() {
       setReviewing(null);
     } catch (error) {
       console.error('Error approving task:', error);
-      setFetchError('Failed to approve task. Please try again.');
+      // say why the server refused (a rule not met), not just that it failed
+      setFetchError((error as any)?.response?.data?.message || (error as any)?.response?.data?.error || (error as any)?.response?.data?.detail || 'Failed to approve task. Please try again.');
     } finally {
       setIsApproving(null);
     }
@@ -129,7 +130,7 @@ export default function TasksPage() {
         setFetchError(null);
       } catch (error) {
         console.error('Error rejecting task:', error);
-        setFetchError('Failed to reject task. Please try again.');
+        setFetchError((error as any)?.response?.data?.message || (error as any)?.response?.data?.error || (error as any)?.response?.data?.detail || 'Failed to reject task. Please try again.');
       } finally {
         setIsRejecting(false);
       }

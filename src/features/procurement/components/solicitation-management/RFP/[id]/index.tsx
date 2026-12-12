@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import SolicitationCompliancePanel from "@/features/procurement/components/compliance/solicitation/SolicitationCompliancePanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -54,7 +55,7 @@ const RFPDetails = () => {
   const openBidAnalysis = async () => {
     const r = await AxiosWithToken.get("/procurements/cbas/", { params: { solicitation: solicitationId } }).catch(() => null);
     const cba = (r?.data?.data?.results || r?.data?.results || [])[0];
-    if (cba) router.push(`/dashboard/procurement/competitive-bid-analysis/${cba.id}`);
+    if (cba) router.push(`${cbaBase()}/${cba.id}`);
     else toast.error("Form the evaluation committee first (Committee Evaluation tab).");
   };
 

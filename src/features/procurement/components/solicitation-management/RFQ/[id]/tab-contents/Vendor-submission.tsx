@@ -1,3 +1,4 @@
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 /* eslint-disable react/prop-types */
 import { Search, Eye } from 'lucide-react';
@@ -307,7 +308,7 @@ const ActionListAction = ({ data, cbaData }: any) => {
   // Build the correct evaluation URL:
   // :id should be the vendor submission ID (the vendor being evaluated)
   // :appID should be the solicitation ID
-  const evaluationUrl = RouteEnum.PROCUREMENT_CBA_START
+  const evaluationUrl = cbaRoute(RouteEnum.PROCUREMENT_CBA_START)
     .replace(":id", data?.id as string)           // vendor submission ID
     .replace(":appID", data?.solicitation?.id);   // solicitation ID
 

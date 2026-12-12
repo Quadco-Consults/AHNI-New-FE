@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { localISODate } from "@/utils/localDate";
 import FormButton from "@/components/FormButton";
@@ -417,14 +418,14 @@ const CreateCBA = () => {
 
       // Route to CBA details page if we have the CBA ID, otherwise go to CBA list
       if (isEditMode && cbaId) {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}`);
+        router.push(`${cbaBase()}/${cbaId}`);
       } else if (response?.id) {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${response.id}`);
+        router.push(`${cbaBase()}/${response.id}`);
       } else if (response?.data?.id) {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${response.data.id}`);
+        router.push(`${cbaBase()}/${response.data.id}`);
       } else {
         // Fallback to CBA list page
-        router.push(RouteEnum.COMPETITIVE_BID_ANALYSIS);
+        router.push(cbaBase());
       }
     } catch (error) {
       toast.error(isEditMode ? "Failed to update CBA" : "Failed to create CBA");

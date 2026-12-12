@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 /**
  * Where a CBA stands against the procurement manual (GET cba/{id}/compliance/): its 4.22 band,
@@ -292,7 +293,7 @@ export default function CbaCompliancePanel({
             solicitation={solicitationId}
             purchaseRequest={purchaseRequestId}
             awardValue={cba?.selected_total || bid?.total_amount}
-            returnTo={`/dashboard/procurement/competitive-bid-analysis/${cbaId}`}
+            returnTo={`${cbaBase()}/${cbaId}`}
           />
         ) : (
           <SectionCard title="Supplier due diligence" subtitle="Manual 4.10.10, 4.22">

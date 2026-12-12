@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -541,7 +542,7 @@ const VendorBidAnalysis = () => {
 
       // Redirect to analysis results page after successful submission
       setTimeout(() => {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
+        router.push(`${cbaBase()}/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
       }, 1500);
     } catch (error) {
       console.error("CBA Analysis submission error:", error);

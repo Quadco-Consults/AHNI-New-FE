@@ -1,3 +1,4 @@
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 import { skipToken } from "@reduxjs/toolkit/query";
 import GoBack from "@/components/GoBack";
 import { Loading } from "@/components/Loading";
@@ -58,7 +59,7 @@ const TableComponent = () => {
           <p className="text-sm text-gray-500 mb-4">
             Please navigate to this page from the CBA details page.
           </p>
-          <Button onClick={() => router.push('/dashboard/procurement/competitive-bid-analysis')}>
+          <Button onClick={() => router.push(cbaBase())}>
             Back to CBA List
           </Button>
         </div>
@@ -501,7 +502,7 @@ const TableComponent = () => {
 
       // Delay navigation to let user see success message
       setTimeout(() => {
-        router.push(`${RouteEnum.COMPETITIVE_BID_ANALYSIS}`);
+        router.push(`${cbaBase()}`);
       }, 1500);
 
     } catch (error) {
@@ -663,7 +664,7 @@ const TableComponent = () => {
             vendorSubmissionData={vendorSubmissionData}
             manualError={manualError}
             vendorError={vendorError}
-            onBackToCBA={() => router.push(`/dashboard/procurement/competitive-bid-analysis/${cba}/details`)}
+            onBackToCBA={() => router.push(`${cbaBase()}/${cba}/details`)}
             onRefresh={() => window.location.reload()}
           />
         ) : null}

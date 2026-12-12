@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -68,7 +69,7 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
       if (onProgressToReview) {
         onProgressToReview();
       } else {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/review-approval`);
+        router.push(`${cbaBase()}/${cbaId}/review-approval`);
       }
     } catch (error) {
       console.error("Failed to move to review:", error);

@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
@@ -341,7 +342,7 @@ const VendorBidAnalysisRedesigned = () => {
         await queryClient.invalidateQueries({ queryKey: ["all-member-evaluations", cbaId] });
 
         setTimeout(() => {
-          router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
+          router.push(`${cbaBase()}/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
         }, 1500);
       } else {
         // Non-committee member submission
@@ -352,7 +353,7 @@ const VendorBidAnalysisRedesigned = () => {
         await queryClient.invalidateQueries({ queryKey: ["cbas"] });
 
         setTimeout(() => {
-          router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
+          router.push(`${cbaBase()}/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
         }, 1500);
       }
     } catch (error) {

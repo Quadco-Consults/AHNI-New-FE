@@ -1,4 +1,5 @@
 "use client";
+import { ddBase } from "@/features/procurement/utils/solicitationRoutes";
 
 /**
  * Record the due diligence on a supplier to be awarded (Manual 4.10.10, 4.22): debarment,
@@ -154,7 +155,7 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
       await save.mutateAsync({ id, payload });
       toast.success("Due diligence saved.");
       const back = search?.get("return");
-      router.push(back || "/dashboard/procurement/compliance/due-diligence");
+      router.push(back || ddBase());
     } catch (e) {
       setProblems(problemsOf(e));
     }

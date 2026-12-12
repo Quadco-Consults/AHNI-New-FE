@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { problemsOf } from "@/features/procurement/controllers/complianceController";
 import { localISODate } from "@/utils/localDate";
@@ -747,7 +748,7 @@ const AnalysisResultsView = () => {
             // the final approval for every step.
             <Button
               className="bg-purple-600 hover:bg-purple-700 text-white flex-1"
-              onClick={() => router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}`)}
+              onClick={() => router.push(`${cbaBase()}/${cbaId}`)}
             >
               <ShieldCheck size={16} />
               Review, authorise and approve on the CBA page

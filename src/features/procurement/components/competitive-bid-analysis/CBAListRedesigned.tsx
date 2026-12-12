@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
@@ -393,7 +394,7 @@ const columns: ColumnDef<CbaResultsData>[] = [
       return (
         <div className="space-y-1">
           {/* the RFQ number opens this CBA (only the ... menu did) */}
-          <a href={`/dashboard/procurement/competitive-bid-analysis/${row.original?.id}`} className="flex items-center gap-2 hover:underline">
+          <a href={`${cbaBase()}/${row.original?.id}`} className="flex items-center gap-2 hover:underline">
             <FileText className="w-4 h-4 text-slate-400" />
             <span className="font-semibold text-primary">{rfqId || ""}</span>
           </a>
@@ -446,12 +447,12 @@ const CBAActions = ({ data }: { data: CbaResultsData }) => {
   const router = useRouter();
 
   const handleViewDetails = () => {
-    router.push(`/dashboard/procurement/competitive-bid-analysis/${data.id}`);
+    router.push(`${cbaBase()}/${data.id}`);
   };
 
   const handleViewAnalysis = () => {
     router.push(
-      `/dashboard/procurement/competitive-bid-analysis/${data.id}/vendor-analysis?id=${data.solicitation?.id}&cba=${data.id}`
+      `${cbaBase()}/${data.id}/vendor-analysis?id=${data.solicitation?.id}&cba=${data.id}`
     );
   };
 

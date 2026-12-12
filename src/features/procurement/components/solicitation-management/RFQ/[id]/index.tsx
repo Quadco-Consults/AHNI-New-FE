@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 
 import SolicitationCompliancePanel from "@/features/procurement/components/compliance/solicitation/SolicitationCompliancePanel";
@@ -95,7 +96,7 @@ const RFQDetails = () => {
 
     if (existingCba) {
       // Navigate to existing CBA
-      router.push(`/dashboard/procurement/competitive-bid-analysis/${(existingCba as any).id}`);
+      router.push(`${cbaBase()}/${(existingCba as any).id}`);
     } else {
       // Navigate to create CBA
       const eoiId = (data?.data as any)?.eoi_id || (data?.data as any)?.eoi_tender || (data?.data as any)?.eoi;
