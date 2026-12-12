@@ -41,7 +41,8 @@ export default function VendorRFQLotsPage() {
       <Alert variant="destructive">
         <AlertCircle className="h-4 w-4" />
         <AlertDescription>
-          {error instanceof Error ? error.message : 'Failed to load eligible lots'}
+          {(error as any)?.response?.data?.error || (error as any)?.response?.data?.message ||
+            (error instanceof Error ? error.message : 'Failed to load eligible lots')}
         </AlertDescription>
       </Alert>
     );

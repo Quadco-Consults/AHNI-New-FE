@@ -41,15 +41,7 @@ import {
 import { Icon } from "@iconify/react";
 import { formatLabel } from "@/utils/formatLabel";
 
-const RatingCircle = ({ showInner }: { showInner?: boolean }) => {
-  return (
-    <p className='w-[24px] p-1 flex justify-center items-center h-[24px] rounded-full border-yellow-darker border'>
-      {showInner && (
-        <p className='w-[12px] h-[12px] rounded-full border-yellow-darker border-t-2 border-l-2'></p>
-      )}
-    </p>
-  );
-};
+
 
 const PriceIntelligence = () => {
   // State for modal
@@ -314,13 +306,6 @@ const PriceIntelligence = () => {
                 </p>
               </div>
               <div className='space-y-4'>
-                <div className='grid grid-cols-5 w-[40%]'>
-                  <RatingCircle showInner />
-                  <RatingCircle showInner />
-                  <RatingCircle showInner />
-                  <RatingCircle />
-                  <RatingCircle />
-                </div>
                 <div className='flex items-center justify-between w-full'>
                   <div className='w-[50%] space-y-2'>
                     <div className='flex items-center justify-between'>
