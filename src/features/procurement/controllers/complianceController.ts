@@ -736,7 +736,14 @@ export const useVendorOptions = () =>
 export const useStaffOptions = () =>
   useQuery<{ id: string; first_name?: string; last_name?: string; email?: string; position?: any; department?: any }[]>({
     queryKey: ["compliance-staff-options"],
-    queryFn: async () => unwrapList<any>(await call(() => AxiosWithToken.get("users/", { params: { page: 1, size: 1000 } }))),
+    queryFn: async () => {
+      const all = unwrapList<any>(await call(() => AxiosWithToken.get("users/", { params: { page: 1, size: 1000 } })));
+      // AHNi staff only: supplier and consultant portal accounts never sit on committees or sign off
+      const external = ["VENDOR", "CONSULTANT", "FACILITATOR", "ADHOC_STAFF"];
+      const byType = all.filter((u) => u?.user_type && !external.includes(String(u.user_type).toUpperCase()));
+      if (all.some((u) => u?.user_type)) return byType;
+      return all.some((u) => u?.position) ? all.filter((u) => u?.position) : all;
+    },
     refetchOnWindowFocus: false,
     staleTime: 5 * 60_000,
   });
