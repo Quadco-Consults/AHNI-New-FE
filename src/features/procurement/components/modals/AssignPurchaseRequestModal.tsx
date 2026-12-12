@@ -34,8 +34,9 @@ export default function AssignPurchaseRequestModal({ id, assignedTo: prevAssigne
   const [saving, setSaving] = useState(false);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["procurement-officers"],
-    queryFn: async () => (await AxiosWithToken.get("/procurements/purchase-request/procurement-officers/")).data,
+    // services and works are bought by Admin: the list is the officers who may buy this request
+    queryKey: ["procurement-officers", id],
+    queryFn: async () => (await AxiosWithToken.get("/procurements/purchase-request/procurement-officers/", { params: { purchase_request: id } })).data,
   });
   const officers: Officer[] = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
   const close = () => {
@@ -46,7 +47,7 @@ export default function AssignPurchaseRequestModal({ id, assignedTo: prevAssigne
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!assignedTo) {
-      toast.error("Choose the procurement officer.");
+      toast.error("Choose the officer.");
       return;
     }
     setSaving(true);
@@ -66,7 +67,10 @@ export default function AssignPurchaseRequestModal({ id, assignedTo: prevAssigne
   return (
     <form onSubmit={onSubmit} className="w-full space-y-5">
       <div>
-        <h2 className="text-lg font-bold">Assign procurement officer</h2>
+        <h2 className="text-lg font-bold">Assign the buying officer</h2>
+        <p className="mt-1 text-xs text-gray-500">
+          Goods are bought by a procurement officer; a request made only of services or works by an Admin officer.
+        </p>
         <p className="mt-1 text-sm text-gray-600">
           The officer handles this request to the end: RFQ, bid analysis, purchase order, delivery and payment.
           They are emailed and named on the purchase order and goods received note.
@@ -79,12 +83,12 @@ export default function AssignPurchaseRequestModal({ id, assignedTo: prevAssigne
         <p className="py-4 text-center text-sm text-red-600">The list of procurement officers could not be loaded.</p>
       ) : officers.length === 0 ? (
         <p className="rounded border border-amber-200 bg-amber-50 py-4 text-center text-sm text-amber-700">
-          No procurement staff found. Staff appear here when their department, position or role is in procurement.
+          No officer found for this request: procurement staff buy goods, Admin staff buy services and works.
         </p>
       ) : (
         <Select value={assignedTo} onValueChange={setAssignedTo} disabled={saving}>
           <SelectTrigger aria-label="Procurement officer">
-            <SelectValue placeholder="Choose the procurement officer" />
+            <SelectValue placeholder="Choose the officer" />
           </SelectTrigger>
           <SelectContent className="max-h-[300px] overflow-auto">
             {officers.map((o) => (

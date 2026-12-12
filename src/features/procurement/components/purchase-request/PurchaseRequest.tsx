@@ -324,7 +324,7 @@ function PurchaseRequest({
                     );
                   }}
                 >
-                  {data?.assigned_to ? "Change procurement officer" : "Assign procurement officer"}
+                  {data?.assigned_to ? "Change buying officer" : "Assign buying officer"}
                 </Button>
               )}
 
