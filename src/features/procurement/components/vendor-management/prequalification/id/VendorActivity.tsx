@@ -38,7 +38,8 @@ const VendorActivity = () => {
     );
   }
 
-  const activity = activityData?.data;
+  // the endpoint returns the activity itself, not wrapped in "data"
+  const activity: any = (activityData as any)?.data ?? (activityData as any);
 
   if (!activity) {
     return (
