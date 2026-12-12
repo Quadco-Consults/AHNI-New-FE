@@ -410,8 +410,12 @@ export const useProcurementRole = () => {
   const department = String(user?.department?.name ?? user?.department ?? "").trim().toLowerCase();
   // The backend also counts the position the approval thresholds give the MD level; position
   // names cover the usual case, and the backend refuses anyone else in any event.
-  const isMD = MD_POSITION_NAMES.includes(position);
-  const isManagement = isMD || MANAGEMENT_KEYWORDS.some((k) => position.includes(k));
+  // the server says who is MD / management (it also counts the position the approval thresholds put
+  // at MD level, e.g. "MD, Chief of Party"); position names are the fallback
+  const isMD = typeof user?.is_managing_director === "boolean" ? user.is_managing_director : MD_POSITION_NAMES.includes(position);
+  const isManagement = typeof user?.is_management === "boolean"
+    ? user.is_management || isMD
+    : isMD || MANAGEMENT_KEYWORDS.some((k) => position.includes(k));
   const isProcurement = position.includes("procurement") || department.includes("procurement");
   return {
     isLoading,
