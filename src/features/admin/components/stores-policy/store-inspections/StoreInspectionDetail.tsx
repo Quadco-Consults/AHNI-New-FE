@@ -177,13 +177,21 @@ export default function StoreInspectionDetail() {
               <Field label="Witness" required help="Someone other than the inspector who watched the count.">
                 <select className={inputClass} value={witness} onChange={(e) => { setWitness(e.target.value); setDirty(true); }}>
                   <option value="">Choose the witness</option>
-                  {staff
-                    .filter((s) => s.id !== r.inspected_by)
-                    .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} {s.position ? `(${s.position})` : ""}
-                      </option>
-                    ))}
+                  {/* the witness watches the count, so staff at the store's office come first */}
+                  {[true, false].map((here) => {
+                    const office = (r as any).store_location_name as string | undefined;
+                    const group = staff.filter((s: any) => s.id !== r.inspected_by && (!office || (s.locationName === office) === here));
+                    if (!group.length || (!office && !here)) return null;
+                    return (
+                      <optgroup key={String(here)} label={!office ? "Staff" : here ? `At ${office}` : "Other offices"}>
+                        {group.map((s: any) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name} {s.position ? `(${s.position})` : ""}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
                 </select>
               </Field>
             ) : (
