@@ -63,7 +63,7 @@ export default function PublicEOIPage() {
 
   // Common EOI Details Component - Always shown
   const EOIDetailsSection = () => (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+    <div className="bg-gradient-to-br from-background via-background to-muted/20">
       {/* Header - Matching main EOI page style */}
       <div className="bg-white border-b border-border">
         <div className="container mx-auto px-4 py-6">
@@ -166,6 +166,13 @@ export default function PublicEOIPage() {
                     </Badge>
                   ))}
                 </div>
+              </div>
+            )}
+            {(eoiData as any).document && (
+              <div className="mt-4">
+                <h4 className="font-semibold text-foreground mb-2">Advertisement</h4>
+                <a href={(eoiData as any).document} target="_blank" rel="noreferrer"
+                   className="text-sm text-primary underline">Download the EOI advertisement</a>
               </div>
             )}
           </CardContent>
