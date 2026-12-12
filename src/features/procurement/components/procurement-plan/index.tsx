@@ -216,7 +216,7 @@ export default function ProcurementPlan() {
               ) : (
                 <>
                   Showing {procurementData?.data?.results?.length || 0} of{" "}
-                  {procurementData?.data?.pagination?.total || 0} procurement plans
+                  {((procurementData?.data?.pagination as any)?.total ?? (procurementData?.data?.pagination as any)?.count) || 0} procurement plans
                   {selectedYear && (
                     <span className="text-blue-600 font-medium"> for {selectedYear}</span>
                   )}
@@ -253,12 +253,12 @@ export default function ProcurementPlan() {
         />
 
         {/* Pagination Controls */}
-        {procurementData?.data?.pagination && procurementData.data.pagination.total > 0 && (
+        {procurementData?.data?.pagination && (((procurementData.data.pagination as any).total ?? (procurementData.data.pagination as any).count) || 0) > 0 && (
           <div className="flex items-center justify-between mt-4 pt-4 border-t">
             <div className="text-sm text-gray-600">
               Page {page} of {procurementData.data.pagination.pages || 1}
               <span className="ml-2 text-gray-500">
-                ({procurementData.data.pagination.total} total items)
+                ({(procurementData.data.pagination as any).total ?? (procurementData.data.pagination as any).count} total items)
               </span>
             </div>
             <div className="flex gap-2">
@@ -428,8 +428,10 @@ const columns: ColumnDef<any>[] = [
         budget = project.budget || project.approved_budget || project.total_budget;
       }
 
-      if (budget && budget > 0) {
-        return `$${budget.toLocaleString()}`;
+      // grant budgets are in USD; the API sends the amount as text
+      const amount = Number(budget);
+      if (amount > 0) {
+        return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
       return "N/A";
     },
