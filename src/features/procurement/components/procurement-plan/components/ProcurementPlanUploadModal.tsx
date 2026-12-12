@@ -219,8 +219,8 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
               />
             )}
 
-            {/* Cancel Button */}
-            <div className="flex justify-end">
+            {/* Cancel Button (the upload area below the choices has its own) */}
+            {!isFormValid && <div className="flex justify-end">
               <Button
                 type='button'
                 className='bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -228,7 +228,7 @@ const ProcurementPlanUploadModal = (props: PropsType) => {
               >
                 Cancel
               </Button>
-            </div>
+            </div>}
           </form>
         </Form>
       </div>
