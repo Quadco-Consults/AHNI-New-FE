@@ -1,8 +1,9 @@
 "use client";
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 
 import SolicitationCompliancePanel from "@/features/procurement/components/compliance/solicitation/SolicitationCompliancePanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ClipboardCheck } from 'lucide-react';
 import { Icon } from "@iconify/react";
@@ -23,6 +24,7 @@ import { toast } from "sonner";
 const RFQDetails = () => {
   const { id } = useParams();
   const router = useRouter();
+  const rfqPaths = rfqRoutes(usePathname());
 
 
   const { data, isLoading, error } = useGetSingleSolicitation(id as string, !!id);
@@ -52,7 +54,7 @@ const RFQDetails = () => {
 
   const kind = String(data?.data?.request_type || "").toUpperCase().includes("PROPOSAL") ? "RFP" : "RFQ";
   const breadcrumbs = [
-    { name: "Procurement", icon: true },
+    { name: rfqPaths.list.startsWith("/dashboard/admin") ? "Admin" : "Procurement", icon: true },
     { name: "Solicitation Management", icon: true },
     { name: kind, icon: true },
     { name: "Detail", icon: false },
@@ -97,7 +99,7 @@ const RFQDetails = () => {
     } else {
       // Navigate to create CBA
       const eoiId = (data?.data as any)?.eoi_id || (data?.data as any)?.eoi_tender || (data?.data as any)?.eoi;
-      router.push(`/dashboard/procurement/solicitation-management/rfq/create/create-cba?rfq_id=${id}${eoiId ? `&eoi_id=${eoiId}` : ""}`);
+      router.push(`${rfqPaths.createCba}?rfq_id=${id}${eoiId ? `&eoi_id=${eoiId}` : ""}`);
     }
   };
 

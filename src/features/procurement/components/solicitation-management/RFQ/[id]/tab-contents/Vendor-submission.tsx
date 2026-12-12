@@ -1,3 +1,4 @@
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 /* eslint-disable react/prop-types */
 import { Search, Eye } from 'lucide-react';
 import { Icon } from "@iconify/react";
@@ -7,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { RouteEnum } from "@/constants/RouterConstants";
 import DataTable from "@/components/Table/DataTable";
@@ -22,6 +23,7 @@ import CbaAPI from "@/features/procurement/controllers/cbaController";
 
 const VendorSubmission = (props?: any) => {
   const params = useParams();
+  const rfqPaths = rfqRoutes(usePathname());
   const id = params?.id as string;
 
 
@@ -68,7 +70,7 @@ const VendorSubmission = (props?: any) => {
             />
           </div>
 
-          <Link href={RouteEnum.RFQ_DETAILS_BID_SUBMISSION.replace(":id", id)}>
+          <Link href={rfqPaths.bidSubmission(id as string)}>
             <Button variant="ghost" className="bg-brand-light gap-2 text-primary">
               <svg
                 width="24"
@@ -91,7 +93,7 @@ const VendorSubmission = (props?: any) => {
                   fill="hsl(var(--primary))"
                 />
               </svg>
-              Manaual Bid Submission
+              Manual Bid Submission
             </Button>
           </Link>
         </div>

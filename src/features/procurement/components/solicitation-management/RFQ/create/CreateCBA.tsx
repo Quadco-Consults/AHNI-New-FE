@@ -896,14 +896,14 @@ const CreateCBA = () => {
           <div className="space-y-2">
             {prOfficerId ? (
               <div className="space-y-1">
-                <label className="text-sm font-medium">Procurement officer</label>
+                <label className="text-sm font-medium">Buying officer</label>
                 <div className="rounded-md border bg-gray-50 px-3 py-2 text-sm">
                   <span className="font-medium">{prOfficerName || "Assigned officer"}</span>
                   <span className="text-gray-500"> · assigned on {prRef || "the purchase request"}; runs the CBA and the purchase order to delivery. Change it on the purchase request.</span>
                 </div>
               </div>
             ) : (
-            <FormSelect name="assignee" label="Assignee (Procurement Officer)">
+            <FormSelect name="assignee" label="Assignee (buying officer)">
               <SelectContent>
                 {usersLoading && <LoadingSpinner />}
                 {!usersLoading && procurementOfficers.length === 0 && (

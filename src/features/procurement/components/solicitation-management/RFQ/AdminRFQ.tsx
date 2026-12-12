@@ -1,4 +1,5 @@
 "use client";
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 
 import { Button } from "@/components/ui/button";
 import { Plus, Briefcase } from 'lucide-react';
@@ -43,7 +44,7 @@ const AdminRFQ = () => {
       {/* Services RFQ Content - No tabs needed for Admin officers */}
       <div className='space-y-10 p-10 bg-white shadow-sm rounded-2xl dark:bg-[hsl(15,13%,6%)]'>
         <div className='flex items-center justify-end'>
-          <Link href={RouteEnum.RFQ_CREATE_QUOTATION}>
+          <Link href={rfqRoutes("/dashboard/admin").create}>
             <Button>
               <span>
                 <Plus size={15} />
@@ -91,7 +92,7 @@ const AdminRFQ = () => {
 
                 <div className='flex justify-center'>
                   <Link
-                    href={RouteEnum.RFQ_DETAILS.replace(":id", item?.id as string)}
+                    href={rfqRoutes("/dashboard/admin").details(item?.id as string)}
                   >
                     <Button variant='ghost' className='border text-primary'>
                       Tap to View

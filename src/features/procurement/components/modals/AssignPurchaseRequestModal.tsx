@@ -69,7 +69,7 @@ export default function AssignPurchaseRequestModal({ id, assignedTo: prevAssigne
       <div>
         <h2 className="text-lg font-bold">Assign the buying officer</h2>
         <p className="mt-1 text-xs text-gray-500">
-          Goods are bought by a procurement officer; a request made only of services or works by an Admin officer.
+          Goods are bought by a procurement officer; services and works by an Admin or procurement officer. A state office buys its own requests up to N1,814,000.
         </p>
         <p className="mt-1 text-sm text-gray-600">
           The officer handles this request to the end: RFQ, bid analysis, purchase order, delivery and payment.

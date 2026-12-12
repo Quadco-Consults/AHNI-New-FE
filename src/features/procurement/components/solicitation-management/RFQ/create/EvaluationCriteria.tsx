@@ -1,7 +1,8 @@
 "use client";
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -34,6 +35,7 @@ type EvaluationCriteriaFormData = z.infer<typeof EvaluationCriteriaFormSchema>;
 
 const EvaluationCriteria = () => {
   const router = useRouter();
+  const rfqPaths = rfqRoutes(usePathname());
   const [quotationData, setQuotationData] = useState<any>(null);
   const [itemsData, setItemsData] = useState<any>(null);
 
@@ -109,7 +111,7 @@ const EvaluationCriteria = () => {
         toast.success("RFQ created successfully!");
 
         // Navigate back to RFQ listing
-        router.push("/dashboard/procurement/solicitation-management/rfq");
+        router.push(rfqPaths.list);
 
         // Clear stored form data after successful creation
         setTimeout(() => {
