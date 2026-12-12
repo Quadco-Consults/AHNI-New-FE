@@ -310,8 +310,9 @@ function PurchaseRequest({
                 </Button>
               )}
 
-              {/* For Approved PR Tab: Show Assign To */}
-              {isApproved && (
+              {/* For Approved PR Tab: Show Assign To (a state buys its own requests up to N1,814,000:
+                  its State Team Lead assigns those) */}
+              {isApproved && (data as any)?.can_assign_officer !== false && (
                 <Button
                   className='flex w-full items-center justify-start gap-2'
                   variant='ghost'

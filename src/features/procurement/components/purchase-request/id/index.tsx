@@ -23,6 +23,9 @@ import { FileText, Download } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import React, { useRef } from "react";
+import { useAppDispatch } from "@/hooks/useStore";
+import { openDialog } from "@/store/ui";
+import { DialogType } from "@/constants/dialogs";
 import { useDepartmentFeatures } from "@/hooks/useDepartmentFeatures";
 import ProcurementReturnNotice from "@/features/procurement/components/purchase-request/ProcurementReturnNotice";
 import AhniPurchaseRequestForm from "@/features/procurement/components/purchase-request/AhniPurchaseRequestForm";
@@ -34,6 +37,7 @@ const PurchaseRequesttDetails = () => {
 
   const { data, isLoading } = useGetPurchaseRequestById(id as string);
   const { canAccessProcurementFeatures } = useDepartmentFeatures();
+  const dispatch = useAppDispatch();
 
   // Download as PDF function
   const handleDownloadPDF = () => {
@@ -169,6 +173,30 @@ const PurchaseRequesttDetails = () => {
           <p className='text-gray-600 mt-1 text-sm'>View purchase request information</p>
         </div>
       </div>
+
+      {/* Who buys this request; the State Team Lead (state purchases up to N1,814,000) or the Head of
+          Procurement's team assigns the buying officer */}
+      {(data?.data as any)?.status === "Approved" && (
+        <div className='mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 p-4 text-sm print:hidden'>
+          <div>
+            <p><span className='text-gray-500'>Bought by: </span>{(data?.data as any)?.bought_by || "-"}</p>
+            <p><span className='text-gray-500'>Buying officer: </span>
+              {(data?.data as any)?.assigned_to_detail?.name
+                ? [(data?.data as any).assigned_to_detail.name, (data?.data as any).assigned_to_detail.position].filter(Boolean).join(", ")
+                : "Not assigned yet"}</p>
+          </div>
+          {(data?.data as any)?.can_assign_officer && (
+            <Button
+              onClick={() => dispatch(openDialog({
+                type: DialogType.AssignPurchaseRequestModal,
+                dialogProps: { id: (data?.data as any)?.id, assignedTo: (data?.data as any)?.assigned_to?.id ?? (data?.data as any)?.assigned_to },
+              }))}
+            >
+              {(data?.data as any)?.assigned_to ? "Change buying officer" : "Assign buying officer"}
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Procurement plan flag, band and justifications (Manual 4.3, 4.22) - not printed */}
       {/* Procurement plan and justifications are the Procurement Unit's work; requesters do not see them */}

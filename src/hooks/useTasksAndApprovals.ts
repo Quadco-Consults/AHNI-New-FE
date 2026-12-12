@@ -7,6 +7,7 @@ export type ApprovalModule =
   | 'purchase_order'
   | 'goods_received_note'
   | 'store_transfer'
+  | 'purchase_request_assign'
   | 'goods_return'
   | 'store_inspection'
   | 'stock_release'

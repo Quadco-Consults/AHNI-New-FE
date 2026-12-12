@@ -93,7 +93,8 @@ export default function TasksPage() {
 
   const handleApprove = async (task: UnifiedTask) => {
     // a vehicle is approved by assigning the vehicle and driver, on the request's own page
-    if (task.type === 'vehicle_request' && task.detailsUrl) {
+    // ...and a state purchase by choosing its buying officer on the request's page
+    if ((task.type === 'vehicle_request' || task.type === 'purchase_request_assign') && task.detailsUrl) {
       window.location.href = task.detailsUrl;
       return;
     }
@@ -248,6 +249,7 @@ export default function TasksPage() {
       purchase_order: { label: 'Purchase Order', color: 'bg-orange-100 text-orange-800 border-orange-200' },
       goods_received_note: { label: 'Goods Received', color: 'bg-teal-100 text-teal-800 border-teal-200' },
       store_transfer: { label: 'Store Transfer', color: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
+      purchase_request_assign: { label: 'Assign Buyer', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
       goods_return: { label: 'Return to Vendor', color: 'bg-orange-100 text-orange-800 border-orange-200' },
       store_inspection: { label: 'Store Inspection', color: 'bg-slate-100 text-slate-800 border-slate-200' },
       stock_release: { label: 'Stock Release', color: 'bg-lime-100 text-lime-800 border-lime-200' },
@@ -287,6 +289,7 @@ export default function TasksPage() {
       purchase_order: 'Approve Purchase Order',
       goods_received_note: 'Inspect and accept goods',
       store_transfer: 'Approve, ship or receive a store transfer',
+      purchase_request_assign: 'Assign the officer who buys an approved state purchase request',
       goods_return: 'Authorise or send back a return to vendor',
       store_inspection: 'Review a store count',
       stock_release: 'Approve or release stock',
