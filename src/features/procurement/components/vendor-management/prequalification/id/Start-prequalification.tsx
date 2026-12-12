@@ -711,6 +711,12 @@ const StartPrequalification = () => {
         </label>
       </div>
 
+      {vendors && !(vendors?.categories?.length) && (
+        <div className='rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900'>
+          The 14 prequalification points have not been set up in the system, so this supplier cannot be scored.
+          Ask the system administrator to load AHNi's EOI registration checklist.
+        </div>
+      )}
       {vendors?.categories?.map((criteria: any, index: number) => {
         const currentRemark = formData?.find(item => item.criteria === criteria.id)?.remark || "";
 
