@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 const itemColumns: ColumnDef<IStoreTransferItem>[] = [
   {
@@ -98,6 +99,9 @@ export default function StoreTransferDetail() {
   const [receivedDialog, setReceivedDialog] = useState(false);
 
   const [comment, setComment] = useState("");
+  // per-line quantities for the step being signed: the server took them, the dialogs never asked, so a
+  // partial approval or a shortfall on arrival could not be recorded
+  const [qtys, setQtys] = useState<Record<string, string>>({});
   const [rejectionReason, setRejectionReason] = useState("");
 
   // Fetch data
@@ -117,6 +121,33 @@ export default function StoreTransferDetail() {
     useMarkStoreTransferAsReceived(id as string || "");
 
   const transfer = data?.data;
+
+  const lines: { id: string; name: string; uom: string; requested: number; approved: number | null; sent: number | null }[] =
+    ((transfer as any)?.transfer_items || []).map((l: any) => ({
+      id: String(l.item?.id ?? l.item),
+      name: l.item?.name ?? l.item_name ?? "Item",
+      uom: l.item?.uom ?? "",
+      requested: Number(l.quantity_requested ?? 0),
+      approved: l.quantity_approved != null ? Number(l.quantity_approved) : null,
+      sent: l.quantity_sent != null ? Number(l.quantity_sent) : null,
+    }));
+  const prefill = (step: "approved" | "shipped" | "received") =>
+    setQtys(Object.fromEntries(lines.map((l) => [l.id, String(
+      step === "approved" ? l.requested : step === "shipped" ? (l.approved ?? l.requested) : (l.sent ?? l.approved ?? l.requested)
+    )])));
+  const entered = () => lines.map((l) => ({ item_id: l.id, quantity: Number(qtys[l.id] ?? 0) }));
+  const qtyEditor = (label: string) => (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      {lines.map((l) => (
+        <div key={l.id} className="flex items-center justify-between gap-3 text-sm">
+          <span className="truncate">{l.name}{l.uom ? ` (${l.uom})` : ""}</span>
+          <Input type="number" min={0} className="w-28" value={qtys[l.id] ?? ""}
+                 onChange={(e) => setQtys((q) => ({ ...q, [l.id]: e.target.value }))} />
+        </div>
+      ))}
+    </div>
+  );
 
   const details = useMemo(() => {
     if (!transfer) return {};
@@ -177,13 +208,13 @@ export default function StoreTransferDetail() {
   // Action handlers
   const handleApprove = async () => {
     try {
-      await approveStoreTransfer(comment);
+      await approveStoreTransfer(comment, entered());
       toast.success("Transfer approved successfully");
       setApproveDialog(false);
       setComment("");
       refetch();
     } catch (error: any) {
-      toast.error(error?.message || "Failed to approve transfer");
+      toast.error(error?.response?.data?.message || error?.message || "Failed to approve transfer");
     }
   };
 
@@ -206,33 +237,36 @@ export default function StoreTransferDetail() {
 
   const handleMarkShipped = async () => {
     try {
-      await markAsShipped(comment);
+      await markAsShipped(comment, entered());
       toast.success("Transfer marked as shipped");
       setShippedDialog(false);
       setComment("");
       refetch();
     } catch (error: any) {
-      toast.error(error?.message || "Failed to mark as shipped");
+      toast.error(error?.response?.data?.message || error?.message || "Failed to mark as shipped");
     }
   };
 
   const handleMarkReceived = async () => {
     try {
-      await markAsReceived(comment);
+      await markAsReceived(comment, entered());
       toast.success("Transfer marked as received");
       setReceivedDialog(false);
       setComment("");
       refetch();
     } catch (error: any) {
-      toast.error(error?.message || "Failed to mark as received");
+      toast.error(error?.response?.data?.message || error?.message || "Failed to mark as received");
     }
   };
 
   // Permission checks
-  const canApprove = details.status === "pending";
-  const canShip = details.status === "approved";
-  const canReceive = details.status === "in_transit";
-  const canEdit = details.status === "pending";
+  // the server says which steps this viewer may take (every button was shown to everyone)
+  const myActions: string[] | undefined = (transfer as any)?.my_actions;
+  const allowed = (a: string, byStatus: boolean) => (myActions ? myActions.includes(a) : byStatus);
+  const canApprove = allowed("approve", details.status === "pending");
+  const canShip = allowed("ship", details.status === "approved");
+  const canReceive = allowed("receive", details.status === "in_transit");
+  const canEdit = allowed("edit", details.status === "pending");
 
   if (isLoading) {
     return (
@@ -286,7 +320,7 @@ export default function StoreTransferDetail() {
 
           {canApprove && (
             <>
-              <Button onClick={() => setApproveDialog(true)}>
+              <Button onClick={() => { prefill("approved"); setApproveDialog(true); }}>
                 <CheckCircle size={16} className="mr-2" />
                 Approve
               </Button>
@@ -301,14 +335,14 @@ export default function StoreTransferDetail() {
           )}
 
           {canShip && (
-            <Button onClick={() => setShippedDialog(true)}>
+            <Button onClick={() => { prefill("shipped"); setShippedDialog(true); }}>
               <Truck size={16} className="mr-2" />
               Mark Shipped
             </Button>
           )}
 
           {canReceive && (
-            <Button onClick={() => setReceivedDialog(true)}>
+            <Button onClick={() => { prefill("received"); setReceivedDialog(true); }}>
               <Package size={16} className="mr-2" />
               Mark Received
             </Button>
@@ -595,6 +629,7 @@ export default function StoreTransferDetail() {
             </DialogDescription>
           </DialogHeader>
           <div>
+            {qtyEditor("Quantity approved")}
             <Label htmlFor="approve-comment">Comment (Optional)</Label>
             <Textarea
               id="approve-comment"
@@ -658,6 +693,7 @@ export default function StoreTransferDetail() {
             </DialogDescription>
           </DialogHeader>
           <div>
+            {qtyEditor("Quantity shipped")}
             <Label htmlFor="shipped-comment">Comment (Optional)</Label>
             <Textarea
               id="shipped-comment"
@@ -687,6 +723,7 @@ export default function StoreTransferDetail() {
             </DialogDescription>
           </DialogHeader>
           <div>
+            {qtyEditor("Quantity that arrived (a shortfall is recorded on the line)")}
             <Label htmlFor="received-comment">Comment (Optional)</Label>
             <Textarea
               id="received-comment"

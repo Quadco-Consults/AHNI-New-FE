@@ -6,6 +6,7 @@ export type ApprovalModule =
   | 'purchase_request'
   | 'purchase_order'
   | 'goods_received_note'
+  | 'store_transfer'
   | 'leave_request'
   | 'timesheet'
   | 'payment_request'
