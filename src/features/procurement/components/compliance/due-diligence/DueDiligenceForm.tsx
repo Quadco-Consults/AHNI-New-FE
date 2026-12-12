@@ -52,6 +52,7 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
   const editing = !!id;
   const { data: existing, isLoading } = useDueDiligence(id, editing);
   const save = useSaveDueDiligence();
+  const lockedReason: string | null = (existing as any)?.locked_reason || null;
   const { data: vendors = [] } = useVendorOptions();
   const { data: cbas = [] } = useRecordOptions("cba");
   const { data: sols = [] } = useRecordOptions("solicitations");
@@ -187,7 +188,14 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
       <div className="flex items-center gap-3">
         <GoBack />
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">{editing ? "Edit supplier due diligence" : "Record supplier due diligence"}</h1>
+          <h1 className="text-xl font-semibold text-gray-900">
+            {lockedReason ? "Supplier due diligence" : editing ? "Edit supplier due diligence" : "Record supplier due diligence"}
+          </h1>
+          {lockedReason && (
+            <p className="mt-1 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              {lockedReason}, so it can no longer be changed. Record a new search if one is needed.
+            </p>
+          )}
           <p className="text-sm text-gray-500">
             The supplier to be awarded is searched for debarment and terrorism in every band; a clear result is needed before
             the CBA is approved and before the purchase order is raised (Manual 4.10.10, 4.22).
@@ -281,7 +289,7 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
         <Button variant="outline" onClick={() => router.back()}>
           Cancel
         </Button>
-        <Button onClick={onSave} disabled={save.isPending}>
+        <Button onClick={onSave} disabled={save.isPending || !!lockedReason}>
           {save.isPending ? "Saving..." : "Save"}
         </Button>
       </div>
