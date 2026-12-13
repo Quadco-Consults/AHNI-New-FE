@@ -33,7 +33,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AdminRoutes } from "@/constants/RouterConstants";
 import { addTeamMembers, clearTeamMembers } from "@/store/admin/team-members";
 import { useGetAllProjectsQuery } from "@/features/projects/controllers/projectController";
-import { useGetAllActivityPlansQuery } from "@/features/programs/controllers/activityPlanController";
+import { useQuery } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { useGetAllItemsQuery } from "@/features/modules/controllers/config/itemController";
 import VendorsAPI from "@/features/procurement/controllers/vendorController";
 import { useGetAllLocationsManager } from "@/features/modules/controllers/config/locationController";
@@ -87,12 +88,16 @@ const NewVehicleRequest = () => {
   // Watch the selected project to filter activities
   const selectedProject = form.watch("project");
 
-  const { data: activity } = useGetAllActivityPlansQuery({
-    page: 1,
-    size: 2000000,
-    project: selectedProject, // Filter activities by selected project
-    // the whole work plan is ~8 MB: only fetch it once a project is chosen
+  // the light activity list (the full one took over 30 seconds for a large project, so the picker looked empty)
+  const { data: activity } = useQuery({
+    queryKey: ["activity-options", selectedProject],
+    queryFn: async () => {
+      const r = await AxiosWithToken.get("/programs/plans/activity/options/", { params: { project: selectedProject } });
+      const body = r.data?.data ?? r.data;
+      return { data: { results: Array.isArray(body) ? body : body?.results || [] } };
+    },
     enabled: !!selectedProject,
+    staleTime: 5 * 60 * 1000,
   });
 
   const activityOptions = useMemo(() => {
@@ -509,10 +514,9 @@ const NewVehicleRequest = () => {
 
                 {requestType === "AHNI_ASSET" && (
                   <FormSelect
-                    label='Asset Vehicle'
+                    label='Preferred vehicle (optional: Admin assigns the vehicle and driver)'
                     name='asset_vehicle'
-                    placeholder='Select Asset Vehicle'
-                    required
+                    placeholder='No preference'
                     options={assetVehicleOptions}
                   />
                 )}

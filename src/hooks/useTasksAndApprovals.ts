@@ -21,6 +21,7 @@ export type ApprovalModule =
   | 'expense_authorization'
   | 'travel_request'
   | 'vehicle_request'
+  | 'vehicle_request_review'
   | 'item_requisition'
   | 'contract_request'
   | 'fund_request'
@@ -598,7 +599,8 @@ export const useTasksAndApprovals = () => {
         fetchWaitingOnMe(),
         fetchLeaveRequests(),
         fetchTimesheets(),
-        fetchVehicleRequests(),
+        // vehicle requests now come from the server's waiting-on-me list (review, then assign)
+        Promise.resolve([] as UnifiedTask[]),
         // contract requests come from waiting-on-me (the named person for the step only)
         Promise.resolve([] as UnifiedTask[]),
         // CBAs come from waiting-on-me (the next signer at each stage; this loader linked to a missing page)

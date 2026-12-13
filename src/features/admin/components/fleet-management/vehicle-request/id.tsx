@@ -29,6 +29,7 @@ import { FormProvider, useForm, useFieldArray } from "react-hook-form";
 import { useParams, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import {
   useGetSingleVehicleRequestQuery,
   useApproveVehicleRequestMutation,
@@ -180,10 +181,18 @@ export default function VehicleRequestDetails() {
 
   const driverOptions = useMemo(
     () =>
-      driverData?.data?.results?.map((user: any) => ({
-        label: `${user.first_name} ${user.last_name}`,
-        value: user.id,
-      })) || [],
+      // drivers first (marked), then other staff who may drive
+      [...(driverData?.data?.results || [])]
+        .filter((u: any) => u.user_type !== "VENDOR")
+        .map((user: any) => {
+          const pos = String(typeof user.position === "object" ? user.position?.name ?? "" : user.position ?? "");
+          return { user, isDriver: /driver/i.test(pos) };
+        })
+        .sort((a: any, b: any) => Number(b.isDriver) - Number(a.isDriver))
+        .map(({ user, isDriver }: any) => ({
+          label: `${user.first_name} ${user.last_name}${isDriver ? " (Driver)" : ""}`,
+          value: user.id,
+        })),
     [driverData]
   );
 
@@ -254,8 +263,23 @@ export default function VehicleRequestDetails() {
   // Determine if current user can approve/manage vehicle assignments
   const isRequestOwner = currentUser?.id === data?.data?.requesting_staff?.id;
   // the named supervisor approves too (the server allows it; the page hid the form from them)
-  const isNamedSupervisor = !!currentUser?.id && currentUser?.id === data?.data?.supervisor?.id;
-  const canManageVehicleAssignments = (isAdmin || canApprove || canAuthorize || isNamedSupervisor) && !isRequestOwner;
+  // AHNi's form: the supervisor reviews, then Admin at the office approves and assigns (the server says who)
+  const myActions: string[] = (data?.data as any)?.my_actions || [];
+  const canManageVehicleAssignments = myActions.includes('approve');
+  const canReview = myActions.includes('review');
+  const [reviewing, setReviewing] = useState(false);
+  const onReview = async () => {
+    setReviewing(true);
+    try {
+      await AxiosWithToken.post(`admins/fleets/vehicles/requests/${id}/review/`, { comments: rejectComment });
+      toast.success("Reviewed. Admin will assign the vehicle and driver.");
+      router.push("/dashboard/global-hub/tasks");
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.response?.data?.detail || "The request could not be reviewed.");
+    } finally {
+      setReviewing(false);
+    }
+  };
 
   return (
     <div className='space-y-4'>
@@ -378,7 +402,7 @@ export default function VehicleRequestDetails() {
                   signatories={[
                     { label: "Requested by", name: staffName(data?.data?.requesting_staff), position: renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation), date: data?.data?.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
                     // signed once the supervisor (or whoever approved) acted; the approver is named, not "Fleet Manager"
-                    { label: "Reviewed by (Supervisor)", name: staffName(data?.data?.supervisor), position: renderValue(data?.data?.supervisor?.position) || renderValue(data?.data?.supervisor?.designation), date: data?.data?.approved_datetime || (data?.data as any)?.rejected_datetime, done: !!(data?.data?.approved_by || (data?.data as any)?.rejected_by) },
+                    { label: "Reviewed by (Supervisor)", name: staffName((data?.data as any)?.reviewed_by || data?.data?.supervisor), position: renderValue(((data?.data as any)?.reviewed_by || data?.data?.supervisor)?.position) || renderValue(data?.data?.supervisor?.designation), date: (data?.data as any)?.reviewed_datetime, done: !!(data?.data as any)?.reviewed_by },
                     { label: "Approved by", name: (data?.data as any)?.approved_by?.first_name ? staffName((data?.data as any).approved_by) : "Pending Approval", position: renderValue((data?.data as any)?.approved_by?.position) || "", date: data?.data?.approved_datetime, done: !!data?.data?.approved_by },
                   ]}
                 />
@@ -388,6 +412,22 @@ export default function VehicleRequestDetails() {
 
               {/* Vehicle Assignment Section - Only for Approvers (Hidden in PDF) */}
               <div className="action-buttons">
+                {canReview && (
+                  <div className="mb-6 space-y-3 rounded-lg border p-4">
+                    <h3 className="text-lg font-semibold">Review this trip</h3>
+                    <p className="text-sm text-gray-600">As the supervisor, review the trip. Admin then approves it and assigns the vehicle and driver.</p>
+                    <textarea value={rejectComment} onChange={(e) => setRejectComment(e.target.value)} rows={3}
+                      placeholder="Comment (required to reject)" className="w-full rounded-md border px-3 py-2" />
+                    <div className="flex gap-4">
+                      <Button type="button" size="lg" className="bg-green-500 hover:bg-green-600" disabled={reviewing || isRejecting} onClick={onReview}>
+                        {reviewing ? "Reviewing..." : "Review"}
+                      </Button>
+                      <Button type="button" size="lg" className="bg-red-500 hover:bg-red-600 text-white" disabled={reviewing || isRejecting || !rejectComment.trim()} onClick={onReject}>
+                        {isRejecting ? "Rejecting..." : "Reject"}
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 {canManageVehicleAssignments && (
                   <>
                     {/* Smart Vehicle Suggestions */}
@@ -549,13 +589,13 @@ export default function VehicleRequestDetails() {
                           {/* Reject Comment Field */}
                           <div className="bg-red-50 p-4 rounded-lg border border-red-200">
                             <label htmlFor="rejectComment" className="block text-sm font-medium text-red-800 mb-2">
-                              Rejection Comment (Optional)
+                              Reason for rejection (required to reject)
                             </label>
                             <textarea
                               id="rejectComment"
                               value={rejectComment}
                               onChange={(e) => setRejectComment(e.target.value)}
-                              placeholder="Enter reason for rejection (optional)"
+                              placeholder="Enter the reason for rejection"
                               className="w-full px-3 py-2 border border-red-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
                               rows={3}
                             />
