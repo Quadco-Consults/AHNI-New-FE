@@ -8,6 +8,7 @@ import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCashFloatCard";
+import PettyCashAuthorizersCard from "@/features/finance/components/petty-cash/PettyCashAuthorizersCard";
 import PettyCashPaymentSteps from "@/features/finance/components/petty-cash/PettyCashPaymentSteps";
 import PettyCashCounts from "@/features/finance/components/petty-cash/PettyCashCounts";
 import { isFinanceUser } from "@/features/finance/components/classes/classApi";
@@ -480,6 +481,7 @@ export default function PettyCashPage() {
 
       {/* The float (top-ups) and cash counts are Finance's; staff raising a certificate don't manage them */}
       {isFinanceUser() && <PettyCashFloatCard onChange={refetch} />}
+      {isFinanceUser() && <PettyCashAuthorizersCard />}
 
       {isFinanceUser() && <PettyCashCounts />}
 
