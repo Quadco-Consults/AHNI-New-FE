@@ -54,6 +54,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import HonourVoucherDialog from "@/features/finance/components/payments/HonourVoucherDialog";
 import DataTable from "@/components/Table/DataTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { useForm } from "react-hook-form";
@@ -455,13 +456,18 @@ export default function HonourCertificatesPage() {
               </>
             )}
 
-            {certificate.status === "approved" && (
+            {(certificate as any).payment_voucher ? (
+              <a href={`/dashboard/finance/payment-vouchers/${(certificate as any).payment_voucher}`}
+                 className="text-xs text-purple-700 underline whitespace-nowrap" title="Its payment voucher">
+                {(certificate as any).payment_voucher_number || "Voucher"}
+              </a>
+            ) : certificate.status === "approved" && (
               <Button
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0 text-purple-600"
                 onClick={() => handleOpenPaymentDialog(certificate)}
-                title="Mark as Paid"
+                title="Raise payment voucher"
               >
                 <DollarSign className="h-4 w-4" />
               </Button>
@@ -897,65 +903,9 @@ export default function HonourCertificatesPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Mark as Paid Dialog */}
-      <Dialog open={paymentDialogOpen} onOpenChange={setPaymentDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Mark Certificate as Paid</DialogTitle>
-            <DialogDescription>
-              {selectedCertificate?.certificate_number} - {selectedCertificate?.recipient_name}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="receipt-number">Receipt Number (Optional)</Label>
-              <Input
-                id="receipt-number"
-                placeholder="Enter receipt/payment reference number"
-                value={receiptNumber}
-                onChange={(e) => setReceiptNumber(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="payment-notes">Payment Notes (Optional)</Label>
-              <Textarea
-                id="payment-notes"
-                placeholder="Enter payment notes or comments..."
-                value={paymentNotes}
-                onChange={(e) => setPaymentNotes(e.target.value)}
-                rows={3}
-              />
-            </div>
-
-            {selectedCertificate && (
-              <div className="bg-green-50 p-4 rounded">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Net Amount to Pay:</span>
-                  <span className="text-xl font-bold text-green-700">
-                    {formatCurrencyAmount(selectedCertificate.net_amount, selectedCertificate.currency)}
-                  </span>
-                </div>
-                {selectedCertificate.is_taxable && (
-                  <p className="text-xs text-gray-600 mt-2">
-                    Tax withheld: {formatCurrencyAmount(selectedCertificate.tax_amount, selectedCertificate.currency)}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPaymentDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleMarkAsPaid} disabled={isMarkingPaid}>
-              {isMarkingPaid ? "Processing..." : "Mark as Paid"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Pay: raise the payment voucher */}
+      <HonourVoucherDialog certificate={paymentDialogOpen ? selectedCertificate : null}
+        onOpenChange={(v) => setPaymentDialogOpen(v)} />
 
       {/* Create/Edit Certificate Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
