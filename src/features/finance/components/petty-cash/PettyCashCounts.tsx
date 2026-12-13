@@ -22,14 +22,14 @@ import { localISODate } from "@/utils/localDate";
 
 const KIND_LABEL: Record<string, string> = { month_end: "Month-end", surprise: "Surprise" };
 
-export default function PettyCashCounts() {
+export default function PettyCashCounts({ floatKey }: { floatKey?: string }) {
   const me = getMe();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ counted_amount: "", kind: "month_end", count_date: localISODate(), notes: "" });
   const { data: counts = [], refetch, isLoading } = useQuery<any[]>({
-    queryKey: ["petty-cash-counts"],
-    queryFn: async () => listRows((await AxiosWithToken.get("finance/petty-cash/float/counts/")).data),
+    queryKey: ["petty-cash-counts", floatKey],
+    queryFn: async () => listRows((await AxiosWithToken.get("finance/petty-cash/float/counts/", { params: { float: floatKey || undefined } })).data),
     refetchOnWindowFocus: false,
   });
 
@@ -41,6 +41,7 @@ export default function PettyCashCounts() {
         kind: form.kind,
         count_date: form.count_date || undefined,
         notes: form.notes || undefined,
+        float: floatKey || undefined,
       });
       toast.success(okMessage(r.data, "Count recorded"));
       setOpen(false);
