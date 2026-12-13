@@ -73,10 +73,10 @@ export default function AcceptedContracts() {
                         {results.map(applicant => (
                             <div key={applicant.id} className="bg-white p-3 rounded border">
                                 <div className="font-medium text-sm text-gray-900 mb-1">
-                                    {applicant.name || 'No Name'}
+                                    {`${applicant.sur_name || ''} ${applicant.other_names || ''}`.trim() || applicant.email_address || 'No Name'}
                                 </div>
                                 <div className="text-xs text-gray-600 mb-2">
-                                    Position: {applicant.position_under_contract || 'N/A'}
+                                    Position: {applicant.position_under_contract || applicant.advertisement?.position_title || 'N/A'}
                                 </div>
                                 <span className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">
                                     {applicant.status}
