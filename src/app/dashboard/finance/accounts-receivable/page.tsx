@@ -36,6 +36,9 @@ import {
   Ban
 } from "lucide-react";
 import { toast } from "sonner";
+import Link from "next/link";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import DataTable from "@/components/Table/DataTable";
 import PaymentForm from "../../../../features/finance/components/receivables/PaymentForm";
 import {
@@ -47,9 +50,7 @@ import {
 import {
   useGetAccountsReceivable,
   useGetARSummary,
-  useSendReminder,
   useUpdateCollectionStatus,
-  useWriteOffAR,
 } from "../../../../features/finance/controllers/accountsReceivableController";
 import {
   DropdownMenu,
@@ -155,18 +156,30 @@ export default function AccountsReceivablePage() {
     toast.success("Accounts receivable list refreshed");
   };
 
-  const handleSendReminder = (ar: AccountsReceivable) => {
-    toast.success(`Reminder sent to ${ar.customer_name}`);
-  };
-
+  // a collection note is saved on the receivable (the menu used to show "note added" and save nothing)
+  const updateCollection = useUpdateCollectionStatus();
+  const [noteFor, setNoteFor] = useState<AccountsReceivable | null>(null);
+  const [noteText, setNoteText] = useState("");
   const handleAddCollectionNote = (ar: AccountsReceivable) => {
-    toast.success(`Adding collection note for ${ar.customer_name}`);
-    // Open collection note form
+    setNoteFor(ar);
+    setNoteText("");
   };
-
-  const handleWriteOff = (ar: AccountsReceivable) => {
-    toast.success(`Initiating write-off for ${ar.invoice_number}`);
-    // Open write-off form
+  const saveNote = async () => {
+    if (!noteFor || !noteText.trim()) return toast.error("Write the note first");
+    const stamp = new Date().toLocaleDateString("en-GB");
+    try {
+      await updateCollection.mutateAsync({
+        arId: String(noteFor.id),
+        data: {
+          collection_status: noteFor.collection_status,
+          collection_notes: `${noteFor.collection_notes ? `${noteFor.collection_notes}\n\n` : ""}${stamp}: ${noteText.trim()}`,
+        } as any,
+      });
+      toast.success("Note saved");
+      setNoteFor(null);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "The note could not be saved");
+    }
   };
 
   const getStatusColor = (status: ARStatus) => {
@@ -321,30 +334,23 @@ export default function AccountsReceivablePage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => {}}>
-                <Eye className="mr-2 h-4 w-4" />
-                View Details
-              </DropdownMenuItem>
+              {ar.invoice && (
+                <DropdownMenuItem asChild>
+                  <Link href={`/dashboard/finance/invoices/${ar.invoice}/document`}>
+                    <Eye className="mr-2 h-4 w-4" />
+                    Open invoice
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={() => handleRecordPayment(ar)}>
                 <CreditCard className="mr-2 h-4 w-4" />
                 Record Payment
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleSendReminder(ar)}>
-                <Mail className="mr-2 h-4 w-4" />
-                Send Reminder
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleAddCollectionNote(ar)}>
                 <MessageSquare className="mr-2 h-4 w-4" />
                 Add Note
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => handleWriteOff(ar)}
-                className="text-red-600"
-              >
-                <Ban className="mr-2 h-4 w-4" />
-                Write Off
-              </DropdownMenuItem>
+
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -577,6 +583,20 @@ export default function AccountsReceivablePage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!noteFor} onOpenChange={(o) => !o && setNoteFor(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Collection note{noteFor ? ` - ${noteFor.invoice_number}` : ""}</DialogTitle></DialogHeader>
+          {noteFor?.collection_notes && (
+            <p className="max-h-40 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2 text-xs text-gray-600">{noteFor.collection_notes}</p>
+          )}
+          <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="e.g. Called the finance officer; payment promised by the 20th" />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNoteFor(null)}>Cancel</Button>
+            <Button onClick={saveNote} disabled={updateCollection.isPending}>{updateCollection.isPending ? "Saving..." : "Save note"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Payment Form Dialog */}
       {showPaymentForm && selectedReceivable && (
