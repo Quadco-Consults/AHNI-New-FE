@@ -1390,17 +1390,9 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           }
         ]
-      },
-      {
-        name: "HR Reports",
-        path: "/",
-        permissions: [
-          {
-            module: "hr",
-            codenames: ["view_employee"]
-          }
-        ]
       }
+      // "HR Reports" (it opened "/", the home page) removed: there is no HR reports page; leave and
+      // timesheet reports are under Leave Management and Time Management, exits under Exit Tracker
     ]
   },
   {
