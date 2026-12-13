@@ -2135,7 +2135,7 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Certified Monthly Expenditure Report (CMER)",
+            name: "Reports to Primes (CMER / FHI 360 SFR)",
             path: "/dashboard/finance/reports/cmer",
             permissions: [
               {
