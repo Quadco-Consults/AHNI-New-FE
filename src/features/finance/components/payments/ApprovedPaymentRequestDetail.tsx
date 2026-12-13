@@ -25,6 +25,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { format } from "date-fns";
+import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import ProcessPaymentRequestDialog from "@/features/finance/components/payments/ProcessPaymentRequestDialog";
 import { cn } from "@/lib/utils";
 
 export default function ApprovedPaymentRequestDetail() {
@@ -37,6 +40,10 @@ export default function ApprovedPaymentRequestDetail() {
   }
 
   const { data, isLoading } = useGetSinglePaymentRequestQuery(id || "", !!id);
+  // Create PV here too (it was only in the last column of the list, off-screen)
+  const [pvOpen, setPvOpen] = useState(false);
+  const qc = useQueryClient();
+  const liveVouchers = ((data as any)?.data?.payment_vouchers ?? []).filter((v: any) => v.status !== "CANCELLED");
 
   // Get status badge color
   const getStatusBadge = (status: string) => {
@@ -98,6 +105,16 @@ export default function ApprovedPaymentRequestDetail() {
                           </p>
                           <p className="text-sm text-gray-600 mt-1">Total Amount</p>
                         </div>
+                        {liveVouchers.length ? (
+                          <Link href={`/dashboard/finance/payment-vouchers/${liveVouchers[liveVouchers.length - 1].id}`}
+                                className="text-sm text-blue-700 underline">
+                            Voucher {liveVouchers[liveVouchers.length - 1].pv_number} ({String(liveVouchers[liveVouchers.length - 1].status).toLowerCase().replace(/_/g, " ")})
+                          </Link>
+                        ) : data.data.status === "APPROVED" ? (
+                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700" onClick={() => setPvOpen(true)}>
+                            Create PV
+                          </Button>
+                        ) : null}
                       </div>
                     </div>
                   </CardHeader>
@@ -190,8 +207,8 @@ export default function ApprovedPaymentRequestDetail() {
                           <div>
                             <p className="text-sm font-medium text-gray-700 mb-2">Project</p>
                             <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                              <p className="font-semibold text-gray-900">{data.data.project.project_id}</p>
-                              <p className="text-sm text-gray-600 mt-1">{data.data.project.title}</p>
+                              <p className="font-semibold text-gray-900">{(data.data as any).charged_to?.project?.project_id}</p>
+                              <p className="text-sm text-gray-600 mt-1">{(data.data as any).charged_to?.project?.title}</p>
                             </div>
                           </div>
                         )}
@@ -200,8 +217,8 @@ export default function ApprovedPaymentRequestDetail() {
                           <div>
                             <p className="text-sm font-medium text-gray-700 mb-2">Budget Line</p>
                             <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-                              <p className="font-semibold text-gray-900">{data.data.budget_line.code}</p>
-                              <p className="text-sm text-gray-600 mt-1">{data.data.budget_line.name}</p>
+                              <p className="font-semibold text-gray-900">{(data.data as any).charged_to?.budget_line?.code}</p>
+                              <p className="text-sm text-gray-600 mt-1">{(data.data as any).charged_to?.budget_line?.name}</p>
                             </div>
                           </div>
                         )}
@@ -444,6 +461,10 @@ export default function ApprovedPaymentRequestDetail() {
           </Card>
         </TabsContent>
       </Tabs>
+      {data?.data && (
+        <ProcessPaymentRequestDialog open={pvOpen} paymentRequest={data.data as any}
+          onOpenChange={(v) => { setPvOpen(v); if (!v) qc.invalidateQueries(); }} />
+      )}
     </div>
   );
 }
