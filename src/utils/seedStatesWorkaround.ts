@@ -117,7 +117,7 @@ export const createTestState = async (stateName: string = "Lagos"): Promise<{ su
 
     return {
       success: true,
-      message: `Test state ${stateName} prepared (check console for data structure)`
+      message: `Test state ${stateName} prepared`
     };
   } catch (error: any) {
     return {

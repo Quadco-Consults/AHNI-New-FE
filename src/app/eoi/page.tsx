@@ -549,40 +549,6 @@ export default function PublicOpportunitiesPage() {
         )}
       </div>
 
-      {/* Development Debug Tools - Remove in production */}
-      {process.env.NODE_ENV === 'development' && isClient && (
-        <div className="container mx-auto px-4 py-4 border-t border-yellow-200 bg-yellow-50">
-          <div className="text-center">
-            <h3 className="text-sm font-semibold text-yellow-800 mb-2">Debug Tools (Dev Only)</h3>
-            <div className="flex justify-center gap-2 flex-wrap">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={debugTokenStatus}
-                className="text-xs"
-              >
-                Debug Tokens
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={testTokenRefresh}
-                className="text-xs"
-              >
-                Test Refresh
-              </Button>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={clearAllTokens}
-                className="text-xs"
-              >
-                Clear Tokens
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Back to Home */}
       <div className="container mx-auto px-4 py-8">

@@ -134,12 +134,6 @@ const VendorSubmission = (props?: any) => {
                   <p className="text-yellow-800 text-sm">
                     No bid submissions found for this RFQ
                   </p>
-                  <p className="text-xs text-yellow-600 mt-1">
-                    Solicitation ID: {id}
-                  </p>
-                  <p className="text-xs text-yellow-500 mt-1">
-                    Check console for data structure details
-                  </p>
                 </div>
               )}
 

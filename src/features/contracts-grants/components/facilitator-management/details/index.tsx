@@ -246,7 +246,7 @@ export default function FacilitatorDetails() {
     return (
       <div className="p-6">
         <h1 className="text-xl font-bold text-red-600">Error loading facilitator details</h1>
-        <p className="text-gray-600">Please check the console for more information.</p>
+        <p className="text-gray-600">Refresh the page to try again.</p>
         <pre className="mt-4 p-4 bg-gray-100 rounded text-sm">
           {String(error)}
         </pre>

@@ -549,16 +549,6 @@ const EditPurchaseRequestForm = ({
         console.log("Both updates successful!");
         toast.success("Activity Memo and Purchase Request updated successfully!");
 
-        // Warn about potential item duplication issue
-        console.warn("\nKNOWN BACKEND ISSUE:");
-        console.warn("If you see duplicate items in the Purchase Request, this is a backend bug.");
-        console.warn("The backend PUT endpoint should REPLACE items, not APPEND them.");
-        console.warn("Workaround: Delete the PR and create a new one instead of editing.");
-        console.warn("Permanent fix: Backend team needs to fix the PUT endpoint.\n");
-
-        toast.warning("Note: If you see duplicate items, this is a known backend issue. Please check the console for details.", {
-          duration: 5000,
-        });
       } else if (activityMemoSuccess) {
         toast.success("Activity Memo updated successfully!");
       } else if (purchaseRequestSuccess) {
@@ -582,7 +572,7 @@ const EditPurchaseRequestForm = ({
       console.error("  Error object:", error);
       console.error("  Error stack:", error?.stack);
 
-      const errorMessage = error?.message || error?.response?.data?.message || "Failed to update. Please check the console for details.";
+      const errorMessage = error?.message || error?.response?.data?.message || "Failed to update. Please try again.";
       toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);

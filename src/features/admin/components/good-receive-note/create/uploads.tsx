@@ -118,7 +118,7 @@ export default function GRNFileUploads() {
         // Validate required fields
         if (!purchase_order_item) {
           console.error(`Item ${index} missing purchase_order_item:`, item);
-          throw new Error(`Item #${index + 1}: Missing purchase order item ID. Check console for details.`);
+          throw new Error(`Item #${index + 1}: it is not linked to a purchase order item. Reload the page and try again.`);
         }
 
         // Validate that item ID is a valid number (purchase_order_items.id is bigint)

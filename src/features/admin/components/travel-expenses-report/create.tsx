@@ -537,16 +537,6 @@ export default function SimpleTravelExpenseReportPage() {
             </CardHeader>
 
             <CardContent className="space-y-6">
-              {/* Debug info for development */}
-              {process.env.NODE_ENV === 'development' && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-                  <p className="text-sm text-blue-800">
-                    <strong>Debug Info:</strong> Found {expenseAuthorizationOptions.length} Expense Authorizations (all statuses).
-                    {expenseAuthError && <span className="text-red-600"> Error: {String(expenseAuthError)}</span>}
-                    {isExpenseAuthLoading && <span className="text-yellow-600"> Loading...</span>}
-                  </p>
-                </div>
-              )}
 
               {/* Basic Information */}
               <div className="grid grid-cols-2 gap-6">

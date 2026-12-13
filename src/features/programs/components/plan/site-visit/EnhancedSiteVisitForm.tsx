@@ -567,15 +567,6 @@ const EnhancedSiteVisitForm = ({
                 )}
               />
 
-              {/* Travel Fees - TEMPORARILY DISABLED FOR DEBUGGING */}
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-lg font-semibold text-red-600">Travel Fees * (DEBUG MODE - Calculator Disabled)</h3>
-                  <p className="text-sm text-red-600">
-                    TravelFeesCalculator disabled for debugging infinite loop.
-                  </p>
-                </div>
-              </div>
 
               {/* Expected Outcomes */}
               <FormField

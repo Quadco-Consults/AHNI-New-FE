@@ -99,11 +99,6 @@ export default function ApplicantAcceptance() {
                                 </div>
                             )}
                         </div>
-                        <div className="mt-4 p-3 bg-gray-50 border border-gray-200 rounded text-left">
-                            <h3 className="font-medium text-gray-800">Debug Information:</h3>
-                            <p className="text-sm text-gray-600">Applicant ID: {applicantId}</p>
-                            <p className="text-sm text-gray-600">URL: {typeof window !== 'undefined' ? window.location.href : 'N/A'}</p>
-                        </div>
                         <button
                             onClick={() => window.history.back()}
                             className="mt-4 bg-primary text-white px-4 py-2 rounded hover:bg-primary/90"

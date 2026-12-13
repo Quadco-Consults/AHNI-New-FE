@@ -82,11 +82,6 @@ export default function VendorRFQsPage() {
         <AlertCircle className="h-4 w-4" />
         <AlertDescription>
           Failed to load RFQs. Please try refreshing the page.
-          {process.env.NODE_ENV === 'development' && (
-            <div className="mt-2 text-xs">
-              Debug: {error?.message || 'Unknown error'}
-            </div>
-          )}
         </AlertDescription>
       </Alert>
     );

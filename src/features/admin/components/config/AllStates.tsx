@@ -89,7 +89,7 @@ export default function AllStates() {
           refetch();
         } else if (result.data.errors > 0) {
           toast.error(
-            `Failed to seed states! All ${result.data.errors} states failed to create. Check console for details.`,
+            `Failed to seed states! All ${result.data.errors} states failed to create. Try again, or add the missing states one by one.`,
             { duration: 8000 }
           );
           console.error("Manual seeding failed. This might indicate issues with the state creation API or validation.");
@@ -107,18 +107,6 @@ export default function AllStates() {
     } finally {
       setIsSeedingStates(false);
       setSeedProgress({ current: 0, total: 0, stateName: "" });
-    }
-  };
-
-  const handleTestAPI = async () => {
-    console.log("Testing States API...");
-    try {
-      const existingStates = await checkExistingStates();
-      console.log("API test completed. Existing states:", existingStates);
-      toast.success(`API test completed. Found ${existingStates.length} existing states. Check console for details.`);
-    } catch (error: any) {
-      console.error("API test failed:", error);
-      toast.error(`API test failed: ${error?.message || "Unknown error"}. Check console for details.`);
     }
   };
 

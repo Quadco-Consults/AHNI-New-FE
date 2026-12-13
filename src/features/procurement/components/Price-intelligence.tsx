@@ -165,14 +165,6 @@ const PriceIntelligence = () => {
               : 'Price intelligence data will appear here once items have purchase history.'
             }
           </p>
-          {process.env.NODE_ENV === 'development' && pagination && (
-            <details className="mt-4 text-left max-w-md mx-auto">
-              <summary className="cursor-pointer text-xs text-blue-600">Debug Info</summary>
-              <pre className="text-xs bg-gray-100 p-2 rounded mt-2 overflow-auto">
-                {JSON.stringify(pagination, null, 2)}
-              </pre>
-            </details>
-          )}
           <div className="mt-4 space-x-2">
             <Button
               variant="outline"

@@ -133,16 +133,6 @@ const SubGrantObligationHistory: React.FC<any> = ({
 
   return (
     <section className='w-full flex flex-col px-5 space-y-[1.25rem]'>
-      {/* Debug Display */}
-      <div className='bg-yellow-100 border border-yellow-400 p-4 rounded'>
-        <h3 className='font-bold mb-2'>Debug Info:</h3>
-        <p>Total Obligated: {calculatedTotals.totalObligated}</p>
-        <p>Current Month Total: {calculatedTotals.currentMonthTotal}</p>
-        <p>Remaining Balance: {calculatedTotals.remainingBalance}</p>
-        <p>Amount USD Prop: {amount_usd}</p>
-        <p>Obligations Count: {data?.data?.results?.length || 0}</p>
-        <p>Raw Data: {JSON.stringify(data?.data?.results)}</p>
-      </div>
       <div className='grid grid-cols-3 gap-5'>
         {StatsCard.map((item, index) => {
           return (

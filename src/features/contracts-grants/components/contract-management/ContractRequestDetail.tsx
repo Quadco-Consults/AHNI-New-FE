@@ -157,21 +157,6 @@ export default function ContractRequestDetail() {
         </div>
 
         {/* Debug information for development */}
-        <details className="mt-6 text-left max-w-2xl mx-auto">
-          <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">
-            Debug Information (Development Only)
-          </summary>
-          <div className="mt-2 p-4 bg-gray-100 rounded-lg">
-            <div className="text-sm space-y-2">
-              <div><strong>Contract ID:</strong> {contractId}</div>
-              <div><strong>API Endpoint:</strong> /contract-grants/contract-requests/{contractId}</div>
-              <div><strong>Error Message:</strong> {errorMessage}</div>
-            </div>
-            <pre className="text-xs text-gray-400 mt-2 p-2 bg-white border rounded overflow-auto">
-              {JSON.stringify(error, null, 2)}
-            </pre>
-          </div>
-        </details>
       </div>
     );
   }

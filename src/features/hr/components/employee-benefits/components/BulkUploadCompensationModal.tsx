@@ -225,7 +225,7 @@ const BulkUploadCompensationModal = (props: PropsType) => {
       }
 
       if (errorCount > 0) {
-        toast.warning(`${errorCount} compensations failed to upload. Check console for details.`);
+        toast.warning(`${errorCount} compensations failed to upload. Check those rows in the file and upload them again.`);
         console.log("Upload errors:", errors);
       }
     } catch (error) {

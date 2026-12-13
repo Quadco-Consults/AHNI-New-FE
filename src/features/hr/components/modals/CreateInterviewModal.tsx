@@ -367,7 +367,7 @@ const CreateInterviewModal = ({ jobAdvertisementId, data, onClose }: CreateInter
       // Show more specific error message
       const errorMessage = error?.response?.data?.message ||
                           error?.message ||
-                          "Failed to create interview. Please check the console for details.";
+                          "Failed to create the interview. Please try again.";
 
       toast.error(errorMessage);
     }

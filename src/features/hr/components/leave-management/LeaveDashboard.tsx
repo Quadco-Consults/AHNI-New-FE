@@ -282,16 +282,6 @@ const LeaveDashboard = () => {
                 </Button>
               </div>
 
-              {/* Debug info for development */}
-              {process.env.NODE_ENV === 'development' && (
-                <div className="mt-6 p-4 bg-gray-100 rounded text-left text-sm">
-                  <p className="font-semibold mb-2">Debug Info:</p>
-                  <p className="text-gray-700">Error: {errorMessage}</p>
-                  <p className="text-gray-700 mt-1">
-                    This usually means the user account exists but there's no corresponding employee record in the HR system.
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         </div>

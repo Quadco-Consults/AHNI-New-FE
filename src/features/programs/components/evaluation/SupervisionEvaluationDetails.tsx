@@ -703,31 +703,7 @@ export default function SupervisionEvaluationDetails({
           {(!evaluation?.selected_categories && !evaluation?.categories) ||
            ((evaluation?.selected_categories || evaluation?.categories)?.length === 0) ? (
             <div className="text-center py-8 text-gray-500">
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-6">
-                <h3 className="font-medium text-amber-800 mb-2">Backend API Issue: Evaluation Details Endpoint</h3>
-                <p className="text-amber-700 mb-2">The categories and criteria were successfully saved during creation, but the evaluation details API is not returning them.</p>
-                <p className="text-sm text-amber-600 mb-3">This is a backend issue where the evaluation details endpoint doesn't include the saved relationships.</p>
-
-                <div className="bg-red-50 border border-red-200 rounded p-3 mb-3 text-sm">
-                  <strong className="text-red-800">Issue Summary:</strong>
-                  <ul className="text-red-700 mt-1 list-disc list-inside">
-                    <li>Creation saves categories/criteria (confirmed in previous logs)</li>
-                    <li>Details endpoint returns empty arrays: categories: {JSON.stringify(evaluation?.categories)}</li>
-                    <li>Backend needs to include relationships in evaluation details response</li>
-                  </ul>
-                </div>
-
-                <div className="mt-4 p-3 bg-amber-100 rounded text-xs text-amber-800">
-                  <strong>Technical Details:</strong><br/>
-                  • Selected Categories: {JSON.stringify(evaluation?.selected_categories)}<br/>
-                  • Categories: {JSON.stringify(evaluation?.categories)}<br/>
-                  • Selected Criteria: {JSON.stringify(evaluation?.selected_criteria)}<br/>
-                  • Criteria: {JSON.stringify(evaluation?.criteria)}<br/>
-                  • Categories Map: {categoriesMap.size} items<br/>
-                  • Criteria Map: {criteriaMap.size} items<br/>
-                  • Available Fields: {evaluation ? Object.keys(evaluation).join(', ') : 'none'}
-                </div>
-              </div>
+              <p>No categories or criteria were chosen for this evaluation.</p>
             </div>
           ) : null}
 
@@ -939,16 +915,6 @@ export default function SupervisionEvaluationDetails({
                   <CardTitle>Evaluation Responses</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {/* Debug Info - Only in development */}
-                  {process.env.NODE_ENV === 'development' && false && (
-                    <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded text-xs">
-                      <strong>Debug Info:</strong><br />
-                      Responses Count: {unifiedResponsesData?.results?.length || 0}<br />
-                      Source: {(responsesData?.results?.length || 0) > 0 ? 'Responses API' : 'Evaluation Items'}<br />
-                      Loading: {isLoadingResponses ? 'Yes' : 'No'}<br />
-                      Error: {responsesError ? 'Yes' : 'No'}
-                    </div>
-                  )}
                   <div className="space-y-6">
                     {isLoadingResponses && !(evaluation as any)?.evaluation_items ? (
                       <div className="text-center py-6">
