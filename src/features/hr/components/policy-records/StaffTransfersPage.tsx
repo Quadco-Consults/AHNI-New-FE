@@ -147,6 +147,7 @@ function CreateTransferDialog({ open, onOpenChange }: { open: boolean; onOpenCha
 
 const STATUS_FILTERS: [string, string][] = [
   ['pending_md', 'Waiting for MD'],
+  ['scheduled', 'Approved, not yet in effect'],
   ['approved', 'Approved'],
   ['rejected', 'Rejected'],
   ['', 'All'],
@@ -188,8 +189,11 @@ export default function StaffTransfersPage() {
 
   const decide = async (comment: string) => {
     if (!deciding) return;
-    await post(`hr/staff-transfers/${deciding.t.id}/md-decision/`, { decision: deciding.decision, comment }, 'The decision could not be saved.');
-    toast.success(deciding.decision === 'approve' ? 'Transfer approved and applied to the staff record' : 'Transfer rejected');
+    const saved: any = await post(`hr/staff-transfers/${deciding.t.id}/md-decision/`, { decision: deciding.decision, comment }, 'The decision could not be saved.');
+    // a transfer approved ahead of its effective date changes the staff record on that date
+    toast.success(deciding.decision !== 'approve' ? 'Transfer rejected'
+      : saved?.status === 'scheduled' ? 'Transfer approved. It changes the staff record on its effective date.'
+      : 'Transfer approved and applied to the staff record');
     await refresh();
   };
 
