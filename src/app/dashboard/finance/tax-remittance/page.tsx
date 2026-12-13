@@ -203,6 +203,12 @@ export default function TaxRemittancePage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link href={`/dashboard/finance/tax-remittance/${remittance.id}/schedule`}>
+                  <FileText className="mr-2 h-4 w-4" />
+                  WHT schedule
+                </Link>
+              </DropdownMenuItem>
               {remittance.payment_voucher ? (
                 <DropdownMenuItem asChild>
                   <Link href={`/dashboard/finance/payment-vouchers/${remittance.payment_voucher}`}>
