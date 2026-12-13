@@ -193,7 +193,7 @@ export default function SingleFundRequestDetails() {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue='details' className='space-y-6'>
+      <Tabs defaultValue={searchParams.get('tab') || 'details'} className='space-y-6'>
         <TabsList>
           <TabsTrigger value='details'>Fund Request Details</TabsTrigger>
           <TabsTrigger value='summary'>Fund Request Summary</TabsTrigger>

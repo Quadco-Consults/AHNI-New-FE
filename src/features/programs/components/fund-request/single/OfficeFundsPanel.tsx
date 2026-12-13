@@ -87,7 +87,10 @@ export default function OfficeFundsPanel({ fundRequestId, locationId, locationNa
   const approved = status === "HQ_APPROVED";
   const remaining = Number(summary?.remaining || 0);
   const officeAccounts = summary?.office_accounts || [];
-  const fromOptions = accounts.filter((a) => !officeAccounts.some((o) => o.id === a.id));
+  // the project's own bank accounts (not the office's, not a petty cash float): every naira account of
+  // every project was offered
+  const fromOptions = accounts.filter((a: any) => !officeAccounts.some((o) => o.id === a.id)
+    && a.account_type !== "other" && (!projectId || !a.project || String(a.project) === String(projectId)));
 
   const submit = async () => {
     if (!fromAccount) return toast.error("Choose the account the money is sent from.");
@@ -110,7 +113,7 @@ export default function OfficeFundsPanel({ fundRequestId, locationId, locationNa
   };
 
   return (
-    <div className="space-y-6">
+    <div id="office-funds" className="space-y-6 scroll-mt-24">
       <OfficeCashAtHand locationId={locationId} locationName={locationName} projectId={projectId} currency={currency} />
 
       <Card className="p-6">
