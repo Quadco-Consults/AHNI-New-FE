@@ -215,7 +215,7 @@ export default function ViewVehicleMaintenance() {
 
                 <DescriptionCard
                   label='Created By'
-                  description={vehicleMaintenance?.data.created_by || "N/A"}
+                  description={(vehicleMaintenance?.data as any)?.created_by_name || "N/A"}
                 />
 
                 <DescriptionCard

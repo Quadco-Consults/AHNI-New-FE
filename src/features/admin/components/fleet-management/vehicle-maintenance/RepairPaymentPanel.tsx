@@ -120,7 +120,15 @@ export default function RepairPaymentPanel({ ticket, onChange }: { ticket: any; 
           <p className="w-full text-xs text-gray-500">The invoice must equal the actual cost ({naira(ticket.actual_cost)}).</p>
         </div>
       )}
-      {paid && <p className="text-green-700">Payment request raised for this repair.</p>}
+      {paid && (
+        <p className="text-green-700">
+          Payment request raised for this repair.{" "}
+          {/* the requester names its reviewer, authoriser and approver there */}
+          <a className="underline" href={`/dashboard/admin/payment-request/${typeof ticket.payment_request === "object" ? ticket.payment_request?.id : ticket.payment_request}`}>
+            Open it to name its approvers
+          </a>
+        </p>
+      )}
     </div>
   );
 }
