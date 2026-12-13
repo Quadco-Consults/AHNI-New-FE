@@ -59,7 +59,7 @@ function StatCard({ title, value, icon: IconComponent, color, subtitle, badge, l
             <p className="text-sm text-gray-600">{title}</p>
             <p className="text-2xl font-bold">
               {loading ? (
-                <div className="h-8 w-16 bg-gray-200 rounded animate-pulse" />
+                <span className="inline-block h-8 w-16 bg-gray-200 rounded animate-pulse" />
               ) : error ? (
                 <span className="text-orange-600 text-base">--</span>
               ) : (
