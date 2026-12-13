@@ -63,6 +63,7 @@ export default function CouponBatchDetail() {
 
   const busy = act.isPending ? "Working..." : null;
   const mine = !!me.id && me.id === b.created_by;
+  const acts: string[] = (b as any).my_actions || [];
   const editable = b.status === "DRAFT" || b.status === "REJECTED";
   const submitReason = !editable ? `It is ${BATCH_STATUS[b.status].toLowerCase()}.` : busy;
   const decideReason =
@@ -90,7 +91,7 @@ export default function CouponBatchDetail() {
         status={<StatusPill status={b.status} label={BATCH_STATUS[b.status]} tones={BATCH_TONES} />}
         subtitle={`${b.count} coupons from ${b.vendor_name} for ${b.location_name}`}
         actions={
-          editable ? (
+          editable && acts.includes("edit") ? (
             <Link href={`${AdminRoutes.FUEL_COUPON_BATCH_CREATE}?id=${b.id}`}>
               <Button variant="outline">Edit</Button>
             </Link>
@@ -134,18 +135,28 @@ export default function CouponBatchDetail() {
           </SectionCard>
           <SectionCard title="Actions">
             <div className="flex flex-col gap-3">
-              <ReasonButton disabledReason={submitReason} onClick={() => run("submit")}>
-                {b.status === "REJECTED" ? "Resubmit to the Director of Finance" : "Submit to the Director of Finance"}
-              </ReasonButton>
-              <ReasonButton disabledReason={approveReason} onClick={() => setDialog("approve")}>
-                Approve (Director of Finance)
-              </ReasonButton>
-              <ReasonButton variant="outline" disabledReason={decideReason} onClick={() => setDialog("reject")}>
-                Reject
-              </ReasonButton>
-              <ReasonButton disabledReason={receiveReason} onClick={() => run("receive")}>
-                Receive the coupons into the register
-              </ReasonButton>
+              {/* only the steps this user may take (the server lists them in my_actions) */}
+              {acts.includes("submit") && (
+                <ReasonButton disabledReason={submitReason} onClick={() => run("submit")}>
+                  {b.status === "REJECTED" ? "Resubmit to the Director of Finance" : "Submit to the Director of Finance"}
+                </ReasonButton>
+              )}
+              {acts.includes("approve") && (
+                <ReasonButton disabledReason={approveReason} onClick={() => setDialog("approve")}>
+                  Approve (Director of Finance)
+                </ReasonButton>
+              )}
+              {acts.includes("reject") && (
+                <ReasonButton variant="outline" disabledReason={decideReason} onClick={() => setDialog("reject")}>
+                  Reject
+                </ReasonButton>
+              )}
+              {acts.includes("receive") && (
+                <ReasonButton disabledReason={receiveReason} onClick={() => run("receive")}>
+                  Receive the coupons into the register
+                </ReasonButton>
+              )}
+              {!acts.length && <p className="text-sm text-gray-600">Nothing for you to do on this replenishment now.</p>}
             </div>
             <p className="mt-3 text-xs text-gray-500">Only the Director of Finance approves or rejects; the server refuses anyone else.</p>
           </SectionCard>

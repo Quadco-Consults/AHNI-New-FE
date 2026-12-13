@@ -37,6 +37,8 @@ export type ApprovalModule =
   | 'travel_expense_report'
   | 'asset_maintenance'
   | 'fuel_request'
+  | 'fuel_replenishment'
+  | 'fuel_fill_up'
   | 'activity_memo'
   | 'custom_task';
 
