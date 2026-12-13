@@ -280,7 +280,10 @@ export function useMe() {
           || ['human resources', 'human resource', 'hr'].includes(
             String(p.department?.name ?? (typeof p.department === 'string' ? p.department : '') ?? '').trim().toLowerCase())),
         // is_md = superuser or position "Managing Director"
-        isMd: isSuperuser || MD_TITLES.includes(position),
+        // the server's is_md also counts the "Managing Director" group (the MD's position is "MD, Chief of Party
+        // ACE-1 Project", so the MD was told only the MD could approve)
+        isMd: isSuperuser || MD_TITLES.includes(position) || !!p.is_managing_director
+          || (p.roles || []).some((r: any) => String(r?.name ?? r).toLowerCase() === 'managing director'),
       };
     },
   });
