@@ -569,10 +569,6 @@ const TravelReconciliationWorkflow: React.FC<TravelReconciliationWorkflowProps> 
                           <div className="font-medium text-orange-600">₦{expense.reconciliationAmount.toLocaleString()}</div>
                           <div className="text-sm text-gray-500">To be returned</div>
                         </div>
-                        <Button size="sm" variant="outline" className="ml-4">
-                          <AlertTriangle className="h-4 w-4 mr-1" />
-                          Follow Up
-                        </Button>
                       </div>
                     ))
                   }

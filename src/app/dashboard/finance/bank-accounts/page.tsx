@@ -724,7 +724,7 @@ export default function BankAccountsPage() {
               <Button variant="outline" onClick={() => setSelectedAccount(null)}>
                 Close
               </Button>
-              <Button>
+              <Button onClick={() => { const a = selectedAccount; setSelectedAccount(null); handleEditAccount(a); }}>
                 <Edit2 className="w-4 h-4 mr-2" />
                 Edit Account
               </Button>

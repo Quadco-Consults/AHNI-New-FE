@@ -190,21 +190,24 @@ export default function TaxWithholdingsPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Eye className="mr-2 h-4 w-4" />
-                View Details
-              </DropdownMenuItem>
-              {withholding.remittance_status === 'PENDING' && (
-                <DropdownMenuItem>
-                  <Send className="mr-2 h-4 w-4" />
-                  Include in Remittance
+              {/* the menu offered View / Include in Remittance / Download with nothing behind them;
+                  withholdings join a remittance from Tax Remittance > Prepare Remittance */}
+              {withholding.payment_voucher && (
+                <DropdownMenuItem asChild>
+                  <Link href={`/dashboard/finance/payment-vouchers/${withholding.payment_voucher}`}>
+                    <Eye className="mr-2 h-4 w-4" />
+                    Open the payment voucher
+                  </Link>
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <Download className="mr-2 h-4 w-4" />
-                Download Certificate
-              </DropdownMenuItem>
+              {withholding.remittance_status === 'PENDING' && (
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/finance/tax-remittance">
+                    <Send className="mr-2 h-4 w-4" />
+                    Prepare its remittance
+                  </Link>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         );

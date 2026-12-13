@@ -375,10 +375,6 @@ export default function AccountsReceivablePage() {
           </p>
         </div>
         <div className="flex space-x-2">
-          <Button variant="outline">
-            <FileText size={20} className="mr-2" />
-            Generate Statement
-          </Button>
           <Button onClick={() => {
             // Select the first overdue receivable or any receivable
             const overdueReceivable = accountsReceivable.find((ar) => ar.status === 'overdue') || accountsReceivable[0];
