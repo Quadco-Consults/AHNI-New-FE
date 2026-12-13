@@ -1,11 +1,7 @@
-import ConsultancyReportDetail from "@/features/contracts-grants/components/contract-management/consultancy-report/id";
+import { redirect } from "next/navigation";
 
-
-export async function generateStaticParams() {
-  // Return empty array to generate no static pages by default
-  // Pages will be generated on-demand in development
-  return [];
-}
-export default function ConsultancyReportDetailPage() {
-  return <ConsultancyReportDetail />;
+// An older copy on no menu and linked from nowhere: it opens the page in use.
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/c-and-g/consultancy-report/${id}`);
 }

@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import ContractRequestCreate from "@/features/contracts-grants/components/contract-management/contract-request/create";
-
-export default function ContractRequestCreatePage() {
-    return <ContractRequestCreate />;
+// An older copy on no menu and linked from nowhere (same form): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/contract-request/create-contract-request");
 }

@@ -1,19 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const ConsultantManagementCreate = dynamic(
-  () =>
-    import(
-      "@/features/contracts-grants/components/contract-management/consultant-management/create/Layout"
-    ),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function ConsultantManagementCreatePage() {
-  return <ConsultantManagementCreate />;
+// An older copy on no menu and linked from nowhere (same form): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/consultancy/create-consultancy-details");
 }

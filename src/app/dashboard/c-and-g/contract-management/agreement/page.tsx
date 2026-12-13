@@ -1,5 +1,6 @@
-import AgreementIndex from "@/features/contracts-grants/components/contract-management/agreement/index";
+import { redirect } from "next/navigation";
 
-export default function AgreementPage() {
-  return <AgreementIndex />;
+// An older copy on no menu and linked from nowhere (same list as Service Level Agreement): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/agreements");
 }

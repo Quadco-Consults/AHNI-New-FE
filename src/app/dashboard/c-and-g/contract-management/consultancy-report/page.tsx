@@ -1,5 +1,6 @@
-import ConsultancyReportIndex from "@/features/contracts-grants/components/contract-management/consultancy-report/index";
+import { redirect } from "next/navigation";
 
-export default function ConsultancyReportPage() {
-  return <ConsultancyReportIndex />;
+// An older copy on no menu and linked from nowhere (same reports): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/consultancy-report");
 }

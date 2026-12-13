@@ -1,8 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-import ContractRequestDetail from "@/features/contracts-grants/components/contract-management/contract-request/id";
-
-export default function ContractRequestDetailPage() {
-    return <ContractRequestDetail />;
+// An older copy on no menu and linked from nowhere: it opens the page in use.
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/c-and-g/contract-request/${id}`);
 }

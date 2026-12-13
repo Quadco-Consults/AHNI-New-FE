@@ -1,19 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const AgreementCreate = dynamic(
-  () =>
-    import(
-      "@/features/contracts-grants/components/contract-management/agreement/create"
-    ),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function AgreementCreatePage() {
-  return <AgreementCreate />;
+// An older copy on no menu and linked from nowhere (an old form with debug buttons and a test-contract button): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/agreements/create");
 }

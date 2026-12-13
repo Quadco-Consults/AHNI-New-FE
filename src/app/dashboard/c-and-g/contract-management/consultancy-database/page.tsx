@@ -1,5 +1,6 @@
-import ConsultancyDatabaseIndex from "@/features/contracts-grants/components/contract-management/consultancy-database/index";
+import { redirect } from "next/navigation";
 
-export default function ConsultancyDatabasePage() {
-  return <ConsultancyDatabaseIndex />;
+// An older copy on no menu and linked from nowhere (same database): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/consultancy-database");
 }
