@@ -1,7 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import LeaveManagement from "@/features/hr/components/leave-management";
-
-export default function LeaveManagementPage() {
-    return <LeaveManagement />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/leave");
 }

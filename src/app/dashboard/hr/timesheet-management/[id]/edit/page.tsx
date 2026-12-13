@@ -1,11 +1,7 @@
-import TimesheetEdit from "@/features/hr/components/timesheet-management/id/edit";
+import { redirect } from "next/navigation";
 
-
-export async function generateStaticParams() {
-  // Return empty array to generate no static pages by default
-  // Pages will be generated on-demand in development
-  return [];
-}
-export default function TimesheetEditPage() {
-  return <TimesheetEdit />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/time-management");
 }

@@ -1,16 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const AssignLeaveDashboard = dynamic(
-  () => import("@/features/hr/components/leave-management/AssignLeaveDashboard"),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function AssignLeavePage() {
-  return <AssignLeaveDashboard />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/leave/assign");
 }

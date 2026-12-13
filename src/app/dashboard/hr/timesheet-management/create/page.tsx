@@ -1,16 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const TimesheetManagementFull = dynamic(
-  () => import("@/features/hr/components/timesheet-management/id/index"),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function TimesheetManagementCreatePage() {
-  return <TimesheetManagementFull />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/time-management");
 }

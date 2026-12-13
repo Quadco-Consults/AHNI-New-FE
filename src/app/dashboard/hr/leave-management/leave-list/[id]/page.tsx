@@ -1,8 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-import LeaveDetails from "@/features/hr/components/leave-management/id/index";
-
-export default function LeaveDetailsPage({ params }: { params: { id: string } }) {
-    return <LeaveDetails id={params?.id} />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/leave/list");
 }

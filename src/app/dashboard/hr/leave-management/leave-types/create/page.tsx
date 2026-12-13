@@ -1,16 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const LeaveTypeForm = dynamic(
-  () => import("@/features/hr/components/leave-management/LeaveTypeForm"),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function CreateLeaveTypePage() {
-  return <LeaveTypeForm mode="create" />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/leave/configure");
 }

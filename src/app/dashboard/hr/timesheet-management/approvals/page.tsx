@@ -1,5 +1,7 @@
-import TimesheetApprovals from "@/features/hr/components/timesheet-management/approvals";
+import { redirect } from "next/navigation";
 
-export default function TimesheetApprovalsPage() {
-  return <TimesheetApprovals />;
+// An older copy of this page, on no menu (the menu's Leave Management and Time Management pages replace it;
+// some of these showed made-up timesheets): it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/time-management/approvals");
 }
