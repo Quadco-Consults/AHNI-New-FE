@@ -1,128 +1,82 @@
 import React from "react";
+import Link from "next/link";
 import CarIcon from "assets/svgs/CarIcon";
 import RequestIcon from "assets/svgs/RequestIcon";
 import Card from "@/components/Card";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, TooltipProps } from "recharts";
 import { Label } from "@/components/ui/label";
+import { useApiGet } from "@/lib/apiResource";
 
-type DataType = {
-  month: string;
-  price: number;
+// Admin's home page, from live figures (it was a mock-up: "card 1", "82 Available Vehicles", three
+// "Hand Stanitizer" rows and a made-up price chart).
+type OverviewData = {
+  office: string | null;
+  vehicles: number;
+  vehicle_requests_open: number;
+  vehicle_requests_this_month: number;
+  maintenance_open: number;
+  fuel_coupons_in_stock: number;
+  payment_requests_pending: number;
+  low_stock: { item: string; store: string; quantity: number; re_order_level: number; unit: string }[];
 };
 
-const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="p-2 bg-white border rounded shadow-lg">
-        {/* @ts-ignore */}
-        <p className="label">{`${label} : ${payload[0]?.value.toLocaleString()}`}</p>
+const Stat = ({ label, value, href, icon }: { label: string; value: number | string; href: string; icon?: React.ReactNode }) => (
+  <Link href={href} className="block">
+    <Card className="h-full p-4 transition hover:shadow-md">
+      <div className="flex items-center gap-3">
+        {icon}
+        <div>
+          <p className="text-2xl font-bold">{value}</p>
+          <p className="text-xs text-gray-600">{label}</p>
+        </div>
       </div>
-    );
-  }
-
-  return null;
-};
-
-const data: DataType[] = [
-  { month: "Jan", price: 1500000 },
-  { month: "Feb", price: 1600000 },
-  { month: "Mar", price: 720192.5 },
-  // Add your actual data points for each month
-  { month: "Apr", price: 1800000 },
-  { month: "May", price: 1850000 },
-];
-
-const PriceTrendChart: React.FC = () => {
-  return (
-    <div className="py-1">
-      <ResponsiveContainer width="100%" height={200}>
-        <AreaChart
-          data={data}
-          margin={{
-            top: 20,
-            right: 30,
-            left: 20,
-            bottom: 5,
-          }}
-        >
-          <defs>
-            <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#107D38" stopOpacity={0.5} />
-              <stop offset="95%" stopColor="#107D38" stopOpacity={0.5} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis className="text-xs" dataKey="month" />
-          <YAxis className="text-xs" />
-          <Tooltip content={<CustomTooltip />} />
-          <Area type="monotone" dataKey="price" stroke="#38A169" fillOpacity={1} fill="url(#colorPrice)" />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-};
+    </Card>
+  </Link>
+);
 
 const Overview = () => {
+  const q = useApiGet<any>("admins/overview/", {});
+  const d: OverviewData | undefined = (q.data as any)?.data ?? (q.data as any);
+  const n = (v?: number) => (q.isLoading ? "…" : v ?? 0);
+
   return (
-    <div>
-      <div className="grid grid-cols-9 gap-6">
-        <Card className="col-span-5 ">card 1</Card>
-        <Card className="col-span-4 ">card 2</Card>
-
-        <Card className="col-span-5 py-2 space-y-3">
-          <div>
-            <h3 className="text-lg font-semibold ">Fleet Managment</h3>
-          </div>
-          <div className="grid grid-cols-3">
-            <div className="flex flex-col justify-between">
-              <div className="flex items-start justify-center">
-                <CarIcon />
-              </div>
-              <p className="text-xs font-bold text-center">82 Available Vehicles</p>
-            </div>
-            <div className="flex flex-col justify-between">
-              <div className="flex items-start justify-center">
-                <RequestIcon />
-              </div>
-              <p className="text-xs font-bold text-center">82 Request Generated</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="col-span-4 ">card 2</Card>
-        <Card className="col-span-5 ">card 2</Card>
-        <Card className="col-span-4 p-2 ">
-          <h3 className="px-3 text-lg font-semibold ">Order Summary</h3>
-          <div>
-            <PriceTrendChart />
-          </div>
-        </Card>
-        <div className="col-span-5 "></div>
-        <Card className="col-span-4 p-2 ">
-          <h3 className="px-3 text-lg font-semibold ">Low Quantity Stock</h3>
-          <div className="flex items-center p-3 gap-x-4">
-            <div>
-              <p className="text-xs font-bold">Hand Stanitizer</p>
-              <p className="text-xs text-gray-400">Remaining qunantity: 10 Packets</p>
-            </div>
-            <Label className="py-1 px-2 text-[10px] text-red-600 bg-red-100 rounded-full">Low</Label>
-          </div>
-          <div className="flex items-center p-3 gap-x-4">
-            <div>
-              <p className="text-xs font-bold">Hand Stanitizer</p>
-              <p className="text-xs text-gray-400">Remaining qunantity: 10 Packets</p>
-            </div>
-            <Label className="py-1 px-2 text-[10px] text-red-600 bg-red-100 rounded-full">Low</Label>
-          </div>
-          <div className="flex items-center p-3 gap-x-4">
-            <div>
-              <p className="text-xs font-bold">Hand Stanitizer</p>
-              <p className="text-xs text-gray-400">Remaining qunantity: 10 Packets</p>
-            </div>
-            <Label className="py-1 px-2 text-[10px] text-red-600 bg-red-100 rounded-full">Low</Label>
-          </div>
-        </Card>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-lg font-semibold">Admin overview</h2>
+        <p className="text-sm text-gray-600">{d?.office ? `${d.office}` : "All offices"}</p>
       </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat label="Vehicles in the register" value={n(d?.vehicles)} href="/dashboard/admin/inventory-management/assets" icon={<CarIcon />} />
+        <Stat label="Vehicle requests waiting (review or assignment)" value={n(d?.vehicle_requests_open)}
+              href="/dashboard/admin/fleet-management/vehicle-request" icon={<RequestIcon />} />
+        <Stat label="Vehicle requests this month" value={n(d?.vehicle_requests_this_month)} href="/dashboard/admin/fleet-management/vehicle-request" />
+        <Stat label="Maintenance tickets open (vehicles, facilities, assets)" value={n(d?.maintenance_open)}
+              href="/dashboard/admin/fleet-management/vehicle-maintenance" />
+        <Stat label="Fuel coupons in stock" value={n(d?.fuel_coupons_in_stock)} href="/dashboard/admin/fleet-management/fuel-coupons" />
+        <Stat label="Payment requests in approval" value={n(d?.payment_requests_pending)} href="/dashboard/admin/payment-request" />
+      </div>
+
+      <Card className="p-4">
+        <h3 className="mb-2 text-lg font-semibold">Low stock</h3>
+        <p className="mb-3 text-xs text-gray-500">Items at or below their re-order level in a store.</p>
+        {q.isLoading ? (
+          <p className="text-sm text-gray-500">Loading…</p>
+        ) : !d?.low_stock?.length ? (
+          <p className="text-sm text-gray-600">Nothing is at or below its re-order level.</p>
+        ) : (
+          d.low_stock.map((s, i) => (
+            <div key={`${s.item}-${s.store}-${i}`} className="flex items-center gap-x-4 border-b py-2 last:border-0">
+              <div className="flex-1">
+                <p className="text-sm font-semibold">{s.item}</p>
+                <p className="text-xs text-gray-500">
+                  {s.store}: {s.quantity} {s.unit} left (re-order at {s.re_order_level})
+                </p>
+              </div>
+              <Label className="rounded-full bg-red-100 px-2 py-1 text-[10px] text-red-600">Low</Label>
+            </div>
+          ))
+        )}
+      </Card>
     </div>
   );
 };

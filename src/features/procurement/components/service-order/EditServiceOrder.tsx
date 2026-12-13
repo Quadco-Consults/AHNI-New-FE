@@ -212,7 +212,7 @@ const EditServiceOrder = () => {
   };
 
   const breadcrumbs = [
-    { name: "Procurement", icon: true },
+    { name: soBase().startsWith("/dashboard/admin") ? "Admin" : "Procurement", icon: true },
     { name: "Service Order", icon: true },
     { name: "Edit", icon: false },
   ];

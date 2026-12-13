@@ -108,11 +108,6 @@ const ItemStockDisplay = ({ itemId, itemName, requestedQuantity }: ItemStockDisp
           </div>
         )}
 
-        {/* Debug info */}
-        <details className="mt-2">
-          <summary className="text-xs text-gray-500 cursor-pointer">Debug Info (Item ID)</summary>
-          <p className="text-xs text-gray-600 mt-1 font-mono">{itemId}</p>
-        </details>
       </div>
     </div>
   );
