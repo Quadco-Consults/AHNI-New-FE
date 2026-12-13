@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DataTable from "@/components/Table/DataTable";
+import TaxSetupDialog from "@/features/finance/components/tax/TaxSetupDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +40,8 @@ import {
 } from "@/features/finance/controllers/taxController";
 
 export default function TaxTypesPage() {
+  const [editing, setEditing] = useState<any>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [filters, setFilters] = useState<{
     search?: string;
     category?: string;
@@ -165,17 +168,9 @@ export default function TaxTypesPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Eye className="mr-2 h-4 w-4" />
-                View Details
-              </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setEditing(taxType); setFormOpen(true); }}>
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Settings className="mr-2 h-4 w-4" />
-                Configure
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -194,7 +189,7 @@ export default function TaxTypesPage() {
 
   // Extract data
   const taxTypes = taxTypesData?.data?.results || [];
-  const totalCount = taxTypesData?.data?.count || 0;
+  const totalCount = (taxTypesData?.data as any)?.pagination?.count ?? taxTypesData?.data?.count ?? (taxTypesData?.data?.results?.length || 0);
 
   // Statistics
   const stats = {
@@ -215,7 +210,7 @@ export default function TaxTypesPage() {
           </p>
         </div>
         <div className="flex space-x-2">
-          <Button>
+          <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
             <Plus size={20} className="mr-2" />
             Add Tax Type
           </Button>
@@ -318,6 +313,7 @@ export default function TaxTypesPage() {
           />
         )}
       </Card>
+      <TaxSetupDialog kind="type" open={formOpen} onOpenChange={setFormOpen} record={editing} />
     </div>
   );
 }

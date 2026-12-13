@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DataTable from "@/components/Table/DataTable";
+import Link from "next/link";
+import MissingWithholdings from "@/features/finance/components/tax/MissingWithholdings";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -212,7 +214,7 @@ export default function TaxWithholdingsPage() {
 
   // Extract data
   const withholdings = withholdingsData?.data?.results || [];
-  const totalCount = withholdingsData?.data?.count || 0;
+  const totalCount = (withholdingsData?.data as any)?.pagination?.count ?? withholdingsData?.data?.count ?? (withholdingsData?.data?.results?.length || 0);
 
   // Statistics
   const stats = {
@@ -236,16 +238,16 @@ export default function TaxWithholdingsPage() {
           </p>
         </div>
         <div className="flex space-x-2">
-          <Button variant="outline">
-            <Download size={20} className="mr-2" />
-            Export
-          </Button>
-          <Button>
-            <Send size={20} className="mr-2" />
-            Prepare Remittance
+          <Button asChild>
+            <Link href="/dashboard/finance/tax-remittance">
+              <Send size={20} className="mr-2" />
+              Prepare Remittance
+            </Link>
           </Button>
         </div>
       </div>
+
+      <MissingWithholdings />
 
       {/* Statistics */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -334,7 +336,7 @@ export default function TaxWithholdingsPage() {
           <div className="text-center py-12">
             <FileText className="w-12 h-12 mx-auto text-gray-400 mb-3" />
             <h3 className="text-lg font-medium text-gray-900 mb-1">No Withholdings Yet</h3>
-            <p className="text-gray-600 mb-4">Tax withholdings will appear here when payment vouchers are created</p>
+            <p className="text-gray-600 mb-4">Tax deducted on a payment voucher is recorded here when the voucher is paid</p>
           </div>
         ) : (
           <DataTable

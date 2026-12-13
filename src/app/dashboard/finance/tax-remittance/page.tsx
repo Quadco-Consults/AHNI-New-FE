@@ -30,6 +30,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DataTable from "@/components/Table/DataTable";
+import Link from "next/link";
+import { PrepareRemittanceDialog, RaiseRemittanceVoucherDialog } from "@/features/finance/components/tax/RemittanceDialogs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +44,8 @@ import {
 } from "@/features/finance/controllers/taxController";
 
 export default function TaxRemittancePage() {
+  const [prepareOpen, setPrepareOpen] = useState(false);
+  const [paying, setPaying] = useState<any>(null);
   const [filters, setFilters] = useState<{
     status?: string;
     tax_authority_id?: string;
@@ -61,7 +65,8 @@ export default function TaxRemittancePage() {
 
   const getStatusColor = (status: string) => {
     switch (status?.toUpperCase()) {
-      case 'DRAFT': return 'bg-gray-100 text-gray-700';
+      case 'PREPARED': return 'bg-gray-100 text-gray-700';
+      case 'SUBMITTED': return 'bg-yellow-100 text-yellow-700';
       case 'PENDING': return 'bg-yellow-100 text-yellow-700';
       case 'SUBMITTED': return 'bg-blue-100 text-blue-700';
       case 'PAID': return 'bg-green-100 text-green-700';
@@ -179,7 +184,7 @@ export default function TaxRemittancePage() {
         return (
           <Badge className={`${getStatusColor(status)} border-0 flex items-center gap-1 w-fit`}>
             {getStatusIcon(status)}
-            {status || "DRAFT"}
+            {status === "SUBMITTED" ? "VOUCHER RAISED" : status || "PREPARED"}
           </Badge>
         );
       },
@@ -198,33 +203,19 @@ export default function TaxRemittancePage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Eye className="mr-2 h-4 w-4" />
-                View Details
-              </DropdownMenuItem>
-              {remittance.status === 'DRAFT' && (
-                <>
-                  <DropdownMenuItem>
-                    <Edit className="mr-2 h-4 w-4" />
-                    Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Send className="mr-2 h-4 w-4" />
-                    Submit
-                  </DropdownMenuItem>
-                </>
-              )}
-              {remittance.status === 'PENDING' && (
-                <DropdownMenuItem>
-                  <CheckCircle className="mr-2 h-4 w-4" />
-                  Mark as Paid
+              {remittance.payment_voucher ? (
+                <DropdownMenuItem asChild>
+                  <Link href={`/dashboard/finance/payment-vouchers/${remittance.payment_voucher}`}>
+                    <Eye className="mr-2 h-4 w-4" />
+                    Open its payment voucher
+                  </Link>
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <Download className="mr-2 h-4 w-4" />
-                Download Receipt
-              </DropdownMenuItem>
+              ) : remittance.status !== 'PAID' ? (
+                <DropdownMenuItem onClick={() => setPaying(remittance)}>
+                  <CheckCircle className="mr-2 h-4 w-4" />
+                  Raise payment voucher
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -234,13 +225,13 @@ export default function TaxRemittancePage() {
 
   // Extract data
   const remittances = remittancesData?.data?.results || [];
-  const totalCount = remittancesData?.data?.count || 0;
+  const totalCount = (remittancesData?.data as any)?.pagination?.count ?? remittancesData?.data?.count ?? (remittancesData?.data?.results?.length || 0);
 
   // Statistics
   const stats = {
     total: totalCount,
-    draft: remittances.filter((r: any) => r.status === 'DRAFT').length,
-    pending: remittances.filter((r: any) => r.status === 'PENDING').length,
+    draft: remittances.filter((r: any) => r.status === 'PREPARED').length,
+    pending: remittances.filter((r: any) => r.status === 'SUBMITTED').length,
     paid: remittances.filter((r: any) => r.status === 'PAID').length,
     totalAmount: remittances.reduce((sum: number, r: any) => sum + (parseFloat(r.total_amount) || 0), 0),
   };
@@ -256,11 +247,7 @@ export default function TaxRemittancePage() {
           </p>
         </div>
         <div className="flex space-x-2">
-          <Button variant="outline">
-            <Download size={20} className="mr-2" />
-            Export
-          </Button>
-          <Button>
+          <Button onClick={() => setPrepareOpen(true)}>
             <Plus size={20} className="mr-2" />
             Prepare Remittance
           </Button>
@@ -275,11 +262,11 @@ export default function TaxRemittancePage() {
         </div>
         <div className="bg-white p-4 rounded-lg border">
           <div className="text-2xl font-bold text-gray-600">{stats.draft}</div>
-          <div className="text-sm text-gray-600">Draft</div>
+          <div className="text-sm text-gray-600">Prepared</div>
         </div>
         <div className="bg-white p-4 rounded-lg border">
           <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
-          <div className="text-sm text-gray-600">Pending</div>
+          <div className="text-sm text-gray-600">Voucher raised</div>
         </div>
         <div className="bg-white p-4 rounded-lg border">
           <div className="text-2xl font-bold text-green-600">{stats.paid}</div>
@@ -309,9 +296,8 @@ export default function TaxRemittancePage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="DRAFT">Draft</SelectItem>
-            <SelectItem value="PENDING">Pending</SelectItem>
-            <SelectItem value="SUBMITTED">Submitted</SelectItem>
+            <SelectItem value="PREPARED">Prepared</SelectItem>
+            <SelectItem value="SUBMITTED">Voucher raised</SelectItem>
             <SelectItem value="PAID">Paid</SelectItem>
             <SelectItem value="REJECTED">Rejected</SelectItem>
           </SelectContent>
@@ -342,7 +328,7 @@ export default function TaxRemittancePage() {
             <FileText className="w-12 h-12 mx-auto text-gray-400 mb-3" />
             <h3 className="text-lg font-medium text-gray-900 mb-1">No Remittances Yet</h3>
             <p className="text-gray-600 mb-4">Get started by preparing your first tax remittance</p>
-            <Button>
+            <Button onClick={() => setPrepareOpen(true)}>
               <Plus size={20} className="mr-2" />
               Prepare Remittance
             </Button>
@@ -361,6 +347,8 @@ export default function TaxRemittancePage() {
           />
         )}
       </Card>
+      <PrepareRemittanceDialog open={prepareOpen} onOpenChange={setPrepareOpen} />
+      <RaiseRemittanceVoucherDialog remittance={paying} onOpenChange={(v) => !v && setPaying(null)} />
     </div>
   );
 }
