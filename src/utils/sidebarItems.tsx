@@ -2135,6 +2135,16 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
+            name: "Certified Monthly Expenditure Report (CMER)",
+            path: "/dashboard/finance/reports/cmer",
+            permissions: [
+              {
+                module: "finance",
+                codenames: ["view_financialreport"]
+              }
+            ]
+          },
+          {
             name: "Advance Aging",
             path: "/dashboard/finance/reports/advance-aging",
             permissions: [
