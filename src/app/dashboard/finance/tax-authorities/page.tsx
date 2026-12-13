@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import DataTable from "@/components/Table/DataTable";
+import TaxSetupDialog from "@/features/finance/components/tax/TaxSetupDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,6 +42,8 @@ import {
 } from "@/features/finance/controllers/taxController";
 
 export default function TaxAuthoritiesPage() {
+  const [editing, setEditing] = useState<any>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [filters, setFilters] = useState<{
     search?: string;
     is_active?: boolean;
@@ -158,11 +161,7 @@ export default function TaxAuthoritiesPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Eye className="mr-2 h-4 w-4" />
-                View Details
-              </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setEditing(authority); setFormOpen(true); }}>
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
@@ -183,7 +182,7 @@ export default function TaxAuthoritiesPage() {
 
   // Extract data
   const authorities = authoritiesData?.data?.results || [];
-  const totalCount = authoritiesData?.data?.count || 0;
+  const totalCount = (authoritiesData?.data as any)?.pagination?.count ?? authoritiesData?.data?.count ?? (authoritiesData?.data?.results?.length || 0);
 
   // Statistics
   const stats = {
@@ -203,7 +202,7 @@ export default function TaxAuthoritiesPage() {
           </p>
         </div>
         <div className="flex space-x-2">
-          <Button>
+          <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
             <Plus size={20} className="mr-2" />
             Add Tax Authority
           </Button>
@@ -286,6 +285,7 @@ export default function TaxAuthoritiesPage() {
           />
         )}
       </Card>
+      <TaxSetupDialog kind="authority" open={formOpen} onOpenChange={setFormOpen} record={editing} />
     </div>
   );
 }

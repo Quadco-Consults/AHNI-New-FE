@@ -176,10 +176,6 @@ export default function FixedAssetsPage() {
               Depreciation
             </Link>
           </Button>
-          <Button variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
         </div>
       </div>
 

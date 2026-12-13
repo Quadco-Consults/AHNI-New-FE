@@ -89,7 +89,17 @@ export default function ProcessPaymentRequestDialog({
   // Fetch real bank accounts
   const { data: bankAccountsData } = useGetBankAccounts({ is_active: true });
   // the API returns a paged list ({ pagination, results }); older responses were a plain array
-  const bankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : ((bankAccountsData?.data as any)?.results || []);
+  // the list sends the requester's name; the request's own page sends the person (it crashed the dialog)
+  const rb: any = (paymentRequest as any)?.requested_by;
+  const requesterName: string = typeof rb === "string" ? rb
+    : rb ? (rb.full_name || [rb.first_name, rb.last_name].filter(Boolean).join(" ") || rb.email || "") : "";
+  const allBankAccounts = Array.isArray(bankAccountsData?.data) ? bankAccountsData.data : ((bankAccountsData?.data as any)?.results || []);
+  // the request's project's naira bank accounts first (the list was all 83 accounts as "GTBank - number (₦0.00)")
+  const prProjectId = String((paymentRequest as any)?.project?.id ?? (paymentRequest as any)?.project ?? "");
+  const rank = (b: any) => (String(b.project?.id ?? b.project ?? "") === prProjectId ? 0 : 2)
+    + ((b.currency || "NGN") === "NGN" && b.account_type !== "other" ? 0 : 1);
+  const bankAccounts = [...allBankAccounts].sort((a: any, b: any) => rank(a) - rank(b) || String(a.account_name).localeCompare(String(b.account_name)));
+  const bankLabel = (a: any) => `${a.account_name}${a.office_name ? ` (${a.office_name})` : ""} - ${a.currency === "USD" ? "$" : "₦"}${Number(a.book_balance ?? a.current_balance ?? 0).toLocaleString("en-NG", { minimumFractionDigits: 2 })}`;
 
   // Fetch chart of accounts (active expense accounts)
   // Fetch chart of accounts (active expense accounts). Filtered here too: older API versions
@@ -145,7 +155,10 @@ export default function ProcessPaymentRequestDialog({
     const src: any = paymentRequest;
     const projectId = String(src?.project?.id ?? src?.project ?? "");
     if (!open || !projectId || form.getValues("bank_account_id")) return;
-    const own = bankAccounts.find((b: any) => String(b.project?.id ?? b.project ?? "") === projectId);
+    // only an obvious choice: the project's default naira account, or its only naira bank account
+    const mine = bankAccounts.filter((b: any) => String(b.project?.id ?? b.project ?? "") === projectId
+      && (b.currency || "NGN") === "NGN" && b.account_type !== "other");
+    const own = mine.find((b: any) => b.is_default) ?? (mine.length === 1 ? mine[0] : undefined);
     if (own) form.setValue("bank_account_id", String(own.id));
   }, [open, bankAccounts.length, paymentRequest]);
 
@@ -185,7 +198,7 @@ export default function ProcessPaymentRequestDialog({
       const netAmount = amounts.net;
 
       // Determine payee name based on payment type
-      let payeeName = paymentRequest.requested_by || "Unknown";
+      let payeeName = requesterName || "Unknown";
 
       // For Purchase Order payments, use vendor company name
       if (paymentRequest.payment_type === "PURCHASE_ORDER" && paymentRequest.vendor?.company_name) {
@@ -290,7 +303,7 @@ export default function ProcessPaymentRequestDialog({
                   <User className="h-4 w-4 text-muted-foreground" />
                   <div>
                     <p className="text-sm text-muted-foreground">Requested By</p>
-                    <p className="font-medium">{paymentRequest.requested_by || 'N/A'}</p>
+                    <p className="font-medium">{requesterName || 'N/A'}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -414,19 +427,19 @@ export default function ProcessPaymentRequestDialog({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">Project</p>
-                  {paymentRequest.project ? (
+                  {(paymentRequest as any).charged_to?.project ? (
                     <div>
-                      <p className="font-medium">{paymentRequest.project.project_id}</p>
-                      <p className="text-xs text-muted-foreground">{paymentRequest.project.title}</p>
+                      <p className="font-medium">{(paymentRequest as any).charged_to.project.project_id}</p>
+                      <p className="text-xs text-muted-foreground">{(paymentRequest as any).charged_to.project.title}</p>
                     </div>
                   ) : (
                     <p className="text-sm text-orange-600">Not assigned</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Fund Source</p>
-                  {paymentRequest.fund_source ? (
-                    <Badge variant="secondary">{paymentRequest.fund_source}</Badge>
+                  <p className="text-sm text-muted-foreground mb-1">FCO (charge code)</p>
+                  {(paymentRequest as any).charged_to?.fco ? (
+                    <Badge variant="secondary">{(paymentRequest as any).charged_to.fco.code}</Badge>
                   ) : (
                     <p className="text-sm text-orange-600">Not assigned</p>
                   )}
@@ -434,10 +447,10 @@ export default function ProcessPaymentRequestDialog({
               </div>
               <div>
                 <p className="text-sm text-muted-foreground mb-1">Budget Line</p>
-                {paymentRequest.budget_line ? (
+                {(paymentRequest as any).charged_to?.budget_line ? (
                   <div>
-                    <p className="font-medium text-sm">{paymentRequest.budget_line.code}</p>
-                    <p className="text-xs text-muted-foreground">{paymentRequest.budget_line.name}</p>
+                    <p className="font-medium text-sm">{(paymentRequest as any).charged_to.budget_line.code}</p>
+                    <p className="text-xs text-muted-foreground">{(paymentRequest as any).charged_to.budget_line.name}</p>
                   </div>
                 ) : (
                   <p className="text-sm text-orange-600">Not assigned</p>
@@ -518,7 +531,7 @@ export default function ProcessPaymentRequestDialog({
                         ) : (
                           bankAccounts.map((account: any) => (
                             <SelectItem key={account.id} value={account.id}>
-                              {account.bank_name} - {account.account_number} (₦{(account.current_balance || 0).toLocaleString()})
+                              {bankLabel(account)}
                             </SelectItem>
                           ))
                         )}

@@ -8,6 +8,7 @@ import { financeFormHelp } from "@/content/fieldHelp/finance";
 import { useState, useEffect } from "react";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import PettyCashFloatCard from "@/features/finance/components/petty-cash/PettyCashFloatCard";
+import PettyCashAuthorizersCard from "@/features/finance/components/petty-cash/PettyCashAuthorizersCard";
 import PettyCashPaymentSteps from "@/features/finance/components/petty-cash/PettyCashPaymentSteps";
 import PettyCashCounts from "@/features/finance/components/petty-cash/PettyCashCounts";
 import { isFinanceUser } from "@/features/finance/components/classes/classApi";
@@ -209,6 +210,7 @@ export default function PettyCashPage() {
     project: selectedProject !== "all" ? selectedProject : undefined,
   });
 
+  const [floatKey, setFloatKey] = useState<string>("");
   const { data: authorizersData, isLoading: isLoadingAuthorizers } = useGetPettyCashAuthorizers();
   const { data: pendingApprovalsData, refetch: refetchPending } = useGetMyPendingApprovals();
   const { createRequest, isLoading: isCreating } = useCreatePettyCashRequest();
@@ -479,9 +481,10 @@ export default function PettyCashPage() {
       </div>
 
       {/* The float (top-ups) and cash counts are Finance's; staff raising a certificate don't manage them */}
-      {isFinanceUser() && <PettyCashFloatCard onChange={refetch} />}
+      {isFinanceUser() && <PettyCashFloatCard onChange={refetch} floatKey={floatKey} onFloatChange={setFloatKey} />}
+      {isFinanceUser() && <PettyCashAuthorizersCard />}
 
-      {isFinanceUser() && <PettyCashCounts />}
+      {isFinanceUser() && <PettyCashCounts floatKey={floatKey} />}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

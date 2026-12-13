@@ -18,7 +18,7 @@ import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople
 import GuardedButton from "@/features/finance/components/common/GuardedButton";
 import { apiMessage, getMe, naira, okMessage, sameId, shortDate, PETTY_CASH_FLOAT_CEILING } from "@/features/finance/utils/financeApi";
 
-export default function PettyCashFloatCard({ onChange }: { onChange?: () => void }) {
+export default function PettyCashFloatCard({ onChange, floatKey, onFloatChange }: { onChange?: () => void; floatKey?: string; onFloatChange?: (key: string) => void }) {
   const me = getMe();
   const { authorizers } = useApprovalPeople();
   const [info, setInfo] = useState<any>(null);
@@ -30,9 +30,11 @@ export default function PettyCashFloatCard({ onChange }: { onChange?: () => void
   const [rejectReason, setRejectReason] = useState("");
 
   const load = () =>
-    AxiosWithToken.get("finance/petty-cash/float/").then((r: any) => setInfo(r?.data?.data)).catch(() => setInfo(null));
+    AxiosWithToken.get("finance/petty-cash/float/", { params: { float: floatKey || undefined } })
+      .then((r: any) => setInfo(r?.data?.data)).catch(() => setInfo(null));
+  // each office has its own float (state offices: N100,000 ceiling); HQ Finance can switch between them
+  useEffect(() => { load(); }, [floatKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    load();
     AxiosWithToken.get("finance/bank-accounts/?page_size=500&size=500")
       .then((r: any) => {
         const rows = r?.data?.data?.results || r?.data?.results || r?.data?.data || r?.data || [];
@@ -56,7 +58,7 @@ export default function PettyCashFloatCard({ onChange }: { onChange?: () => void
     }
     setBusy(true);
     try {
-      const r = await AxiosWithToken.post("finance/petty-cash/float/", { ...form, reference: form.reference || undefined });
+      const r = await AxiosWithToken.post("finance/petty-cash/float/", { ...form, reference: form.reference || undefined, float: info?.float });
       toast.success(okMessage(r.data, "Top-up requested"));
       setOpen(false);
       setForm({ ...form, amount: "", reference: "" });
@@ -103,7 +105,14 @@ export default function PettyCashFloatCard({ onChange }: { onChange?: () => void
     <div className="rounded-lg border p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-[16rem] flex-1">
-          <p className="text-sm text-muted-foreground">Petty cash float {info?.account ? `(${info.account})` : ""}</p>
+          {(info?.floats?.length ?? 0) > 1 ? (
+            <select name="petty_float" className="mb-1 rounded-md border px-2 py-1 text-sm" value={info?.float ?? ""}
+                    onChange={(e) => onFloatChange?.(e.target.value)}>
+              {info.floats.map((f: any) => <option key={f.key} value={f.key}>{f.label}</option>)}
+            </select>
+          ) : (
+            <p className="text-sm text-muted-foreground">{info?.label || `Petty cash float ${info?.account ? `(${info.account})` : ""}`}</p>
+          )}
           <p className={`text-2xl font-bold ${balance < 0 ? "text-red-600" : ""}`}>
             {naira(balance)} <span className="text-sm font-normal text-muted-foreground">of {naira(ceiling)} ceiling</span>
           </p>

@@ -623,10 +623,6 @@ export default function ClassificationsPage() {
                   className="pl-8 w-64"
                 />
               </div>
-              <Button variant="outline" size="sm">
-                <Filter size={16} className="mr-2" />
-                Filters
-              </Button>
             </div>
             <div className="text-sm text-gray-600">
               Total: {currentData.total} items

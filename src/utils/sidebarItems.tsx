@@ -1796,7 +1796,7 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           },
           {
-            name: "Vendor Bills",
+            name: "Supplier Invoices",
             path: "/dashboard/finance/accounts-payable",
             permissions: [
               {

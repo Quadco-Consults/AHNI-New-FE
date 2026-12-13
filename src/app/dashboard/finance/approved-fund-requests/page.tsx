@@ -8,11 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { useGetAllFundRequests } from "@/features/programs/controllers/fundRequestController";
 import { CheckCircle2, CreditCard, FileText, MapPin, Calendar, AlertCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
-import ProcessFundRequestDialog from "@/features/finance/components/payments/ProcessFundRequestDialog";
+import { useRouter } from "next/navigation";
 
 export default function ApprovedFundRequestsPage() {
   const [page, setPage] = useState(1);
-  const [selectedFundRequest, setSelectedFundRequest] = useState<any>(null);
+  const router = useRouter();
 
   // Fetch only HQ approved fund requests
   const { data, isLoading, error, isError } = useGetAllFundRequests({
@@ -21,10 +21,6 @@ export default function ApprovedFundRequestsPage() {
     search: "",
     status: "HQ_APPROVED" as any, // Filter for HQ approved requests only
   });
-
-  const handleCreatePaymentVoucher = (fundRequest: any) => {
-    setSelectedFundRequest(fundRequest);
-  };
 
   // Column definitions
   const columns = [
@@ -161,86 +157,18 @@ export default function ApprovedFundRequestsPage() {
       size: 150,
       cell: ({ row }: any) => {
         const fundRequest = row.original;
-        const hasPV = fundRequest.payment_voucher || fundRequest.journal_entry_id;
-
-        return hasPV ? (
-          <Badge variant="default" className="bg-green-500 gap-1 whitespace-nowrap">
-            <CheckCircle2 className="h-3 w-3" />
-            PV Created
-          </Badge>
-        ) : (
-          <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-300 gap-1 whitespace-nowrap">
-            <AlertCircle className="h-3 w-3" />
-            Pending
-          </Badge>
-        );
-      },
-    },
-    {
-      header: "Approved By",
-      id: "hq_approver",
-      size: 140,
-      cell: ({ row }: any) => {
-        const approver = row.original.hq_approver_detail;
-        const approverName = approver?.name || approver?.full_name || "N/A";
+        // Money goes to the office with "Disburse" on the fund request's page (from the project's main
+        // account to the office's account). "Create PV" here booked the transfer as project spending,
+        // which the office's own payments then counted again.
         return (
-          <div className="text-sm text-gray-600 truncate max-w-[130px]" title={approverName}>
-            {approverName}
-          </div>
-        );
-      },
-    },
-    {
-      header: "Approved Date",
-      id: "hq_approver_datetime",
-      accessorKey: "hq_approver_datetime",
-      size: 110,
-      cell: ({ row }: any) => {
-        const date = row.getValue("hq_approver_datetime");
-        return date ? (
-          <span className="text-sm text-gray-600 whitespace-nowrap">
-            {new Date(date).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            })}
-          </span>
-        ) : (
-          <span className="text-sm text-gray-400">—</span>
-        );
-      },
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      size: 140,
-      cell: ({ row }: any) => {
-        const fundRequest = row.original;
-        const hasPV = fundRequest.payment_voucher || fundRequest.journal_entry_id;
-
-        return (
-          <div className="flex items-center gap-2">
-            {hasPV ? (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled
-                className="gap-1 whitespace-nowrap"
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                Processed
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => handleCreatePaymentVoucher(fundRequest)}
-                className="bg-blue-600 hover:bg-blue-700 gap-1 whitespace-nowrap"
-              >
-                <CreditCard className="h-4 w-4" />
-                Create PV
-              </Button>
-            )}
-          </div>
+          <Button
+            size="sm"
+            onClick={() => router.push(`/dashboard/programs/fund-request/view/${fundRequest.id}?tab=funds`)}
+            className="bg-blue-600 hover:bg-blue-700 gap-1 whitespace-nowrap"
+          >
+            <CreditCard className="h-4 w-4" />
+            Send funds
+          </Button>
         );
       },
     },
@@ -252,7 +180,7 @@ export default function ApprovedFundRequestsPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Approved Fund Requests</h1>
           <p className="text-muted-foreground mt-1">
-            Create Payment Vouchers to transfer funds to states/locations for approved fund requests.
+            Send the money for approved fund requests to the office's bank account (Send funds opens the request's Office funds section).
           </p>
         </div>
 
@@ -283,7 +211,7 @@ export default function ApprovedFundRequestsPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Approved Fund Requests</h1>
           <p className="text-muted-foreground mt-1">
-            Create Payment Vouchers to transfer funds to states/locations for approved fund requests.
+            Send the money for approved fund requests to the office's bank account (Send funds opens the request's Office funds section).
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -312,17 +240,6 @@ export default function ApprovedFundRequestsPage() {
         </div>
       </Card>
 
-      {selectedFundRequest && (
-        <ProcessFundRequestDialog
-          open={!!selectedFundRequest}
-          onOpenChange={(open) => !open && setSelectedFundRequest(null)}
-          fundRequest={selectedFundRequest}
-          onSuccess={() => {
-            setSelectedFundRequest(null);
-            // The list will auto-refresh via React Query
-          }}
-        />
-      )}
     </div>
   );
 }
