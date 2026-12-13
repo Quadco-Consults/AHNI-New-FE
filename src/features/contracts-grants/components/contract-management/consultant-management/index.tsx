@@ -11,7 +11,6 @@ import { useGetAllConsultantManagements } from "src/features/contracts-grants/co
 import { LoadingSpinner } from "@/components/Loading";
 import Pagination from "@/components/Pagination";
 import UserAdvertType from "@/hooks/useJobAdvertType";
-import { getMockConsultants } from "@/utils/mockCGData";
 
 export default function Consultancy() {
   const [page, setPage] = useState(1);
@@ -63,14 +62,6 @@ export default function Consultancy() {
       ) : error ? (
         <div className="text-center py-8 text-red-500">
           <p>Error loading data: {error.message}</p>
-          <div className="mt-4">
-            <p className="text-sm text-gray-600 mb-2">Showing sample data:</p>
-            <div className='w-full flex flex-wrap justify-between items-start gap-y-[1rem]'>
-              {getMockConsultants().data.results.map((consultant) => (
-                <ConsultancyCard key={consultant.id} {...consultant} />
-              ))}
-            </div>
-          </div>
         </div>
       ) : data?.data?.results?.length > 0 ? (
         <div className='w-full flex flex-wrap justify-between items-start gap-y-[1rem]'>

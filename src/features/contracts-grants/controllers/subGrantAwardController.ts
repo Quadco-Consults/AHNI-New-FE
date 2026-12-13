@@ -2,7 +2,6 @@ import useApiManager from "@/constants/mainController";
 import { useQuery } from "@tanstack/react-query";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { AxiosError } from "axios";
-import { getMockAwardsForSubGrant } from "@/utils/mockCGData";
 
 // BE: contract_grants/urls.py "sub-grants/multi-awards" (SubGrantAwardManagementViewSet, filterset sub_grant/award_status)
 const BASE_URL = "/contract-grants/sub-grants/multi-awards/";
@@ -106,11 +105,6 @@ export const useGetAllAwards = ({
           },
         });
 
-        // If response is successful but has no results, use mock data
-        if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`Using mock awards data (sub_grant: ${sub_grant || 'all'})`);
-          return sub_grant ? getMockAwardsForSubGrant(sub_grant) : getMockAwardsForSubGrant("") as any;
-        }
 
         return response.data;
       } catch (error) {
@@ -135,7 +129,7 @@ export const useGetAllAwards = ({
         }
 
         // If API fails, use mock data
-        return sub_grant ? getMockAwardsForSubGrant(sub_grant) : getMockAwardsForSubGrant("") as any;
+        throw error;
       }
     },
     enabled: enabled,
@@ -350,11 +344,6 @@ export const useGetAwardsBySubGrant = (
             params: { sub_grant: subGrantId },
           });
 
-          // If response is successful but has no results, use mock data
-          if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-            console.log(`Using mock awards for sub-grant: ${subGrantId}`);
-            return getMockAwardsForSubGrant(subGrantId) as any;
-          }
 
           console.log(`Successfully used fallback awards endpoint for sub-grant: ${subGrantId}`);
           return response.data;
@@ -380,7 +369,7 @@ export const useGetAwardsBySubGrant = (
           }
 
           // If both APIs fail, use mock data
-          return getMockAwardsForSubGrant(subGrantId) as any;
+          throw fallbackError;
         }
       }
     },

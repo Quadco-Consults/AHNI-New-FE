@@ -7,7 +7,6 @@ import {
   IExpenditureSingleData,
   TExpenditureFormData,
 } from "../types/grants";
-import { getMockExpendituresForGrant } from "@/utils/mockCGData";
 
 // API Response interfaces
 interface ApiResponse<TData = unknown> {
@@ -65,11 +64,6 @@ export const useGetAllExpenditures = ({
           },
         });
 
-        // If response is successful but has no results, use mock data
-        if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`Using mock expenditures for grant: ${grantId}`);
-          return getMockExpendituresForGrant(grantId) as any;
-        }
 
         return response.data;
       } catch (error) {
@@ -79,7 +73,7 @@ export const useGetAllExpenditures = ({
         console.log(`Expenditures API failed, using mock data for grant: ${grantId}`);
 
         // If API fails, use mock data
-        return getMockExpendituresForGrant(grantId) as any;
+        throw error;
       }
     },
     enabled: enabled && !!grantId,

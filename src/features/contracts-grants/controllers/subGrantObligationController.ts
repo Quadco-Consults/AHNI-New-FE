@@ -7,7 +7,6 @@ import {
   IObligationSingleData,
   TObligationFormData,
 } from "../types/grants";
-import { getMockObligationsForSubGrant } from "@/utils/mockCGData";
 
 // API Response interfaces
 interface ApiResponse<TData = unknown> {
@@ -77,11 +76,6 @@ export const useGetAllSubGrantObligations = ({
           },
         });
 
-        // If response is successful but has no results, use mock data
-        if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`Using mock obligations for sub-grant: ${subGrantId}`);
-          return getMockObligationsForSubGrant(subGrantId) as any;
-        }
 
         return response.data;
       } catch (error) {
@@ -89,7 +83,7 @@ export const useGetAllSubGrantObligations = ({
         console.log(`Obligations API failed, using mock data for sub-grant: ${subGrantId}`);
 
         // If API fails, use mock data
-        return getMockObligationsForSubGrant(subGrantId) as any;
+        throw error;
       }
     },
     enabled: enabled && !!subGrantId,

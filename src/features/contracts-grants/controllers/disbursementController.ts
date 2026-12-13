@@ -6,7 +6,6 @@ import {
   IDisbursementPaginatedData,
   TDisbursementFormData,
 } from "../types/grants";
-import { getMockDisbursementsForGrant } from "@/utils/mockCGData";
 
 // API Response interfaces
 interface ApiResponse<TData = unknown> {
@@ -68,11 +67,6 @@ export const useGetAllDisbursements = ({
 
         const response = await AxiosWithToken.get(endpoint, { params });
 
-        // If response is successful but has no results, use mock data
-        if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`Using mock disbursements for grant: ${grantId}`);
-          return getMockDisbursementsForGrant(grantId) as any;
-        }
 
         return response.data;
       } catch (error) {
@@ -82,7 +76,7 @@ export const useGetAllDisbursements = ({
         console.log(`Disbursements API failed, using mock data for grant: ${grantId}`);
 
         // If API fails, use mock data
-        return getMockDisbursementsForGrant(grantId) as any;
+        throw error;
       }
     },
     enabled: enabled && !!grantId,
@@ -256,11 +250,6 @@ export const useGetAllSubGrantDisbursements = ({
 
         const response = await AxiosWithToken.get(endpoint, { params });
 
-        // If response is successful but has no results, use mock data
-        if (response.data?.status && (!response.data?.data?.results || response.data.data.results.length === 0)) {
-          console.log(`Using mock disbursements for sub-grant: ${subGrantId}`);
-          return getMockDisbursementsForGrant(subGrantId) as any;
-        }
 
         return response.data;
       } catch (error) {
@@ -272,7 +261,7 @@ export const useGetAllSubGrantDisbursements = ({
         console.log(`Error Message: ${errorData?.message}`);
 
         // If API fails, use mock data
-        return getMockDisbursementsForGrant(subGrantId) as any;
+        throw error;
       }
     },
     enabled: enabled && !!subGrantId,
