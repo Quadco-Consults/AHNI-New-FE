@@ -25,7 +25,7 @@ interface WorkflowHistoryProps {
 }
 
 export default function WorkflowHistory({ contractRequest, workflowSteps }: WorkflowHistoryProps) {
-  // Mock workflow steps - in real implementation, this would come from API
+  // The steps follow from the request's status and named signers (no invented comments)
   const defaultSteps: WorkflowStep[] = [
     {
       id: "1",
@@ -53,7 +53,6 @@ export default function WorkflowHistory({ contractRequest, workflowSteps }: Work
         email: contractRequest.current_reviewer.email || "",
       } : undefined,
       timestamp: ["REVIEWED", "AUTHORIZED", "APPROVED"].includes(contractRequest.status) ? contractRequest.updated_datetime : undefined,
-      comments: ["REVIEWED", "AUTHORIZED", "APPROVED"].includes(contractRequest.status) ? "Review completed - all criteria satisfied" : undefined,
       decision: ["REVIEWED", "AUTHORIZED", "APPROVED"].includes(contractRequest.status) ? "approve" : undefined,
     },
     {
