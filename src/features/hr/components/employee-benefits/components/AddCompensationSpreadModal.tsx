@@ -44,7 +44,7 @@ const AddCompensationSpreadModal = (props: PropsType) => {
 
   const { data: workforcesData, isLoading: isLoadingEmployees, error: employeeError } = useGetWorkforces({
     page: 1,
-    size: 100,
+    size: 1000, // every staff member (100 would leave people out as AHNi grows)
   });
   const { data: projectsData, isLoading: isLoadingProjects } = useGetAllProjects({
     page: 1,

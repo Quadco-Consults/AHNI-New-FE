@@ -35,7 +35,7 @@ const STATUS_STYLES: Record<string, string> = {
 const formatDate = (value?: string | null) => {
   if (!value) return "N/A";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "N/A" : d.toLocaleDateString();
+  return Number.isNaN(d.getTime()) ? "N/A" : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 };
 
 const SeparationManagement = () => {

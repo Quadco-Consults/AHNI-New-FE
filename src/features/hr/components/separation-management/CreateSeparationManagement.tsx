@@ -24,7 +24,7 @@ import { useEffect } from "react";
 
 const CreateSeparationManagement = () => {
   const { data: employeeData, isLoading: fetchingEmployeeData } =
-    useGetEmployeeOnboardings({ page: 1, size: 20 });
+    useGetEmployeeOnboardings({ page: 1, size: 1000 }); // every staff member (only the first 20 were offered)
   const { data: projectData, isLoading: fetchingProjectData } =
     useGetAllProjects({ page: 1, size: 1000 });
   const router = useRouter();
@@ -81,6 +81,8 @@ const CreateSeparationManagement = () => {
                     ) : (
                       employeeData?.data?.results
                         .filter((data: EmployeeOnboarding) => data?.id && data.id.trim() !== '')
+                        .sort((a: EmployeeOnboarding, b: EmployeeOnboarding) =>
+                          `${a?.legal_firstname} ${a?.legal_lastname}`.localeCompare(`${b?.legal_firstname} ${b?.legal_lastname}`))
                         .map(
                           (data: EmployeeOnboarding) => (
                             <SelectItem key={data?.id} value={data?.id}>
