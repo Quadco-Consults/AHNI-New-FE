@@ -1,4 +1,5 @@
 "use client";
+import { ddBase } from "@/features/procurement/utils/solicitationRoutes";
 
 /** Supplier due diligence records (Manual 4.10.10, 4.22): the list, and the summary the CBA and
  * purchase order screens show for the selected supplier. */
@@ -174,7 +175,7 @@ export function SupplierDueDiligenceSummary({
       }
       subtitle="A clear debarment, OFAC and SAM search on this supplier is needed before approval and before the purchase order (Manual 4.10.10, 4.22)."
       actions={
-        <Link href={`/dashboard/procurement/compliance/due-diligence/create?${params.toString()}`}>
+        <Link href={`${ddBase()}/create?${params.toString()}`}>
           <Button size="sm" variant={clear ? "outline" : "default"}>
             Record due diligence
           </Button>
@@ -188,7 +189,7 @@ export function SupplierDueDiligenceSummary({
           <span>
             <StatusBadge status="CLEAR" label="Clear" /> searched on {fmtDate(clear.performed_on)} by {clear.performed_by_name || "-"}
           </span>
-          <Link className="text-blue-700 hover:underline" href={`/dashboard/procurement/compliance/due-diligence/${clear.id}`}>
+          <Link className="text-blue-700 hover:underline" href={`${ddBase()}/${clear.id}`}>
             Open
           </Link>
         </div>
@@ -198,7 +199,7 @@ export function SupplierDueDiligenceSummary({
             <span>
               <StatusBadge status={latest.result === "ADVERSE" ? "ADVERSE" : "PENDING"} label={latest.result === "ADVERSE" ? "Adverse" : "Not clear"} /> latest record, {fmtDate(latest.performed_on)}
             </span>
-            <Link className="text-blue-700 hover:underline" href={`/dashboard/procurement/compliance/due-diligence/${latest.id}`}>
+            <Link className="text-blue-700 hover:underline" href={`${ddBase()}/${latest.id}`}>
               Complete it
             </Link>
           </div>

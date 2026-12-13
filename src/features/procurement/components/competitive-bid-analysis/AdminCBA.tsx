@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
@@ -205,7 +206,7 @@ export default function AdminCBA() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => router.push(`/dashboard/procurement/competitive-bid-analysis/${cba.id}`)}
+                onClick={() => router.push(`${cbaBase()}/${cba.id}`)}
               >
                 <Eye className="mr-2 h-4 w-4" />
                 View Details

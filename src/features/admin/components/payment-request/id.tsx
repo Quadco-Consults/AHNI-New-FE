@@ -87,7 +87,16 @@ export default function PaymentRequestDetails() {
   const isReviewer = approvalsList.some(
     (a) => a.approval_level === "REVIEW" && (a.user?.id ?? a.user) === meId
   );
-  const canAssign = canManageApprovals || isReviewer;
+  // the requester names the approvers too (requests raised from a certificate, repair or invoice arrive with none)
+  const isRequester = !!meId && [(data?.data as any)?.requested_by?.id ?? (data?.data as any)?.requested_by,
+    (data?.data as any)?.created_by?.id ?? (data?.data as any)?.created_by].map(String).includes(String(meId));
+  const canAssign = canManageApprovals || isReviewer || isRequester;
+  // a step chosen but not yet signed can be changed (e.g. the approver named cannot approve the amount)
+  const unsignedLevels: string[] = ["REVIEW", "AUTHORIZE", "APPROVE"].filter((lvl) =>
+    approvalsList.some((a) => a.approval_level === lvl && (a.user?.id || a.user) && !String(a.comments || "").trim()));
+  const canChange = canAssign && !openLevels.length && unsignedLevels.length > 0 &&
+    ["PENDING", "REVIEWED", "AUTHORIZED"].includes(String(data?.data?.status || ""));
+  const [changing, setChanging] = useState(false);
   // Only the person assigned to the step the request is at may act on it (the server refuses anyone
   // else); the panel used to show the next step to the reviewer and to approval managers.
   const stepLevel: Record<string, string> = { PENDING: "REVIEW", REVIEWED: "AUTHORIZE", AUTHORIZED: "APPROVE" };
@@ -607,6 +616,12 @@ export default function PaymentRequestDetails() {
                 {/* Portal requests arrive without approvers: assign them first */}
                 {canAssign && needsApprovers && (
                   <AssignApproversCard paymentRequestId={id} openLevels={openLevels} asReviewer={isReviewer} />
+                )}
+                {canChange && !changing && (
+                  <Button variant="outline" onClick={() => setChanging(true)}>Change approvers (steps not yet signed)</Button>
+                )}
+                {canChange && changing && (
+                  <AssignApproversCard paymentRequestId={id} openLevels={unsignedLevels} asReviewer={false} />
                 )}
 
                 {/* Approval Action Section - Only visible to users with approval management permissions */}

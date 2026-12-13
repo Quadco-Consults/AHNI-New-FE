@@ -6,12 +6,23 @@ export type ApprovalModule =
   | 'purchase_request'
   | 'purchase_order'
   | 'goods_received_note'
+  | 'store_transfer'
+  | 'purchase_request_assign'
+  | 'service_order_review'
+  | 'service_order_authorize'
+  | 'service_order_approve'
+  | 'job_completion'
+  | 'goods_return'
+  | 'store_inspection'
+  | 'stock_release'
   | 'leave_request'
   | 'timesheet'
   | 'payment_request'
   | 'expense_authorization'
   | 'travel_request'
   | 'vehicle_request'
+  | 'vehicle_request_review'
+  | 'vehicle_request_clearance'
   | 'item_requisition'
   | 'contract_request'
   | 'fund_request'
@@ -27,6 +38,8 @@ export type ApprovalModule =
   | 'travel_expense_report'
   | 'asset_maintenance'
   | 'fuel_request'
+  | 'fuel_replenishment'
+  | 'fuel_fill_up'
   | 'activity_memo'
   | 'custom_task';
 
@@ -589,7 +602,8 @@ export const useTasksAndApprovals = () => {
         fetchWaitingOnMe(),
         fetchLeaveRequests(),
         fetchTimesheets(),
-        fetchVehicleRequests(),
+        // vehicle requests now come from the server's waiting-on-me list (review, then assign)
+        Promise.resolve([] as UnifiedTask[]),
         // contract requests come from waiting-on-me (the named person for the step only)
         Promise.resolve([] as UnifiedTask[]),
         // CBAs come from waiting-on-me (the next signer at each stage; this loader linked to a missing page)

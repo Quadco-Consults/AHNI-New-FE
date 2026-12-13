@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useState, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -80,7 +81,7 @@ const CheckApprovalRedesigned = () => {
           <p className="text-sm text-slate-500 mb-6">
             Please navigate to this page from the CBA details page.
           </p>
-          <Button onClick={() => router.push('/dashboard/procurement/competitive-bid-analysis')}>
+          <Button onClick={() => router.push(cbaBase())}>
             Back to CBA List
           </Button>
         </div>
@@ -117,7 +118,7 @@ const CheckApprovalRedesigned = () => {
       toast.success(`CBA ${decision.toLowerCase()} successfully!`);
 
       setTimeout(() => {
-        router.push('/dashboard/procurement/competitive-bid-analysis');
+        router.push(cbaBase());
       }, 1500);
     } catch (error) {
       console.error("Approval submission error:", error);

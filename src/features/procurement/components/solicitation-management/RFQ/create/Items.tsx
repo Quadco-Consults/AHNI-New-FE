@@ -1,9 +1,10 @@
 "use client";
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 
 import { createSolicitationWithPolicy, problemsOf } from "@/features/procurement/controllers/complianceController";
 import { PolicyProblems } from "@/features/procurement/components/compliance/ComplianceUi";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -62,6 +63,7 @@ type RFQItemsFormData = z.infer<typeof RFQItemsFormSchema>;
 
 const Items = () => {
   const router = useRouter();
+  const rfqPaths = rfqRoutes(usePathname());
   const [quotationData, setQuotationData] = useState<any>(null);
   const [isPopulating, setIsPopulating] = useState(false);
   const [excludedItems, setExcludedItems] = useState<any[]>([]);
@@ -338,7 +340,7 @@ const Items = () => {
         toast.success("RFQ created successfully!");
 
         // Navigate back to RFQ listing
-        router.push("/dashboard/procurement/solicitation-management/rfq");
+        router.push(rfqPaths.list);
 
         // Clear stored form data after successful creation
         setTimeout(() => {

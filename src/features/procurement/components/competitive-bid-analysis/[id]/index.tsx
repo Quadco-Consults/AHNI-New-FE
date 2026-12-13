@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute, soBase } from "@/features/procurement/utils/solicitationRoutes";
 
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
@@ -280,7 +281,7 @@ const CompetitiveBidAnalysisDetail = () => {
 
         if (!hasAccess) {
             toast.error('You are not authorized to view this CBA');
-            router.push('/dashboard/procurement/competitive-bid-analysis');
+            router.push(cbaBase());
         }
     }, [isLoading, data, rfqData, purchaseRequestId, prLoading, prData, userRole, isCommitteeMember, isAssignedEvaluator, isAssignedToPR, isApprover, router]);
 
@@ -422,15 +423,15 @@ const CompetitiveBidAnalysisDetail = () => {
                             {/* the analysis sheet and the results live on their own pages; this is the one CBA page that links them */}
                             {(data?.data as any)?.solicitation?.id && (
                                 <>
-                                    <Link href={`/dashboard/procurement/competitive-bid-analysis/${id}/vendor-analysis?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
+                                    <Link href={`${cbaBase()}/${id}/vendor-analysis?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
                                         <Button variant="outline" className="gap-2 hover:bg-blue-50">Analysis sheet</Button>
                                     </Link>
-                                    <Link href={`/dashboard/procurement/competitive-bid-analysis/${id}/analysis-results?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
+                                    <Link href={`${cbaBase()}/${id}/analysis-results?id=${(data?.data as any).solicitation.id}&cba=${id}`}>
                                         <Button variant="outline" className="gap-2 hover:bg-blue-50">Results</Button>
                                     </Link>
                                 </>
                             )}
-                            <Link href={generatePath(RouteEnum.PROCUREMENT_CBA_REPORT, { id: id as string })}>
+                            <Link href={cbaRoute(generatePath(RouteEnum.PROCUREMENT_CBA_REPORT, { id: id as string }))}>
                                 <Button variant="outline" className="gap-2 hover:bg-blue-50">
                                     <FileText size={18} />
                                     Download Report
@@ -775,10 +776,13 @@ const CompetitiveBidAnalysisDetail = () => {
                                     )}
                                     {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type !== 'REQUEST FOR PROPOSAL' && (
                                         <Button
-                                            onClick={() => router.push(`/dashboard/procurement/purchase-order/create?cba=${id}`)}
+                                            // services and works are ordered on a service order; goods on a purchase order
+                                            onClick={() => router.push((data?.data as any)?.order_kind === "SERVICE_ORDER"
+                                                ? `${soBase()}/create?cba=${id}`
+                                                : `/dashboard/procurement/purchase-order/create?cba=${id}`)}
                                             className="bg-green-600 hover:bg-green-700 text-white gap-2"
                                         >
-                                            Create Purchase Order
+                                            {(data?.data as any)?.order_kind === "SERVICE_ORDER" ? "Create Service Order" : "Create Purchase Order"}
                                         </Button>
                                     )}
                                     {data?.data?.status === 'PENDING' && !workflowStatus?.data?.can_user_act && (

@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import FormButton from "@/components/FormButton";
 import BreadcrumbCard from "@/components/Breadcrumb";
@@ -75,7 +76,7 @@ const CompetittveBidAnalysis = () => {
     try {
       await createSubmitCbaMutation(formData)();
       toast.success("Successfully created.");
-      router.push(`/dashboard/procurement/competitive-bid-analysis/${id}`);
+      router.push(`${cbaBase()}/${id}`);
     } catch (error) {
       toast.error("Something went wrong");
       console.log(error);

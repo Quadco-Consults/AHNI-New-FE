@@ -96,7 +96,7 @@ function ProcurementTracker() {
     page,
     size: 20,
     status: statusFilter,
-    item_type: itemTypeFilter,
+    item_type: itemTypeFilter || (isAdminTracker ? "services,works" : "goods,others"),
     search: searchQuery,
     enabled: true,
   });
@@ -151,10 +151,12 @@ function ProcurementTracker() {
           <div className='flex items-center justify-between'>
             <div className='flex-1'>
               <h1 className='text-2xl font-black text-white tracking-wide uppercase mb-2'>
-                AHNi CONSOLIDATED PROCUREMENT TRACKER
+                {isAdminTracker ? "AHNi ADMIN TRACKER: SERVICES AND WORKS" : "AHNi CONSOLIDATED PROCUREMENT TRACKER: GOODS"}
               </h1>
               <p className='text-blue-100 text-sm'>
-                Real-time procurement monitoring and performance analytics
+                {isAdminTracker
+                  ? "Services and works bought by Admin, from the request to the service order, delivery and payment"
+                  : "Goods bought by Procurement, from the request to the purchase order, delivery and payment"}
               </p>
             </div>
 
@@ -284,10 +286,18 @@ function ProcurementTracker() {
                   <SelectValue placeholder="All Types" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="goods">Goods</SelectItem>
-                  <SelectItem value="services">Services</SelectItem>
-                  <SelectItem value="works">Works</SelectItem>
+                  <SelectItem value="all">{isAdminTracker ? "Services and works" : "All goods"}</SelectItem>
+                  {isAdminTracker ? (
+                    <>
+                      <SelectItem value="services">Services</SelectItem>
+                      <SelectItem value="works">Works</SelectItem>
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem value="goods">Goods</SelectItem>
+                      <SelectItem value="others">Other</SelectItem>
+                    </>
+                  )}
                 </SelectContent>
               </Select>
             </div>

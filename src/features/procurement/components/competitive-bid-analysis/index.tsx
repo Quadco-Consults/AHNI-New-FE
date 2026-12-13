@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 "use client";
 
@@ -276,9 +277,9 @@ const ActionListAction = ({ data }: any) => {
               {/* View CBA Details - Everyone can view */}
               <Link
                 className='w-full'
-                href={generatePath(RouteEnum.PROCUREMENT_CBA_DETAILS, {
+                href={cbaRoute(generatePath(RouteEnum.PROCUREMENT_CBA_DETAILS, {
                   id: data?.id,
-                })}
+                }))}
               >
                 <Button
                   className='w-full flex items-center justify-start gap-2'
@@ -292,9 +293,9 @@ const ActionListAction = ({ data }: any) => {
               {/* View Details - Everyone can view detailed information */}
               <Link
                 className='w-full'
-                href={generatePath(RouteEnum.PROCUREMENT_CBA_DETAILS_FULL, {
+                href={cbaRoute(generatePath(RouteEnum.PROCUREMENT_CBA_DETAILS_FULL, {
                   id: data?.id,
-                })}
+                }))}
               >
                 <Button
                   className='w-full flex items-center justify-start gap-2'
@@ -309,7 +310,7 @@ const ActionListAction = ({ data }: any) => {
               {showConductAction && (
                 <Link
                   className='w-full'
-                  href={`/dashboard/procurement/competitive-bid-analysis/${data?.id}/vendor-analysis?id=${data?.solicitation?.id}&cba=${data?.id}`}
+                  href={`${cbaBase()}/${data?.id}/vendor-analysis?id=${data?.solicitation?.id}&cba=${data?.id}`}
                 >
                   <Button
                     className='w-full flex items-center justify-start gap-2'

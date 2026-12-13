@@ -1,4 +1,5 @@
 "use client";
+import { soBase } from "@/features/procurement/utils/solicitationRoutes";
 
 import Card from "@/components/Card";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ const ServiceOrderComponent = () => {
   const [size, setSize] = useState(20);
 
   const breadcrumbs = [
-    { name: "Procurement", icon: true },
+    { name: soBase().startsWith("/dashboard/admin") ? "Admin" : "Procurement", icon: true },
     { name: "Service Orders", icon: false },
   ];
 
@@ -185,7 +186,7 @@ const ServiceOrderComponent = () => {
     <div className='space-y-10'>
       <BreadcrumbCard list={breadcrumbs} />
       <div className='flex justify-end'>
-        <Link href='/dashboard/procurement/service-orders/create'>
+        <Link href={`${soBase()}/create`}>
           <Button className='flex py-6 items-center gap-x-3'>
             <p className='flex h-[20.5px] w-[20.5px] items-center justify-center rounded bg-white/30'>
               <PlusIcon size={14} />
@@ -279,12 +280,12 @@ const ActionListAction = ({ data, onRefresh }: { data: ServiceOrder; onRefresh: 
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <Link href={`/dashboard/procurement/service-orders/${data.id}`}>
+            <Link href={`${soBase()}/${data.id}`}>
               <DropdownMenuItem key='view' className='flex gap-2'>
                 <EyeIcon size={16} /> View
               </DropdownMenuItem>
             </Link>
-            <Link href={`/dashboard/procurement/service-orders/${data.id}/edit`}>
+            <Link href={`${soBase()}/${data.id}/edit`}>
               <DropdownMenuItem key='edit' className='flex gap-2'>
                 <EditIcon size={16} /> Edit
               </DropdownMenuItem>

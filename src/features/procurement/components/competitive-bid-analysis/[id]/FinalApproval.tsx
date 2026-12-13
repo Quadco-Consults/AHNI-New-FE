@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { problemsOf } from "@/features/procurement/controllers/complianceController";
 import { useState } from "react";
@@ -75,7 +76,7 @@ export const FinalApproval = ({ cbaId, onApproved, onRejected }: FinalApprovalPr
       if (onApproved) {
         onApproved();
       } else {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/details`);
+        router.push(`${cbaBase()}/${cbaId}/details`);
       }
     } catch (error) {
       console.error("Failed to approve:", error);
@@ -99,7 +100,7 @@ export const FinalApproval = ({ cbaId, onApproved, onRejected }: FinalApprovalPr
       if (onRejected) {
         onRejected();
       } else {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/details`);
+        router.push(`${cbaBase()}/${cbaId}/details`);
       }
     } catch (error) {
       console.error("Failed to reject:", error);

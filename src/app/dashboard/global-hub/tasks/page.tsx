@@ -93,7 +93,8 @@ export default function TasksPage() {
 
   const handleApprove = async (task: UnifiedTask) => {
     // a vehicle is approved by assigning the vehicle and driver, on the request's own page
-    if (task.type === 'vehicle_request' && task.detailsUrl) {
+    // ...and a state purchase by choosing its buying officer on the request's page
+    if ((task.type === 'vehicle_request' || task.type === 'purchase_request_assign') && task.detailsUrl) {
       window.location.href = task.detailsUrl;
       return;
     }
@@ -104,7 +105,8 @@ export default function TasksPage() {
       setReviewing(null);
     } catch (error) {
       console.error('Error approving task:', error);
-      setFetchError('Failed to approve task. Please try again.');
+      // say why the server refused (a rule not met), not just that it failed
+      setFetchError((error as any)?.response?.data?.message || (error as any)?.response?.data?.error || (error as any)?.response?.data?.detail || 'Failed to approve task. Please try again.');
     } finally {
       setIsApproving(null);
     }
@@ -128,7 +130,7 @@ export default function TasksPage() {
         setFetchError(null);
       } catch (error) {
         console.error('Error rejecting task:', error);
-        setFetchError('Failed to reject task. Please try again.');
+        setFetchError((error as any)?.response?.data?.message || (error as any)?.response?.data?.error || (error as any)?.response?.data?.detail || 'Failed to reject task. Please try again.');
       } finally {
         setIsRejecting(false);
       }
@@ -242,11 +244,24 @@ export default function TasksPage() {
       fuel_request: { label: 'Fuel Request', color: 'bg-amber-100 text-amber-800 border-amber-200' },
       activity_memo: { label: 'Activity Memo', color: 'bg-sky-100 text-sky-800 border-sky-200' },
       vehicle_request: { label: 'Vehicle Request', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+      vehicle_request_review: { label: 'Vehicle Request', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+      vehicle_request_clearance: { label: 'Vehicle Request', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+      fuel_replenishment: { label: 'Fuel Coupons', color: 'bg-amber-100 text-amber-800 border-amber-200' },
+      fuel_fill_up: { label: 'Fuel Fill-up', color: 'bg-amber-100 text-amber-800 border-amber-200' },
       item_requisition: { label: 'Item Requisition', color: 'bg-pink-100 text-pink-800 border-pink-200' },
       contract_request: { label: 'Contract Request', color: 'bg-teal-100 text-teal-800 border-teal-200' },
       fund_request: { label: 'Fund Request', color: 'bg-violet-100 text-violet-800 border-violet-200' },
       purchase_order: { label: 'Purchase Order', color: 'bg-orange-100 text-orange-800 border-orange-200' },
       goods_received_note: { label: 'Goods Received', color: 'bg-teal-100 text-teal-800 border-teal-200' },
+      store_transfer: { label: 'Store Transfer', color: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
+      purchase_request_assign: { label: 'Assign Buyer', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      service_order_review: { label: 'Service Order', color: 'bg-violet-100 text-violet-800 border-violet-200' },
+      job_completion: { label: 'Job Completion', color: 'bg-lime-100 text-lime-800 border-lime-200' },
+      service_order_authorize: { label: 'Service Order', color: 'bg-violet-100 text-violet-800 border-violet-200' },
+      service_order_approve: { label: 'Service Order', color: 'bg-violet-100 text-violet-800 border-violet-200' },
+      goods_return: { label: 'Return to Vendor', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+      store_inspection: { label: 'Store Inspection', color: 'bg-slate-100 text-slate-800 border-slate-200' },
+      stock_release: { label: 'Stock Release', color: 'bg-lime-100 text-lime-800 border-lime-200' },
       asset_request: { label: 'Asset Request', color: 'bg-rose-100 text-rose-800 border-rose-200' },
       facility_maintenance: { label: 'Facility Maintenance', color: 'bg-amber-100 text-amber-800 border-amber-200' },
       vehicle_maintenance: { label: 'Vehicle Maintenance', color: 'bg-lime-100 text-lime-800 border-lime-200' },
@@ -276,12 +291,25 @@ export default function TasksPage() {
       travel_request: 'Approve Travel',
       fuel_request: 'Approve Fuel',
       activity_memo: 'Approve Memo',
-      vehicle_request: 'Approve Vehicle',
+      vehicle_request: 'Assign a vehicle and driver',
+      vehicle_request_review: 'Review a trip (supervisor)',
+      vehicle_request_clearance: 'Security clearance for a trip',
+      fuel_replenishment: 'Approve a fuel coupon replenishment (Director of Finance)',
+      fuel_fill_up: 'Approve a recorded fill-up',
       item_requisition: 'Approve Requisition',
       contract_request: 'Approve Contract',
       fund_request: 'Approve Fund Request',
       purchase_order: 'Approve Purchase Order',
       goods_received_note: 'Inspect and accept goods',
+      store_transfer: 'Approve, ship or receive a store transfer',
+      purchase_request_assign: 'Assign the officer who buys an approved state purchase request',
+      service_order_review: 'Review a service order',
+      job_completion: 'Sign off completed work (or return it with a reason)',
+      service_order_authorize: 'Authorise a service order (funds and budget)',
+      service_order_approve: 'Approve a service order',
+      goods_return: 'Authorise or send back a return to vendor',
+      store_inspection: 'Review a store count',
+      stock_release: 'Approve or release stock',
       asset_request: 'Approve Asset',
       facility_maintenance: 'Approve Maintenance',
       vehicle_maintenance: 'Approve Maintenance',

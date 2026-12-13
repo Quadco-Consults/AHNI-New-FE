@@ -473,8 +473,9 @@ export const SolicitationSubmissionSchema = z.object({
   previous_experience: z.string().min(1, "Previous experience status is required"),
   email: z.string().email("Valid email is required"),
   currency: z.string().min(1, "Currency is required"),
-  warranty: z.string().min(1, "Warranty is required"),
-  brand_quoted: z.string().min(1, "Brand quoted is required"),
+  // a service or works quotation has no brand, and may carry no warranty
+  warranty: z.string().optional().default(""),
+  brand_quoted: z.string().optional().default(""),
 });
 
 // RFP Submission Schema (for service proposals with document uploads)

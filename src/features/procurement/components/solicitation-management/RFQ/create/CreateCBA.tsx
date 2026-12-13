@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { localISODate } from "@/utils/localDate";
 import FormButton from "@/components/FormButton";
@@ -417,14 +418,14 @@ const CreateCBA = () => {
 
       // Route to CBA details page if we have the CBA ID, otherwise go to CBA list
       if (isEditMode && cbaId) {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}`);
+        router.push(`${cbaBase()}/${cbaId}`);
       } else if (response?.id) {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${response.id}`);
+        router.push(`${cbaBase()}/${response.id}`);
       } else if (response?.data?.id) {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${response.data.id}`);
+        router.push(`${cbaBase()}/${response.data.id}`);
       } else {
         // Fallback to CBA list page
-        router.push(RouteEnum.COMPETITIVE_BID_ANALYSIS);
+        router.push(cbaBase());
       }
     } catch (error) {
       toast.error(isEditMode ? "Failed to update CBA" : "Failed to create CBA");
@@ -896,14 +897,14 @@ const CreateCBA = () => {
           <div className="space-y-2">
             {prOfficerId ? (
               <div className="space-y-1">
-                <label className="text-sm font-medium">Procurement officer</label>
+                <label className="text-sm font-medium">Buying officer</label>
                 <div className="rounded-md border bg-gray-50 px-3 py-2 text-sm">
                   <span className="font-medium">{prOfficerName || "Assigned officer"}</span>
                   <span className="text-gray-500"> · assigned on {prRef || "the purchase request"}; runs the CBA and the purchase order to delivery. Change it on the purchase request.</span>
                 </div>
               </div>
             ) : (
-            <FormSelect name="assignee" label="Assignee (Procurement Officer)">
+            <FormSelect name="assignee" label="Assignee (buying officer)">
               <SelectContent>
                 {usersLoading && <LoadingSpinner />}
                 {!usersLoading && procurementOfficers.length === 0 && (

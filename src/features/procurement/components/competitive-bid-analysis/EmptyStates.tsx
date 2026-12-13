@@ -1,3 +1,4 @@
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 import { Icon } from '@iconify/react';
 import { useRouter } from 'next/navigation';
 
@@ -53,7 +54,7 @@ export const NoEvaluationsEmptyState = ({ isCommitteeMember, cbaId }: { isCommit
   const router = useRouter();
 
   const handleNavigateToEvaluation = () => {
-    router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/vendor-analysis`);
+    router.push(`${cbaBase()}/${cbaId}/vendor-analysis`);
   };
 
   if (isCommitteeMember) {

@@ -30,10 +30,8 @@ export const VehicleRequestSchema = z.object({
   if (data.request_type === "VENDOR") {
     return data.vendor && data.vendor.length > 0;
   }
-  // Conditional validation: asset_vehicle is required when request_type is "AHNI_ASSET"
-  if (data.request_type === "AHNI_ASSET") {
-    return data.asset_vehicle && data.asset_vehicle.length > 0;
-  }
+  // an AHNi vehicle is assigned by Admin (the fleet unit) after the supervisor's review: the requester may
+  // name a preferred one, but need not
   return true;
 }, {
   message: "Please select a vehicle/vendor based on request type",

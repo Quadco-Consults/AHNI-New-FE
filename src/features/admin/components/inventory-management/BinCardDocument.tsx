@@ -42,6 +42,8 @@ export default function BinCardDocument() {
     () =>
       records
         .map((r: any) => ({ id: String(r.item_detail?.id || r.item), name: r.item_detail?.name || r.item_name || "" }))
+        // an item held in several stores came once per store (duplicate entries in the list)
+        .filter((x: any, i: number, all: any[]) => all.findIndex((y) => y.id === x.id) === i)
         .sort((a, b) => a.name.localeCompare(b.name)),
     [records]
   );

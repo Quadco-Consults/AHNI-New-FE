@@ -253,7 +253,10 @@ const ViewOnlyMenu = ({ agreementId, agreement }: { agreementId: string; agreeme
                         </Button>
                     </Link>
                     {/* pay the vendor for a month's service on its invoice (raised by a user) */}
-                    {agreement && <RaiseSlaPaymentDialog agreement={agreement} />}
+                    {/* suppliers' service agreements only: consultants, facilitators and ad hoc staff are paid through their own claims */}
+                    {agreement && ["SLA", "LEASE", "SECURITY", "INSURANCE", "HMO", "TICKETING"].includes(String((agreement as any).type || "").toUpperCase()) && (
+                      <RaiseSlaPaymentDialog agreement={agreement} />
+                    )}
                 </PopoverContent>
             </Popover>
         </div>

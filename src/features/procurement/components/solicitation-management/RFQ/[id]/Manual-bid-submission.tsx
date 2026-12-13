@@ -2,7 +2,8 @@
 
 /* eslint-disable react/prop-types */
 
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, usePathname } from "next/navigation";
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 import { SelectContent, SelectItem } from "@/components/ui/select";
 import { Form } from "@/components/ui/form";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -31,6 +32,7 @@ import GoBack from "@/components/GoBack";
 const ManualBidSubmission = () => {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const rfqPaths = rfqRoutes(usePathname());
 
   const { data: vendors, isLoading: vendorsIsLoading } =
     VendorsAPI.useGetVendors({
@@ -197,6 +199,15 @@ const ManualBidSubmission = () => {
     }
   }, [singleSolicitation, setValue]);
 
+  // the supplier's email is on its record: fill it when the supplier is chosen
+  const chosenVendor = watch("vendor");
+  useEffect(() => {
+    const details: any[] = (singleSolicitation as any)?.data?.selected_vendors_details || [];
+    const v = details.find((d: any) => String(d?.id) === String(chosenVendor));
+    const mail = v?.email || v?.company_email || v?.user?.email || v?.contact_email;
+    if (mail) setValue("email", mail);
+  }, [chosenVendor, singleSolicitation, setValue]);
+
   const itemsWatchData = watch("bid_items");
 
   const onSubmit = async (data: z.infer<typeof SolicitationSubmissionSchema>) => {
@@ -229,13 +240,13 @@ const ManualBidSubmission = () => {
       const requiredFields = [
         'delivery_lead_time', 'payment_terms', 'tin', 'validity_period',
         'has_bank_account', 'is_cac_registered', 'previous_experience',
-        'email', 'currency', 'warranty', 'brand_quoted'
-      ];
+        'email', 'currency'
+      ]; // warranty and brand are optional: a service or works quotation may have neither
 
       for (const field of requiredFields) {
         // @ts-ignore
         if (!data[field] || data[field].trim() === '') {
-          toast.error(`Please fill in the ${field.replace('_', ' ')} field`);
+          toast.error(`Please fill in the ${field.replace(/_/g, ' ')} field`);
           return;
         }
       }
@@ -243,8 +254,8 @@ const ManualBidSubmission = () => {
       // Schema automatically transforms numeric fields to strings, so we can submit directly
       await createSolicitationSubmission(data);
 
-      toast.success("Bid submitted successfully!");
-      router.back();
+      toast.success("Quotation recorded.");
+      router.push(rfqPaths.details(id as string));
     } catch (error) {
       console.error("Error submitting bid:", error);
       toast.error("Failed to submit bid. Please try again.");
@@ -267,7 +278,16 @@ const ManualBidSubmission = () => {
       </div>
 
       <Form {...form}>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
+        <form onSubmit={handleSubmit(onSubmit, (errors) => {
+          // some fields (item prices, criteria answers) carry no message on the page: say what is missing
+          const first = (e: any, path: string[] = []): string => {
+            if (!e) return "";
+            if (typeof e.message === "string") return `${path.join(" ")}: ${e.message}`;
+            for (const k of Object.keys(e)) { const m = first(e[k], [...path, isNaN(Number(k)) ? k.replace(/_/g, " ") : `#${Number(k) + 1}`]); if (m) return m; }
+            return "";
+          };
+          toast.error(first(errors) || "Some details are missing.");
+        })} className="space-y-10">
           <div className="space-y-2">
             <FormSelect
               name="vendor"

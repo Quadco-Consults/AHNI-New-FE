@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -75,7 +76,7 @@ export const ReviewApproval = ({ cbaId, onApproved, onRejected }: ReviewApproval
       if (onApproved) {
         onApproved();
       } else {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/authorise-approval`);
+        router.push(`${cbaBase()}/${cbaId}/authorise-approval`);
       }
     } catch (error) {
       console.error("Failed to approve review:", error);
@@ -98,7 +99,7 @@ export const ReviewApproval = ({ cbaId, onApproved, onRejected }: ReviewApproval
       if (onRejected) {
         onRejected();
       } else {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/details`);
+        router.push(`${cbaBase()}/${cbaId}/details`);
       }
     } catch (error) {
       console.error("Failed to reject:", error);

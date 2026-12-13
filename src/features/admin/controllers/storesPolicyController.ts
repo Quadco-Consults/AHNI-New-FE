@@ -238,6 +238,7 @@ export const useStaffOptions = () => {
       id: String(u.id),
       name: [u.first_name, u.last_name].filter(Boolean).join(" ") || u.email,
       position: u.position?.name as string | undefined,
+      locationName: (u.location?.name ?? (typeof u.location === "string" ? u.location : undefined)) as string | undefined,
     })),
   };
 };

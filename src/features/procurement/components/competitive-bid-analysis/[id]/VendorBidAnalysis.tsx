@@ -1,4 +1,5 @@
 "use client";
+import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
 
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -150,7 +151,7 @@ const VendorBidAnalysis = () => {
             // (no made-up delivery times, warranties or "YES" answers in front of the committee).
             deliveryTime: submission.delivery_time || "",
             paymentTerms: submission.payment_terms || "",
-            tin: submission.vendor?.tin || "",
+            tin: submission.tin || submission.vendor?.tin || "",  // as quoted, else as registered
             validityPeriod: submission.validity_period || "",
             bankAccount: submission.vendor?.account_number ? "YES" : "NO",
             cacRegistration: submission.vendor?.company_registration_number ? "YES" : "NO",
@@ -541,7 +542,7 @@ const VendorBidAnalysis = () => {
 
       // Redirect to analysis results page after successful submission
       setTimeout(() => {
-        router.push(`/dashboard/procurement/competitive-bid-analysis/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
+        router.push(`${cbaBase()}/${cbaId}/analysis-results?id=${solicitationId}&cba=${cbaId}`);
       }, 1500);
     } catch (error) {
       console.error("CBA Analysis submission error:", error);

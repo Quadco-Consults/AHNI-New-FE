@@ -1,4 +1,5 @@
 "use client";
+import { soBase } from "@/features/procurement/utils/solicitationRoutes";
 
 import GoBack from "@/components/GoBack";
 import { Label } from "@/components/ui/label";
@@ -376,10 +377,13 @@ const ServiceOrderNew = () => {
         console.warn("requesting_department_detail value:", (prData as any).requesting_department_detail);
       }
 
-      // Set delivery location from purchase request
-      if (locationName) {
-        console.log("Setting delivery location from PR:", locationName);
-        setValue("delivery_lead_time", locationName);
+      // Set delivery location from purchase request (it was written into the lead time field, so the
+      // vendor's lead time was lost and the delivery address stayed empty)
+      const locationId = (prData as any).location_detail?.id ||
+        (typeof (prData as any).location === "string" && /^[0-9a-f-]{36}$/i.test((prData as any).location) ? (prData as any).location : "");
+      if (locationId) {
+        setValue("delivery_location" as any, locationId);
+        setDeliveryValue(locationId);
       } else {
         console.warn("No location found in Purchase Request");
       }
@@ -699,8 +703,9 @@ const ServiceOrderNew = () => {
 
         return {
           item: item?.item_id || "",  // The actual item UUID (backend expects 'item' not 'item_id')
-          description: item?.description || item?.name || "",  // Item description/name
-          uom: item?.uom || "",  // Unit of measurement
+          // from a CBA the row's "description" holds the item's id: the order line must carry its name
+          description: (item?.description && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(item.description)) ? item.description : "") || item?.name || "",
+          unit_of_measure: item?.uom || "",  // the server's field (uom was dropped)
           fco_number: item?.fco_number?.[0] || "",  // FCO number
           unit_price: unitPrice,
           quantity: quantity,
@@ -717,7 +722,7 @@ const ServiceOrderNew = () => {
       console.log("API Response:", res);
 
       if (res?.data || res?.status === "success") {
-        router.push(RouteEnum.SERVICE_ORDERS);
+        router.push(soBase());
       }
     } catch (error) {
       console.error("Form submission error:", error);
@@ -725,7 +730,7 @@ const ServiceOrderNew = () => {
   };
 
   const breadcrumbs = [
-    { name: "Procurement", icon: true },
+    { name: soBase().startsWith("/dashboard/admin") ? "Admin" : "Procurement", icon: true },
     { name: "Service Orders", icon: true },
     { name: "Create", icon: false },
   ];

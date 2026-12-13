@@ -1,7 +1,8 @@
 "use client";
+import { rfqRoutes } from "@/features/procurement/utils/solicitationRoutes";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -41,6 +42,7 @@ type LotsFormData = z.infer<typeof LotsFormSchema>;
 
 const Lots = () => {
   const router = useRouter();
+  const rfqPaths = rfqRoutes(usePathname());
   const searchParams = useSearchParams();
   const [quotationData, setQuotationData] = useState<any>(null);
   const [categorySearchParams, setCategorySearchParams] = useState("");
@@ -107,7 +109,7 @@ const Lots = () => {
 
     // Navigate to items page
     const currentParams = searchParams?.toString() || "";
-    const basePath = "/dashboard/procurement/solicitation-management/rfq/create/items";
+    const basePath = rfqPaths.items;
     const finalPath = currentParams ? `${basePath}?${currentParams}` : basePath;
 
     console.log("Navigating to Items page:", finalPath);

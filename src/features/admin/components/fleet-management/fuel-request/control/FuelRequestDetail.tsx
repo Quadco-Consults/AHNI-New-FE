@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminRoutes } from "@/constants/RouterConstants";
 import { problemsOf, useMe } from "@/lib/apiResource";
+import { useFuelMe } from "@/features/admin/components/fleet-management/fuel-control/FuelNav";
 import {
   Field,
   InfoNote,
@@ -47,6 +48,8 @@ export default function FuelRequestDetail() {
   const { data: r, isLoading, error } = fuelRequests.useOne(id);
   const act = fuelRequests.useAction();
   const me = useMe();
+  // approval and coupon issue are the admin / transport officer's (the server says who)
+  const officer = useFuelMe().is_fleet_officer;
   const { data: drivers } = useDriverOptions();
   const { data: vehicles } = useVehicleOptions();
   const { data: locations } = useLocationOptions();
@@ -81,7 +84,9 @@ export default function FuelRequestDetail() {
   const office = locations.find((l) => l.id === r.location)?.name;
 
   const decideReason =
-    r.status !== "PENDING"
+    !officer
+      ? "The admin / transport officer approves fuel requests."
+      : r.status !== "PENDING"
       ? `Only a pending request is approved or rejected (this one is ${REQUEST_STATUS[r.status]?.toLowerCase()}).`
       : isRequester
       ? "You raised this request, so someone else must approve it."
@@ -89,7 +94,9 @@ export default function FuelRequestDetail() {
       ? "You are the driver on this request, so someone else must approve it."
       : busy;
   const issueReason =
-    r.status === "PENDING"
+    !officer
+      ? "The admin / transport officer issues coupons."
+      : r.status === "PENDING"
       ? "A coupon is issued after the request is approved."
       : r.status !== "APPROVED"
       ? r.status === "COUPON_ISSUED" || r.status === "FUELLED"
