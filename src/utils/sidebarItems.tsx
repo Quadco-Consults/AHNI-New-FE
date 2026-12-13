@@ -1652,17 +1652,9 @@ export const departmentalLinks: SidebarItem[] = [
             ]
           }
         ]
-      },
-      {
-        name: "C&G Reports",
-        path: "/",
-        permissions: [
-          {
-            module: "contract_grants",
-            codenames: ["view_grant"]
-          }
-        ]
       }
+      // "C&G Reports" (it opened "/", the home page) removed: there is no C&G reports page; the sub-award
+      // tracker, SFRs and consultancy report are on this menu
     ]
   },
   {
