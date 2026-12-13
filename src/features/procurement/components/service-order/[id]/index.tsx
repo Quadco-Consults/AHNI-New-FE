@@ -298,10 +298,13 @@ const Order = () => {
       {so && ['APPROVED', 'AGREED', 'IN_PROGRESS', 'COMPLETED'].includes(String(so.status)) && (
         <JobCompletion
           serviceOrderId={serviceOrderId}
+          officeName={(so as any)?.office_name}
+          // only the buying officer records completed work (the signer just signs off)
+          canRecord={myActions.includes('record_completion')}
+          canPay={myActions.includes('raise_payment')}
           departmentId={typeof so.department === 'object' ? so.department?.id : so.department}
           orderValue={so.gross_total ?? so.net_payable}
           fcoId={typeof so.fco_number === 'object' ? so.fco_number?.id : so.fco_number}
-          canRecord={String(so.status) !== 'COMPLETED'}
         />
       )}
     </section>

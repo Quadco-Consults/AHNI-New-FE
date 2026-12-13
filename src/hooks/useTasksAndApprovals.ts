@@ -11,6 +11,7 @@ export type ApprovalModule =
   | 'service_order_review'
   | 'service_order_authorize'
   | 'service_order_approve'
+  | 'job_completion'
   | 'goods_return'
   | 'store_inspection'
   | 'stock_release'

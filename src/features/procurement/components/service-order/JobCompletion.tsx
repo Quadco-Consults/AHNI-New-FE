@@ -28,9 +28,10 @@ const problem = (e: any) => {
 const idOf = (x: any) => (x && typeof x === "object" ? x.id : x);
 
 export default function JobCompletion({
-  serviceOrderId, purchaseOrderId, departmentId, orderValue, fcoId, canRecord = true,
+  serviceOrderId, purchaseOrderId, departmentId, orderValue, fcoId, canRecord = true, officeName, canPay,
 }: {
   serviceOrderId?: string; purchaseOrderId?: string; departmentId?: string | null; orderValue?: number | string;
+  officeName?: string | null; canPay?: boolean;
   fcoId?: string | null; canRecord?: boolean;
 }) {
   const me = useCurrentUser();
@@ -165,7 +166,7 @@ export default function JobCompletion({
               </div>
             )}
 
-            {r.status === "COMPLETED" && !r.payment_request && (
+            {r.status === "COMPLETED" && !r.payment_request && (canPay ?? canRecord) && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <input className="border rounded-md p-2" placeholder="Supplier's invoice number" value={p.invoice || ""}
                   onChange={(e) => setPay({ ...pay, [r.id]: { ...p, invoice: e.target.value } })} />
@@ -206,7 +207,17 @@ export default function JobCompletion({
             <label className="space-y-1"><span>Signed off by (requesting department) *</span>
               <select className="w-full border rounded-md p-2" value={form.signer} onChange={(e) => setForm({ ...form, signer: e.target.value })}>
                 <option value="">Choose...</option>
-                {staff.map((u: any) => <option key={u.id} value={u.id}>{`${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email}</option>)}
+                {/* staff at the order's office first: the work is signed off where it was done */}
+                {(() => {
+                  const opt = (u: any) => <option key={u.id} value={u.id}>{`${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email}</option>;
+                  const here = officeName ? staff.filter((u: any) => (typeof u.location === "object" ? u.location?.name : u.location) === officeName) : [];
+                  if (!here.length) return staff.map(opt);
+                  const others = staff.filter((u: any) => !here.includes(u));
+                  return <>
+                    <optgroup label={`At ${officeName}`}>{here.map(opt)}</optgroup>
+                    {others.length > 0 && <optgroup label="Other offices">{others.map(opt)}</optgroup>}
+                  </>;
+                })()}
               </select></label>
             <label className="space-y-1"><span>Supplier&apos;s completion report *</span>
               <input type="file" className="w-full" onChange={(e) => setForm({ ...form, file: e.target.files?.[0] || null })} /></label>
