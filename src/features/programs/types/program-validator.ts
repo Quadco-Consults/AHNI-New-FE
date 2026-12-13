@@ -89,11 +89,11 @@ export const PositionsSchema = z.object({
 });
 
 export const RiskPlanManagementSchema = z.object({
+  // blank = the next number in the register (the server numbers it)
   risk_number: z
     .string()
-    .min(1, "This field is required")
-    .refine((value) => Number.isInteger(Number(value)), {
-      message: "Please enter a valid integer",
+    .refine((value) => !value || (Number.isInteger(Number(value)) && Number(value) > 0), {
+      message: "Enter a whole number, or leave it blank for the next number",
     }),
   risk_description: z.string().min(1, "This field is required"),
   impact_description: z.string().min(1, "This field is required"),

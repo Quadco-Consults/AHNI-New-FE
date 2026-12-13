@@ -30,9 +30,11 @@ import { useGetAllRiskCategoryController } from "@/features/modules/controllers/
 import { useGetAllDepartments } from "@/features/modules/controllers/config/departmentController";
 import BreadcrumbCard, { TBreadcrumbList } from "@/components/Breadcrumb";
 
+// labels in words (the lists showed the codes: VERY_LOW, SHORT_TERM ...)
+const words = (code: string) => code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, " ");
 const levelOptions = ["VERY_LOW", "LOW", "MEDIUM", "HIGH", "VERY_HIGH"].map(
   (option) => ({
-    label: option,
+    label: words(option),
     value: option,
   })
 );
@@ -43,12 +45,12 @@ const timelineOptions = [
   "MEDIUM_TERM",
   "LONG_TERM",
 ].map((option) => ({
-  label: option,
+  label: words(option),
   value: option,
 }));
 
 const statusOptions = ["OPEN", "CLOSED", "MITIGATED"].map((option) => ({
-  label: option,
+  label: words(option),
   value: option,
 }));
 
@@ -134,7 +136,8 @@ const CreateRickManagement = () => {
         await updateRiskManagementPlan(data);
         toast.success("Risk Management Plan Updated");
       } else {
-        await createRiskManagementPlan(data);
+        const { risk_number, ...rest } = data as any;
+        await createRiskManagementPlan((risk_number ? data : rest) as any);
         toast.success("Risk Management Plan Created");
       }
 
@@ -161,7 +164,7 @@ const CreateRickManagement = () => {
             <FormInput
               name='risk_number'
               label='Risk Number'
-              placeholder='Enter Risk Number'
+              placeholder='Leave blank for the next number'
               required
             />
 

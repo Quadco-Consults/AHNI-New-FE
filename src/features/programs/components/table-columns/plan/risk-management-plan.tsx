@@ -17,6 +17,9 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { TRiskManagementPlanData } from "@/features/programs/types/program-validator";
 
+// codes in words; a higher risk is red, a lower one green (very high showed green)
+const words = (code?: string) => (code ? code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, " ") : "");
+
 export const riskManagementPlanColumns: ColumnDef<TRiskManagementPlanData>[] = [
   {
     header: "Risk Number",
@@ -46,14 +49,14 @@ export const riskManagementPlanColumns: ColumnDef<TRiskManagementPlanData>[] = [
           variant='default'
           className={cn(
             "p-1 rounded-lg",
-            getValue() === "VERY_HIGH" && "bg-[#8DF384] text-[#021A0D]",
-            getValue() === "VERY_LOW" && "bg-[#F97066] text-[#1A0000]",
-            getValue() === "HIGH" && "bg-[#E0FDD6] text-[#096735]",
-            getValue() === "LOW" && "bg-[#FECDCA] text-[#7A271A]",
+            getValue() === "VERY_HIGH" && "bg-[#F97066] text-[#1A0000]",
+            getValue() === "VERY_LOW" && "bg-[#8DF384] text-[#021A0D]",
+            getValue() === "HIGH" && "bg-[#FECDCA] text-[#7A271A]",
+            getValue() === "LOW" && "bg-[#E0FDD6] text-[#096735]",
             getValue() === "MEDIUM" && "bg-[#F3CB65] text-[#473200]"
           )}
         >
-          {getValue() as string}
+          {words(getValue() as string)}
         </Badge>
       );
     },
@@ -69,14 +72,14 @@ export const riskManagementPlanColumns: ColumnDef<TRiskManagementPlanData>[] = [
           variant='default'
           className={cn(
             "p-1 rounded-lg",
-            getValue() === "VERY_HIGH" && "bg-[#8DF384] text-[#021A0D]",
-            getValue() === "VERY_LOW" && "bg-[#F97066] text-[#1A0000]",
-            getValue() === "HIGH" && "bg-[#E0FDD6] text-[#096735]",
-            getValue() === "LOW" && "bg-[#FECDCA] text-[#7A271A]",
+            getValue() === "VERY_HIGH" && "bg-[#F97066] text-[#1A0000]",
+            getValue() === "VERY_LOW" && "bg-[#8DF384] text-[#021A0D]",
+            getValue() === "HIGH" && "bg-[#FECDCA] text-[#7A271A]",
+            getValue() === "LOW" && "bg-[#E0FDD6] text-[#096735]",
             getValue() === "MEDIUM" && "bg-[#F3CB65] text-[#473200]"
           )}
         >
-          {getValue() as string}
+          {words(getValue() as string)}
         </Badge>
       );
     },
@@ -92,14 +95,14 @@ export const riskManagementPlanColumns: ColumnDef<TRiskManagementPlanData>[] = [
           variant='default'
           className={cn(
             "p-1 rounded-lg",
-            getValue() === "VERY_HIGH" && "bg-[#8DF384] text-[#021A0D]",
-            getValue() === "VERY_LOW" && "bg-[#F97066] text-[#1A0000]",
-            getValue() === "HIGH" && "bg-[#E0FDD6] text-[#096735]",
-            getValue() === "LOW" && "bg-[#FECDCA] text-[#7A271A]",
+            getValue() === "VERY_HIGH" && "bg-[#F97066] text-[#1A0000]",
+            getValue() === "VERY_LOW" && "bg-[#8DF384] text-[#021A0D]",
+            getValue() === "HIGH" && "bg-[#FECDCA] text-[#7A271A]",
+            getValue() === "LOW" && "bg-[#E0FDD6] text-[#096735]",
             getValue() === "MEDIUM" && "bg-[#F3CB65] text-[#473200]"
           )}
         >
-          {getValue() as string}
+          {words(getValue() as string)}
         </Badge>
       );
     },
@@ -116,7 +119,7 @@ export const riskManagementPlanColumns: ColumnDef<TRiskManagementPlanData>[] = [
     accessorKey: "implementation_timeline",
     size: 250,
     cell: ({ getValue }) => (
-      <Badge className='bg-gray-500'>{getValue() as string}</Badge>
+      <Badge className='bg-gray-500'>{words(getValue() as string)}</Badge>
     ),
   },
   {
@@ -134,7 +137,7 @@ export const riskManagementPlanColumns: ColumnDef<TRiskManagementPlanData>[] = [
             getValue() === "MITIGATED" && "bg-[#F97066] text-white"
           )}
         >
-          {getValue() as string}
+          {words(getValue() as string)}
         </Badge>
       );
     },

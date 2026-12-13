@@ -1,294 +1,109 @@
 "use client";
-
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
 import Card from "@/components/Card";
 import BackNavigation from "@/components/BackNavigation";
 import { Button } from "@/components/ui/button";
-import { useGetSingleConsultancyApplicant } from "@/features/contracts-grants/controllers/consultancyApplicantsController";
-import { DollarSign, Calendar, CheckCircle, Clock, XCircle, Plus, FileText, TrendingUp } from "lucide-react";
+import { DollarSign, CheckCircle, Clock, XCircle, Plus, FileText, TrendingUp } from "lucide-react";
 import { LoadingSpinner } from "@/components/Loading";
+import { useApiGet } from "@/lib/apiResource";
 
-// Mock payment data - Replace with actual API call
-const mockPayments = [
-  {
-    id: "1",
-    payment_request_id: "PR-2025-001",
-    amount: "150000",
-    currency: "NGN",
-    period: "January 2025",
-    request_date: "2025-01-05",
-    status: "PAID",
-    payment_date: "2025-01-15",
-    description: "Monthly stipend for January",
-  },
-  {
-    id: "2",
-    payment_request_id: "PR-2025-002",
-    amount: "150000",
-    currency: "NGN",
-    period: "February 2025",
-    request_date: "2025-02-05",
-    status: "APPROVED",
-    payment_date: null,
-    description: "Monthly stipend for February",
-  },
-  {
-    id: "3",
-    payment_request_id: "PR-2025-003",
-    amount: "150000",
-    currency: "NGN",
-    period: "March 2025",
-    request_date: "2025-03-05",
-    status: "PENDING",
-    payment_date: null,
-    description: "Monthly stipend for March",
-  },
-];
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "PAID":
-      return "bg-green-100 text-green-800 border-green-200";
-    case "APPROVED":
-      return "bg-blue-100 text-blue-800 border-blue-200";
-    case "PENDING":
-      return "bg-amber-100 text-amber-800 border-amber-200";
-    case "REJECTED":
-      return "bg-red-100 text-red-800 border-red-200";
-    default:
-      return "bg-gray-100 text-gray-800 border-gray-200";
-  }
+// An ad hoc staff member's payments: the payment request lines that pay them. (The page showed three
+// made-up stipends, and looked the person up among C&G's consultancy applicants, so their name was blank.)
+type Payment = {
+  id: string; amount: string; gross: string; period: string; request_date: string | null;
+  status: string; payment_date: string | null; voucher: string; description: string;
 };
 
-const getStatusIcon = (status: string) => {
-  switch (status) {
-    case "PAID":
-      return <CheckCircle className="h-5 w-5" />;
-    case "APPROVED":
-      return <TrendingUp className="h-5 w-5" />;
-    case "PENDING":
-      return <Clock className="h-5 w-5" />;
-    case "REJECTED":
-      return <XCircle className="h-5 w-5" />;
-    default:
-      return <FileText className="h-5 w-5" />;
-  }
-};
+const statusColor = (s: string) => ({
+  PAID: "bg-green-100 text-green-800 border-green-200",
+  APPROVED: "bg-blue-100 text-blue-800 border-blue-200",
+  REJECTED: "bg-red-100 text-red-800 border-red-200",
+}[s] || "bg-amber-100 text-amber-800 border-amber-200");
+const statusIcon = (s: string) =>
+  s === "PAID" ? <CheckCircle className="h-5 w-5" /> : s === "APPROVED" ? <TrendingUp className="h-5 w-5" />
+    : s === "REJECTED" ? <XCircle className="h-5 w-5" /> : <Clock className="h-5 w-5" />;
+const naira = (v: any) => `₦${Number(v || 0).toLocaleString("en-NG", { minimumFractionDigits: 2 })}`;
+const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "");
 
 export default function AdhocPaymentTracking() {
   const params = useParams();
   const router = useRouter();
   const staffId = params?.id as string;
+  const person = useApiGet<any>(`programs/adhoc/applicants/${staffId}/`, {}, !!staffId);
+  const pay = useApiGet<any>(`programs/adhoc/applicants/${staffId}/payments/`, {}, !!staffId);
+  const a = person.data ?? {};
+  const name = [a.surname, a.other_names].filter(Boolean).join(" ") || a.email || "";
+  const payments: Payment[] = pay.data?.results ?? [];
+  const totalPaid = payments.filter((p) => p.status === "PAID").reduce((t, p) => t + Number(p.amount || 0), 0);
+  const totalPending = payments.filter((p) => !["PAID", "REJECTED"].includes(p.status)).reduce((t, p) => t + Number(p.amount || 0), 0);
+  const newRequest = () => router.push("/dashboard/admin/payment-request/create");
 
-  // Fetch adhoc staff data
-  const { data: applicantResponse, isLoading } = useGetSingleConsultancyApplicant(staffId);
-  const applicant = applicantResponse?.data;
-
-  // Mock payments - Replace with actual API call
-  const payments = mockPayments;
-
-  // Calculate totals
-  const totalPaid = payments
-    .filter(p => p.status === "PAID")
-    .reduce((sum, p) => sum + parseFloat(p.amount), 0);
-  const totalPending = payments
-    .filter(p => p.status !== "PAID")
-    .reduce((sum, p) => sum + parseFloat(p.amount), 0);
-
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
+  if (person.isLoading || pay.isLoading) return <LoadingSpinner />;
 
   return (
     <div className="p-6">
       <BackNavigation />
-
       <div className="mt-6 space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">Payment Tracking</h1>
-            <p className="text-gray-600 mt-1">
-              Manage payment requests and track payment status for {applicant?.name}
-            </p>
+            <p className="mt-1 text-gray-600">Payment requests that pay {name || "this ad hoc staff member"}.</p>
           </div>
-          <Button className="flex items-center gap-2 bg-yellow-darker hover:bg-[#c48f04]">
+          <Button className="flex items-center gap-2 bg-yellow-darker hover:bg-[#c48f04]" onClick={newRequest}>
             <Plus className="h-4 w-4" />
             New Payment Request
           </Button>
         </div>
 
-        {/* Staff Info Card */}
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200">
-          <div className="grid grid-cols-4 gap-4">
-            <div>
-              <p className="text-sm text-gray-600">Staff Name</p>
-              <p className="font-semibold text-gray-900">{applicant?.name}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Position</p>
-              <p className="font-semibold text-gray-900">{applicant?.position_under_contract}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Contract Period</p>
-              <p className="font-semibold text-gray-900">
-                {applicant?.start_duration_date} to {applicant?.end_duration_date}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Status</p>
-              <p className="font-semibold text-green-600">Active</p>
-            </div>
+        <Card className="border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div><p className="text-sm text-gray-600">Staff name</p><p className="font-semibold text-gray-900">{name || "-"}</p></div>
+            <div><p className="text-sm text-gray-600">Designation</p><p className="font-semibold text-gray-900">{a.designation || "-"}</p></div>
+            <div><p className="text-sm text-gray-600">Paid</p><p className="font-semibold text-green-700">{naira(totalPaid)}</p></div>
+            <div><p className="text-sm text-gray-600">In progress</p><p className="font-semibold text-amber-700">{naira(totalPending)}</p></div>
           </div>
+          {pay.data && !pay.data.has_account && (
+            <p className="mt-3 text-sm text-amber-800">
+              This person has no ERP account yet, so no payment can name them. Send them their portal set-up link first.
+            </p>
+          )}
         </Card>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200">
-            <div className="flex items-center gap-4">
-              <div className="bg-green-500 text-white p-3 rounded-lg">
-                <CheckCircle className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm text-green-700 font-medium">Total Paid</p>
-                <p className="text-2xl font-bold text-green-900">
-                  NGN {totalPaid.toLocaleString()}
-                </p>
-                <p className="text-xs text-green-600 mt-1">
-                  {payments.filter(p => p.status === "PAID").length} payments completed
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200">
-            <div className="flex items-center gap-4">
-              <div className="bg-amber-500 text-white p-3 rounded-lg">
-                <Clock className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm text-amber-700 font-medium">Pending/Approved</p>
-                <p className="text-2xl font-bold text-amber-900">
-                  NGN {totalPending.toLocaleString()}
-                </p>
-                <p className="text-xs text-amber-600 mt-1">
-                  {payments.filter(p => p.status !== "PAID").length} requests in process
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200">
-            <div className="flex items-center gap-4">
-              <div className="bg-blue-500 text-white p-3 rounded-lg">
-                <DollarSign className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm text-blue-700 font-medium">Total Requests</p>
-                <p className="text-2xl font-bold text-blue-900">
-                  NGN {(totalPaid + totalPending).toLocaleString()}
-                </p>
-                <p className="text-xs text-blue-600 mt-1">
-                  {payments.length} payment requests
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Payment History */}
         <Card>
-          <div className="p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Payment History</h2>
-
+          <h2 className="mb-4 text-lg font-semibold">Payments</h2>
+          {payments.length === 0 ? (
+            <div className="py-12 text-center">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
+                <DollarSign className="h-8 w-8 text-gray-400" />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold text-gray-900">No payment requests</h3>
+              <p className="mb-4 text-gray-600">No payment request has paid this ad hoc staff member yet.</p>
+              <Button className="bg-yellow-darker hover:bg-[#c48f04]" onClick={newRequest}>Create a payment request</Button>
+            </div>
+          ) : (
             <div className="space-y-3">
-              {payments.map((payment) => (
-                <div
-                  key={payment.id}
-                  className="border-2 rounded-lg p-4 hover:shadow-md transition-all"
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className={`p-2 rounded-lg border-2 ${getStatusColor(payment.status)}`}>
-                        {getStatusIcon(payment.status)}
-                      </div>
-
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h3 className="font-semibold text-lg text-gray-900">
-                            {payment.period}
-                          </h3>
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(payment.status)}`}>
-                            {payment.status}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-4 gap-4 text-sm">
-                          <div>
-                            <p className="text-gray-600">Request ID</p>
-                            <p className="font-medium text-gray-900">{payment.payment_request_id}</p>
-                          </div>
-                          <div>
-                            <p className="text-gray-600">Amount</p>
-                            <p className="font-medium text-gray-900">
-                              {payment.currency} {parseFloat(payment.amount).toLocaleString()}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-gray-600">Request Date</p>
-                            <p className="font-medium text-gray-900">
-                              {new Date(payment.request_date).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-gray-600">
-                              {payment.status === "PAID" ? "Payment Date" : "Status"}
-                            </p>
-                            <p className="font-medium text-gray-900">
-                              {payment.payment_date
-                                ? new Date(payment.payment_date).toLocaleDateString()
-                                : "Awaiting payment"}
-                            </p>
-                          </div>
-                        </div>
-
-                        {payment.description && (
-                          <p className="text-sm text-gray-600 mt-2">
-                            {payment.description}
-                          </p>
-                        )}
-                      </div>
+              {payments.map((p) => (
+                <div key={p.id} className="flex items-start justify-between gap-4 rounded-lg border p-4">
+                  <div className="flex items-start gap-3">
+                    <div className={`rounded-lg border-2 p-2 ${statusColor(p.status)}`}>{statusIcon(p.status)}</div>
+                    <div>
+                      <p className="font-semibold">{p.period || day(p.request_date)}</p>
+                      <p className="text-sm text-gray-600">{naira(p.amount)} net{p.gross !== p.amount ? ` (${naira(p.gross)} gross)` : ""}</p>
+                      <p className="text-xs text-gray-500">
+                        Requested {day(p.request_date)} · {p.status === "PAID" ? `paid ${day(p.payment_date)}` : p.status.toLowerCase()}
+                        {p.voucher ? ` · voucher ${p.voucher}` : ""}
+                      </p>
+                      {p.description && <p className="mt-1 text-sm text-gray-600">{p.description}</p>}
                     </div>
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex items-center gap-2"
-                    >
-                      <FileText className="h-4 w-4" />
-                      View Details
-                    </Button>
                   </div>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`/dashboard/admin/payment-request/${p.id}`}><FileText className="mr-1 h-4 w-4" />View</Link>
+                  </Button>
                 </div>
               ))}
             </div>
-
-            {payments.length === 0 && (
-              <div className="text-center py-12">
-                <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                  <DollarSign className="h-8 w-8 text-gray-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Payment Requests</h3>
-                <p className="text-gray-600 mb-4">
-                  No payment requests have been created for this adhoc staff yet.
-                </p>
-                <Button className="bg-yellow-darker hover:bg-[#c48f04]">
-                  Create First Payment Request
-                </Button>
-              </div>
-            )}
-          </div>
+          )}
         </Card>
       </div>
     </div>

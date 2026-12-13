@@ -167,49 +167,16 @@ export default function ActivityReport(props: ActivityReportProps) {
     };
   }, [activityReportData, budget, budget_performance_calculated, start_date, end_date, beneficiaries, project_managers, funding_sources, achievement_against_target_calculated, financialData, targets]);
 
-  // Mock activity timeline data
+  // The project's own dates (the timeline invented steps - "Budget Allocated" by "Finance Team", "Team
+  // Assigned" by "HR Team" - all dated the day the project was created)
   const activityTimeline = useMemo(() => [
-    {
-      id: '1',
-      type: 'project_created',
-      title: 'Project Created',
-      description: `Project "${title}" was successfully created`,
-      date: created_datetime,
-      user: 'System',
-      icon: Target,
-      color: 'bg-green-500'
-    },
-    {
-      id: '2',
-      type: 'targets_defined',
-      title: 'Targets Defined',
-      description: `${projectStats.totalTargets} performance targets were set for the project`,
-      date: created_datetime,
-      user: 'Project Manager',
-      icon: TrendingUp,
-      color: 'bg-blue-500'
-    },
-    {
-      id: '3',
-      type: 'budget_allocated',
-      title: 'Budget Allocated',
-      description: `Budget of ${currency} ${Number(budget).toLocaleString()} allocated to the project`,
-      date: created_datetime,
-      user: 'Finance Team',
-      icon: DollarSign,
-      color: 'bg-yellow-500'
-    },
-    {
-      id: '4',
-      type: 'team_assigned',
-      title: 'Team Assigned',
-      description: `${projectStats.totalManagers} project managers assigned`,
-      date: created_datetime,
-      user: 'HR Team',
-      icon: Users,
-      color: 'bg-purple-500'
-    }
-  ], [title, created_datetime, projectStats.totalTargets, projectStats.totalManagers, currency, budget]);
+    { id: 'created', type: 'project_created', title: 'Project created', description: `"${title}" was set up in the system`,
+      date: created_datetime, user: '', icon: Target, color: 'bg-green-500' },
+    ...(start_date ? [{ id: 'start', type: 'start', title: 'Project start', description: `${projectStats.totalTargets} performance targets, budget ${currency} ${Number(budget || 0).toLocaleString()}`,
+      date: start_date, user: '', icon: TrendingUp, color: 'bg-blue-500' }] : []),
+    ...(end_date ? [{ id: 'end', type: 'end', title: 'Project end', description: 'Planned end of the award',
+      date: end_date, user: '', icon: DollarSign, color: 'bg-yellow-500' }] : []),
+  ], [title, created_datetime, start_date, end_date, projectStats.totalTargets, currency, budget]);
 
   const handleDownloadReport = async (format: 'pdf' | 'excel' | 'csv') => {
     try {
@@ -476,7 +443,7 @@ export default function ActivityReport(props: ActivityReportProps) {
                     <div>
                       <h4 className="font-medium text-gray-900">{activity.title}</h4>
                       <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
-                      <p className="text-xs text-gray-500 mt-2">By {activity.user}</p>
+                      {activity.user ? <p className="text-xs text-gray-500 mt-2">By {activity.user}</p> : null}
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-500">
