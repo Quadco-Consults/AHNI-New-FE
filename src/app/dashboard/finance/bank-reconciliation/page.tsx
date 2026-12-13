@@ -7,6 +7,8 @@
 // The book balance is computed by the server from the ledger, never typed in, and is recomputed when
 // the reconciliation is completed. (This page used to show hard-coded sample reconciliations.)
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import ReconcilingItemsEditor, { ReconItem } from "@/features/finance/components/banking/ReconcilingItemsEditor";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +59,9 @@ export default function BankReconciliationPage() {
   const [stmt, setStmt] = useState({ statement_date: localISODate(), statement_period_start: "", statement_period_end: "", beginning_balance: "", ending_balance: "" });
   // new reconciliation (reconciling items)
   const [statementId, setStatementId] = useState("");
-  const [items, setItems] = useState({ outstanding_deposits: "", outstanding_checks: "", bank_adjustments: "", book_adjustments: "", notes: "" });
+  const [items, setItems] = useState({ notes: "" });
+  // the reconciling items, line by line as on AHNi's Bank Reconciliation Statement
+  const [lines, setLines] = useState<ReconItem[]>([]);
 
   const unreconciledStatements = useMemo(() => statements.filter((s: any) => !s.is_reconciled), [statements]);
 
@@ -93,14 +97,13 @@ export default function BankReconciliationPage() {
         // the server takes these from the statement and the ledger
         statement_ending_balance: num(st.ending_balance),
         book_balance: 0,
-        outstanding_deposits: num(items.outstanding_deposits),
-        outstanding_checks: num(items.outstanding_checks),
-        bank_adjustments: num(items.bank_adjustments),
-        book_adjustments: num(items.book_adjustments),
+        // the totals follow from the lines
+        items: lines.filter((l) => num(l.amount) > 0).map((l) => ({ ...l, date: l.date || null, amount: num(l.amount) })),
         notes: items.notes,
       } as any);
       toast.success("Reconciliation prepared against the cash book");
-      setItems({ outstanding_deposits: "", outstanding_checks: "", bank_adjustments: "", book_adjustments: "", notes: "" });
+      setItems({ notes: "" });
+      setLines([]);
       setStatementId("");
     } catch (e: any) {
       toast.error(errText(e));
@@ -191,10 +194,10 @@ export default function BankReconciliationPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div><Label>Deposits in transit</Label><Input type="number" step="0.01" placeholder="In the books, not yet on the statement" value={items.outstanding_deposits} onChange={(e) => setItems({ ...items, outstanding_deposits: e.target.value })} /></div>
-              <div><Label>Unpresented cheques / transfers</Label><Input type="number" step="0.01" placeholder="Paid in the books, not yet cleared" value={items.outstanding_checks} onChange={(e) => setItems({ ...items, outstanding_checks: e.target.value })} /></div>
-              <div><Label>Bank adjustments</Label><Input type="number" step="0.01" placeholder="Bank errors to correct" value={items.bank_adjustments} onChange={(e) => setItems({ ...items, bank_adjustments: e.target.value })} /></div>
-              <div><Label>Book adjustments</Label><Input type="number" step="0.01" placeholder="Charges / interest not yet booked (charges negative)" value={items.book_adjustments} onChange={(e) => setItems({ ...items, book_adjustments: e.target.value })} /></div>
+              <div className="sm:col-span-2">
+                <Label>Reconciling items</Label>
+                <ReconcilingItemsEditor items={lines} onChange={setLines} money={(v) => money(v, currency)} />
+              </div>
               <div className="sm:col-span-2"><Label>Notes</Label><Textarea value={items.notes} onChange={(e) => setItems({ ...items, notes: e.target.value })} /></div>
               <div className="sm:col-span-2"><Button onClick={startReconciliation} disabled={creatingRec}>{creatingRec ? "Preparing..." : "Prepare reconciliation"}</Button></div>
             </CardContent>
@@ -249,6 +252,9 @@ export default function BankReconciliationPage() {
                           : <span className="text-xs text-muted-foreground">Complete it first</span>}
                       </TableCell>
                       <TableCell className="space-x-2 whitespace-nowrap">
+                        <Button size="sm" variant="outline" asChild>
+                          <Link href={`/dashboard/finance/bank-reconciliation/${r.id}/statement`}>Statement</Link>
+                        </Button>
                         {!done && <Button size="sm" variant="outline" onClick={() => recalc(r.id)}>Recalculate</Button>}
                         {!done && <Button size="sm" onClick={() => complete(r.id)} disabled={completing || !r.is_balanced}>Complete</Button>}
                       </TableCell>
