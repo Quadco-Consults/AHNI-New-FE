@@ -1,5 +1,6 @@
-import CloseoutPlanCreate from "@/features/contracts-grants/components/closeout-plan/create";
+import { redirect } from "next/navigation";
 
-export default function CloseoutPlanCreatePage() {
-  return <CloseoutPlanCreate />;
+// An older copy of this screen, linked from nowhere: it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/close-out-plan/new-close-out-plan");
 }

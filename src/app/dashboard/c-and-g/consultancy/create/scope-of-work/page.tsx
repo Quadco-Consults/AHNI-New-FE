@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import ScopeOfWork from "@/features/contracts-grants/components/contract-management/consultant-management/create/ScopeOfWork";
-
-export default function ConsultancyScopeOfWorkPage() {
-    return <ScopeOfWork />;
+// An older copy of this screen, linked from nowhere: it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/consultancy/create-scope-of-work");
 }

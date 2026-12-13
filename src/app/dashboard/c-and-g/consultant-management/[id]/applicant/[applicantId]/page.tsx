@@ -1,8 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-import ConsultancyStaffDetails from "@/features/contracts-grants/components/contract-management/consultant-management/id/applicants/ConsultancyStaffDetails";
-
-export default function ConsultantManagementApplicantPage() {
-  return <ConsultancyStaffDetails />;
+// An older copy of this screen, linked from nowhere: it opens the page in use.
+export default async function Page({ params }: { params: Promise<{ id: string; applicantId: string }> }) {
+  const { id,applicantId } = await params;
+  redirect(`/dashboard/c-and-g/consultancy/${id}/applicant/${applicantId}/details`);
 }

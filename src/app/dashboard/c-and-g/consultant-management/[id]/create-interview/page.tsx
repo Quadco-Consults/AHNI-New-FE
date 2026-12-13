@@ -1,8 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-import CreateInterview from "@/features/contracts-grants/components/contract-management/consultant-management/id/CreateInterview";
-
-export default function ConsultantManagementCreateInterviewPage() {
-  return <CreateInterview />;
+// An older copy of this screen, linked from nowhere: it opens the page in use.
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/dashboard/c-and-g/consultancy/${id}/create-interview`);
 }

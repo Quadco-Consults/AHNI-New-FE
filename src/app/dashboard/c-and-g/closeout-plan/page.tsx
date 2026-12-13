@@ -1,5 +1,6 @@
-import CloseoutPlanIndex from "@/features/contracts-grants/components/closeout-plan/index";
+import { redirect } from "next/navigation";
 
-export default function CloseoutPlanPage() {
-  return <CloseoutPlanIndex />;
+// An older copy of this screen, linked from nowhere: it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/close-out-plan");
 }

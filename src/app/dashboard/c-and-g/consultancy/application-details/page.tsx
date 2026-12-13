@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import ApplicationDetails from "@/features/contracts-grants/components/contract-management/consultant-management/create/ApplicationDetails";
-
-export default function ConsultancyApplicationDetailsPage() {
-    return <ApplicationDetails />;
+// An older copy of this screen, linked from nowhere: it opens the page in use.
+export default function Page() {
+  redirect("/dashboard/c-and-g/consultancy/create-consultancy-details");
 }
