@@ -58,7 +58,7 @@ export function defaultProcuringOffice(prLocationId: string | null | undefined, 
   if (prLoc && !isHeadOffice(prLoc) && amount > FIELD_REFERRAL_LIMIT && hq) {
     return {
       id: hq.id,
-      reason: `${prLoc.name} is a field office and this purchase (${naira(amount)}) is above the field office limit of ${naira(FIELD_REFERRAL_LIMIT, 0)}, so the Head Office procurement unit runs it (Manual 4.22).`,
+      reason: `${prLoc.name} is a field office and this purchase (${naira(amount)}) is above the field office limit of ${naira(FIELD_REFERRAL_LIMIT, 0)}, so the Head Office procurement unit runs it.`,
     };
   }
   if (prLoc) {
@@ -123,11 +123,11 @@ export default function SolicitationPolicyFields({
   if (openTender || band?.method === "NATIONAL_OPEN_TENDER") {
     const min = addDays(opening, band?.advert_min_days || 14);
     const max = addDays(opening, band?.advert_max_days || 30);
-    periodHelp = `National open tender: the advert runs 14 to 30 days, so close between ${fmt(min)} and ${fmt(max)} (Manual 4.5.1, 4.22; 7 days for an approved emergency, 4.24).`;
+    periodHelp = `National open tender: the advert runs 14 to 30 days, so close between ${fmt(min)} and ${fmt(max)} (7 days for an approved emergency).`;
     if (closingDay && (closingDay < min || closingDay > max)) periodWarning = `The closing date is outside ${fmt(min)} to ${fmt(max)}.`;
   } else if (band && band.response_working_days > 0) {
     const earliest = earliestClosing(opening, band.response_working_days);
-    periodHelp = `Suppliers get at least ${band.response_working_days} working day${band.response_working_days === 1 ? "" : "s"} to respond in this band; counting from ${fmt(opening)}, close on ${fmt(earliest)} or later (public holidays add days) (Manual 4.22).`;
+    periodHelp = `Suppliers get at least ${band.response_working_days} working day${band.response_working_days === 1 ? "" : "s"} to respond in this band; counting from ${fmt(opening)}, close on ${fmt(earliest)} or later (public holidays add days).`;
     if (closingDay && earliest && closingDay < earliest) periodWarning = `The closing date gives suppliers fewer than ${band.response_working_days} working days.`;
   }
 
@@ -140,7 +140,7 @@ export default function SolicitationPolicyFields({
           help={
             suggestion
               ? `${suggestion.reason} The office decides which threshold table applies (Head Office or field office).`
-              : "The office that runs this procurement; it decides which threshold table applies (Manual 4.22). Defaults to the purchase request's location."
+              : "The office that runs this procurement; it decides which threshold table applies. Defaults to the purchase request's location."
           }
         >
           <select className={inputClass} {...form.register("procuring_office")}>
@@ -156,7 +156,7 @@ export default function SolicitationPolicyFields({
         {office && !isHeadOffice(office) && amount > FIELD_REFERRAL_LIMIT && (
           <InfoNote className="self-end border-amber-200 bg-amber-50 text-amber-900">
             {office.name} is a field office: above {naira(FIELD_REFERRAL_LIMIT, 0)} the purchase must be referred to the Head Office
-            procurement unit (Manual 4.22). Publishing will be refused unless the procuring office is the Head Office.
+            procurement unit. Publishing will be refused unless the procuring office is the Head Office.
           </InfoNote>
         )}
       </div>
@@ -166,7 +166,7 @@ export default function SolicitationPolicyFields({
           <Field label="Opening date" help="When the solicitation is issued to suppliers. Defaults to today.">
             <input type="date" className={inputClass} {...form.register("opening_date")} />
           </Field>
-          <Field label="Closing date and time" required help={periodHelp || "The manual sets a minimum response period for the amount (Manual 4.22)."} error={periodWarning}>
+          <Field label="Closing date and time" required help={periodHelp || "The manual sets a minimum response period for the amount."} error={periodWarning}>
             <input type="datetime-local" className={inputClass} {...form.register("closing_date")} />
           </Field>
         </div>
@@ -175,7 +175,7 @@ export default function SolicitationPolicyFields({
       {singleSource && (
         <InfoNote className="border-amber-200 bg-amber-50 text-amber-900">
           A single source solicitation needs a single or sole source justification approved by the Managing Director before it
-          is issued (Manual 4.5.4, 4.5.5).{" "}
+          is issued.{" "}
           <Link
             className="underline"
             href={`/dashboard/procurement/compliance/justifications/create?type=SINGLE_SOURCE${purchaseRequestId ? `&purchase_request=${purchaseRequestId}` : ""}`}
@@ -192,7 +192,7 @@ export default function SolicitationPolicyFields({
       ) : purchaseRequestId ? (
         <ProcurementBandPanel purchaseRequestId={purchaseRequestId} />
       ) : (
-        <p className="text-xs text-gray-500">Select the purchase request (or, for an RFP, the approved memo and the estimated value) to see the procurement band (Manual 4.22).</p>
+        <p className="text-xs text-gray-500">Select the purchase request (or, for an RFP, the approved memo and the estimated value) to see the procurement band.</p>
       )}
     </div>
   );

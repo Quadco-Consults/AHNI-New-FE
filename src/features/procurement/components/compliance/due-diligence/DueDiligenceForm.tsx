@@ -121,13 +121,13 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
   if (!form.cba && !form.solicitation && !form.purchase_request)
     errors.cba = "Link the due diligence to the CBA, solicitation or purchase request of the award.";
   if (form.result === "CLEAR" && !allSearches)
-    errors.result = "A result can only be clear once the debarment, terrorism (OFAC) and SAM searches are all done (Manual 4.10.10).";
+    errors.result = "A result can only be clear once the debarment, terrorism (OFAC) and SAM searches are all done.";
 
   // what will keep the record from counting as clear (SupplierDueDiligence.problems)
   const pending: string[] = [];
-  if (!allSearches) pending.push("the debarment, terrorism (OFAC) and SAM searches must all be recorded as done (4.10.10)");
+  if (!allSearches) pending.push("the debarment, terrorism (OFAC) and SAM searches must all be recorded as done");
   if (!form.evidence_document && !file) pending.push("the evidence of the searches must be attached");
-  if (refsRequired && !form.reference_checks_done) pending.push(`reference checks are mandatory for an award of ${naira(REFERENCE_CHECK_THRESHOLD, 0)} and above (4.10.10)`);
+  if (refsRequired && !form.reference_checks_done) pending.push(`reference checks are mandatory for an award of ${naira(REFERENCE_CHECK_THRESHOLD, 0)} and above`);
   if (form.result !== "CLEAR") pending.push(`the result is ${form.result.toLowerCase()}, not clear`);
 
   const onSave = async () => {
@@ -199,7 +199,7 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
           )}
           <p className="text-sm text-gray-500">
             The supplier to be awarded is searched for debarment and terrorism in every band; a clear result is needed before
-            the CBA is approved and before the purchase order is raised (Manual 4.10.10, 4.22).
+            the CBA is approved and before the purchase order is raised.
           </p>
         </div>
       </div>
@@ -229,7 +229,7 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
         </div>
       </SectionCard>
 
-      <SectionCard title="Searches (Manual 4.10.10)" subtitle="Tick each search once it is done and attach the printouts or screenshots as evidence.">
+      <SectionCard title="Searches" subtitle="Tick each search once it is done and attach the printouts or screenshots as evidence.">
         <div className="grid gap-4 md:grid-cols-3">
           {check("debarment_search_done", "Debarment / exclusion list", "Donor and government exclusion lists")}
           {check("terrorism_search_done", "Terrorism (OFAC) sanctions", "US Treasury OFAC and UN sanctions lists")}
@@ -252,7 +252,7 @@ export default function DueDiligenceForm({ id }: { id?: string }) {
 
       <SectionCard
         title="Reference checks"
-        subtitle={refsRequired ? `Mandatory: the award is ${naira(value)} (Manual 4.10.10).` : `Mandatory for an award of ${naira(REFERENCE_CHECK_THRESHOLD, 0)} and above (Manual 4.10.10).`}
+        subtitle={refsRequired ? `Mandatory: the award is ${naira(value)}.` : `Mandatory for an award of ${naira(REFERENCE_CHECK_THRESHOLD, 0)} and above.`}
       >
         <div className="space-y-4">
           {check("reference_checks_done", "Reference checks done", "Previous clients contacted about performance on similar contracts.")}

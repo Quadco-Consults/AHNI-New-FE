@@ -54,7 +54,7 @@ export default function DueDiligenceList() {
           <h1 className="text-xl font-semibold text-gray-900">Supplier due diligence</h1>
           <p className="text-sm text-gray-500">
             Debarment, terrorism (OFAC) and SAM searches on the supplier to be awarded, with reference checks for awards of
-            N30,000,000 and above (Manual 4.10.10, 4.22).
+            N30,000,000 and above.
           </p>
         </div>
         <Link href={createHref}>
@@ -173,7 +173,7 @@ export function SupplierDueDiligenceSummary({
           <ShieldCheck size={16} /> Supplier due diligence{vendorName ? `: ${vendorName}` : ""}
         </span>
       }
-      subtitle="A clear debarment, OFAC and SAM search on this supplier is needed before approval and before the purchase order (Manual 4.10.10, 4.22)."
+      subtitle="A clear debarment, OFAC and SAM search on this supplier is needed before approval and before the purchase order."
       actions={
         <Link href={`${ddBase()}/create?${params.toString()}`}>
           <Button size="sm" variant={clear ? "outline" : "default"}>

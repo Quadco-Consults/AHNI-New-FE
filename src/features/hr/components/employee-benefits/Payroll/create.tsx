@@ -80,9 +80,9 @@ const PayrollCreate: React.FC = () => {
           <h1 className="text-2xl font-bold text-gray-900">Generate Payroll</h1>
           <p className="text-sm text-gray-600">
             Calculated from each employee&apos;s active compensation spreads: annual basic ÷ 12 plus monthly allowances.
-            PAYE follows the Nigeria tax bands (Manual 5.3.4); pension is 8% from the employee and 10% from AHNi on basic +
-            housing + transport (5.4.2); NHIS and NHF are monthly amounts. Leave without pay (5.5.4), acting allowances
-            (5.6.5), salary withholdings (5.3.6) and, in December, the 13th month (5.4.4) are applied automatically.
+            PAYE follows the Nigeria tax bands; pension is 8% from the employee and 10% from AHNi on basic +
+            housing + transport; NHIS and NHF are monthly amounts. Leave without pay, acting allowances
+, salary withholdings and, in December, the 13th month are applied automatically.
           </p>
         </div>
       </div>

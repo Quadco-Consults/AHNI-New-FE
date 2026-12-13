@@ -68,7 +68,7 @@ function RecordOutcomeDialog({
     if (!outcome) return setError('Choose the outcome of the probation.');
     if (outcome === 'extend') {
       const n = Number(extensionDays);
-      if (!(n >= EXT_MIN && n <= EXT_MAX)) return setError(`Probation can be extended by ${EXT_MIN} to ${EXT_MAX} days (5.6.1.1).`);
+      if (!(n >= EXT_MIN && n <= EXT_MAX)) return setError(`Probation can be extended by ${EXT_MIN} to ${EXT_MAX} days.`);
     }
     setBusy(true);
     setError('');
@@ -104,7 +104,7 @@ function RecordOutcomeDialog({
         <DialogHeader>
           <DialogTitle>Record probation outcome</DialogTitle>
           <DialogDescription>
-            The supervisor (or HR) records the outcome within two weeks after probation ends (Manual 5.6.1.1).
+            The supervisor (or HR) records the outcome within two weeks after probation ends.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -134,13 +134,13 @@ function RecordOutcomeDialog({
             ))}
           </fieldset>
           {outcome === 'extend' && (
-            <Field label="Extension (days)" required htmlFor="pa-ext" help={`Between ${EXT_MIN} and ${EXT_MAX} days (5.6.1.1).`}>
+            <Field label="Extension (days)" required htmlFor="pa-ext" help={`Between ${EXT_MIN} and ${EXT_MAX} days.`}>
               <Input id="pa-ext" type="number" min={EXT_MIN} max={EXT_MAX} value={extensionDays} onChange={e => setExtensionDays(e.target.value)} />
             </Field>
           )}
           {(outcome === 'extend' || outcome === 'terminate') && (
             <InfoBox tone="amber">
-              This outcome only takes effect once the Managing Director approves it (5.6.1.1). Until then the employee stays
+              This outcome only takes effect once the Managing Director approves it. Until then the employee stays
               on probation.
             </InfoBox>
           )}
@@ -201,7 +201,7 @@ export default function ProbationAssessmentsPage() {
       <PageHeader
         icon={<ClipboardCheck className="h-6 w-6 text-blue-600" />}
         title="Probation Assessments"
-        description={`New staff serve a 3-month probation. The supervisor assesses them within ${POLICY.PROBATION_ASSESSMENT_DUE_DAYS} days after it ends: pass, extend by ${EXT_MIN} to ${EXT_MAX} days, or terminate. Extensions and terminations need the Managing Director (Manual 5.6.1.1).`}
+        description={`New staff serve a 3-month probation. The supervisor assesses them within ${POLICY.PROBATION_ASSESSMENT_DUE_DAYS} days after it ends: pass, extend by ${EXT_MIN} to ${EXT_MAX} days, or terminate. Extensions and terminations need the Managing Director.`}
         actions={
           <Button onClick={() => setRecording({})}>
             <Plus className="h-4 w-4" /> Record outcome

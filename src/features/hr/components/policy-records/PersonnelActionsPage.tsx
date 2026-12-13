@@ -42,7 +42,7 @@ export default function PersonnelActionsPage() {
           <>
             A Personnel Action Report (PAR) is written automatically whenever an employee&apos;s compensation, acting
             allowance, position or probation status changes. HR or the Managing Director approves it before payroll uses
-            the change; the person who made the change can&apos;t approve it (Manual 5.3.2).
+            the change; the person who made the change can&apos;t approve it.
             {me.data && !me.data.isHr && !me.data.isMd && ' You can see your own reports here.'}
           </>
         }

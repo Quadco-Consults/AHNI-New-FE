@@ -191,7 +191,7 @@ export default function CbaCompliancePanel({
               <FileSignature size={16} /> Non-disclosure / conflict-of-interest declarations
             </span>
           }
-          subtitle={band && !band.nda_required ? "Not required in this band." : "Every committee member and the analysing officer signs before evaluating bids (Manual 4.5.1, 4.14, 4.22)."}
+          subtitle={band && !band.nda_required ? "Not required in this band." : "Every committee member and the analysing officer signs before evaluating bids."}
           actions={
             mine && !mine.signed ? (
               <Button size="sm" onClick={() => setSigning(true)}>
@@ -209,7 +209,7 @@ export default function CbaCompliancePanel({
                   <div>
                     <p className="font-medium text-gray-900">{d.name}</p>
                     {d.declared_at && <p className="text-xs text-gray-500">Signed {fmtDateTime(d.declared_at)}</p>}
-                    {d.has_conflict && <p className="text-xs text-red-700">Conflict: {d.conflict_details || "declared"}. Must be replaced (Manual 4.14 b).</p>}
+                    {d.has_conflict && <p className="text-xs text-red-700">Conflict: {d.conflict_details || "declared"}. Must be replaced.</p>}
                   </div>
                   {d.has_conflict ? (
                     <StatusBadge status="REJECTED" label="Conflict declared" />
@@ -232,7 +232,7 @@ export default function CbaCompliancePanel({
           }
           subtitle={
             band?.minutes_required
-              ? "Required: attach the signed minutes of the procurement committee before approval (Manual 4.10.11, 4.22)."
+              ? "Required: attach the signed minutes of the procurement committee before approval."
               : "Not required in this band; attach them if the committee met."
           }
         >
@@ -267,7 +267,7 @@ export default function CbaCompliancePanel({
                 <ListOrdered size={16} /> Open tender shortlist
               </span>
             }
-            subtitle="An open tender takes the 3 to 8 lowest-priced technically acceptable, complete bids into the CBA (Manual 4.9.1, 4.10.2)."
+            subtitle="An open tender takes the 3 to 8 lowest-priced technically acceptable, complete bids into the CBA."
           >
             <div className="space-y-3 text-sm">
               <p>
@@ -296,7 +296,7 @@ export default function CbaCompliancePanel({
             returnTo={`${cbaBase()}/${cbaId}`}
           />
         ) : (
-          <SectionCard title="Supplier due diligence" subtitle="Manual 4.10.10, 4.22">
+          <SectionCard title="Supplier due diligence" subtitle="">
             <p className="text-sm text-gray-500">Recommend a bid first; the due diligence is recorded on the supplier to be awarded.</p>
           </SectionCard>
         )}
@@ -307,7 +307,7 @@ export default function CbaCompliancePanel({
           solicitation={solicitationId}
           purchaseRequest={purchaseRequestId}
           suggest={["SINGLE_SOURCE", "NOTE_TO_FILE"]}
-          note="If competition was run but too few bids came in, a single source justification approved by the Managing Director lets the award go ahead (Manual 4.10.8)."
+          note="If competition was run but too few bids came in, a single source justification approved by the Managing Director lets the award go ahead."
         />
       )}
 

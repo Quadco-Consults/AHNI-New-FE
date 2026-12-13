@@ -242,7 +242,7 @@ export default function PurchaseRequestCompliancePanel({ prId }: { prId: string 
       <SectionCard
         title={
           <span className="flex items-center gap-2">
-            <ClipboardList size={16} /> Procurement plan (Manual 4.3)
+            <ClipboardList size={16} /> Procurement plan
           </span>
         }
         subtitle={plan?.plan_reference ? `Plan reference ${plan.plan_reference}` : "Purchases should come from the project procurement plan."}

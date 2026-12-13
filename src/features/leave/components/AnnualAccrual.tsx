@@ -16,7 +16,7 @@ export function AnnualAccrual({ balance, compact = false }: { balance?: ServerBa
     <dl className={`grid grid-cols-2 gap-x-3 gap-y-1 text-xs ${compact ? '' : 'mt-3 rounded-md bg-gray-50 px-3 py-2'}`}>
       {balance.accrued !== undefined && (
         <>
-          <dt className="text-gray-500" title="Annual leave is earned at 2.17 workdays a month (5.5.1)">
+          <dt className="text-gray-500" title="Annual leave is earned at 2.17 workdays a month">
             Earned so far
           </dt>
           <dd className="text-right tabular-nums text-gray-900">{formatDays(balance.accrued)}</dd>
@@ -24,7 +24,7 @@ export function AnnualAccrual({ balance, compact = false }: { balance?: ServerBa
       )}
       {balance.earnedAvailable !== undefined && (
         <>
-          <dt className="text-gray-500" title="Only earned leave can be taken; up to 5 days in advance with the MD's approval (5.5.1)">
+          <dt className="text-gray-500" title="Only earned leave can be taken; up to 5 days in advance with the MD's approval">
             Earned and available
           </dt>
           <dd className="text-right tabular-nums font-medium text-gray-900">{formatDays(Math.max(balance.earnedAvailable, 0))}</dd>
@@ -32,11 +32,11 @@ export function AnnualAccrual({ balance, compact = false }: { balance?: ServerBa
       )}
       {balance.carriedForward > 0 && (
         <p className="col-span-2 text-amber-800">
-          Carried over {formatDays(balance.carriedForward)} day(s){expires ? `, expires ${expires}` : ''} (5.5.1)
+          Carried over {formatDays(balance.carriedForward)} day(s){expires ? `, expires ${expires}` : ''}
         </p>
       )}
       {!compact && balance.accrued !== undefined && (
-        <p className="col-span-2 text-gray-500">2.17 days are earned each month (5.5.1).</p>
+        <p className="col-span-2 text-gray-500">2.17 days are earned each month.</p>
       )}
     </dl>
   );

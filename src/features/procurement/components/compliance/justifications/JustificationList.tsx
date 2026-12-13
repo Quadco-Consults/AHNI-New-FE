@@ -26,8 +26,8 @@ export default function JustificationList() {
         <div>
           <h1 className="text-xl font-semibold text-gray-900">Procurement justifications</h1>
           <p className="text-sm text-gray-500">
-            Single and sole source (4.5.4, 4.5.5), notes to file (4.23), emergency procurement (4.24) and supplementary
-            order memos (4.12). Each takes effect once the Managing Director approves it.
+            Single and sole source, notes to file, emergency procurement and supplementary
+            order memos. Each takes effect once the Managing Director approves it.
           </p>
         </div>
         <Link href="/dashboard/procurement/compliance/justifications/create">
@@ -50,7 +50,7 @@ export default function JustificationList() {
           <option value="">All types</option>
           {JUSTIFICATION_TYPES.map((t) => (
             <option key={t.value} value={t.value}>
-              {t.label} ({t.section})
+              {t.label}
             </option>
           ))}
         </select>
@@ -147,7 +147,7 @@ export function LinkedJustifications({
           <FileWarning size={16} /> Procurement justifications
         </span>
       }
-      subtitle="An MD-approved justification sets aside the band rules it names (Manual 4.5.4, 4.5.5, 4.12, 4.23, 4.24)."
+      subtitle="An MD-approved justification sets aside the band rules it names."
       actions={
         <div className="flex flex-wrap gap-2">
           {suggest.map((t) => {

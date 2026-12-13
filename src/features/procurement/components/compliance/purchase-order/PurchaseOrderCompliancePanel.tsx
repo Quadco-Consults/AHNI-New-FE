@@ -39,7 +39,7 @@ function ExtendDeliveryDialog({ poId, current, open, onOpenChange }: { poId: str
     : current && date <= current
     ? `The new date must be after the current one (${fmtDate(current)}).`
     : !reason.trim()
-    ? "Give the reason; an extension is only for causes beyond the supplier's control (Manual 4.16)."
+    ? "Give the reason; an extension is only for causes beyond the supplier's control."
     : null;
 
   const onSave = async () => {
@@ -62,7 +62,7 @@ function ExtendDeliveryDialog({ poId, current, open, onOpenChange }: { poId: str
           <DialogTitle>Extend delivery</DialogTitle>
           <DialogDescription>
             Grant the supplier a new delivery date at their request, for causes beyond their control. Liquidated damages then run
-            from the new date (Manual 4.16, 4.21).
+            from the new date.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -132,7 +132,7 @@ export default function PurchaseOrderCompliancePanel({ poId }: { poId: string })
               <CalendarClock size={16} /> Validity and delivery
             </span>
           }
-          subtitle={`Valid for ${PO_VALIDITY_DAYS} days from issue (Manual 4.11); fixed once the order is approved.`}
+          subtitle={`Valid for ${PO_VALIDITY_DAYS} days from issue; fixed once the order is approved.`}
           actions={
             approved ? (
               <Button size="sm" variant="outline" onClick={() => setExtendOpen(true)}>
@@ -187,7 +187,7 @@ export default function PurchaseOrderCompliancePanel({ poId }: { poId: string })
         <SectionCard
           title={
             <span className="flex items-center gap-2">
-              <Gavel size={16} /> Liquidated damages (Manual 4.21)
+              <Gavel size={16} /> Liquidated damages
             </span>
           }
           subtitle="1% of the contract sum for each full 5 working days of late delivery, deducted from the final payment."
@@ -223,7 +223,7 @@ export default function PurchaseOrderCompliancePanel({ poId }: { poId: string })
               {advancePct > 0 && (
                 <div>
                   <p>
-                    Advance payment: <span className="font-medium">{advancePct}%</span> ({naira(po.advance_payment_amount)}) (Manual 4.17)
+                    Advance payment: <span className="font-medium">{advancePct}%</span> ({naira(po.advance_payment_amount)})
                   </p>
                   <p className="text-xs text-gray-600">
                     Guarantee: {po.advance_payment_guarantee_bank || "bank not recorded"}
@@ -254,7 +254,7 @@ export default function PurchaseOrderCompliancePanel({ poId }: { poId: string })
                       </Link>
                     </>
                   )}{" "}
-                  (Manual 4.12).
+.
                 </p>
               )}
             </div>
@@ -274,7 +274,7 @@ export default function PurchaseOrderCompliancePanel({ poId }: { poId: string })
       <LinkedJustifications
         purchaseOrder={poId}
         suggest={approved ? ["SUPPLEMENTARY_ORDER"] : []}
-        note={approved ? "To order more of these items above the approved amount, raise a supplementary order memo for this order (Manual 4.12)." : undefined}
+        note={approved ? "To order more of these items above the approved amount, raise a supplementary order memo for this order." : undefined}
       />
 
       <ExtendDeliveryDialog poId={poId} current={effectiveDue} open={extendOpen} onOpenChange={setExtendOpen} />

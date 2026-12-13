@@ -31,7 +31,7 @@ export default function CostRulesPage() {
       <div>
         <h1 className="text-2xl font-bold">Cost rules</h1>
         <p className="text-sm text-muted-foreground">
-          Which costs AHNi may charge to its grants (finance manual section 3.17). Tag each budget line with its rule under
+          Which costs AHNi may charge to its grants. Tag each budget line with its rule under
           Classifications. Costs that need prior approval are requested under{" "}
           <Link href="/dashboard/finance/prior-approvals" className="underline">Prior approvals</Link>.
         </p>

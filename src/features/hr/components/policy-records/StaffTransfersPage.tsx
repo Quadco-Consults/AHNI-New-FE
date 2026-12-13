@@ -92,7 +92,7 @@ function CreateTransferDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <DialogTitle>New staff transfer</DialogTitle>
           <DialogDescription>
             Any transfer needs the Managing Director&apos;s review and approval. The staff record changes only once the MD
-            approves (Manual 5.6.4).
+            approves.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -126,7 +126,7 @@ function CreateTransferDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             <span>
               Involves a salary change
               <span className="block text-xs text-gray-500">
-                Update the compensation spread separately; that change gets its own Personnel Action Report (5.3.2).
+                Update the compensation spread separately; that change gets its own Personnel Action Report.
               </span>
             </span>
           </label>
@@ -184,7 +184,7 @@ export default function StaffTransfersPage() {
     to_project: useProjectOptions(data.length > 0).data,
   };
   const checking = me.isLoading ? 'Checking your access...' : '';
-  const mdReason = checking || (isMd ? '' : 'Only the Managing Director can approve a transfer (5.6.4).');
+  const mdReason = checking || (isMd ? '' : 'Only the Managing Director can approve a transfer.');
   const hrReason = checking || (isHr ? '' : 'Only HR can record a transfer.');
 
   const decide = async (comment: string) => {
@@ -202,7 +202,7 @@ export default function StaffTransfersPage() {
       <PageHeader
         icon={<ArrowRightLeft className="h-6 w-6 text-blue-600" />}
         title="Staff Transfers"
-        description="Moves to another position, department, location or project. HR records the transfer; the Managing Director reviews and approves it, and approval updates the staff record and writes a Personnel Action Report (Manual 5.6.4)."
+        description="Moves to another position, department, location or project. HR records the transfer; the Managing Director reviews and approves it, and approval updates the staff record and writes a Personnel Action Report."
         actions={
           <GuardedButton reason={hrReason} onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" /> New transfer

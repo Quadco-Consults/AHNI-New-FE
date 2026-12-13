@@ -48,12 +48,12 @@ export function poPolicyProblems(v: PurchaseOrderPolicyValue): string[] {
   const pct = Number(v.advance_payment_percent || 0);
   if (pct < 0 || pct > 100) out.push("The advance payment must be between 0% and 100% of the contract sum.");
   else if (pct > MAX_ADVANCE_PAYMENT_PERCENT)
-    out.push(`An advance payment cannot exceed ${MAX_ADVANCE_PAYMENT_PERCENT}% of the contract sum (Manual 4.17); only proprietary suppliers engaged by an approved single or sole source may be paid more.`);
+    out.push(`An advance payment cannot exceed ${MAX_ADVANCE_PAYMENT_PERCENT}% of the contract sum; only proprietary suppliers engaged by an approved single or sole source may be paid more.`);
   if (pct > 0 && !v.advance_payment_guarantee_document.trim())
-    out.push("An advance payment must be backed by an Advance Payment Guarantee from a reputable Nigerian bank; attach it (Manual 4.17).");
-  if (v.is_supplementary && !v.original_purchase_order) out.push("Choose the original purchase order this supplementary order adds to (Manual 4.12).");
+    out.push("An advance payment must be backed by an Advance Payment Guarantee from a reputable Nigerian bank; attach it.");
+  if (v.is_supplementary && !v.original_purchase_order) out.push("Choose the original purchase order this supplementary order adds to.");
   if (v.is_supplementary && !v.supplementary_justification)
-    out.push("A supplementary order needs its memo, reviewed by the Director of Operations and approved by the MD (Manual 4.12).");
+    out.push("A supplementary order needs its memo, reviewed by the Director of Operations and approved by the MD.");
   if (v.validity_end_date && v.validity_end_date < new Date().toISOString().slice(0, 10))
     out.push("The validity end date is in the past.");
   return out;
@@ -105,17 +105,17 @@ export default function PurchaseOrderPolicyFields({
 
   return (
     <SectionCard
-      title="Delivery, validity and payment terms (Manual 4.11, 4.12, 4.17)"
+      title="Delivery, validity and payment terms"
       subtitle="Checked when the order is saved; anything the policy does not allow is listed at the top of the form."
     >
       <div className="space-y-6">
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Delivery due date" help="Liquidated damages of 1% of the contract sum run for each 5 working days of late delivery (Manual 4.21).">
+          <Field label="Delivery due date" help="Liquidated damages of 1% of the contract sum run for each 5 working days of late delivery.">
             <Input type="date" value={value.delivery_date} onChange={(e) => set("delivery_date", e.target.value)} />
           </Field>
           <Field
             label="Valid until"
-            help={`Leave blank: the order is valid for ${PO_VALIDITY_DAYS} days from issue, set when it is approved (Manual 4.11). It cannot be changed after approval.`}
+            help={`Leave blank: the order is valid for ${PO_VALIDITY_DAYS} days from issue, set when it is approved. It cannot be changed after approval.`}
           >
             <Input type="date" value={value.validity_end_date} onChange={(e) => set("validity_end_date", e.target.value)} />
           </Field>
@@ -128,7 +128,7 @@ export default function PurchaseOrderPolicyFields({
               <span className="font-medium text-gray-900">This is a supplementary purchase order</span>
               <span className="block text-xs text-gray-500">
                 Adds more of the items on an approved order, for the same supplier and purchase request, above its approved amount
-                (Manual 4.12). New items need a new purchase request.
+. New items need a new purchase request.
               </span>
             </span>
           </label>
@@ -183,8 +183,8 @@ export default function PurchaseOrderPolicyFields({
         <div className="grid gap-5 md:grid-cols-2">
           <Field
             label="Advance payment (% of the contract sum)"
-            help={`At most ${MAX_ADVANCE_PAYMENT_PERCENT}%, against an Advance Payment Guarantee from a reputable Nigerian bank (Manual 4.17). Leave blank for none.`}
-            error={pct > MAX_ADVANCE_PAYMENT_PERCENT ? `Above ${MAX_ADVANCE_PAYMENT_PERCENT}%: allowed only for a proprietary supplier engaged by an approved single or sole source (4.17.10).` : null}
+            help={`At most ${MAX_ADVANCE_PAYMENT_PERCENT}%, against an Advance Payment Guarantee from a reputable Nigerian bank. Leave blank for none.`}
+            error={pct > MAX_ADVANCE_PAYMENT_PERCENT ? `Above ${MAX_ADVANCE_PAYMENT_PERCENT}%: allowed only for a proprietary supplier engaged by an approved single or sole source.` : null}
           >
             <Input type="number" min={0} max={100} step="0.01" value={value.advance_payment_percent} onChange={(e) => set("advance_payment_percent", e.target.value)} />
           </Field>
@@ -194,7 +194,7 @@ export default function PurchaseOrderPolicyFields({
         </div>
         {pct > 0 && (
           <div className="grid gap-5 md:grid-cols-3">
-            <Field label="Guarantee document (link)" required error={!value.advance_payment_guarantee_document.trim() ? "Required with an advance payment (Manual 4.17)." : null}>
+            <Field label="Guarantee document (link)" required error={!value.advance_payment_guarantee_document.trim() ? "Required with an advance payment." : null}>
               <Input value={value.advance_payment_guarantee_document} onChange={(e) => set("advance_payment_guarantee_document", e.target.value)} placeholder="https://" />
             </Field>
             <Field label="Issuing bank">

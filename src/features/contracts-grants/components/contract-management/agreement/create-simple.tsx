@@ -523,7 +523,7 @@ export default function CreateAgreementSimple() {
                                                                 <option key={u.id} value={u.id}>{`${u.first_name || ""} ${u.last_name || ""}`.trim() || u.email}</option>
                                                             ))}
                                                         </select>
-                                                        <span className="text-xs text-gray-600">Signs off each milestone's job completion report (Manual 4.17.10).</span>
+                                                        <span className="text-xs text-gray-600">Signs off each milestone's job completion report.</span>
                                                     </label>
                                                     {award.due_diligence_problems?.length > 0 && (
                                                         <p className="md:col-span-2 text-red-700">{award.due_diligence_problems.join(" ")}</p>

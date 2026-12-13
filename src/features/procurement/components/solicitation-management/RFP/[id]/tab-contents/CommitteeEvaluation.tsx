@@ -285,7 +285,7 @@ const CommitteeEvaluation: React.FC<CommitteeEvaluationProps> = ({ solicitationI
               <div className="mx-6 mt-4 rounded-lg border p-4 space-y-3">
                 <h4 className="font-semibold text-gray-900">Who approves the bid analysis</h4>
                 <p className="text-xs text-gray-600">
-                  The CBA is reviewed, then authorised, then approved. The approver needs authority for this amount (Manual 4.22).
+                  The CBA is reviewed, then authorised, then approved. The approver needs authority for this amount.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {([["reviewer", "Reviewed by"], ["authoriser", "Authorised by"], ["approver", "Approved by"]] as const).map(([k, label]) => (

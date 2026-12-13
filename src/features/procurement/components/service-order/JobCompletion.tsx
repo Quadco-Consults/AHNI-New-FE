@@ -111,7 +111,7 @@ export default function JobCompletion({
       <div>
         <h3 className="text-lg font-semibold">Job completion</h3>
         <p className="text-sm text-gray-600">
-          Services are paid on a job completion report signed off by the requesting department (Manual 4.17.10).
+          Services are paid on a job completion report signed off by the requesting department.
           {value ? ` Order value ${naira(value)}; certified ${naira(certifiedTotal)}.` : ""}
         </p>
       </div>

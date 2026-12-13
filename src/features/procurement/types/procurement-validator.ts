@@ -392,7 +392,7 @@ export const SolicitationQuotationSchema = z.object({
   // Manual 4.22: the office running the procurement and the response period
   procuring_office: z.string().nullable().optional(),
   opening_date: z.string().nullable().optional(),
-  closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period (Manual 4.22)"),
+  closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period"),
 });
 
 export const SolicitationProposalSchema = z.object({

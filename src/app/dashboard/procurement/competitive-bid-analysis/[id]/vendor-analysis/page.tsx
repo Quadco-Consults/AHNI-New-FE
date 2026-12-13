@@ -27,7 +27,7 @@ export default function VendorBidAnalysisPage() {
     <CBAErrorBoundary>
       <Suspense fallback={<Loading />}>
         {/* a committee member signs the non-disclosure / conflict-of-interest declaration before the
-            sheet opens (Manual 4.14); others go straight in */}
+            sheet opens; others go straight in */}
         <DeclarationGate cbaId={cbaId} className="p-6">
           <VendorBidAnalysis />
         </DeclarationGate>

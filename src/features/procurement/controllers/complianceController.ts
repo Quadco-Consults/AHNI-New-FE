@@ -209,7 +209,7 @@ export const JUSTIFICATION_TYPES: {
     value: "SINGLE_SOURCE",
     label: "Single source",
     section: "4.5.5",
-    help: "Buying from one supplier although others exist (e.g. competition was run but too few bids came in, 4.10.8). Name the supplier and confirm the need does not come from poor planning.",
+    help: "Buying from one supplier although others exist (e.g. competition was run but too few bids came in). Name the supplier and confirm the need does not come from poor planning.",
   },
   {
     value: "SOLE_SOURCE",
@@ -245,7 +245,7 @@ export const JUSTIFICATION_TYPES: {
 
 export const justificationTypeLabel = (t?: string | null) => {
   const found = JUSTIFICATION_TYPES.find((j) => j.value === t);
-  return found ? `${found.label} (${found.section})` : t || "-";
+  return found ? found.label : t || "-";
 };
 
 export const naira = (v: unknown, decimals = 2) => {
@@ -547,9 +547,9 @@ export function committeeSizeProblem(c?: CbaCompliance | null): string | null {
   if (!c || !band || !band.committee_min || c.has_approved_exception) return null;
   const n = c.committee_size;
   if (band.committee_sizes?.length && !band.committee_sizes.includes(n))
-    return `This procurement needs a procurement committee of ${band.committee_sizes.join(" or ")} members; this CBA has ${n} (Manual 4.14, 4.22).`;
+    return `This procurement needs a procurement committee of ${band.committee_sizes.join(" or ")} members; this CBA has ${n}.`;
   if (n < band.committee_min)
-    return `This procurement needs a procurement committee of at least ${band.committee_min} members; this CBA has ${n} (Manual 4.14, 4.22).`;
+    return `This procurement needs a procurement committee of at least ${band.committee_min} members; this CBA has ${n}.`;
   return null;
 }
 

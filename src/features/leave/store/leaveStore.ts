@@ -885,7 +885,7 @@ export const leaveActions = {
 
   // ----- configuration (leave year and work week are fixed for AHNi) -----
   setPeriodConfig(_cfg: LeavePeriodConfig): string | undefined {
-    return 'The AHNi leave year is the calendar year, 1 January - 31 December (Manual 5.5.1).';
+    return 'The AHNi leave year is the calendar year, 1 January - 31 December.';
   },
   setWorkDay(_index: number, _type: WorkDayType) {
     /* fixed: Monday – Friday */

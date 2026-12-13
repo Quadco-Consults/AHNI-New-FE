@@ -160,7 +160,7 @@ function CommitteeMemberEvaluationPageInner() {
     if (invalid()) return;
     if (submit) {
       if (!allScored) return toast.error("Give every proposal a technical score before submitting.");
-      if (!top?.acceptable) return toast.error("No proposal reaches the RFP's minimum technical score, so none can be recommended (Manual 4.10.6).");
+      if (!top?.acceptable) return toast.error("No proposal reaches the RFP's minimum technical score, so none can be recommended.");
       if (!recommendation.trim()) return toast.error("Write your recommendation before submitting.");
     }
     setIsSaving(true);
@@ -216,7 +216,7 @@ function CommitteeMemberEvaluationPageInner() {
 
       <Card className="p-4 text-sm text-gray-700 space-y-1">
         <div>
-          <b>How proposals are scored (announced in the RFP, Manual 4.9.2, 4.10.6):</b> technical {tw}% and financial {fw}%.
+          <b>How proposals are scored (announced in the RFP):</b> technical {tw}% and financial {fw}%.
           {minTech !== null && <> Proposals scoring below {minTech} on the technical score are not technically acceptable.</>}
         </div>
         <div>
@@ -302,7 +302,7 @@ function CommitteeMemberEvaluationPageInner() {
           {allScored && top?.acceptable && (
             <p className="text-sm text-gray-700">
               You will recommend <b>{top.bid.vendor?.company_name}</b>, the technically acceptable proposal with the
-              highest combined score (Manual 4.10.6).
+              highest combined score.
             </p>
           )}
           <div>

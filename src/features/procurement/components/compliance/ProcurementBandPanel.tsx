@@ -22,7 +22,7 @@ const TENDER_LABELS: Record<string, string> = {
 
 export function bandResponsePeriod(band: ProcurementBand) {
   if (band.method === "NATIONAL_OPEN_TENDER" || band.advert_min_days) {
-    return `Advertised in at least one national daily for ${band.advert_min_days || 14} to ${band.advert_max_days || 30} days (Manual 4.5.1, 4.22)`;
+    return `Advertised in at least one national daily for ${band.advert_min_days || 14} to ${band.advert_max_days || 30} days`;
   }
   if (band.method === "REFER_TO_HEAD_OFFICE") return "Run by the Head Office procurement unit";
   return `At least ${band.response_working_days} working day${band.response_working_days === 1 ? "" : "s"}, counting the solicitation and closing dates when they are working days`;
@@ -66,7 +66,7 @@ export function BandDetails({ band, compact = false }: { band: ProcurementBand; 
         <div className="text-sm">
           <span className="text-gray-500">Tender types allowed: </span>
           {band.allowed_tender_types.map((t) => TENDER_LABELS[t] || t).join("; ")}.
-          <span className="text-gray-500"> Single source needs an MD-approved justification (Manual 4.5.4, 4.5.5).</span>
+          <span className="text-gray-500"> Single source needs an MD-approved justification.</span>
         </div>
       )}
       {needs.length > 0 && (
@@ -80,7 +80,7 @@ export function BandDetails({ band, compact = false }: { band: ProcurementBand; 
       )}
       {refer && (
         <p className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
-          Field offices refer purchases above N1,814,000 to the Head Office procurement unit (Manual 4.22). Set the
+          Field offices refer purchases above N1,814,000 to the Head Office procurement unit. Set the
           procuring office to the Head Office.
         </p>
       )}
@@ -99,7 +99,7 @@ export default function ProcurementBandPanel({
   amount,
   location,
   band: givenBand,
-  title = "Procurement band (Manual 4.22)",
+  title = "Procurement band",
   className,
 }: {
   purchaseRequestId?: string | null;

@@ -26,7 +26,7 @@ function blockReason(par: PersonnelActionReport, me?: { userId: string; isHr: bo
   if (!me) return 'Checking your access...';
   if (!(me.isHr || me.isMd)) return 'Only HR or the Managing Director can approve a Personnel Action Report.';
   if (par.created_by_detail?.id && par.created_by_detail.id === me.userId && !me.isSuperuser)
-    return "You made this change, so someone else must approve it (5.3.2).";
+    return "You made this change, so someone else must approve it.";
   return '';
 }
 
@@ -152,7 +152,7 @@ export default function PersonnelActionDetailPage({ id }: { id: string }) {
 
       {par.approval_status === 'pending' && (
         <p className="text-xs text-gray-500">
-          Payroll flags employees with unapproved compensation changes until this report is approved (5.3.2).
+          Payroll flags employees with unapproved compensation changes until this report is approved.
         </p>
       )}
 

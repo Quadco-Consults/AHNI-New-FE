@@ -63,7 +63,7 @@ export function PayDateNote({ payDate, className = '' }: { payDate?: string | nu
       <div>
         <span className="font-medium">Pay date: {fmtPayDate(payDate)}</span>
         <span className="block text-xs text-gray-500">
-          Salaries are paid on the 25th, or the last working day before it when the 25th is a weekend or public holiday (Manual 5.3.3).
+          Salaries are paid on the 25th, or the last working day before it when the 25th is a weekend or public holiday.
         </span>
       </div>
     </div>
@@ -80,8 +80,8 @@ export function PayrollFlags({ flags }: { flags?: PayrollFlag[] }) {
         {flags.length} employee{flags.length === 1 ? '' : 's'} with issues to clear before payment
       </p>
       <p className="text-xs text-amber-800">
-        Pay is based on approved timesheets (Manual 5.3.3), and every compensation change needs an approved Personnel
-        Action Report (5.3.2). Resolve these, then recalculate.
+        Pay is based on approved timesheets, and every compensation change needs an approved Personnel
+        Action Report. Resolve these, then recalculate.
       </p>
       <ul className="space-y-1.5 text-sm text-amber-900">
         {flags.map(f => (
@@ -114,7 +114,7 @@ export function TaxBreakdownPanel({ breakdown, monthlyTax }: { breakdown?: TaxBr
       <div className="bg-gray-100 px-4 py-2">
         <h3 className="font-bold text-sm text-gray-900">How PAYE was worked out (annual figures)</h3>
         <p className="text-xs text-gray-600">
-          Nigeria PAYE (Manual 5.3.4): relief is the higher of ₦200,000 or 1% of gross, plus 20% of gross. Pension, NHF and
+          Nigeria PAYE: relief is the higher of ₦200,000 or 1% of gross, plus 20% of gross. Pension, NHF and
           NHIS are tax-exempt. Tax is never less than 1% of gross.
         </p>
       </div>
@@ -158,11 +158,11 @@ export function TaxBreakdownPanel({ breakdown, monthlyTax }: { breakdown?: TaxBr
           </p>
         )}
         {breakdown.thirteenth_month_note && (
-          <p className="mt-2 text-xs text-gray-600">13th month (Manual 5.4.4): {breakdown.thirteenth_month_note}</p>
+          <p className="mt-2 text-xs text-gray-600">13th month: {breakdown.thirteenth_month_note}</p>
         )}
         {breakdown.benefits_eligible === false && (
           <p className="mt-2 text-xs text-gray-600">
-            Not eligible for pension or other benefits (temporary, ad hoc, intern, volunteer or consultant; Manual 5.1.1, 5.4.2).
+            Not eligible for pension or other benefits (temporary, ad hoc, intern, volunteer or consultant).
           </p>
         )}
       </div>

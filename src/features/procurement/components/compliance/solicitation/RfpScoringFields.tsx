@@ -28,11 +28,11 @@ export function rfpScoringProblems(v: {
   const tw = v.technical_weight === "" || v.technical_weight == null ? null : Number(v.technical_weight);
   const fw = v.financial_weight === "" || v.financial_weight == null ? null : Number(v.financial_weight);
   if (tw == null || fw == null || Math.round((tw + fw) * 100) !== 10000)
-    out.push("State the weight of the technical and of the financial score; the two must add up to 100% (Manual 4.9.2, 4.10.6).");
+    out.push("State the weight of the technical and of the financial score; the two must add up to 100%.");
   const rows = (v.criteria_rows || []).filter((r) => r.criteria);
   if (rows.some((r) => r.weight === "" || r.weight == null)) out.push("Give every evaluation criterion its weight.");
   else if (rows.length && sumWeights(rows.map((r) => r.weight)) !== 100)
-    out.push(`The criteria weights add up to ${sumWeights(rows.map((r) => r.weight))}%; they must add up to 100% of the technical score (Manual 4.9.2).`);
+    out.push(`The criteria weights add up to ${sumWeights(rows.map((r) => r.weight))}%; they must add up to 100% of the technical score.`);
   return out;
 }
 
@@ -53,10 +53,10 @@ export default function RfpScoringFields({ locked = false }: { locked?: boolean 
         <h5 className="text-lg font-medium text-gray-900">Scoring (announced to suppliers)</h5>
         <p className="text-sm text-gray-600">
           The award goes to the technically acceptable proposal with the highest combined score, using the weights stated here
-          (Manual 4.9.2, 4.10.6). They cannot change once the RFP is published (Manual 4.7).
+. They cannot change once the RFP is published.
         </p>
       </div>
-      {locked && <InfoNote>The RFP has been published: the scoring and criteria are locked (Manual 4.7).</InfoNote>}
+      {locked && <InfoNote>The RFP has been published: the scoring and criteria are locked.</InfoNote>}
       <div className="grid gap-4 md:grid-cols-3">
         <Field label="Technical score weight (%)" required>
           <input type="number" min={0} max={100} step="0.01" className={inputClass} disabled={locked} {...form.register("technical_weight")} />
@@ -64,7 +64,7 @@ export default function RfpScoringFields({ locked = false }: { locked?: boolean 
         <Field label="Financial score weight (%)" required>
           <input type="number" min={0} max={100} step="0.01" className={inputClass} disabled={locked} {...form.register("financial_weight")} />
         </Field>
-        <Field label="Minimum technical score" help="Proposals scoring below it are not technically acceptable (Manual 4.10.6).">
+        <Field label="Minimum technical score" help="Proposals scoring below it are not technically acceptable.">
           <input type="number" min={0} max={100} step="0.01" className={inputClass} disabled={locked} {...form.register("minimum_technical_score")} />
         </Field>
       </div>

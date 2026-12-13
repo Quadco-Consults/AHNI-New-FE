@@ -1127,7 +1127,7 @@ const StartPrequalification = () => {
                 {!onApprovedCommittee && (
                   <InfoNote>
                     Suppliers are prequalified by the vendor selection committee of at least {VENDOR_SELECTION_COMMITTEE_MIN} staff approved by
-                    management (Manual 4.19). You do not appear on an approved committee
+                    management. You do not appear on an approved committee
                     {committees.length === 0 ? " (none is visible to you)" : ""}; approving will be refused unless you are a member. You can
                     still return or reject the registration.{" "}
                     <Link className="underline" href="/dashboard/procurement/compliance/vendor-selection-committees">

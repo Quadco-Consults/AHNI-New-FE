@@ -83,7 +83,7 @@ function CreateActingDialog({ open, onOpenChange }: { open: boolean; onOpenChang
     if (!form.position && !form.position_title.trim()) return setError('Choose the position, or type its title.');
     if (!form.start_date || !form.end_date) return setError('Enter the acting period.');
     if (Number(form.allowance_percent) > POLICY.ACTING_ALLOWANCE_MAX_PERCENT)
-      return setError(`The acting allowance can't be more than ${POLICY.ACTING_ALLOWANCE_MAX_PERCENT}% of basic salary (5.6.5.1).`);
+      return setError(`The acting allowance can't be more than ${POLICY.ACTING_ALLOWANCE_MAX_PERCENT}% of basic salary.`);
     setBusy(true);
     setError('');
     try {
@@ -110,7 +110,7 @@ function CreateActingDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           <DialogTitle>New acting appointment</DialogTitle>
           <DialogDescription>
             For a vacant position or a position holder away for {POLICY.ACTING_MIN_ABSENCE_WEEKS} consecutive weeks or more.
-            The Managing Director approves it (Manual 5.6.5).
+            The Managing Director approves it.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -150,7 +150,7 @@ function CreateActingDialog({ open, onOpenChange }: { open: boolean; onOpenChang
                 label="Absence ends (expected)"
                 required
                 htmlFor="ac-abs-end"
-                help={`At least ${POLICY.ACTING_MIN_ABSENCE_WEEKS} consecutive weeks. For a shorter absence the supervisor nominates staff to cover the duties (5.6.5.1).`}
+                help={`At least ${POLICY.ACTING_MIN_ABSENCE_WEEKS} consecutive weeks. For a shorter absence the supervisor nominates staff to cover the duties.`}
               >
                 <Input id="ac-abs-end" type="date" value={form.absence_end} onChange={e => set('absence_end')(e.target.value)} />
               </Field>
@@ -164,7 +164,7 @@ function CreateActingDialog({ open, onOpenChange }: { open: boolean; onOpenChang
               label="Acting until"
               required
               htmlFor="ac-end"
-              help={`The first period is at most ${POLICY.ACTING_INITIAL_MONTHS} months${latestEnd ? `, so by ${format(latestEnd, 'dd MMM yyyy')}` : ''}. The MD can renew it once for up to ${POLICY.ACTING_RENEWAL_MONTHS} more months (5.6.5.2).`}
+              help={`The first period is at most ${POLICY.ACTING_INITIAL_MONTHS} months${latestEnd ? `, so by ${format(latestEnd, 'dd MMM yyyy')}` : ''}. The MD can renew it once for up to ${POLICY.ACTING_RENEWAL_MONTHS} more months.`}
             >
               <Input id="ac-end" type="date" value={form.end_date} onChange={e => set('end_date')(e.target.value)} />
             </Field>
@@ -173,7 +173,7 @@ function CreateActingDialog({ open, onOpenChange }: { open: boolean; onOpenChang
             <Field label="Monthly basic salary (N)" htmlFor="ac-base" help="Leave empty to use the employee's current basic from their active compensation spreads.">
               <Input id="ac-base" type="number" min="0" step="0.01" value={form.base_salary} onChange={e => set('base_salary')(e.target.value)} />
             </Field>
-            <Field label="Acting allowance (%)" htmlFor="ac-pct" help={`At most ${POLICY.ACTING_ALLOWANCE_MAX_PERCENT}% of basic salary (5.6.5.1).`}>
+            <Field label="Acting allowance (%)" htmlFor="ac-pct" help={`At most ${POLICY.ACTING_ALLOWANCE_MAX_PERCENT}% of basic salary.`}>
               <Input id="ac-pct" type="number" min="0" max={POLICY.ACTING_ALLOWANCE_MAX_PERCENT} step="0.5" value={form.allowance_percent} onChange={e => set('allowance_percent')(e.target.value)} />
             </Field>
           </div>
@@ -181,7 +181,7 @@ function CreateActingDialog({ open, onOpenChange }: { open: boolean; onOpenChang
             <InfoBox>
               The acting allowance starts on day {POLICY.ACTING_ALLOWANCE_FROM_DAY}, <strong>{format(day61, 'dd MMM yyyy')}</strong>
               {monthly !== null && `, at ${naira(monthly)} a month`}.
-              {end && end < day61 && ' This period ends before then, so no allowance is paid.'} (5.6.5.1)
+              {end && end < day61 && ' This period ends before then, so no allowance is paid.'}
             </InfoBox>
           )}
           <Field label="Notes" htmlFor="ac-notes">
@@ -236,7 +236,7 @@ function RenewDialog({ appt, onClose }: { appt: ActingAppointment | null; onClos
         <DialogHeader>
           <DialogTitle>Renew acting appointment</DialogTitle>
           <DialogDescription>
-            An acting appointment can be renewed once, for up to {POLICY.ACTING_RENEWAL_MONTHS} more months (5.6.5.2). After
+            An acting appointment can be renewed once, for up to {POLICY.ACTING_RENEWAL_MONTHS} more months. After
             that, confirm the employee in the position, recruit, or end it.
           </DialogDescription>
         </DialogHeader>
@@ -296,7 +296,7 @@ function CeaseDialog({ appt, onClose }: { appt: ActingAppointment | null; onClos
         <DialogHeader>
           <DialogTitle>End acting appointment</DialogTitle>
           <DialogDescription>
-            The acting allowance stops and a Personnel Action Report is written (5.6.5.3).
+            The acting allowance stops and a Personnel Action Report is written.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -369,7 +369,7 @@ export default function ActingAppointmentsPage() {
       <PageHeader
         icon={<UserCog className="h-6 w-6 text-blue-600" />}
         title="Acting Appointments"
-        description={`An employee acts in a vacant position, or for a position holder away ${POLICY.ACTING_MIN_ABSENCE_WEEKS} weeks or more. The MD approves; the first period is up to ${POLICY.ACTING_INITIAL_MONTHS} months and can be renewed once. An acting allowance of up to ${POLICY.ACTING_ALLOWANCE_MAX_PERCENT}% of basic is paid from day ${POLICY.ACTING_ALLOWANCE_FROM_DAY} (Manual 5.6.5).`}
+        description={`An employee acts in a vacant position, or for a position holder away ${POLICY.ACTING_MIN_ABSENCE_WEEKS} weeks or more. The MD approves; the first period is up to ${POLICY.ACTING_INITIAL_MONTHS} months and can be renewed once. An acting allowance of up to ${POLICY.ACTING_ALLOWANCE_MAX_PERCENT}% of basic is paid from day ${POLICY.ACTING_ALLOWANCE_FROM_DAY}.`}
         actions={
           <GuardedButton reason={hrReason} onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" /> New acting appointment
@@ -401,7 +401,7 @@ export default function ActingAppointmentsPage() {
               </TableHeader>
               <TableBody>
                 {rows.map(a => {
-                  const renewBlock = mdReason || (a.renewal_count >= POLICY.ACTING_MAX_RENEWALS ? 'Already renewed once (5.6.5.2).' : '');
+                  const renewBlock = mdReason || (a.renewal_count >= POLICY.ACTING_MAX_RENEWALS ? 'Already renewed once.' : '');
                   return (
                     <TableRow key={a.id}>
                       <TableCell>

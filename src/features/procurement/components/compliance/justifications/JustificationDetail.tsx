@@ -39,7 +39,7 @@ function timeline(j: ProcurementJustification): Step[] {
   ];
   if (supplementary || j.reviewed_at) {
     steps.push({
-      label: "Reviewed by the Director of Operations (Manual 4.12)",
+      label: "Reviewed by the Director of Operations",
       done: !!j.reviewed_at,
       when: j.reviewed_at,
       who: j.reviewed_by_name,
@@ -107,17 +107,17 @@ export default function JustificationDetail({ id }: { id: string }) {
       : j.reviewed_at
       ? "Already reviewed."
       : !role.isManagement
-      ? "Only management (the Director of Operations) reviews procurement memos (Manual 4.12)."
+      ? "Only management (the Director of Operations) reviews procurement memos."
       : null;
   const approveReason =
     j.status !== "SUBMITTED"
       ? "Only a submitted justification can be approved."
       : !role.isMD
-      ? "Only the Managing Director approves this justification (Manual 4.5.4, 4.5.5, 4.12, 4.23, 4.24)."
+      ? "Only the Managing Director approves this justification."
       : ownRequest
       ? "You cannot approve a justification you raised."
       : supplementary && !j.reviewed_at
-      ? "The Director of Operations reviews a supplementary order memo before the MD approves it (Manual 4.12)."
+      ? "The Director of Operations reviews a supplementary order memo before the MD approves it."
       : null;
   const rejectReason =
     j.status !== "SUBMITTED"

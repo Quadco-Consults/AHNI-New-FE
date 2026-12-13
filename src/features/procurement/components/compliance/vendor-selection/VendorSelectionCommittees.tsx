@@ -65,7 +65,7 @@ function CommitteeDialog({
     if (!name.trim()) return setProblems(["Give the committee a name."]);
     if (members.length < VENDOR_SELECTION_COMMITTEE_MIN)
       return setProblems([
-        `Choose at least ${VENDOR_SELECTION_COMMITTEE_MIN} staff: the vendor selection committee has at least ${VENDOR_SELECTION_COMMITTEE_MIN} members (Manual 4.19).`,
+        `Choose at least ${VENDOR_SELECTION_COMMITTEE_MIN} staff: the vendor selection committee has at least ${VENDOR_SELECTION_COMMITTEE_MIN} members.`,
       ]);
     try {
       await save.mutateAsync({
@@ -116,13 +116,13 @@ function CommitteeDialog({
           <Field
             label="Members"
             required
-            help={`At least ${VENDOR_SELECTION_COMMITTEE_MIN} staff (Manual 4.19).`}
+            help={`At least ${VENDOR_SELECTION_COMMITTEE_MIN} staff.`}
             error={members.length > 0 && members.length < VENDOR_SELECTION_COMMITTEE_MIN ? `${members.length} chosen; management can only approve a committee of at least ${VENDOR_SELECTION_COMMITTEE_MIN}.` : null}
           >
             <PickList options={staffOptions} value={members} onChange={setMembers} placeholder="Search staff" />
           </Field>
           {committee?.status === "APPROVED" && changedMembers && (
-            <InfoNote>Changing the members sends the committee back to management for approval (Manual 4.14, 4.19).</InfoNote>
+            <InfoNote>Changing the members sends the committee back to management for approval.</InfoNote>
           )}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -162,7 +162,7 @@ export default function VendorSelectionCommittees() {
           <h1 className="text-xl font-semibold text-gray-900">Vendor selection committees</h1>
           <p className="text-sm text-gray-500">
             Management approves a committee of at least {VENDOR_SELECTION_COMMITTEE_MIN} staff; its members prequalify
-            suppliers after the Expression of Interest and submit the prequalified vendor list (Manual 4.19).
+            suppliers after the Expression of Interest and submit the prequalified vendor list.
           </p>
         </div>
         <div className="flex gap-2">
@@ -191,9 +191,9 @@ export default function VendorSelectionCommittees() {
               c.status === "APPROVED"
                 ? null
                 : !role.isManagement
-                ? "Management approves the vendor selection committee (Manual 4.19)."
+                ? "Management approves the vendor selection committee."
                 : n < VENDOR_SELECTION_COMMITTEE_MIN
-                ? `It has ${n} member${n === 1 ? "" : "s"}; at least ${VENDOR_SELECTION_COMMITTEE_MIN} are needed (Manual 4.19).`
+                ? `It has ${n} member${n === 1 ? "" : "s"}; at least ${VENDOR_SELECTION_COMMITTEE_MIN} are needed.`
                 : null;
             return (
               <SectionCard

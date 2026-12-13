@@ -268,8 +268,8 @@ const Compensation: React.FC = () => {
 
       <p className='w-full text-xs text-gray-600'>
         Basic is the annual salary (payroll pays basic / 12 each month); allowances, NHIS and NHF are monthly amounts.
-        Tax and pension are calculated by payroll: PAYE under the Nigeria tax bands (Manual 5.3.4); pension 8% employee /
-        10% employer of basic + housing + transport (5.4.2).
+        Tax and pension are calculated by payroll: PAYE under the Nigeria tax bands; pension 8% employee /
+        10% employer of basic + housing + transport.
       </p>
 
       <div className='w-full'>

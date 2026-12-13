@@ -17,7 +17,7 @@ export async function downloadPayrollReport(run: PayrollRun) {
   pdf.details(
     [
       ['Period', monthLabel(run.month)],
-      ['Pay date (Manual 5.3.3)', run.pay_date || '—'],
+      ['Pay date', run.pay_date || '—'],
       ['Status', (run.status || 'draft').toUpperCase()],
       ['Employees', run.total_employees],
       ['Prepared by', run.created_by_name],

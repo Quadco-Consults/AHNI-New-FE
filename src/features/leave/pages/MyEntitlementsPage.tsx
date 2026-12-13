@@ -126,7 +126,7 @@ export function MyEntitlementsPage() {
             <CalendarCheck className="h-6 w-6 text-blue-600" />
             <h1 className="text-2xl font-bold text-gray-900">My Entitlements</h1>
           </div>
-          <p className="text-sm text-gray-600">Your leave entitlements and remaining balance. The leave year is the calendar year (1 January - 31 December, Manual 5.5.1).</p>
+          <p className="text-sm text-gray-600">Your leave entitlements and remaining balance. The leave year is the calendar year (1 January - 31 December).</p>
         </div>
         <div className="space-y-1.5 w-full sm:w-auto">
           <Label>Leave Period</Label>

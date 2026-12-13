@@ -107,7 +107,7 @@ export default function EvaluationActions({ evaluation: ve }: { evaluation: any 
       )}
       {barred && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-red-700">The supervisor barred this supplier. Drop it from AHNi&apos;s supplier list (Manual 4.20).</p>
+          <p className="text-sm text-red-700">The supervisor barred this supplier. Drop it from AHNi&apos;s supplier list.</p>
           <Button variant="destructive" onClick={() => setDropOpen(true)}>Drop supplier</Button>
           <Dialog open={dropOpen} onOpenChange={setDropOpen}>
             <DialogContent>

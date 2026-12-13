@@ -118,11 +118,11 @@ const EmployeePayrollBreakdown = () => {
       ]);
 
       pdf.heading('Employer Contribution');
-      pdf.table(['Item', 'Amount'], [['Employer Pension (10%, paid by AHNi, Manual 5.4.2)', ngn(employeeData.employer_pension)]], { 1: right });
+      pdf.table(['Item', 'Amount'], [['Employer Pension (10%, paid by AHNi)', ngn(employeeData.employer_pension)]], { 1: right });
 
       const tb = employeeData.tax_breakdown;
       if (tb) {
-        pdf.heading('How PAYE was worked out (annual, Manual 5.3.4)');
+        pdf.heading('How PAYE was worked out (annual)');
         pdf.table(
           ['Item', 'Amount'],
           [
@@ -316,13 +316,13 @@ const EmployeePayrollBreakdown = () => {
               </div>
               {employeeData.allowances?.acting_allowance > 0 && (
                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-700">Acting Allowance <span className="text-xs text-gray-500">(from day 61, 5.6.5)</span></span>
+                  <span className="text-sm text-gray-700">Acting Allowance <span className="text-xs text-gray-500">(from day 61)</span></span>
                   <span className="text-sm font-semibold text-gray-900">₦{employeeData.allowances.acting_allowance.toLocaleString()}</span>
                 </div>
               )}
               {employeeData.thirteenth_month > 0 && (
                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-700">13th Month <span className="text-xs text-gray-500">(5.4.4)</span></span>
+                  <span className="text-sm text-gray-700">13th Month</span>
                   <span className="text-sm font-semibold text-gray-900">₦{employeeData.thirteenth_month.toLocaleString()}</span>
                 </div>
               )}
@@ -357,13 +357,13 @@ const EmployeePayrollBreakdown = () => {
               </div>
               {employeeData.lwop_deduction > 0 && (
                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-700">Leave Without Pay <span className="text-xs text-gray-500">({employeeData.lwop_days} days, 5.5.4)</span></span>
+                  <span className="text-sm text-gray-700">Leave Without Pay <span className="text-xs text-gray-500">({employeeData.lwop_days} days)</span></span>
                   <span className="text-sm font-semibold text-gray-900">₦{employeeData.lwop_deduction.toLocaleString()}</span>
                 </div>
               )}
               {((employeeData.withholding_lines || []) as any[]).map((l: any) => (
                 <div key={l.id} className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-700">Salary Withholding <span className="text-xs text-gray-500">({l.reason}, 5.3.6)</span></span>
+                  <span className="text-sm text-gray-700">Salary Withholding <span className="text-xs text-gray-500">({l.reason})</span></span>
                   <span className="text-sm font-semibold text-gray-900">₦{Number(l.amount || 0).toLocaleString()}</span>
                 </div>
               ))}
@@ -405,7 +405,7 @@ const EmployeePayrollBreakdown = () => {
                 <span className="text-sm text-gray-700">Employer Pension (10%)</span>
                 <span className="text-sm font-semibold text-gray-900">₦{Number(employeeData.employer_pension || 0).toLocaleString()}</span>
               </div>
-              <p className="text-xs text-gray-500 mt-1">Paid by AHNi on top of salary: 10% of basic + housing + transport (Manual 5.4.2).</p>
+              <p className="text-xs text-gray-500 mt-1">Paid by AHNi on top of salary: 10% of basic + housing + transport.</p>
             </div>
             <PayDateNote payDate={payrollData.pay_date} />
             {employeeData.flags?.length > 0 && (

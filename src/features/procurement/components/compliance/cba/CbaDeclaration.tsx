@@ -33,9 +33,9 @@ export function DeclarationForm({ cbaId, onSigned, defaultName }: { cbaId: strin
   const [problems, setProblems] = useState<string[]>([]);
 
   const reason = !agrees
-    ? "Agree to keep the bids and the evaluation confidential to sign (Manual 4.14)."
+    ? "Agree to keep the bids and the evaluation confidential to sign."
     : conflict && !details.trim()
-    ? "Describe the conflict of interest so management can replace you on the committee (Manual 4.14 b)."
+    ? "Describe the conflict of interest so management can replace you on the committee."
     : !signature.trim()
     ? "Type your full name as your signature."
     : null;
@@ -62,7 +62,7 @@ export function DeclarationForm({ cbaId, onSigned, defaultName }: { cbaId: strin
       <div className="rounded-md border border-gray-200 bg-gray-50 p-3 leading-6 text-gray-700">
         I will not disclose the bids received, the evaluation or the committee&apos;s deliberations to anyone outside the
         procurement process, and I will tell management at once if I have, or come to have, a personal, family or financial
-        interest in any bidder (Manual 4.5.1, 4.14, 4.22).
+        interest in any bidder.
       </div>
       <label className="flex items-start gap-3">
         <Checkbox checked={agrees} onCheckedChange={(v) => setAgrees(!!v)} className="mt-0.5" />
@@ -73,7 +73,7 @@ export function DeclarationForm({ cbaId, onSigned, defaultName }: { cbaId: strin
         <span>I have a personal, family or financial interest in one of the bidders.</span>
       </label>
       {conflict && (
-        <Field label="Describe the conflict" required help="A member with a conflict is replaced on the committee (Manual 4.14 b).">
+        <Field label="Describe the conflict" required help="A member with a conflict is replaced on the committee.">
           <Textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
         </Field>
       )}
@@ -139,9 +139,9 @@ export function DeclarationGate({ cbaId, children, className }: { cbaId?: string
           <p className="font-semibold">Your evaluation is not open yet</p>
           <p className="mt-1">
             {mine.has_conflict
-              ? "You declared a conflict of interest on this procurement. You must be replaced on the committee and cannot evaluate these bids (Manual 4.14 b)."
+              ? "You declared a conflict of interest on this procurement. You must be replaced on the committee and cannot evaluate these bids."
               : !mine.signed
-              ? "Sign the non-disclosure and conflict-of-interest declaration below before you evaluate the bids (Manual 4.5.1, 4.14, 4.22)."
+              ? "Sign the non-disclosure and conflict-of-interest declaration below before you evaluate the bids."
               : "The procurement committee is not yet constituted as the manual requires."}
           </p>
         </div>

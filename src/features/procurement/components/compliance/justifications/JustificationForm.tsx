@@ -67,10 +67,10 @@ export function submitBlockers(j: Partial<ProcurementJustification>): string[] {
   const t = String(j.justification_type || "");
   const out: string[] = [];
   if (needsPlanningConfirmation(t) && !j.not_due_to_poor_planning)
-    out.push("Confirm the need does not come from poor planning, late start-up or misjudged lead times (Manual 4.5.5, 4.24).");
+    out.push("Confirm the need does not come from poor planning, late start-up or misjudged lead times.");
   if (isNoteToFile(t) && !(j.unintentional_deviation && j.incident_date))
-    out.push("A note to file needs the confirmation that the deviation was unintentional and the date it happened (Manual 4.23).");
-  if (needsVendor(t) && !j.vendor) out.push("Name the supplier the purchase would be made from (Manual 4.5.4, 4.5.5).");
+    out.push("A note to file needs the confirmation that the deviation was unintentional and the date it happened.");
+  if (needsVendor(t) && !j.vendor) out.push("Name the supplier the purchase would be made from.");
   return out;
 }
 
@@ -135,7 +135,7 @@ export default function JustificationForm({ id }: { id?: string }) {
   if (!t) errors.justification_type = "Choose the type of justification.";
   if (!form.title.trim()) errors.title = "Give the justification a title.";
   if (!form.reason.trim()) errors.reason = "Explain why the normal procedure cannot be followed.";
-  if (isSupplementary(t) && !form.purchase_order) errors.purchase_order = "A supplementary order memo names the original purchase order (Manual 4.12).";
+  if (isSupplementary(t) && !form.purchase_order) errors.purchase_order = "A supplementary order memo names the original purchase order.";
   if (t && !isSupplementary(t) && !form.purchase_request && !form.solicitation)
     errors.purchase_request = "Link the justification to the purchase request or the solicitation it is for.";
   const [touched, setTouched] = useState(false);
@@ -199,7 +199,7 @@ export default function JustificationForm({ id }: { id?: string }) {
         <div>
           <h1 className="text-xl font-semibold text-gray-900">{editing ? "Edit procurement justification" : "New procurement justification"}</h1>
           <p className="text-sm text-gray-500">
-            Approved by the Managing Director before it takes effect (Manual 4.5.4, 4.5.5, 4.12, 4.23, 4.24).
+            Approved by the Managing Director before it takes effect.
           </p>
         </div>
       </div>
@@ -214,7 +214,7 @@ export default function JustificationForm({ id }: { id?: string }) {
           <Field label="Type" required error={touched ? errors.justification_type : null} help={typeInfo?.help}>
             {select(
               "justification_type",
-              JUSTIFICATION_TYPES.map((j) => ({ value: j.value, label: `${j.label} (Manual ${j.section})` })),
+              JUSTIFICATION_TYPES.map((j) => ({ value: j.value, label: j.label })),
               "Choose a type",
               editing
             )}
@@ -228,7 +228,7 @@ export default function JustificationForm({ id }: { id?: string }) {
             </Field>
           </div>
           <div className="md:col-span-2">
-            <Field label="Procurement rule(s) set aside" help="e.g. 'three quotations (4.22)', 'national open tender advert period'. Leave blank for a supplementary order memo.">
+            <Field label="Procurement rule(s) set aside" help="e.g. 'three quotations', 'national open tender advert period'. Leave blank for a supplementary order memo.">
               <Textarea rows={2} value={form.waived_rules} disabled={!!locked} onChange={(e) => set("waived_rules", e.target.value)} />
             </Field>
           </div>
@@ -237,7 +237,7 @@ export default function JustificationForm({ id }: { id?: string }) {
 
       <SectionCard
         title="What it is for"
-        subtitle={isSupplementary(t) ? "A supplementary order memo is for an approved original purchase order (Manual 4.12)." : "Link it to the purchase request or solicitation; it then applies to the purchase it covers."}
+        subtitle={isSupplementary(t) ? "A supplementary order memo is for an approved original purchase order." : "Link it to the purchase request or solicitation; it then applies to the purchase it covers."}
       >
         <div className="grid gap-5 md:grid-cols-2">
           {isSupplementary(t) ? (
@@ -259,7 +259,7 @@ export default function JustificationForm({ id }: { id?: string }) {
             </>
           )}
           {needsVendor(t) && (
-            <Field label="Proposed supplier" required help="Needed before you can submit (Manual 4.5.4, 4.5.5).">
+            <Field label="Proposed supplier" required help="Needed before you can submit.">
               {select("vendor", vendors.map((v) => ({ value: v.id, label: v.company_name })), "Choose the supplier")}
             </Field>
           )}
@@ -279,7 +279,7 @@ export default function JustificationForm({ id }: { id?: string }) {
                 />
                 <span>
                   The need does not come from poor planning, a late start-up or misjudged lead times. Those are not grounds for
-                  single source or emergency procurement (Manual 4.5.5, 4.24).
+                  single source or emergency procurement.
                 </span>
               </label>
             )}
@@ -294,7 +294,7 @@ export default function JustificationForm({ id }: { id?: string }) {
                   />
                   <span>
                     The deviation was unintentional and unavoidable. A note to file cannot be used to change a procedure on
-                    purpose (Manual 4.23).
+                    purpose.
                   </span>
                 </label>
                 <div className="max-w-xs">

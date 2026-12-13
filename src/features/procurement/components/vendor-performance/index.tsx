@@ -81,7 +81,7 @@ export default function VendorPerformance() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Vendor evaluation</h1>
-          <p className="text-sm text-gray-600">Every supplier used is rated once a year; low performers are dropped (Manual 4.20).</p>
+          <p className="text-sm text-gray-600">Every supplier used is rated once a year; low performers are dropped.</p>
         </div>
         <div className="flex items-center gap-2">
           <Input placeholder="Search supplier or service" value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />

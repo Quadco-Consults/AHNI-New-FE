@@ -172,11 +172,11 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
   const docsNeeded = documentsRequired(code, workDays);
   // Policy fields the server also checks; flagged here so the form shows them next to the field.
   const policyErrors = [
-    code === 'ML' && !expectedDeliveryDate && 'Enter the expected delivery date certified by a medical practitioner (5.5.5).',
-    code === 'PL' && !childBirthDate && "Enter the child's date of birth or adoption date (5.5.5).",
-    code === 'PHL' && !holidayWorkedDate && 'Enter the public holiday you worked (5.5.1).',
+    code === 'ML' && !expectedDeliveryDate && 'Enter the expected delivery date certified by a medical practitioner.',
+    code === 'PL' && !childBirthDate && "Enter the child's date of birth or adoption date.",
+    code === 'PHL' && !holidayWorkedDate && 'Enter the public holiday you worked.',
     code === 'LWOP' && !returnIntentionConfirmed &&
-      'Leave without pay needs your written confirmation that you intend to return to work at AHNi (5.5.4).',
+      'Leave without pay needs your written confirmation that you intend to return to work at AHNi.',
     mode === 'apply' && docsNeeded && files.length === 0 && `Attach ${docsNeeded}.`,
   ].filter(Boolean) as string[];
   const serverErrors = server?.errors ?? [];
@@ -446,7 +446,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
             <p className="text-xs text-gray-500">
               As certified by a medical practitioner. Maternity leave is 12 consecutive weeks after one year of service
               (6 weeks before that), can start at most 6 weeks before this date, and the form is due at least 10 weeks
-              before it (5.5.5).
+              before it.
             </p>
           </div>
         )}
@@ -461,7 +461,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
               className={`md:w-[260px] ${attempted && !childBirthDate ? 'border-red-500' : ''}`}
             />
             <p className="text-xs text-gray-500">
-              Paternity leave is 5 working days, taken within the first 3 months after the birth or adoption (5.5.5).
+              Paternity leave is 5 working days, taken within the first 3 months after the birth or adoption.
             </p>
           </div>
         )}
@@ -477,7 +477,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
             />
             <p className="text-xs text-gray-500">
               A day off in lieu is one working day for each public holiday worked, taken within one calendar month
-              after the holiday (5.5.1).
+              after the holiday.
             </p>
           </div>
         )}
@@ -497,7 +497,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
               I confirm in writing that I intend to return to work at AHNi after this leave.
               <span className="block text-xs text-gray-600 mt-0.5">
                 Leave without pay is up to 20 working days a year, needs your Director&apos;s and the Managing
-                Director&apos;s approval, and no salary or allowances are paid for these days (5.5.4).
+                Director&apos;s approval, and no salary or allowances are paid for these days.
               </span>
             </span>
           </label>
@@ -551,7 +551,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
           />
           {docsNeeded ? (
             <p className={`text-xs ${files.length ? 'text-gray-500' : 'text-amber-700'}`}>
-              Attach {docsNeeded} (5.5).{' '}
+              Attach {docsNeeded}.{' '}
               {mode === 'assign' && 'HR can record the leave first and add the document later.'}
             </p>
           ) : (
@@ -754,7 +754,7 @@ export function LeaveApplicationForm({ mode }: { mode: 'apply' | 'assign' }) {
                   <p className="flex gap-2 rounded bg-amber-50 px-2 py-1.5 text-xs text-amber-800">
                     <Info className="h-4 w-4 shrink-0" />
                     Managing Director approval needed
-                    {code === 'LWOP' ? ' (with your Director), 5.5.4.' : ' for leave taken before it is earned (5.5.1).'}
+                    {code === 'LWOP' ? ' (with your Director), 5.5.4.' : ' for leave taken before it is earned.'}
                   </p>
                 )}
                 {server.warnings.map(w => (

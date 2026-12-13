@@ -320,13 +320,13 @@ export function LeaveRequestDetailPage() {
               {policy.holidayWorkedDate && <InfoRow label="Public Holiday Worked">{fmtDate(policy.holidayWorkedDate)}</InfoRow>}
               {policy.leaveTypeCode === 'LWOP' && (
                 <InfoRow label="Intends to Return">
-                  {policy.returnIntentionConfirmed ? 'Confirmed in writing (5.5.4)' : 'Not confirmed'}
+                  {policy.returnIntentionConfirmed ? 'Confirmed in writing' : 'Not confirmed'}
                 </InfoRow>
               )}
               {(policy.advanceDays ?? 0) > 0 && (
                 <InfoRow label="Advance Leave Days">
                   <span className="tabular-nums">{formatDays(policy.advanceDays ?? 0)}</span>
-                  <span className="block text-xs text-gray-500">Not yet earned; needs the MD&apos;s approval (5.5.1)</span>
+                  <span className="block text-xs text-gray-500">Not yet earned; needs the MD&apos;s approval</span>
                 </InfoRow>
               )}
               <div className="sm:col-span-2 lg:col-span-3">
@@ -382,12 +382,12 @@ export function LeaveRequestDetailPage() {
             )}
             {policy.leaveTypeCode === 'LWOP' && !workflow?.steps.some(s => s.role === 'director') && (
               <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Leave without pay needs approval from the employee&apos;s Director and the Managing Director (5.5.4).
+                Leave without pay needs approval from the employee&apos;s Director and the Managing Director.
               </p>
             )}
             {policy.requiresMdApproval && policy.leaveTypeCode !== 'LWOP' && !workflow?.steps.some(s => s.role === 'md') && (
               <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                This request also needs the Managing Director&apos;s approval: leave taken before it is earned (5.5.1).
+                This request also needs the Managing Director&apos;s approval: leave taken before it is earned.
               </p>
             )}
           </Card>

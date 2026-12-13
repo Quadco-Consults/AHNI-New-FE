@@ -85,7 +85,7 @@ export default function AgreementMilestones({ agreement }: { agreement: any }) {
         <CardTitle className="text-lg">Milestones and payments</CardTitle>
         <p className="text-xs text-gray-600">
           Paid by milestone: each deliverable&apos;s job completion report is signed off by the technical monitor
-          {agreement.technical_monitor_name ? ` (${agreement.technical_monitor_name})` : ""} before it is raised for payment (Manual 4.17.10).
+          {agreement.technical_monitor_name ? ` (${agreement.technical_monitor_name})` : ""} before it is raised for payment.
           {value ? ` Contract value ${naira(value)}; milestones total ${naira(total)}.` : ""}
         </p>
       </CardHeader>

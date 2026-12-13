@@ -44,7 +44,7 @@ const RFPProposalFormSchema = z.object({
   categories: z.array(z.string()).optional(),
   procurement_type: z.string().min(1, "Procurement type is required"),
   opening_date: z.string().optional(),
-  closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period (Manual 4.22)"),
+  closing_date: z.string().min(1, "Give the closing date: the manual sets a minimum response period"),
   // Manual 4.22 / 4.9.2 / 4.10.6
   purchase_request: z.string().optional(),
   // an RFP starts from an approved memo / terms of reference (it buys a service, with no items)
@@ -483,7 +483,7 @@ const Proposal = () => {
                   render={({ field }) => (
                     <FormItem className="col-span-2">
                       <label className="text-sm font-medium">Supplier <span className="text-red-500">*</span></label>
-                      <p className="text-xs text-muted-foreground">Single source: the one supplier invited to submit a proposal (needs an MD-approved justification, Manual 4.5.4).</p>
+                      <p className="text-xs text-muted-foreground">Single source: the one supplier invited to submit a proposal (needs an MD-approved justification).</p>
                       <FormControl>
                         <VendorPicker
                           // @ts-ignore

@@ -122,7 +122,7 @@ const CbaReportGenerator: React.FC<{ cbaId: string }> = ({ cbaId }) => {
                 <td className={`${cell} font-semibold`}>Status</td><td className={cell}>{label(cba.status)}</td></tr>
             {isRfp && (
               <tr><td className={`${cell} font-semibold`}>Scoring</td>
-                <td className={cell} colSpan={3}>Technical {tw}%, financial {fw}%{minTech != null ? `; minimum technical score ${minTech}` : ""} (Manual 4.9.2, 4.10.6)</td></tr>
+                <td className={cell} colSpan={3}>Technical {tw}%, financial {fw}%{minTech != null ? `; minimum technical score ${minTech}` : ""}</td></tr>
             )}
           </tbody>
         </table>
@@ -171,8 +171,8 @@ const CbaReportGenerator: React.FC<{ cbaId: string }> = ({ cbaId }) => {
             <tr><td className={`${cell} font-semibold`}>Amount</td><td className={cell}>{cba.selected_total ? money(cba.selected_total) : selected ? money(selected.total_amount) : ""}</td></tr>
             <tr><td className={`${cell} font-semibold`}>Basis</td>
               <td className={cell}>{isRfp
-                ? "Highest combined score among technically acceptable proposals, unanimous committee decision (Manual 4.9.2, 4.10.6, 4.10.11)."
-                : "Lowest-priced technically acceptable bid (Manual 4.9.1, 4.10.6)."}{cba.recommendation_note ? ` ${cba.recommendation_note}` : ""}</td></tr>
+                ? "Highest combined score among technically acceptable proposals, unanimous committee decision."
+                : "Lowest-priced technically acceptable bid."}{cba.recommendation_note ? ` ${cba.recommendation_note}` : ""}</td></tr>
           </tbody>
         </table>
 

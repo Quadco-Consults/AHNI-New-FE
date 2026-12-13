@@ -24,7 +24,7 @@ export default function SolicitationCompliancePanel({ solicitation }: { solicita
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Procurement rules (Manual 4.22)"
+        title="Procurement rules"
         subtitle={
           office
             ? `Procuring office: ${office.name}${office.location_type === "HQ" ? " (Head Office)" : " (field office)"}`
@@ -47,8 +47,8 @@ export default function SolicitationCompliancePanel({ solicitation }: { solicita
           }
           subtitle={
             published
-              ? "Communicated to suppliers when the solicitation was published; they cannot change (Manual 4.7). Cancel and issue a new solicitation if they must."
-              : "Can change until the solicitation is published (Manual 4.7)."
+              ? "Communicated to suppliers when the solicitation was published; they cannot change. Cancel and issue a new solicitation if they must."
+              : "Can change until the solicitation is published."
           }
         >
           {isRfp && (
@@ -70,7 +70,7 @@ export default function SolicitationCompliancePanel({ solicitation }: { solicita
           {isRfp && (s.technical_weight == null || s.financial_weight == null) && (
             <InfoNote className="mb-3 border-amber-200 bg-amber-50 text-amber-900">
               This RFP was published without technical and financial weights; the award rule (highest combined score) cannot be
-              applied to it (Manual 4.9.2, 4.10.6).
+              applied to it.
             </InfoNote>
           )}
           {criteria.length ? (

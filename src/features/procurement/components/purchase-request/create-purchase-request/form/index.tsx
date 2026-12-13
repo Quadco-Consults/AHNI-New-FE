@@ -1115,7 +1115,7 @@ const CreatePurchaseRequestForm = ({ expenses }) => {
                     placeholder='Only if the purchase is not on the procurement plan: why it is needed now and was not planned'
                   />
                   <p className='text-xs text-gray-600 mt-1'>
-                    Purchases should come from the project procurement plan (Manual 4.3). A request whose lines are not linked
+                    Purchases should come from the project procurement plan. A request whose lines are not linked
                     to plan lines is flagged; record here why it is not on the plan.
                   </p>
                 </div>

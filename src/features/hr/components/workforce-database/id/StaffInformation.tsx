@@ -78,7 +78,7 @@ function ProbationDetails({ data }: { data: any }) {
           end ? (
             <span>
               {fmtDay(end)}
-              <span className='block text-xs text-gray-500'>3 months from the date of hire, moved if probation is extended (5.6.1.1).</span>
+              <span className='block text-xs text-gray-500'>3 months from the date of hire, moved if probation is extended.</span>
             </span>
           ) : (
             <span className='text-gray-500'>Not set. Enter the date of hire to work it out.</span>
@@ -97,7 +97,7 @@ function ProbationDetails({ data }: { data: any }) {
               {fmtDay(due)}{" "}
               {overdue && <StatusPill label='Overdue' tone='red' className='ml-1' />}
               {!open && status && <span className='text-xs text-gray-500'>(assessment recorded)</span>}
-              <span className='block text-xs text-gray-500'>Within two weeks after probation ends (5.6.1.1).</span>
+              <span className='block text-xs text-gray-500'>Within two weeks after probation ends.</span>
             </span>
           ) : (
             "---"

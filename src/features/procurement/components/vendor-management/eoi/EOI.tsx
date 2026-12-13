@@ -424,15 +424,15 @@ const EOI = () => {
   const eoiEarliestClose = startDate ? addMonths(startDate, EOI_MIN_MONTHS) : null;
   const eoiDateRule =
     tender === "NEW_VENDOR"
-      ? `Suppliers get at least one month to express interest (Manual 4.19)${eoiEarliestClose ? `: from ${format(startDate as Date, "dd MMM yyyy")} close on ${format(eoiEarliestClose, "dd MMM yyyy")} or later` : ""}.`
+      ? `Suppliers get at least one month to express interest${eoiEarliestClose ? `: from ${format(startDate as Date, "dd MMM yyyy")} close on ${format(eoiEarliestClose, "dd MMM yyyy")} or later` : ""}.`
       : tender === "OPEN_TENDER"
-      ? `A national open tender advert runs ${OPEN_TENDER_ADVERT_MIN_DAYS} to ${OPEN_TENDER_ADVERT_MAX_DAYS} days (Manual 4.5.1, 4.22).`
+      ? `A national open tender advert runs ${OPEN_TENDER_ADVERT_MIN_DAYS} to ${OPEN_TENDER_ADVERT_MAX_DAYS} days.`
       : null;
   const eoiDateProblem =
     tender === "NEW_VENDOR" && startDate && endDate && eoiEarliestClose && endDate < eoiEarliestClose
-      ? `This EOI would close on ${format(endDate, "dd MMM yyyy")}, less than one month after it opens. An Expression of Interest must stay open for at least one month: from ${format(startDate, "dd MMM yyyy")} it can close on ${format(eoiEarliestClose, "dd MMM yyyy")} at the earliest (Manual 4.19).`
+      ? `This EOI would close on ${format(endDate, "dd MMM yyyy")}, less than one month after it opens. An Expression of Interest must stay open for at least one month: from ${format(startDate, "dd MMM yyyy")} it can close on ${format(eoiEarliestClose, "dd MMM yyyy")} at the earliest.`
       : tender === "OPEN_TENDER" && startDate && endDate && (differenceInCalendarDays(endDate, startDate) < OPEN_TENDER_ADVERT_MIN_DAYS || differenceInCalendarDays(endDate, startDate) > OPEN_TENDER_ADVERT_MAX_DAYS)
-      ? `The open tender advert would run ${differenceInCalendarDays(endDate, startDate)} days; it must run ${OPEN_TENDER_ADVERT_MIN_DAYS} to ${OPEN_TENDER_ADVERT_MAX_DAYS} days (Manual 4.5.1, 4.22).`
+      ? `The open tender advert would run ${differenceInCalendarDays(endDate, startDate)} days; it must run ${OPEN_TENDER_ADVERT_MIN_DAYS} to ${OPEN_TENDER_ADVERT_MAX_DAYS} days.`
       : null;
 
   console.log({ tender });

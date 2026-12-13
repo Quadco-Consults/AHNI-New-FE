@@ -133,13 +133,13 @@ const Summary = ({
             </div>
             {totals.totalActing > 0 && (
               <div className='flex flex-col gap-2'>
-                <h4 className='font-semibold text-sm'>Acting Allowances (5.6.5)</h4>
+                <h4 className='font-semibold text-sm'>Acting Allowances</h4>
                 <p className='text-sm'>₦{totals.totalActing.toLocaleString()}</p>
               </div>
             )}
             {totals.totalThirteenth > 0 && (
               <div className='flex flex-col gap-2'>
-                <h4 className='font-semibold text-sm'>13th Month (5.4.4)</h4>
+                <h4 className='font-semibold text-sm'>13th Month</h4>
                 <p className='text-sm'>₦{totals.totalThirteenth.toLocaleString()}</p>
               </div>
             )}
@@ -172,11 +172,11 @@ const Summary = ({
               <p className='text-sm'>₦{totals.totalNHF.toLocaleString()}</p>
             </div>
             <div className='flex flex-col gap-2'>
-              <h4 className='font-semibold text-sm'>Leave Without Pay (5.5.4)</h4>
+              <h4 className='font-semibold text-sm'>Leave Without Pay</h4>
               <p className='text-sm'>₦{totals.totalLWOP.toLocaleString()}</p>
             </div>
             <div className='flex flex-col gap-2'>
-              <h4 className='font-semibold text-sm'>Salary Withholdings (5.3.6)</h4>
+              <h4 className='font-semibold text-sm'>Salary Withholdings</h4>
               <p className='text-sm'>₦{totals.totalWithholding.toLocaleString()}</p>
             </div>
           </div>
@@ -188,7 +188,7 @@ const Summary = ({
             <h4 className='font-semibold text-sm'>Employer Pension (10%)</h4>
             <p className='text-sm'>₦{total_employer_pension.toLocaleString()}</p>
             <p className='text-xs text-gray-500'>
-              Paid by AHNi on top of salary: 10% of basic + housing + transport (Manual 5.4.2). Not deducted from staff pay.
+              Paid by AHNi on top of salary: 10% of basic + housing + transport. Not deducted from staff pay.
             </p>
           </div>
         </Card>

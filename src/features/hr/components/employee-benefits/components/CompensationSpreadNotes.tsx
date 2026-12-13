@@ -9,7 +9,7 @@ export function PayrollCalculatedNote({ tax, pension }: { tax?: number | string 
         <Info className="h-4 w-4 shrink-0" />
         <span>
           <span className="font-semibold">Tax and pension are calculated by payroll</span>, not entered here: PAYE under the
-          Nigeria tax bands (Manual 5.3.4); pension 8% employee / 10% employer of basic + housing + transport (5.4.2).
+          Nigeria tax bands; pension 8% employee / 10% employer of basic + housing + transport.
         </span>
       </p>
       {legacy && (

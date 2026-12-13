@@ -113,7 +113,7 @@ export function LeaveConfigurePage() {
         <TabsContent value="period">
           <LeavePeriodTab readOnly />
           <p className="mt-3 text-sm text-gray-600">
-            The AHNi leave year is the <strong>calendar year, 1 January to 31 December</strong> (Manual 5.5.1). Leave
+            The AHNi leave year is the <strong>calendar year, 1 January to 31 December</strong>. Leave
             can&apos;t cross 1 January: leave over that date is two requests. Up to 10 unused annual leave days carry over
             and must be used by the end of the next calendar year.
           </p>
@@ -718,7 +718,7 @@ function HolidaysTab({ readOnly }: { readOnly: boolean }) {
             className={`rounded-full px-2.5 py-1 text-xs font-medium ${
               overCap ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'
             }`}
-            title="AHNi observes at most 16 public holidays a year unless the Federal Government declares more (5.5.1)"
+            title="AHNi observes at most 16 public holidays a year unless the Federal Government declares more"
           >
             {formatDays(holidayDays)} of {PUBLIC_HOLIDAYS_MAX_PER_YEAR} holiday days
             {overCap ? ' (Federal Government designation)' : ''}
@@ -832,7 +832,7 @@ function HolidaysTab({ readOnly }: { readOnly: boolean }) {
                 </Label>
               </div>
               <p className="pl-6 text-xs text-gray-500">
-                AHNi observes at most 16 public holidays a year unless the Federal Government declares more (5.5.1). Tick
+                AHNi observes at most 16 public holidays a year unless the Federal Government declares more. Tick
                 this to record a holiday beyond 16.
               </p>
             </div>

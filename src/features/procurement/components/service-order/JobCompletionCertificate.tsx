@@ -65,7 +65,7 @@ export default function JobCompletionCertificate({ id }: { id: string }) {
         </table>
         <p className="text-sm mb-8">
           We certify that the service above was delivered and completed to our satisfaction and may be paid for the
-          amount certified, in line with the order (AHNi Shared Services Manual 4.17.10).
+          amount certified, in line with the order.
         </p>
         <div className="grid grid-cols-2 gap-10 text-sm">
           <div className="space-y-1">

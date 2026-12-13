@@ -87,7 +87,7 @@ function ListDialog({ list, onClose }: { list: PrequalifiedVendorList | null; on
           <Field
             label="Vendor selection committee"
             required
-            help="Only committees management has approved are listed (Manual 4.19)."
+            help="Only committees management has approved are listed."
           >
             <select className={inputClass} value={committee} onChange={(e) => setCommittee(e.target.value)}>
               <option value="">Choose the committee</option>
@@ -130,7 +130,7 @@ function ListDialog({ list, onClose }: { list: PrequalifiedVendorList | null; on
           <Field label="Prequalified suppliers" required>
             <PickList options={vendorOptions} value={chosen} onChange={setChosen} placeholder="Search suppliers" />
           </Field>
-          <Field label="Committee's report" help="The report or a document is needed before the list can be submitted (Manual 4.19).">
+          <Field label="Committee's report" help="The report or a document is needed before the list can be submitted.">
             <Textarea rows={4} value={report} onChange={(e) => setReport(e.target.value)} />
           </Field>
           <div className="grid gap-4 md:grid-cols-2">
@@ -181,7 +181,7 @@ export default function PrequalifiedVendorLists() {
           <h1 className="text-xl font-semibold text-gray-900">Prequalified vendor lists</h1>
           <p className="text-sm text-gray-500">
             The vendor selection committee submits its report and list; management approves it or returns it for changes
-            (Manual 4.19).
+.
           </p>
         </div>
         <div className="flex gap-2">
@@ -212,9 +212,9 @@ export default function PrequalifiedVendorLists() {
             const submitReason = !editable
               ? null
               : committee && !isMember
-              ? "A member of the vendor selection committee submits its list (Manual 4.19)."
+              ? "A member of the vendor selection committee submits its list."
               : !(l.report || l.report_document)
-              ? "Attach the committee's report first (Manual 4.19)."
+              ? "Attach the committee's report first."
               : !l.vendors?.length
               ? "The list has no suppliers."
               : null;
@@ -222,7 +222,7 @@ export default function PrequalifiedVendorLists() {
               l.status !== "SUBMITTED"
                 ? "Only a submitted list can be decided."
                 : !role.isManagement
-                ? "Management approves the prequalified vendor list (Manual 4.19)."
+                ? "Management approves the prequalified vendor list."
                 : null;
             return (
               <SectionCard

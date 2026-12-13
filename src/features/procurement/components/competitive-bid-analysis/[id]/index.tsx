@@ -758,7 +758,7 @@ const CompetitiveBidAnalysisDetail = () => {
                                     </div>
                                     {/* The next step after approval: the order is raised from this CBA (supplier, lines and prices come with it). */}
                                     {/* An RFP buys a service: its award becomes a contract / SLA that Contracts & Grants
-                                        prepares (Manual 4.6.3, 4.13); an RFQ or tender gets a purchase order */}
+                                        prepares; an RFQ or tender gets a purchase order */}
                                     {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type === 'REQUEST FOR PROPOSAL' && (
                                         (data?.data as any)?.contract ? (
                                             <Button

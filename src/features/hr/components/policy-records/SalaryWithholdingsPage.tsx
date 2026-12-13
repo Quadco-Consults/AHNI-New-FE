@@ -73,7 +73,7 @@ function CreateWithholdingDialog({ open, onOpenChange }: { open: boolean; onOpen
           <DialogTitle>Record a salary withholding</DialogTitle>
           <DialogDescription>
             Payroll recovers this amount from the employee&apos;s net pay, never more than what is left to pay that month
-            (Manual 5.3.6).
+.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -95,7 +95,7 @@ function CreateWithholdingDialog({ open, onOpenChange }: { open: boolean; onOpen
             </Select>
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Amount to recover (N)" required htmlFor="wh-amount" help="Salary advances are not permitted (5.3.5), so this only recovers money owed.">
+            <Field label="Amount to recover (N)" required htmlFor="wh-amount" help="Salary advances are not permitted, so this only recovers money owed.">
               <Input id="wh-amount" type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount')(e.target.value)} />
             </Field>
             <Field label="Monthly instalment (N)" htmlFor="wh-monthly" help="Leave empty to recover the whole amount in the next payroll.">
@@ -166,7 +166,7 @@ export default function SalaryWithholdingsPage() {
       <PageHeader
         icon={<Wallet className="h-6 w-6 text-blue-600" />}
         title="Salary Withholdings"
-        description="Amounts AHNi recovers through payroll: unretired advances, payments made on the employee's behalf, lost equipment, unmet handover and similar (Manual 5.3.6). Each payroll deducts the monthly instalment until the amount is recovered."
+        description="Amounts AHNi recovers through payroll: unretired advances, payments made on the employee's behalf, lost equipment, unmet handover and similar. Each payroll deducts the monthly instalment until the amount is recovered."
         actions={
           <GuardedButton reason={hrReason} onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" /> Record withholding

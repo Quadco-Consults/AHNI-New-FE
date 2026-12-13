@@ -53,7 +53,7 @@ const RfpConsensus = ({ cbaId }: { cbaId: string }) => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Consensus Analysis</h2>
-          <p className="text-gray-600 mt-1">RFP trade-off: technical and financial scores combined with the RFP&apos;s weights (Manual 4.9.2, 4.10.6)</p>
+          <p className="text-gray-600 mt-1">RFP trade-off: technical and financial scores combined with the RFP&apos;s weights</p>
         </div>
         <Button onClick={() => generate(false)} disabled={busy} className="bg-green-600 hover:bg-green-700">
           {busy ? "Working..." : "Record consensus"}
@@ -73,7 +73,7 @@ const RfpConsensus = ({ cbaId }: { cbaId: string }) => {
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-800">{Number(result.agreement_percentage || 0)}%</div>
-              <div className="text-sm text-green-700">{result.unanimous ? "Unanimous" : "Not unanimous"}</div>
+              <div className="text-sm text-green-700">{result.unanimous ? "Unanimous" : "Not unanimous: every member must agree"}</div>
             </div>
           </div>
           {(result.policy_problems || []).map((p: string, i: number) => (
