@@ -274,8 +274,11 @@ export function useMe() {
         userId: String(p.id ?? ''),
         name: [p.first_name, p.last_name].filter(Boolean).join(' ') || p.email || '',
         isSuperuser,
-        // modules/hr/utils/approvers.py: is_hr = staff, superuser or hr.approve_leave_request
-        isHr: !!(p.is_staff || isSuperuser || perms.includes('hr.approve_leave_request')),
+        // modules/hr/utils/approvers.py: is_hr = staff, superuser, hr.approve_leave_request or the HR department
+        // (no one held that permission, so HR's own staff could not act on staff records)
+        isHr: !!(p.is_staff || isSuperuser || perms.includes('hr.approve_leave_request')
+          || ['human resources', 'human resource', 'hr'].includes(
+            String(p.department?.name ?? (typeof p.department === 'string' ? p.department : '') ?? '').trim().toLowerCase())),
         // is_md = superuser or position "Managing Director"
         isMd: isSuperuser || MD_TITLES.includes(position),
       };
