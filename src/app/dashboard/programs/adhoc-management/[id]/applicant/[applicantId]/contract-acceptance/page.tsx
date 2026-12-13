@@ -1,11 +1,8 @@
-import ContractAcceptance from "@/features/contracts-grants/components/contract-management/consultant-management/id/applicants/ContractAcceptance";
+import { redirect } from "next/navigation";
 
-
-export async function generateStaticParams() {
-  // Return empty array to generate no static pages by default
-  // Pages will be generated on-demand in development
-  return [];
-}
-export default function ContractAcceptancePage() {
-  return <ContractAcceptance />;
+// An older copy of C&G's consultant contract page, linked from nowhere: it looked the ad hoc applicant up
+// among consultancy applicants and said no contract had been issued. It opens the ad hoc contract page.
+export default async function Page({ params }: { params: Promise<{ applicantId: string }> }) {
+  const { applicantId } = await params;
+  redirect(`/dashboard/hr/adhoc/acceptance/applicant/${applicantId}`);
 }
