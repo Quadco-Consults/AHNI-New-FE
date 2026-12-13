@@ -1,5 +1,5 @@
 "use client";
-import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
+import { cbaBase, cbaRoute, soBase } from "@/features/procurement/utils/solicitationRoutes";
 
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
@@ -776,10 +776,13 @@ const CompetitiveBidAnalysisDetail = () => {
                                     )}
                                     {data?.data?.status === 'APPROVED' && (data?.data as any)?.request_type !== 'REQUEST FOR PROPOSAL' && (
                                         <Button
-                                            onClick={() => router.push(`/dashboard/procurement/purchase-order/create?cba=${id}`)}
+                                            // services and works are ordered on a service order; goods on a purchase order
+                                            onClick={() => router.push((data?.data as any)?.order_kind === "SERVICE_ORDER"
+                                                ? `${soBase()}/create?cba=${id}`
+                                                : `/dashboard/procurement/purchase-order/create?cba=${id}`)}
                                             className="bg-green-600 hover:bg-green-700 text-white gap-2"
                                         >
-                                            Create Purchase Order
+                                            {(data?.data as any)?.order_kind === "SERVICE_ORDER" ? "Create Service Order" : "Create Purchase Order"}
                                         </Button>
                                     )}
                                     {data?.data?.status === 'PENDING' && !workflowStatus?.data?.can_user_act && (

@@ -773,7 +773,7 @@ export const departmentalLinks: SidebarItem[] = [
       },
       {
         name: "Service Orders",
-        path: "/dashboard/procurement/service-orders",
+        path: "/dashboard/admin/service-orders",
         permissions: [
           {
             module: "procurements",

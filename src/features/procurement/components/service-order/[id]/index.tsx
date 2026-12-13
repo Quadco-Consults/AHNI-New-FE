@@ -1,4 +1,5 @@
 "use client";
+import { soBase } from "@/features/procurement/utils/solicitationRoutes";
 
 import JobCompletion from "@/features/procurement/components/service-order/JobCompletion";
 import { useParams, useRouter } from "next/navigation";
@@ -71,6 +72,8 @@ const Order = () => {
     }
   };
 
+  const myActions: string[] = (data?.data as any)?.my_actions || [];
+
   // Approval handlers
   const handleReview = async () => {
     try {
@@ -78,7 +81,7 @@ const Order = () => {
       toast.success('Service Order reviewed successfully');
       refetch();
     } catch (error) {
-      toast.error('Failed to review Service Order');
+      toast.error((error as any)?.response?.data?.detail || (error as any)?.response?.data?.message || 'Failed to review Service Order');
     }
   };
 
@@ -88,7 +91,7 @@ const Order = () => {
       toast.success('Service Order authorized successfully');
       refetch();
     } catch (error) {
-      toast.error('Failed to authorize Service Order');
+      toast.error((error as any)?.response?.data?.detail || (error as any)?.response?.data?.message || 'Failed to authorize Service Order');
     }
   };
 
@@ -98,7 +101,7 @@ const Order = () => {
       toast.success('Service Order approved successfully');
       refetch();
     } catch (error) {
-      toast.error('Failed to approve Service Order');
+      toast.error((error as any)?.response?.data?.detail || (error as any)?.response?.data?.message || 'Failed to approve Service Order');
     }
   };
 
@@ -108,7 +111,7 @@ const Order = () => {
       toast.success('Service Order agreed successfully');
       refetch();
     } catch (error) {
-      toast.error('Failed to agree Service Order');
+      toast.error((error as any)?.response?.data?.detail || (error as any)?.response?.data?.message || 'Failed to agree Service Order');
     }
   };
 
@@ -133,7 +136,7 @@ const Order = () => {
     <section className='min-h-screen bg-gray-50 p-4 print:p-0 print:max-w-full print:min-h-0 print:bg-white'>
       {/* Back Button and Action Buttons - Hidden on Print */}
       <div className='mb-4 flex items-center justify-between print:hidden action-buttons'>
-        <Link href='/dashboard/procurement/service-orders'>
+        <Link href={soBase()}>
           <Button variant='outline' className='flex items-center gap-2'>
             <ArrowLeft size={16} />
             Back to List
@@ -142,7 +145,8 @@ const Order = () => {
         <div className='flex items-center gap-2'>
           {/* Approval Workflow Buttons */}
           {/* a new order is a draft; the server lets it be reviewed from draft or pending */}
-          {['DRAFT', 'PENDING'].includes(String(data?.data?.status)) && (
+          {/* each button only for the person whose step it is (the server lists them in my_actions) */}
+          {['DRAFT', 'PENDING'].includes(String(data?.data?.status)) && myActions.includes('review') && (
             <Button
               onClick={handleReview}
               disabled={isReviewing}
@@ -152,7 +156,7 @@ const Order = () => {
               {isReviewing ? 'Reviewing...' : 'Review'}
             </Button>
           )}
-          {data?.data?.status === 'REVIEWED' && (
+          {data?.data?.status === 'REVIEWED' && myActions.includes('authorize') && (
             <Button
               onClick={handleAuthorize}
               disabled={isAuthorizing}
@@ -162,7 +166,7 @@ const Order = () => {
               {isAuthorizing ? 'Authorizing...' : 'Authorize'}
             </Button>
           )}
-          {data?.data?.status === 'AUTHORIZED' && (
+          {data?.data?.status === 'AUTHORIZED' && myActions.includes('approve') && (
             <Button
               onClick={handleApprove}
               disabled={isApproving}
@@ -172,14 +176,14 @@ const Order = () => {
               {isApproving ? 'Approving...' : 'Approve'}
             </Button>
           )}
-          {data?.data?.status === 'APPROVED' && (
+          {data?.data?.status === 'APPROVED' && myActions.includes('agree') && (
             <Button
               onClick={handleAgree}
               disabled={isAgreeing}
               className='flex items-center gap-2 bg-teal-600 hover:bg-teal-700'
             >
               <Check size={16} />
-              {isAgreeing ? 'Agreeing...' : 'Agree & Accept'}
+              {isAgreeing ? 'Recording...' : "Record supplier's signed acceptance"}
             </Button>
           )}
           <Button
@@ -272,7 +276,7 @@ const Order = () => {
           <p className='mt-2 text-[13px]'>
             By accepting this Service Order, the Vendor agrees to be bound by all terms and conditions outlined in the complete Standard Service Order Terms and Conditions.
           </p>
-          <Link href={`/dashboard/procurement/service-orders/${serviceOrderId}/terms-and-conditions`} target='_blank' className='mt-1 inline-block text-[13px] underline print:hidden' data-html2canvas-ignore>
+          <Link href={`${soBase()}/${serviceOrderId}/terms-and-conditions`} target='_blank' className='mt-1 inline-block text-[13px] underline print:hidden' data-html2canvas-ignore>
             View full terms and conditions
           </Link>
         </DocSection>

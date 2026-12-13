@@ -1,3 +1,4 @@
+import { soBase } from "@/features/procurement/utils/solicitationRoutes";
 import { Button } from "@/components/ui/button";
 import { RouteEnum } from "@/constants/RouterConstants";
 import Link from "next/link";
@@ -388,7 +389,7 @@ const TermsAndConditions = () => {
       </div>
 
       <div className='w-full flex justify-end my-8'>
-        <Link href={RouteEnum.SERVICE_ORDERS} className=''>
+        <Link href={soBase()} className=''>
           <Button>Service Order</Button>
         </Link>
       </div>

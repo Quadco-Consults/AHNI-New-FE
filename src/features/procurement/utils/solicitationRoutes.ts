@@ -29,3 +29,6 @@ export const cbaRoute = (procurementPath: string) =>
 // Supplier due diligence is recorded by whoever buys: Admin's copy of the form keeps Admin officers in their menu.
 export const ddBase = () =>
   inAdmin() ? "/dashboard/admin/solicitation-management/due-diligence" : "/dashboard/procurement/compliance/due-diligence";
+
+// Service orders: Admin's own menu item, shared screens.
+export const soBase = () => (inAdmin() ? "/dashboard/admin/service-orders" : "/dashboard/procurement/service-orders");

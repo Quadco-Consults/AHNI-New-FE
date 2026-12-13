@@ -1,4 +1,5 @@
 "use client";
+import { soBase } from "@/features/procurement/utils/solicitationRoutes";
 
 import GoBack from "@/components/GoBack";
 import { Label } from "@/components/ui/label";
@@ -158,7 +159,7 @@ const EditServiceOrder = () => {
           quantity: item.quantity || 0,
           unit_cost: item.unit_price || 0,
           description: item.description || "",
-          uom: item.uom || "",
+          uom: item.unit_of_measure || item.uom || "",
           total: item.total_price || 0,
           name: item.description || "",
           fco_number: item.fco_number ? [item.fco_number] : [],
@@ -183,7 +184,10 @@ const EditServiceOrder = () => {
         const total_price = Number(item?.unit_cost) * Number(item?.quantity);
 
         return {
-          item: item?.description,
+          // the line's item, description and unit (description was sent as the item id; unit was dropped)
+          item: (item as any)?.item_id || null,
+          description: item?.description || (item as any)?.name || "",
+          unit_of_measure: (item as any)?.uom || "",
           quantity: item?.quantity,
           unit_price: item?.unit_cost,
           fco_number: item?.fco_number?.[0] || "",
@@ -200,7 +204,7 @@ const EditServiceOrder = () => {
     try {
       await updateServiceOrderMutation(formData);
       toast.success("Service Order updated successfully");
-      router.push(`/dashboard/procurement/service-orders/${serviceOrderId}`);
+      router.push(`${soBase()}/${serviceOrderId}`);
     } catch (error) {
       console.log(error);
       toast.error("Failed to update Service Order");
