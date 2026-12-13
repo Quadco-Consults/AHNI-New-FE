@@ -133,7 +133,10 @@ export default function CreateAssetMaintenance() {
   );
 
   // Get user's location for filtering assets
-  const userLocation = currentUser?.location || currentUser?.employee?.location;
+  // the profile's location may be an object ({id, name, ...}) or a name: compare and show the name (the page
+  // crashed rendering the object)
+  const rawLocation: any = currentUser?.location || currentUser?.employee?.location;
+  const userLocation: string = (rawLocation && typeof rawLocation === "object" ? rawLocation.name : rawLocation) || "";
 
   // Asset categories that can be maintained (exclude services and consumables)
   const assetCategories = [
