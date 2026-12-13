@@ -17,48 +17,48 @@ export const stakeholderRegisterColumnss: ColumnDef<TStakeholderRegisterData>[] 
     {
       header: "Stakeholder Name",
       id: "name",
-      accessorFn: ({ name }) => `${name}`,
+      accessorFn: ({ name }) => (name === null || name === undefined || name === "" ? "-" : String(name)),
       size: 250,
     },
     {
       header: "Physical Office Address",
       id: "office_address",
-      accessorFn: ({ office_address }) => `${office_address}`,
+      accessorFn: ({ office_address }) => (office_address === null || office_address === undefined || office_address === "" ? "-" : String(office_address)),
       size: 250,
     },
     {
       header: "Institution/Organization",
       id: "organization",
-      accessorFn: ({ organization }) => `${organization}`,
+      accessorFn: ({ organization }) => (organization === null || organization === undefined || organization === "" ? "-" : String(organization)),
       size: 300,
     },
     {
       header: "Designation",
       id: "designation",
-      accessorFn: ({ designation }) => `${designation}`,
+      accessorFn: ({ designation }) => (designation === null || designation === undefined || designation === "" ? "-" : String(designation)),
     },
     {
       header: "State",
       id: "state",
-      accessorFn: ({ state }) => `${state}`,
+      accessorFn: ({ state }) => (state === null || state === undefined || state === "" ? "-" : String(state)),
       size: 150,
     },
     {
       header: "Phone Number",
       id: "phone_number",
-      accessorFn: ({ phone_number }) => `${phone_number}`,
+      accessorFn: ({ phone_number }) => (phone_number === null || phone_number === undefined || phone_number === "" ? "-" : String(phone_number)),
       size: 150,
     },
     {
       header: "E-Mail",
       id: "email",
-      accessorFn: ({ email }) => `${email}`,
+      accessorFn: ({ email }) => (email === null || email === undefined || email === "" ? "-" : String(email)),
       size: 200,
     },
     {
       header: "Project Role",
       id: "project_role",
-      accessorFn: ({ project_role }) => `${project_role}`,
+      accessorFn: ({ project_role }) => (project_role === null || project_role === undefined || project_role === "" ? "-" : String(project_role)),
       size: 200,
     },
     {
@@ -76,20 +76,20 @@ export const stakeholderRegisterColumnss: ColumnDef<TStakeholderRegisterData>[] 
     {
       header: "Score",
       id: "score",
-      accessorFn: ({ score }) => `${score}`,
+      accessorFn: ({ score }) => (score === null || score === undefined || score === "" ? "-" : String(score)),
       size: 200,
     },
     {
       header: "Major Concerns",
       id: "major_concerns",
-      accessorFn: ({ major_concerns }) => `${major_concerns}`,
+      accessorFn: ({ major_concerns }) => (major_concerns === null || major_concerns === undefined || major_concerns === "" ? "-" : String(major_concerns)),
       size: 200,
     },
 
     {
       header: "Relationship Owner",
       id: "relationship_owner",
-      accessorFn: ({ relationship_owner }) => `${relationship_owner}`,
+      accessorFn: ({ relationship_owner }) => (relationship_owner === null || relationship_owner === undefined || relationship_owner === "" ? "-" : String(relationship_owner)),
       size: 200,
     },
 
