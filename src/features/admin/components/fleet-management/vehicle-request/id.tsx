@@ -267,6 +267,20 @@ export default function VehicleRequestDetails() {
   const myActions: string[] = (data?.data as any)?.my_actions || [];
   const canManageVehicleAssignments = myActions.includes('approve');
   const canReview = myActions.includes('review');
+  const canClear = myActions.includes('clear');
+  const [clearing, setClearing] = useState(false);
+  const onClearance = async (status: "CLEARED" | "NOT_CLEARED") => {
+    setClearing(true);
+    try {
+      await AxiosWithToken.post(`admins/fleets/vehicles/requests/${id}/security-clearance/`, { status, comments: rejectComment });
+      toast.success(status === "CLEARED" ? "Security cleared: the trip is approved." : "Marked not cleared: the requester is told.");
+      router.push("/dashboard/global-hub/tasks");
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.response?.data?.detail || "The clearance could not be saved.");
+    } finally {
+      setClearing(false);
+    }
+  };
   const [reviewing, setReviewing] = useState(false);
   const onReview = async () => {
     setReviewing(true);
@@ -403,7 +417,8 @@ export default function VehicleRequestDetails() {
                     { label: "Requested by", name: staffName(data?.data?.requesting_staff), position: renderValue(data?.data?.requesting_staff?.position) || renderValue(data?.data?.requesting_staff?.designation), date: data?.data?.created_datetime, done: true, doneText: "Submitted in AHNi ERP" },
                     // signed once the supervisor (or whoever approved) acted; the approver is named, not "Fleet Manager"
                     { label: "Reviewed by (Supervisor)", name: staffName((data?.data as any)?.reviewed_by || data?.data?.supervisor), position: renderValue(((data?.data as any)?.reviewed_by || data?.data?.supervisor)?.position) || renderValue(data?.data?.supervisor?.designation), date: (data?.data as any)?.reviewed_datetime, done: !!(data?.data as any)?.reviewed_by },
-                    { label: "Approved by", name: (data?.data as any)?.approved_by?.first_name ? staffName((data?.data as any).approved_by) : "Pending Approval", position: renderValue((data?.data as any)?.approved_by?.position) || "", date: data?.data?.approved_datetime, done: !!data?.data?.approved_by },
+                    { label: "Approved by (vehicle assigned)", name: (data?.data as any)?.approved_by?.first_name ? staffName((data?.data as any).approved_by) : "Pending Approval", position: renderValue((data?.data as any)?.approved_by?.position) || "", date: data?.data?.approved_datetime, done: !!data?.data?.approved_by },
+                    { label: "Security clearance", name: (data?.data as any)?.security_cleared_by?.first_name ? staffName((data?.data as any).security_cleared_by) : "Pending", position: (data?.data as any)?.security_clearance_status === "NOT_CLEARED" ? "Not cleared" : renderValue((data?.data as any)?.security_cleared_by?.position) || "", date: (data?.data as any)?.security_cleared_datetime, done: !!(data?.data as any)?.security_cleared_by },
                   ]}
                 />
 
@@ -412,6 +427,22 @@ export default function VehicleRequestDetails() {
 
               {/* Vehicle Assignment Section - Only for Approvers (Hidden in PDF) */}
               <div className="action-buttons">
+                {canClear && (
+                  <div className="mb-6 space-y-3 rounded-lg border p-4">
+                    <h3 className="text-lg font-semibold">Security clearance</h3>
+                    <p className="text-sm text-gray-600">The vehicle and driver are assigned. Clear the trip for security (route, destination, timing), or mark it not cleared with the reason.</p>
+                    <textarea value={rejectComment} onChange={(e) => setRejectComment(e.target.value)} rows={3}
+                      placeholder="Comment (required if not cleared)" className="w-full rounded-md border px-3 py-2" />
+                    <div className="flex gap-4">
+                      <Button type="button" size="lg" className="bg-green-500 hover:bg-green-600" disabled={clearing} onClick={() => onClearance("CLEARED")}>
+                        {clearing ? "Saving..." : "Security cleared"}
+                      </Button>
+                      <Button type="button" size="lg" className="bg-red-500 hover:bg-red-600 text-white" disabled={clearing || !rejectComment.trim()} onClick={() => onClearance("NOT_CLEARED")}>
+                        Not cleared
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 {canReview && (
                   <div className="mb-6 space-y-3 rounded-lg border p-4">
                     <h3 className="text-lg font-semibold">Review this trip</h3>

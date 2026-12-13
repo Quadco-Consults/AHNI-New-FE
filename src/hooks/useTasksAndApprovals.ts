@@ -22,6 +22,7 @@ export type ApprovalModule =
   | 'travel_request'
   | 'vehicle_request'
   | 'vehicle_request_review'
+  | 'vehicle_request_clearance'
   | 'item_requisition'
   | 'contract_request'
   | 'fund_request'
