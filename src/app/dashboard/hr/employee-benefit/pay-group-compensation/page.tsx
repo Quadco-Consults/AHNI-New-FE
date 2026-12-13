@@ -1,16 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const PayGroupCompensation = dynamic(
-  () => import("@/features/hr/components/employee-benefits/PayGroupCompensation"),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function PayGroupCompensationPage() {
-  return <PayGroupCompensation />;
+// An older page on no menu whose API does not exist: it opens Compensation, where a pay group's standard items are set.
+export default function Page() {
+  redirect("/dashboard/hr/employee-benefit/compensation");
 }

@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import EmployeeBenefits from "@/features/hr/components/employee-benefits/index";
-
-export default function EmployeeBenefitsPage() {
-    return <EmployeeBenefits />;
+// A placeholder page on no menu (it showed only the word EmployeeBenefits): it opens the first page of Employee compensation & benefits.
+export default function Page() {
+  redirect("/dashboard/hr/employee-benefit/pay-group");
 }

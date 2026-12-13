@@ -1,5 +1,6 @@
-import PerformanceManagementIndex from "@/features/hr/components/performance-management/index";
+import { redirect } from "next/navigation";
 
-export default function PerformanceManagementPage() {
-  return <PerformanceManagementIndex />;
+// The older appraisal pages, on no menu and with no records: they open Performance Management, All Appraisals.
+export default function Page() {
+  redirect("/dashboard/performance/reviews");
 }

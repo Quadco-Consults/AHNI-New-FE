@@ -1,11 +1,6 @@
-import PerformanceManagementDetail from "@/features/hr/components/performance-management/id/index";
+import { redirect } from "next/navigation";
 
-
-export async function generateStaticParams() {
-  // Return empty array to generate no static pages by default
-  // Pages will be generated on-demand in development
-  return [];
-}
-export default function PerformanceManagementDetailPage() {
-  return <PerformanceManagementDetail />;
+// The older appraisal pages, on no menu and with no records: they open Performance Management, All Appraisals.
+export default function Page() {
+  redirect("/dashboard/performance/reviews");
 }

@@ -1,16 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Loading } from "@/components/Loading";
-import dynamic from "next/dynamic";
-
-const PerformanceManagementForm = dynamic(
-  () => import("@/features/hr/components/performance-management/form/index"),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  }
-);
-
-export default function PerformanceManagementCreatePage() {
-  return <PerformanceManagementForm />;
+// The older appraisal pages, on no menu and with no records: they open Performance Management, All Appraisals.
+export default function Page() {
+  redirect("/dashboard/performance/reviews");
 }
