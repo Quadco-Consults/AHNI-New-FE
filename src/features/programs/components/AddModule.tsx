@@ -103,7 +103,7 @@ const AddModule = () => {
             })) ?? []}
           />
 
-          <FormButton isLoading={isAdding || isUpdating} type="submit">
+          <FormButton loading={isAdding || isUpdating} type="submit">
             {isUpdateMode ? "Update Module" : "Add Module"}
           </FormButton>
         </form>

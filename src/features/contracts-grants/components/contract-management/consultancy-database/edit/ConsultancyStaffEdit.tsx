@@ -418,7 +418,7 @@ export default function ConsultancyStaffEdit() {
               >
                 Cancel
               </FormButton>
-              <FormButton type="submit" isLoading={isUpdating}>
+              <FormButton type="submit" loading={isUpdating}>
                 Save Changes
               </FormButton>
             </div>
