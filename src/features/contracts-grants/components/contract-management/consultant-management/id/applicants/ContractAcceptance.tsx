@@ -21,11 +21,6 @@ export default function ContractAcceptance() {
   // Detect if this is adhoc management based on URL
   const isAdhoc = !!(pathname && pathname.includes("adhoc-management"));
 
-  console.log("ContractAcceptance Mode:", {
-    pathname,
-    isAdhoc,
-    applicantId,
-  });
 
   // Fetch data based on mode
   const consultancyQuery = useGetSingleConsultancyApplicant(applicantId, !isAdhoc);
@@ -108,7 +103,7 @@ export default function ContractAcceptance() {
   // Determine applicant name based on mode
   const applicantName = isAdhoc
     ? `${staffData?.other_names || ""} ${staffData?.sur_name || ""}`.trim()
-    : `${staffData?.first_name || ""} ${staffData?.last_name || ""}`.trim();
+    : ((staffData as any)?.name || `${(staffData as any)?.first_name || ""} ${(staffData as any)?.last_name || ""}`).trim();
 
   const applicantEmail = isAdhoc ? staffData?.email_address : staffData?.email;
   const applicantPhone = staffData?.phone_number;
@@ -116,8 +111,9 @@ export default function ContractAcceptance() {
     ? staffData?.advertisement?.position_title || "Adhoc Staff"
     : staffData?.position || "Consultant";
 
-  // Only show contract acceptance if status is PENDING (contract issued but not yet accepted/rejected)
-  if (currentStatus !== "PENDING") {
+  // a contract waiting for an answer: CONTRACT_ISSUED for consultants, PENDING for ad hoc staff
+  const awaitingAcceptance = isAdhoc ? currentStatus === "PENDING" : currentStatus === "CONTRACT_ISSUED";
+  if (!awaitingAcceptance) {
     return (
       <section className="">
         <BackNavigation />

@@ -219,13 +219,8 @@ export const useUpdateContractStatus = (id: string) => {
     method: "PATCH",
   });
 
-  const updateContractStatus = async (details: TContractRequestFormData) => {
-    try {
-      await callApi(details);
-    } catch (error) {
-      console.error("Contract status update error:", error);
-    }
-  };
+  // errors reach the caller, which shows them (a swallowed error showed "success")
+  const updateContractStatus = async (details: TContractRequestFormData) => callApi(details);
 
   return { updateContractStatus, data, isLoading, isSuccess, error };
 };
