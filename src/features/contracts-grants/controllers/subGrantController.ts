@@ -132,13 +132,8 @@ export const useCreateSubGrant = () => {
     method: "POST",
   });
 
-  const createSubGrant = async (details: TSubGrantFormData) => {
-    try {
-      await callApi(details);
-    } catch (error) {
-      console.error("Sub grant create error:", error);
-    }
-  };
+  // an error reaches the form (it was swallowed, so a refused sub-grant was reported as created)
+  const createSubGrant = async (details: TSubGrantFormData) => callApi(details);
 
   return { createSubGrant, data, isLoading, isSuccess, error };
 };

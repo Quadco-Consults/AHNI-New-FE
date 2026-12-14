@@ -145,18 +145,7 @@ const CreateSubGrant: React.FC = () => {
     }
   }, [isEditMode, subGrantData, isLoadingSubGrant, grantsLoading, usersLoading, locationsLoading, editId]);
 
-  // Currency conversion rate (USD to NGN) - you might want to fetch this from an API
-  const USD_TO_NGN_RATE = 1600; // Example rate
-
-  // Watch for changes in USD amount and convert to NGN
-  const usdAmount = form.watch("amount_usd");
-
-  useEffect(() => {
-    if (usdAmount && !isNaN(parseFloat(usdAmount)) && !isEditMode) {
-      const ngnAmount = (parseFloat(usdAmount) * USD_TO_NGN_RATE).toString();
-      form.setValue("amount_ngn", ngnAmount, { shouldValidate: false });
-    }
-  }, [usdAmount, form, isEditMode]);
+  // the naira amount is worked out by the server from AHNi's exchange rate (it used a made-up 1,600)
 
   // Auto-publish effect when a new sub-grant is created
   useEffect(() => {
@@ -197,11 +186,12 @@ const CreateSubGrant: React.FC = () => {
         form.reset();
         router.push(CG_ROUTES.SUBGRANT_ADVERT || "/dashboard/c-and-g/sub-grant");
       } else {
-        await createSubGrant(data);
+        const created: any = await createSubGrant(data);
+        const newId = created?.data?.id || created?.id || (createResponse as any)?.id;
 
-        // Check if we got the response with ID
-        if (createResponse?.id) {
-          setNewSubGrantId(createResponse.id);
+        // publish it (opens submissions on the advert dates); the response was read before it arrived
+        if (newId) {
+          setNewSubGrantId(newId);
           // Auto-publish will be handled in the useEffect above
         } else {
           toast.success("Sub-Grant created successfully");
@@ -345,13 +335,11 @@ const CreateSubGrant: React.FC = () => {
                   placeholder="Enter amount in USD"
                 />
                 <FormInput
-                  label="Amount (NGN) - Auto calculated"
+                  label="Amount (NGN)"
                   name="amount_ngn"
                   info={contractsGrantsFormHelp.subGrantAmountNgn}
-                  required
-                  placeholder="Auto-calculated from USD"
-                  readOnly
-                  className="bg-gray-50"
+                  placeholder="Blank = from AHNi's exchange rate"
+                  type="number"
                 />
               </div>
 
@@ -391,6 +379,13 @@ const CreateSubGrant: React.FC = () => {
                   placeholder="Select advert end date"
                 />
               </div>
+
+              <FormInput
+                label="Implementation start date"
+                name="start_date"
+                type="date"
+                placeholder="Blank = the day the advert closes"
+              />
 
               {/* Submit Buttons */}
               <div className="flex gap-4 pt-6">

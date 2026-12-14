@@ -13,10 +13,8 @@ export const SubGrantSchema = z.object({
         z.string().min(1, "Please enter amount in USD"),
         z.number().positive("Amount must be positive")
     ]).transform((val) => String(val)),
-    amount_ngn: z.union([
-        z.string().min(1, "Please enter amount in NGN"),
-        z.number().positive("Amount must be positive")
-    ]).transform((val) => String(val)),
+    // worked out by the server from AHNi's exchange rate when left blank
+    amount_ngn: z.union([z.string(), z.number()]).optional().transform((val) => (val === undefined || val === "" ? undefined : String(val))),
     duration: z.string().min(1, "Please select duration"),
     start_date: z.string().optional(),
     end_date: z.string().optional(),
