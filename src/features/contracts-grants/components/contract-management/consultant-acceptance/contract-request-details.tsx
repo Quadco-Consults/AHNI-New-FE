@@ -33,9 +33,6 @@ export default function ContractRequestDetails() {
     const contractRequest = contractRequestData?.data;
     const allApplicantsRaw = applicantsData?.data?.results || [];
 
-    console.log("Contract Request Details - All Applicants:", allApplicantsRaw);
-    console.log("Contract Request ID:", contractRequestId);
-    console.log("Applicant Type:", applicantType);
 
     // Filter applicants for this contract request and type
     const applicants = useMemo(() => {
@@ -64,7 +61,6 @@ export default function ContractRequestDetails() {
         });
     }, [allApplicantsRaw, contractRequestId, applicantType]);
 
-    console.log("Filtered Applicants for Contract Request:", applicants);
 
     const acceptedCount = applicants.filter(a => a.offer_accepted).length;
     const pendingCount = applicants.length - acceptedCount;
@@ -170,7 +166,7 @@ export default function ContractRequestDetails() {
                                 <div className="flex items-center gap-2 text-sm">
                                     <Briefcase className="h-4 w-4 text-gray-500" />
                                     <span className="text-gray-700">
-                                        {typeof contractRequest.department === 'object' ? contractRequest.department.name : contractRequest.department}
+                                        {typeof contractRequest.department === 'object' ? contractRequest.department.name : ((contractRequest as any).department_name ?? "")}
                                     </span>
                                 </div>
                             )}

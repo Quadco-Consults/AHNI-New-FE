@@ -87,19 +87,12 @@ export const useGetSingleContractRequest = (id: string, enabled: boolean = true)
     queryKey: ["contractRequest", id],
     queryFn: async () => {
       try {
-        console.log(`Fetching contract request from: ${BASE_URL}${id}`);
         const response = await AxiosWithToken.get(`${BASE_URL}${id}`);
-        console.log("Contract request response:", response.data);
-        return response.data;
+        // the endpoint returns the contract request itself; callers expect { status, data }
+        const body = response.data;
+        return body && typeof body === "object" && "data" in body && "status" in body ? body : { status: true, message: "", data: body };
       } catch (error) {
         const axiosError = error as AxiosError;
-        console.error("Contract request fetch error:", {
-          status: axiosError.response?.status,
-          statusText: axiosError.response?.statusText,
-          data: axiosError.response?.data,
-          url: `${BASE_URL}${id}`
-        });
-
         // Provide more specific error messages
         if (axiosError.response?.status === 404) {
           throw new Error("Contract request not found. It may have been deleted or the ID is incorrect.");
