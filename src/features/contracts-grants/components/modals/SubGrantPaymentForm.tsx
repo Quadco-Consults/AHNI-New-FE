@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useApiGet } from "@/lib/apiResource";
+import { useApprovalPeople } from "@/features/auth/controllers/useApprovalPeople";
 import { useCreateSubGrantDisbursement } from "../../controllers/disbursementController";
 
 const today = () => {
@@ -20,8 +20,9 @@ const today = () => {
 
 export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: { subGrantId: string; payeeName?: string; onDone: () => void }) {
   const { createSubGrantDisbursement, isLoading } = useCreateSubGrantDisbursement(subGrantId);
-  const staff = useApiGet<any>("users/", { size: 300, is_active: true });
-  const people: any[] = staff.data?.results ?? staff.data ?? [];
+  // only staff with review / authorise / approve authority, as on the ordinary payment request
+  const approval = useApprovalPeople();
+  const lists = { reviewer: approval.reviewerOptions, authorizer: approval.authorizerOptions, approver: approval.approverOptions };
   const [f, setF] = useState({
     amount: "", disbursement_date: today(), description: "", tranche_number: "", reference_number: "",
     payment_to: payeeName || "", account_number: "", bank_name: "", exchange_rate: "",
@@ -34,8 +35,8 @@ export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: {
       <Select value={f[k]} onValueChange={set(k)}>
         <SelectTrigger><SelectValue placeholder="Choose a person" /></SelectTrigger>
         <SelectContent>
-          {people.map((u) => (
-            <SelectItem key={u.id} value={String(u.id)}>{[u.first_name, u.last_name].filter(Boolean).join(" ") || u.email}</SelectItem>
+          {lists[k].map((o) => (
+            <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -43,7 +44,7 @@ export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: {
   );
 
   const submit = async () => {
-    if (!f.amount || !f.description || !f.payment_to || !f.account_number || !f.bank_name || !f.reviewer || !f.authorizer || !f.approver) {
+    if (!f.amount || !f.description || !f.account_number || !f.bank_name || !f.reviewer || !f.authorizer || !f.approver) {
       return toast.error("Fill in the amount, description, the sub-recipient's bank details and the three approvers.");
     }
     const body = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== "")) as any;
@@ -70,7 +71,7 @@ export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: {
       </div>
       <p className="text-sm font-medium">Pay to</p>
       <div className="grid gap-3 sm:grid-cols-3">
-        <div><Label>Sub-recipient *</Label><Input value={f.payment_to} onChange={set("payment_to")} /></div>
+        <div><Label>Sub-recipient</Label><Input value={f.payment_to} onChange={set("payment_to")} placeholder="Blank = the awarded organisation" /></div>
         <div><Label>Account number *</Label><Input value={f.account_number} onChange={set("account_number")} /></div>
         <div><Label>Bank *</Label><Input value={f.bank_name} onChange={set("bank_name")} /></div>
       </div>

@@ -36,7 +36,7 @@ const getDisbursementColumns = (subGrantId: string): ColumnDef<DisbursementData>
     accessorKey: "disbursement_date",
     cell: ({ getValue }) => {
       const value = getValue() as string;
-      return new Date(value).toLocaleDateString("en-US");
+      return new Date(`${String(value).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB");
     },
     size: 120,
   },

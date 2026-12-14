@@ -159,7 +159,7 @@ export default function CreateSubGrantSubDetails() {
     useEffect(() => {
         if (saved.current) return;
         if (watchedPartner || watchedOrgName || watchedEmail) {
-            checkForDuplicates(watchedPartner, watchedOrgName, watchedEmail);
+            checkForDuplicates(watchedPartner || "", watchedOrgName, watchedEmail);
         }
     }, [watchedPartner, watchedOrgName, watchedEmail, existingSubmissions]);
 
