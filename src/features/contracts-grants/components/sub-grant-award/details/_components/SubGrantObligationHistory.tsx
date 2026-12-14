@@ -5,6 +5,10 @@ import { ISubGrantSingleData } from "@/features/contracts-grants/types/contract-
 import { obligationColumns } from "@/features/contracts-grants/components/table-columns/grant/obligation";
 import { useGetAllSubGrantObligations } from "@/features/contracts-grants/controllers/subGrantObligationController";
 import { formatNumberCurrency } from "@/utils/utls";
+import { Button } from "@/components/ui/button";
+import { openDialog } from "@/store/ui";
+import { DialogType } from "@/constants/dialogs";
+import { useAppDispatch } from "@/hooks/useStore";
 
 interface SubGrantObligationHistoryProps {
   subGrantId: string;
@@ -22,6 +26,7 @@ const SubGrantObligationHistory: React.FC<SubGrantObligationHistoryProps> = ({
   remaining_award_amount,
 }) => {
   const [page, setPage] = useState(1);
+  const dispatch = useAppDispatch();
 
   const { data, isFetching } = useGetAllSubGrantObligations({
     subGrantId: subGrantId || "",
@@ -120,6 +125,21 @@ const SubGrantObligationHistory: React.FC<SubGrantObligationHistoryProps> = ({
             </div>
           );
         })}
+      </div>
+      {/* obligating funds to the sub-recipient (there was no way to add one) */}
+      <div className='flex justify-between items-center'>
+        <h3 className='text-lg font-semibold'>Obligations</h3>
+        <Button
+          className='flex gap-2 py-2'
+          onClick={() =>
+            dispatch(openDialog({
+              type: DialogType.ADD_OBLIGATION_MODAL,
+              dialogProps: { header: "Add Obligation", width: "max-w-lg", subGrantId },
+            }))
+          }
+        >
+          Add Obligation
+        </Button>
       </div>
       <div className='w-full bg-white border rounded-lg p-2'>
         <DataTable

@@ -181,12 +181,12 @@ const AwardDetailsTab: React.FC<AwardDetailsTabProps> = ({ subGrantId }) => {
           <div className="space-y-4">
             <div>
               <label className="text-sm font-medium text-gray-600">Project Name</label>
-              <p className="text-base mt-1">{subGrant?.project?.title || "N/A"}</p>
+              <p className="text-base mt-1">{subGrant?.project?.title || subGrant?.parent_project?.name || "N/A"}</p>
             </div>
 
             <div>
               <label className="text-sm font-medium text-gray-600">Project ID</label>
-              <p className="text-base mt-1">{subGrant?.project?.project_id || "N/A"}</p>
+              <p className="text-base mt-1">{subGrant?.project?.project_id || subGrant?.parent_project?.grant_id || "N/A"}</p>
             </div>
 
             <div>

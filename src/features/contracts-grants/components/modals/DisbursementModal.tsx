@@ -26,6 +26,7 @@ import { useGetBankAccounts } from "@/features/finance/controllers/bankReconcili
 
 
 import { contractsGrantsFormHelp } from "@/content/fieldHelp/contractsGrants";
+import SubGrantPaymentForm from "./SubGrantPaymentForm";
 export default function DisbursementModal() {
   const { dialogProps } = useAppSelector((state) => state.ui.dialog);
 
@@ -132,6 +133,20 @@ export default function DisbursementModal() {
       toast.error(error?.data?.message ?? error?.message ?? "Something went wrong");
     }
   };
+
+  // paying a sub-recipient goes to Finance as a payment request (a grant disbursement is money received)
+  if (isSubGrant && !disbursement?.id) {
+    return (
+      <SubGrantPaymentForm
+        subGrantId={subGrantId}
+        payeeName={dialogProps?.payeeName as string | undefined}
+        onDone={() => {
+          queryClient.invalidateQueries({ queryKey: ["subGrantDisbursements", subGrantId] });
+          dispatch(closeDialog());
+        }}
+      />
+    );
+  }
 
   return (
     <Form {...form}>

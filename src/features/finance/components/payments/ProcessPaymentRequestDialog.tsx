@@ -57,7 +57,8 @@ import type { PendingPaymentRequest } from "@/features/finance/types/payment-dis
 const formSchema = z.object({
   bank_account_id: z.string().min(1, "Bank account is required"),
   payment_method: z.string().min(1, "Choose how it is paid"),
-  chart_account_id: z.string().min(1, "Chart of account is required"),
+  // an advance to a sub-recipient needs none: the server charges the sub-recipient's advance account
+  chart_account_id: z.string().optional(),
   // the FCO is the project's charge code: every payment is charged to one
   fco: z.string().optional(),
   // a flagged possible duplicate can only go ahead with a written reason
@@ -229,6 +230,11 @@ export default function ProcessPaymentRequestDialog({
         return;
       }
 
+      const isAdvance = !!(paymentRequest as any)?.is_subaward_advance;
+      if (!isAdvance && !data.chart_account_id) {
+        form.setError("chart_account_id", { message: "Chart of account is required" });
+        return;
+      }
       // Create Payment Voucher (starts as DRAFT and goes through approval)
       await createPaymentVoucher({
         payment_request_id: paymentRequest.id,
@@ -236,7 +242,7 @@ export default function ProcessPaymentRequestDialog({
         payment_date: localISODate(),
         payment_method: data.payment_method as any,
         bank_account_id: data.bank_account_id,
-        chart_account_id: data.chart_account_id,
+        chart_account_id: data.chart_account_id || undefined,
 
         // Amounts
         gross_amount: grossAmount,
@@ -557,6 +563,12 @@ export default function ProcessPaymentRequestDialog({
                 )}
               />
 
+              {(paymentRequest as any)?.is_subaward_advance ? (
+                <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+                  An advance to a sub-recipient: it is charged to Subawards Advances, not to an expense. The
+                  sub-recipient&apos;s financial reports account for it later.
+                </div>
+              ) : (
               <FormField
                 control={form.control}
                 name="chart_account_id"
@@ -593,6 +605,7 @@ export default function ProcessPaymentRequestDialog({
                   </FormItem>
                 )}
               />
+              )}
 
               <FormField
                 control={form.control}

@@ -67,11 +67,29 @@ const getDisbursementColumns = (subGrantId: string): ColumnDef<DisbursementData>
     size: 150,
   },
   {
+    // its payment request to Finance, and whether it has been paid
+    header: "Payment",
+    id: "payment",
+    cell: ({ row }) => {
+      const d: any = row.original;
+      const label = d.payment_status === "paid" ? `Paid ${d.paid_date ? new Date(`${d.paid_date}T12:00:00`).toLocaleDateString("en-GB") : ""}`
+        : d.payment_status === "rejected" ? "Payment rejected" : "Payment requested";
+      return (
+        <div className="text-sm">
+          <span className={d.payment_status === "paid" ? "text-green-700" : d.payment_status === "rejected" ? "text-red-700" : "text-amber-700"}>{label}</span>
+          {d.amount_ngn && <div className="text-xs text-gray-500">₦{Number(d.amount_ngn).toLocaleString("en-NG", { minimumFractionDigits: 2 })}</div>}
+          {d.payment_request && <a className="text-xs text-blue-700 underline" href={`/dashboard/admin/payment-request/${d.payment_request}`}>Payment request</a>}
+        </div>
+      );
+    },
+    size: 170,
+  },
+  {
     header: "Created",
     accessorKey: "created_datetime",
     cell: ({ getValue }) => {
       const value = getValue() as string;
-      return new Date(value).toLocaleDateString("en-US");
+      return new Date(value).toLocaleDateString("en-GB");
     },
     size: 120,
   },
@@ -188,8 +206,8 @@ const SubGrantDisbursementHistory: React.FC<SubGrantDisbursementHistoryProps> = 
               openDialog({
                 type: DialogType.ADD_DISBURSEMENT_MODAL,
                 dialogProps: {
-                  header: "Add Disbursement",
-                  width: "max-w-lg",
+                  header: "Request payment to the sub-recipient",
+                  width: "max-w-2xl",
                   subGrantId: subGrantId,
                   isSubGrant: true,
                 },
@@ -198,7 +216,7 @@ const SubGrantDisbursementHistory: React.FC<SubGrantDisbursementHistoryProps> = 
           }}
           className="flex gap-2 py-2"
         >
-          Add Disbursement
+          Request payment
         </Button>
       </div>
 
