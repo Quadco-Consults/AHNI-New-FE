@@ -66,17 +66,18 @@ export default function FacilitatorStaffView() {
   // Fetch payment data for this facilitator (using same hook as consultants)
   const { data: paymentsResponse, isLoading: isLoadingPayments } = useGetConsultantPayments(facilitatorId, !!facilitatorId);
 
-  // Fetch deliverables for this facilitator
+  // Deliverables are assigned to the facilitator's user account, not to the application
+  const facilitatorUserId = (facilitator as any)?.user?.id ?? (facilitator as any)?.user;
   const { data: deliverablesResponse, isFetching: isLoadingDeliverables } = useGetAllDeliverables({
-    consultant: facilitatorId,
-    enabled: !!facilitatorId,
+    consultant: facilitatorUserId,
+    enabled: !!facilitatorUserId,
   });
 
   // Extract payments and statistics from API response
   const payments = paymentsResponse?.data?.data?.results || [];
 
   // Extract deliverables data
-  const deliverables = deliverablesResponse?.data?.results || [];
+  const deliverables = deliverablesResponse?.data?.deliverables || [];
   const deliverableStats = deliverablesResponse?.data?.statistics || {
     total: 0,
     pending: 0,
@@ -178,15 +179,15 @@ export default function FacilitatorStaffView() {
               <h3 className="text-lg font-semibold mb-4 text-yellow-darker">Personal Information</h3>
               <div className="space-y-3">
                 <DescriptionCard
-                  title="Full Name"
+                  label="Full Name"
                   description={facilitator.name || "Not provided"}
                 />
                 <DescriptionCard
-                  title="Email Address"
+                  label="Email Address"
                   description={facilitator.email || "Not provided"}
                 />
                 <DescriptionCard
-                  title="Phone Number"
+                  label="Phone Number"
                   description={facilitator.phone_number || "Not provided"}
                 />
               </div>
@@ -196,7 +197,7 @@ export default function FacilitatorStaffView() {
               <h3 className="text-lg font-semibold mb-4 text-yellow-darker">Status Information</h3>
               <div className="space-y-3">
                 <DescriptionCard
-                  title="Current Status"
+                  label="Current Status"
                   description={
                     <Badge
                       variant="outline"
@@ -206,16 +207,16 @@ export default function FacilitatorStaffView() {
                     </Badge>
                   }
                 />
-                {facilitator.created_at && (
+                {facilitator.created_datetime && (
                   <DescriptionCard
-                    title="Date Added"
-                    description={format(new Date(facilitator.created_at), "dd MMM, yyyy")}
+                    label="Date Added"
+                    description={format(new Date(facilitator.created_datetime), "dd MMM, yyyy")}
                   />
                 )}
-                {facilitator.updated_at && (
+                {facilitator.updated_datetime && (
                   <DescriptionCard
-                    title="Last Updated"
-                    description={format(new Date(facilitator.updated_at), "dd MMM, yyyy")}
+                    label="Last Updated"
+                    description={format(new Date(facilitator.updated_datetime), "dd MMM, yyyy")}
                   />
                 )}
               </div>
@@ -587,15 +588,15 @@ export default function FacilitatorStaffView() {
                 <h3 className="text-lg font-semibold mb-4 text-yellow-darker">Payment Statistics</h3>
                 <div className="space-y-3">
                   <DescriptionCard
-                    title="Average Payment Amount"
+                    label="Average Payment Amount"
                     description={`₦${payments.length > 0 ? (totalRequested / payments.length).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "0"}`}
                   />
                   <DescriptionCard
-                    title="Payment Success Rate"
+                    label="Payment Success Rate"
                     description={`${payments.length > 0 ? ((payments.filter((p: any) => p.status === "APPROVED").length / payments.length) * 100).toFixed(1) : "0"}%`}
                   />
                   <DescriptionCard
-                    title="Total Payments Made"
+                    label="Total Payments Made"
                     description={`${payments.filter((p: any) => p.status === "APPROVED").length} of ${payments.length}`}
                   />
                 </div>

@@ -44,6 +44,9 @@ export interface IFacilitatorApplicantPaginatedData {
 }
 
 export interface IFacilitatorApplicantSingleData {
+  documents?: any[];
+  cv_url?: string;
+  user?: string | null;
   id: string;
   created_datetime: string;
   updated_datetime: string;
