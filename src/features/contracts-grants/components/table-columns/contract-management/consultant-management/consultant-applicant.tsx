@@ -319,6 +319,7 @@ const TableMenu = ({ id }: IConsultancyStaffPaginatedData) => {
             <Link
               href={viewPath
                 .replace(":adhocId", adhocId)
+                .replace(":id", adhocId)
                 .replace(":applicantId", id)}
             >
               <Button
