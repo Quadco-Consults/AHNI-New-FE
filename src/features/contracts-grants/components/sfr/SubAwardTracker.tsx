@@ -35,7 +35,7 @@ export default function SubAwardTracker() {
         </p>
       )}
       <ListTable
-        head={["Sub-award", "Period", "Ceiling (NGN)", "Obligated", "Paid", "Reported", "Advance outstanding", "Last reported", "Overdue SFRs", ""]}
+        head={["Sub-award", "Period", "Ceiling (NGN)", "Obligated (USD)", "Paid (NGN)", "Reported (NGN)", "Advance outstanding (NGN)", "Last reported", "Overdue SFRs", ""]}
         isLoading={isLoading}
         error={error}
         empty={data.length === 0}
@@ -59,7 +59,10 @@ export default function SubAwardTracker() {
               {Number(r.ceiling_usd) > 0 && <div className="text-xs text-gray-500">USD {money(r.ceiling_usd)}</div>}
             </td>
             <td className={tdNum}>{money(r.obligated)}</td>
-            <td className={tdNum}>{money(r.paid)}</td>
+            <td className={tdNum}>
+              {money(r.paid)}
+              {Number((r as any).paid_usd) > 0 && <div className="text-xs text-gray-500">USD {money((r as any).paid_usd)}</div>}
+            </td>
             <td className={tdNum}>{money(r.reported_expenses)}</td>
             <td className={`${tdNum} ${Number(r.advance_outstanding) > 0 ? "font-semibold" : ""}`}>{money(r.advance_outstanding)}</td>
             <td className={td}>{r.last_reported_month ? monthLabel(r.last_reported_month) : <span className="text-gray-500">None yet</span>}</td>
