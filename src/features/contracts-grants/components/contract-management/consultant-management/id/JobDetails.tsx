@@ -25,7 +25,8 @@ export default function JobDetails({
   grade_level,
   supervisor,
   background,
-}: IConsultantSingleData) {
+  type,
+}: IConsultantSingleData & { type?: string }) {
   //   return;
   return (
     <div className='space-y-5'>
@@ -38,7 +39,7 @@ export default function JobDetails({
         />
         <DetailsTag
           icon={<ClockTimingSvg />}
-          label={`${duration || 'TBD'} ${duration && duration === 1 ? 'month' : 'months'} with possibility of extension`}
+          label={`${duration || 'TBD'} ${(type === 'ADHOC' ? 'month' : 'day') + (duration === 1 ? '' : 's')} with possibility of extension`}
         />
         <DetailsTag
           icon={<DataCalenderSvg />}

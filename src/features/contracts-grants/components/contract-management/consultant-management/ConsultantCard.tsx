@@ -149,7 +149,7 @@ export default function ConsultantCard({
                         />
                         <DetailsTag
                             icon={<ClockTimingSvg />}
-                            label={`${duration || 0} months with possibility of extension`}
+                            label={`${duration || 0} ${advertType === "adhoc" ? (duration === 1 ? "month" : "months") : (duration === 1 ? "day" : "days")} with possibility of extension`}
                         />
                         <DetailsTag
                             icon={<DataCalenderSvg />}
