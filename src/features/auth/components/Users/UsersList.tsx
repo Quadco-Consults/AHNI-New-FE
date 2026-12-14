@@ -25,6 +25,7 @@ export default function UserTablePage() {
     // "ADMIN" is the Admin tab: system administrators, whatever their user type
     user_type: tabParams === "ADMIN" ? "" : tabParams,
     admin: tabParams === "ADMIN",
+    include_vendors: true,
   });
 
   return (

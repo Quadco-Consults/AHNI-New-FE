@@ -116,34 +116,8 @@ const LeaveForm = ({ onSuccess }: LeaveFormProps) => {
     [allUsersData?.data?.results]
   );
 
-  // Get approver options using the same pattern as other working forms
-  const approverOptions = useMemo(() => {
-    const options = getApproverOptions(ahniStaffForApprovers);
-
-    // Debug approver data once when data changes
-    console.log('APPROVER DEBUG - Leave Management:', {
-      allUsersCount: allUsersData?.data?.results?.length || 0,
-      ahniStaffCount: ahniStaffForApprovers.length,
-      approverOptionsCount: options.length,
-      approverOptions: options,
-      loadingApprovers
-    });
-
-    // TEMPORARY FIX: If no users with permissions found, show all AHNi staff
-    if (options.length === 0) {
-      console.warn('No users with approve permission found. Showing all AHNi staff as fallback.');
-      return ahniStaffForApprovers.map((userData) => ({
-        label: userData.full_name ||
-               [userData.first_name, userData.last_name]
-                 .filter(name => name && name.trim())
-                 .join(" ") ||
-               userData.email || "User",
-        value: userData.id,
-      }));
-    }
-
-    return options;
-  }, [ahniStaffForApprovers, loadingApprovers, allUsersData]);
+  // only staff who hold leave-approval authority (no fallback to every member of staff)
+  const approverOptions = useMemo(() => getApproverOptions(ahniStaffForApprovers), [ahniStaffForApprovers]);
 
   // Get employee UUID with multiple fallback methods (prioritize employee_uuid from backend fix)
   const employeeId =
