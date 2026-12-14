@@ -44,6 +44,9 @@ export default function AssessmentsList() {
   const getStatusBadge = (status: string) => {
     const statusConfig = {
       DRAFT: { variant: "outline" as const, color: "text-gray-600 bg-gray-50 border-gray-200" },
+      PENDING: { variant: "outline" as const, color: "text-gray-600 bg-gray-50 border-gray-200" },
+      IN_PROGRESS: { variant: "outline" as const, color: "text-blue-600 bg-blue-50 border-blue-200" },
+      COMPLETED: { variant: "outline" as const, color: "text-purple-600 bg-purple-50 border-purple-200" },
       SUBMITTED: { variant: "outline" as const, color: "text-blue-600 bg-blue-50 border-blue-200" },
       REVIEWED: { variant: "outline" as const, color: "text-purple-600 bg-purple-50 border-purple-200" },
       APPROVED: { variant: "outline" as const, color: "text-green-600 bg-green-50 border-green-200" },
@@ -133,11 +136,10 @@ export default function AssessmentsList() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All statuses</SelectItem>
-                    <SelectItem value="DRAFT">Draft</SelectItem>
-                    <SelectItem value="SUBMITTED">Submitted</SelectItem>
-                    <SelectItem value="REVIEWED">Reviewed</SelectItem>
+                    <SelectItem value="PENDING">Pending</SelectItem>
+                    <SelectItem value="IN_PROGRESS">In progress</SelectItem>
+                    <SelectItem value="COMPLETED">Completed</SelectItem>
                     <SelectItem value="APPROVED">Approved</SelectItem>
-                    <SelectItem value="REJECTED">Rejected</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -150,73 +152,47 @@ export default function AssessmentsList() {
       <div className="space-y-4">
         {assessments.length > 0 ? (
           <>
-            {assessments.map((assessment) => (
+            {assessments.map((assessment: any) => {
+              // the API sends the organisation as partner; the score is on the assessment itself (View)
+              const status = String(assessment.status ?? "");
+              const label = (v: any) => String(v ?? "").replace(/_/g, " ");
+              const submissionRef = assessment.submission?.id ?? assessment.submission ?? submissionId;
+              return (
               <Card key={assessment.id} className="p-4">
                 <div className="flex justify-between items-start">
                   <div className="space-y-3 flex-1">
                     <div className="flex items-center gap-3">
                       <h3 className="font-semibold text-lg">
-                        {assessment.submission.organization_name}
+                        {assessment.partner?.name ?? assessment.submission?.organisation_name ?? "Organisation"}
                       </h3>
-                      <Badge className={getStatusBadge(assessment.status).color}>
-                        {assessment.status.replace('_', ' ')}
-                      </Badge>
+                      {status && (
+                        <Badge className={getStatusBadge(status).color}>{label(status)}</Badge>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div>
-                        <p className="text-sm text-gray-500">Assessor</p>
-                        <p className="font-medium">{assessment.assessor_name}</p>
+                        <p className="text-sm text-gray-500">Risk rating</p>
+                        <p className="font-medium">{assessment.risk_rating ? label(assessment.risk_rating) : "---"}</p>
                       </div>
-
-                      {assessment.total_score !== null && assessment.max_possible_score !== null && (
-                        <div>
-                          <p className="text-sm text-gray-500">Score</p>
-                          <p className={`font-semibold ${getScoreColor(assessment.total_score, assessment.max_possible_score)}`}>
-                            {assessment.total_score} / {assessment.max_possible_score}
-                            {assessment.percentage_score && (
-                              <span className="text-sm ml-1">
-                                ({assessment.percentage_score.toFixed(1)}%)
-                              </span>
-                            )}
-                          </p>
-                        </div>
-                      )}
-
-                      <div>
-                        <p className="text-sm text-gray-500">Recommendation</p>
-                        <Badge className={getRecommendationBadge(assessment.recommendation).color}>
-                          {assessment.recommendation.replace('_', ' ')}
-                        </Badge>
-                      </div>
-
                       <div>
                         <p className="text-sm text-gray-500">Last Updated</p>
                         <p className="text-sm">
-                          {format(new Date(assessment.updated_datetime), "MMM dd, yyyy")}
+                          {assessment.updated_datetime ? format(new Date(assessment.updated_datetime), "MMM dd, yyyy") : "---"}
                         </p>
                       </div>
                     </div>
 
-                    {assessment.submission.project_title && (
+                    {assessment.special_award_conditions && (
                       <div>
-                        <p className="text-sm text-gray-500">Project Title</p>
-                        <p className="text-sm">{assessment.submission.project_title}</p>
-                      </div>
-                    )}
-
-                    {assessment.submission.total_budget_requested && (
-                      <div>
-                        <p className="text-sm text-gray-500">Budget Requested</p>
-                        <p className="text-sm font-medium">
-                          ${assessment.submission.total_budget_requested.toLocaleString()}
-                        </p>
+                        <p className="text-sm text-gray-500">Special award conditions</p>
+                        <p className="text-sm">{assessment.special_award_conditions}</p>
                       </div>
                     )}
                   </div>
 
                   <div className="flex gap-2 ml-4">
-                    <Link href={`/dashboard/c-and-g/sub-grant/awards/submission/${assessment.submission.id}/assessment/${assessment.id}`}>
+                    <Link href={`/dashboard/c-and-g/sub-grant/awards/submission/${submissionRef}/assessment/${assessment.id}`}>
                       <Button variant="outline" size="sm">
                         <Eye className="w-4 h-4 mr-1" />
                         View
@@ -225,7 +201,8 @@ export default function AssessmentsList() {
                   </div>
                 </div>
               </Card>
-            ))}
+              );
+            })}
 
             <Pagination
               total={totalCount}
