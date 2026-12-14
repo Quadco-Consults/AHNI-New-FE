@@ -100,9 +100,13 @@ const SubGrantDetails = () => {
             case "SUBMISSION_OPEN":
                 return { step: 3, title: "Submissions Open", description: "Accepting applications" };
             case "SUBMISSION_CLOSED":
-                return { step: 4, title: "Submissions Closed", description: "Ready for shortlisting and assessment" };
+                return { step: 4, title: "Submissions Closed", description: "Ready for shortlisting" };
+            case "SHORTLISTING":
+                return { step: 5, title: "Shortlisting", description: "Shortlist the organisations, then set up the pre-award assessment committee" };
+            case "ASSESSMENT":
+                return { step: 6, title: "Pre-award Assessment", description: "The committee assesses the shortlisted organisations; then award" };
             case "AWARDED":
-                return { step: 5, title: "Awarded", description: "Sub-grants have been awarded" };
+                return { step: 7, title: "Awarded", description: "Sub-grants have been awarded" };
             default:
                 return { step: 0, title: "Unknown", description: "Status not recognized" };
         }
@@ -157,7 +161,7 @@ const SubGrantDetails = () => {
 
                         {/* Progress Indicator */}
                         <div className="flex items-center gap-1">
-                            {[1, 2, 3, 4, 5].map((step) => (
+                            {[1, 2, 3, 4, 5, 6, 7].map((step) => (
                                 <div
                                     key={step}
                                     className={`w-3 h-3 rounded-full ${

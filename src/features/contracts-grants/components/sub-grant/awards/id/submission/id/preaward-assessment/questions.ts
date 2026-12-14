@@ -53,7 +53,7 @@ export const technicalCapacityQuestions = {
                 },
                 {
                     id: "prog-5",
-                    question: "Is the Organization's Program Data as of December 2023 available? (Review status across Key Performance Indicators)",
+                    question: "Is the organisation's programme data for the last reporting period available? (Review status across Key Performance Indicators)",
                     requires_explanation: true,
                     options: {
                         type: "boolean",

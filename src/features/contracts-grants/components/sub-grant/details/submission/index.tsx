@@ -9,7 +9,6 @@ import { ISubGrantSingleData } from "@/features/contracts-grants/types/contract-
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useGetAllSubGrantManualSub } from "@/features/contracts-grants/controllers/submissionController";
-import AddSubmissionDialog from "./AddSubmissionDialog";
 
 export default function PartnerSubmissionList({}: ISubGrantSingleData) {
     const [page, setPage] = useState(1);
@@ -28,11 +27,6 @@ export default function PartnerSubmissionList({}: ISubGrantSingleData) {
 
     return (
         <Card>
-            {subGrantId && (
-                <div className="mb-3 flex justify-end">
-                    <AddSubmissionDialog subGrantId={String(subGrantId)} />
-                </div>
-            )}
             <TableFilters>
                 <DataTable
                     columns={partnerSubmissionColumns}

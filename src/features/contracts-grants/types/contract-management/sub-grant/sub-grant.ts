@@ -88,34 +88,29 @@ export interface ISubGrantSingleData {
 }
 
 export const SubGrantSubmissionSchema = z.object({
-    partner: z.string().min(1, "Please select partner"),
+    // a new organisation is added to the partners when it is not one already
+    partner: z.string().optional(),
     organisation_name: z.string().min(1, "Please enter organization name"),
     principal_one_name: z.string().min(1, "Please enter 1st principal name"),
     principal_one_designaation: z
         .string()
         .min(1, "Please enter principal one designation"),
-    principal_two_name: z
-        .string()
-        .min(1, "Please enter principal one two name"),
-    principal_two_designation: z
-        .string()
-        .min(1, "Please enter principal two designation"),
+    principal_two_name: z.string().optional(),
+    principal_two_designation: z.string().optional(),
     address: z.string().min(1, "Please enter address"),
     phone_number: z.union([
         z.string().min(1, "Please enter phone number"),
         z.number()
     ]).transform((val) => String(val)),
-    fax: z.union([
-        z.string().min(1, "Please enter fax"),
-        z.number()
-    ]).transform((val) => String(val)),
+    fax: z.union([z.string(), z.number()]).optional().transform((val) => (val === undefined ? "" : String(val))),
     email: z
         .string()
         .min(1, "Please enter email")
         .email("Please enter a valid email"),
     web_address: z
         .string()
-        .min(1, "Please enter website")
+        .optional()
+        .transform((val) => val || "")
         .transform((val) => {
             // Auto-fix common URL mistakes
             if (val && !val.match(/^https?:\/\//i)) {
@@ -129,6 +124,7 @@ export const SubGrantSubmissionSchema = z.object({
             return val;
         })
         .refine((val) => {
+            if (!val) return true; // optional
             try {
                 new URL(val);
                 return true;
@@ -136,10 +132,7 @@ export const SubGrantSubmissionSchema = z.object({
                 return false;
             }
         }, "Please enter a valid web address"),
-    duns_number: z.union([
-        z.string().min(1, "Please enter duns number"),
-        z.number()
-    ]).transform((val) => String(val)),
+    duns_number: z.union([z.string(), z.number()]).optional().transform((val) => (val === undefined ? "" : String(val))),
     has_conflict_of_interest: z.string().min(1, "Please select an option"),
     organisation_type: z.enum(["FOR_PROFIT", "NON_PROFIT", "GOVERNMENT", "UNIVERSITY", "OTHER"], {
         required_error: "Please select organization type",

@@ -1,5 +1,4 @@
 "use client";
-import { confirmDialog } from "@/components/ConfirmDialogHost";
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -62,24 +61,10 @@ export default function SubGrantSubmissionDetailWithTabs() {
             console.log("Sub-grant data:", subGrant);
             console.log("Sub-grant status:", subGrant?.status);
 
-            // Enhanced workflow checking with testing bypass option
-            if (subGrant?.status !== "SUBMISSION_CLOSED") {
-                // Show detailed error with option to proceed for testing
-                const proceedAnyway = await confirmDialog({
-                    title: "Proceed with shortlisting anyway?",
-                    description: `Sub-grant status is "${subGrant?.status}" but normally requires "SUBMISSION_CLOSED". This may cause workflow issues and is not recommended for production use. Proceed only for testing purposes.`,
-                    confirmText: "Proceed",
-                    destructive: true,
-                });
-
-                if (!proceedAnyway) {
-                    toast.error(`Cannot shortlist submissions. Sub-grant status is "${subGrant?.status}". Please close submissions first.`);
-                    return;
-                }
-
-                // If user chose to proceed, show warning toast
-                console.warn(`WARNING: Shortlisting while status is "${subGrant?.status}". Normally requires "SUBMISSION_CLOSED".`);
-                toast.warning(`Proceeding with shortlist despite status being "${subGrant?.status}". This may cause issues.`);
+            // organisations are shortlisted once submissions are closed, one or several at a time
+            if (!["SUBMISSION_CLOSED", "SHORTLISTING"].includes(String(subGrant?.status))) {
+                toast.error("Close submissions on the sub-grant before shortlisting.");
+                return;
             }
 
             await shortlistSubmissions({ submission_ids: [submissionId] });

@@ -16,7 +16,7 @@ import {
     TSubGrantSubmissionFormData,
 } from "@/features/contracts-grants/types/contract-management/sub-grant/sub-grant";
 import { useGetAllPartners } from "@/features/modules/controllers/project/partnerController";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
     useCreateSubGrantManualSub,
@@ -152,8 +152,12 @@ export default function CreateSubGrantSubDetails() {
     const watchedOrgName = form.watch("organisation_name");
     const watchedEmail = form.watch("email");
 
+    // once saved, the list refreshes with the new submission: it is not a duplicate of itself
+    const saved = useRef(false);
+
     // Trigger duplicate check when relevant fields change
     useEffect(() => {
+        if (saved.current) return;
         if (watchedPartner || watchedOrgName || watchedEmail) {
             checkForDuplicates(watchedPartner, watchedOrgName, watchedEmail);
         }
@@ -184,10 +188,13 @@ export default function CreateSubGrantSubDetails() {
                 const newSubmissionId = submissionId || responseData?.data?.id || "";
                 router.push(`/dashboard/c-and-g/sub-grant/awards/${actualSubGrantId}/submission/create/upload?partnerSubId=${newSubmissionId}`);
             } else {
+                saved.current = true;
+                const { partner, ...rest } = data as any;
                 const responseData = await createSubGrantSubmission({
-                    ...data,
+                    ...rest,
+                    ...(partner ? { partner } : {}),
                     sub_grant: actualSubGrantId,
-                });
+                } as any);
                 toast.success("Manual Submission Created");
                 const newSubmissionId = submissionId || responseData?.data?.id || "";
                 // Use the appropriate URL format based on where the ID came from
@@ -198,6 +205,7 @@ export default function CreateSubGrantSubDetails() {
                 }
             }
         } catch (error: any) {
+            saved.current = false;
             toast.error(error?.data?.message ?? error?.message ?? "Something went wrong");
         }
     };
@@ -222,8 +230,7 @@ export default function CreateSubGrantSubDetails() {
                             <FormSelect
                                 label="Partner"
                                 name="partner"
-                                placeholder="Select Partner"
-                                required
+                                placeholder="A new organisation (added to the partners)"
                                 options={partnerOptions}
                             />
                             <FormInput
@@ -256,13 +263,11 @@ export default function CreateSubGrantSubDetails() {
                                 label="Name"
                                 name="principal_two_name"
                                 placeholder="Enter Director Name"
-                                required
                             />
                             <FormInput
                                 label="Designation"
                                 name="principal_two_designation"
                                 placeholder="Enter Director Designation"
-                                required
                             />
 
                             <FormTextArea
@@ -273,7 +278,7 @@ export default function CreateSubGrantSubDetails() {
                                 className="col-span-2"
                             />
                             <FormInput
-                                type="number"
+                                type="tel"
                                 label="Telephone"
                                 name="phone_number"
                                 placeholder="Enter Telephone"
@@ -283,7 +288,6 @@ export default function CreateSubGrantSubDetails() {
                                 label="Fax"
                                 name="fax"
                                 placeholder="Enter Fax"
-                                required
                             />
 
                             <FormInput
@@ -298,14 +302,12 @@ export default function CreateSubGrantSubDetails() {
                                 label="Web Address"
                                 name="web_address"
                                 placeholder="Enter Web Address"
-                                required
                             />
                             <FormInput
                                 type="number"
                                 label="DUNS Number (for USG awards only)"
                                 name="duns_number"
                                 placeholder="Enter DUNS Number"
-                                required
                                 className="col-span-2"
                             />
 

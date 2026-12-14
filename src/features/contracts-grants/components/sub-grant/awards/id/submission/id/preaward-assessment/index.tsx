@@ -296,11 +296,12 @@ export default function PreAwardAssessment() {
                     ? submissionData?.data?.sub_grant
                     : submissionData?.data?.sub_grant?.id);
 
-            // If technical assessment was completed, redirect to financial assessment
-            if (assessmentType === "technical") {
+            // the financial pre-award assessment (PAT) is for sub-awards above US$150,000 only
+            const amountUsd = Number(submissionData?.data?.sub_grant?.amount_usd || 0);
+            if (assessmentType === "technical" && amountUsd > 150000) {
                 router.push(`/dashboard/c-and-g/sub-grant/awards/submission/${submissionId}/preaward-assessment?type=financial`);
             } else {
-                // If financial assessment was completed, redirect to sub-grant awards page
+                // done: back to the sub-grant
                 if (subGrantId) {
                     // Force a refresh of the page data
                     router.refresh();
@@ -400,7 +401,7 @@ export default function PreAwardAssessment() {
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">AHNi Project Number</label>
-                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.project_id || "N/A"}</p>
+                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.project_id || (submissionData?.data?.sub_grant as any)?.parent_project?.grant_id || "N/A"}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">Country of Performance</label>
@@ -408,15 +409,15 @@ export default function PreAwardAssessment() {
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">AHNi Originating Funder / Funding Source</label>
-                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.funding_sources?.[0]?.name || submissionData?.data?.sub_grant?.project?.funding_source || "N/A"}</p>
+                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.project?.funding_sources?.[0]?.name || submissionData?.data?.sub_grant?.project?.funding_source || (submissionData?.data?.sub_grant as any)?.parent_project?.funding_source || "N/A"}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">AHNi Grant Administrator</label>
-                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.sub_grant_administrator?.full_name || "N/A"}</p>
+                            <p className="text-base font-semibold text-gray-900 mt-1">{(submissionData?.data?.sub_grant as any)?.sub_grant_administrator?.full_name || (typeof (submissionData?.data?.sub_grant as any)?.sub_grant_administrator === "string" ? (submissionData?.data?.sub_grant as any).sub_grant_administrator : "") || "N/A"}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">AHNi Program/Technical Staff Contact</label>
-                            <p className="text-base font-semibold text-gray-900 mt-1">{submissionData?.data?.sub_grant?.technical_staff?.full_name || "N/A"}</p>
+                            <p className="text-base font-semibold text-gray-900 mt-1">{(submissionData?.data?.sub_grant as any)?.technical_staff?.full_name || (typeof (submissionData?.data?.sub_grant as any)?.technical_staff === "string" ? (submissionData?.data?.sub_grant as any).technical_staff : "") || "N/A"}</p>
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700">Subaward Period of Performance</label>
