@@ -107,22 +107,9 @@ export default function AcceptedApplicants() {
       : applicant.status === "ACCEPTED"
   );
 
-  console.log("AcceptedApplicants Debug:");
-  console.log("- Current Consultancy ID:", consultancyId);
-  console.log("- Original Results Count:", data?.data?.results?.length || 0);
-  console.log("- Mapped Results Count:", mappedApplicants.length);
-  console.log("- Accepted Count:", acceptedApplicants.length);
-  console.log("- Is Fetching:", isFetching);
 
   if (acceptedApplicants.length > 0) {
-    console.log("ACCEPTED APPLICANT DATA:");
     acceptedApplicants.forEach((applicant, index) => {
-      console.log(`  Accepted ${index + 1}:`, {
-        name: `${applicant.first_name} ${applicant.last_name}`,
-        email: applicant.email,
-        status: applicant.status,
-        id: applicant.id
-      });
     });
   }
 
@@ -139,11 +126,9 @@ export default function AcceptedApplicants() {
 
     try {
       // Make API call to update applicant status to CONTRACT_ISSUED
-      console.log("Issuing contract to applicant:", applicantId);
       const response = await AxiosWithToken.patch(`/contract-grants/consultancy/applicants/${applicantId}/`, {
         status: 'CONTRACT_ISSUED'
       });
-      console.log("Contract issuance response:", response);
 
       toast.success(`Contract issued to ${applicantName} successfully!`);
       toast.info(`${applicantName} can now access the contract acceptance form.`);
@@ -225,13 +210,15 @@ export default function AcceptedApplicants() {
       id: "interview_score",
       size: 150,
       cell: ({ row }) => {
-        const interviewScores = (row.original as any).interview_scores;
-        if (!interviewScores || !interviewScores.total_score) {
+        // the applicant list sends average_score (the interview total, averaged across interviewers)
+        const r = row.original as any;
+        const score = r.average_score ?? r.interview_scores?.total_score;
+        if (score === null || score === undefined || Number(score) === 0) {
           return <span className="text-gray-400 text-sm">Not scored</span>;
         }
         return (
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-900">{interviewScores.total_score}</span>
+            <span className="font-semibold text-gray-900">{Number(score).toFixed(1)}</span>
             <span className="text-gray-500 text-sm">/ 55</span>
           </div>
         );
