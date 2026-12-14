@@ -101,13 +101,15 @@ const SubGrantAwardDetails = (props: ISubGrantSingleData & { parent_project?: an
       {
         id: 3,
         label: "Project ID",
-        value: projectData?.project_id || projectData?.id || "No Project Assigned",
+        // the project's code (VIIV-LM), not its internal id
+        value: projectData?.project_id || projectData?.grant_id || "No Project Assigned",
       },
 
       {
         id: 4,
         label: "Intervention Area",
-        value: projectData?.intervention_area?.code || projectData?.intervention_area?.id || "Not Available (Project Missing)",
+        value: (projectData?.intervention_areas || []).map((a: any) => a.name || a.code).join(", ")
+          || projectData?.intervention_area?.name || projectData?.intervention_area?.code || "Not set on the project",
       },
 
       {
@@ -183,13 +185,20 @@ const SubGrantAwardDetails = (props: ISubGrantSingleData & { parent_project?: an
             "4_YEARS": "4 Years",
             "5_YEARS": "5 Years",
           };
-          return props.duration ? (durationMap[props.duration] || props.duration) : "N/A";
+          if (props.duration) return durationMap[props.duration] || props.duration;
+          // worked out from the grant's dates (the duration is not stored)
+          if (start_date && end_date) {
+            const a = new Date(`${start_date}T12:00:00`), b = new Date(`${end_date}T12:00:00`);
+            const months = Math.round(((b.getTime() - a.getTime()) / 86400000 + 1) / 30.44);
+            return months >= 12 && months % 12 === 0 ? `${months / 12} year${months > 12 ? "s" : ""}` : `${months} months`;
+          }
+          return "N/A";
         })()
       },
 
-      { id: 12, label: "Advert Start Date", value: submission_start_date || "N/A" },
+      { id: 12, label: "Advert Start Date", value: submission_start_date ? new Date(`${submission_start_date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "Not recorded" },
 
-      { id: 13, label: "Advert End Date", value: submission_end_date || "N/A" },
+      { id: 13, label: "Advert End Date", value: submission_end_date ? new Date(`${submission_end_date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "Not recorded" },
 
       {
         id: 16,
