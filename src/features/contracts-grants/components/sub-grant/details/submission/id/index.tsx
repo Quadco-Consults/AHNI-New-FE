@@ -58,8 +58,6 @@ export default function SubGrantSubmissionDetailWithTabs() {
     const handleShortlist = async () => {
         try {
             // Check sub-grant status before attempting to shortlist
-            console.log("Sub-grant data:", subGrant);
-            console.log("Sub-grant status:", subGrant?.status);
 
             // organisations are shortlisted once submissions are closed, one or several at a time
             if (!["SUBMISSION_CLOSED", "SHORTLISTING"].includes(String(subGrant?.status))) {
@@ -190,7 +188,6 @@ export default function SubGrantSubmissionDetailWithTabs() {
                             disabled={
                                 isShortlisted ||
                                 shortlistLoading
-                                // Removed status check to allow testing bypass
                             }
                             className={`flex items-center gap-2 ${
                                 isShortlisted
@@ -203,7 +200,7 @@ export default function SubGrantSubmissionDetailWithTabs() {
                                 isShortlisted
                                     ? "This submission has already been shortlisted"
                                     : subGrant?.status !== "SUBMISSION_CLOSED"
-                                    ? `Warning: Sub-grant status is "${subGrant?.status}", normally requires "SUBMISSION_CLOSED". Click to proceed with confirmation for testing.`
+                                    ? "Close submissions on the sub-grant before shortlisting"
                                     : "Shortlist this submission"
                             }
                         >
