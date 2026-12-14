@@ -116,10 +116,15 @@ export default function InterviewedApplicants() {
   // Function to merge interview data with applicant data
   const mergeInterviewData = (applicants: any[], interviews: any) => {
     // Handle different interview data structures
+    // the list comes as an array, { data: [...] } or paginated { results: [...] }
     const interviewArray = Array.isArray(interviews)
       ? interviews
-      : interviews?.data
-      ? (Array.isArray(interviews.data) ? interviews.data : [])
+      : Array.isArray(interviews?.results)
+      ? interviews.results
+      : Array.isArray(interviews?.data)
+      ? interviews.data
+      : Array.isArray(interviews?.data?.results)
+      ? interviews.data.results
       : [];
 
     if (!interviewArray || interviewArray.length === 0) return applicants;
@@ -133,6 +138,13 @@ export default function InterviewedApplicants() {
       if (applicantInterviews.length === 0) {
         return applicant;
       }
+      // the latest scheduled interview's date
+      const interview_date = applicantInterviews
+        .map((interview: any) => interview.date)
+        .filter(Boolean)
+        .sort()
+        .pop();
+      applicant = { ...applicant, interview_date };
 
       // Calculate aggregated interview data
       const completedInterviews = applicantInterviews.filter((interview: any) =>
@@ -172,14 +184,6 @@ export default function InterviewedApplicants() {
   const interviewData = interviewQuery.data?.data || [];
 
   // Debug: Log the interview data structure
-  console.log("Interview Data Structure Debug:", {
-    raw_response: interviewQuery.data,
-    data_field: interviewQuery.data?.data,
-    data_type: typeof interviewQuery.data?.data,
-    is_array: Array.isArray(interviewQuery.data?.data),
-    length: interviewQuery.data?.data?.length || 0,
-    first_item: interviewQuery.data?.data?.[0] || null
-  });
 
   // Merge interview data with applicants (only for consultancy)
   const applicantsWithScores = !isAdhoc
@@ -191,34 +195,9 @@ export default function InterviewedApplicants() {
     (applicant) => applicant.status === "INTERVIEWED"
   );
 
-  console.log("InterviewedApplicants Debug:");
-  console.log("- Current Consultancy ID:", consultancyId);
-  console.log("- Original Results Count:", data?.data?.results?.length || 0);
-  console.log("- Mapped Results Count:", mappedApplicants.length);
-  console.log("- Interview Data Count:", interviewData.length);
-  console.log("- Applicants With Scores Count:", applicantsWithScores.length);
-  console.log("- Interviewed Count:", interviewedApplicants.length);
-  console.log("- Is Fetching:", isFetching);
 
   if (interviewedApplicants.length > 0) {
-    console.log("INTERVIEWED APPLICANT DATA:");
     interviewedApplicants.forEach((applicant, index) => {
-      console.log(`  Interviewed ${index + 1}:`, {
-        name: `${applicant.first_name} ${applicant.last_name}`,
-        email: applicant.email,
-        position: applicant.position,
-        status: applicant.status,
-        id: applicant.id,
-        total_score: applicant.total_score,
-        average_score: applicant.average_score,
-        has_interview_data: !!applicant.interview_data,
-        position_fields: {
-          position_under_contract: applicant.position_under_contract,
-          position: applicant.position,
-          job_title: applicant.job_title,
-          role: applicant.role
-        }
-      });
     });
   }
 
@@ -235,11 +214,9 @@ export default function InterviewedApplicants() {
 
     try {
       // Make API call to update applicant status to ACCEPTED
-      console.log("Accepting applicant:", applicantId);
       const response = await AxiosWithToken.patch(`/contract-grants/consultancy/applicants/${applicantId}/`, {
         status: 'ACCEPTED'
       });
-      console.log("Accept response:", response);
 
       toast.success(`${applicantName} has been accepted successfully!`);
       toast.info(`You can now issue a contract to ${applicantName} from the Accepted Candidates tab.`);
@@ -310,8 +287,8 @@ export default function InterviewedApplicants() {
     {
       header: "Interview Date",
       accessorKey: "updated_datetime",
-      cell: ({ getValue }) => {
-        const date = getValue() as string;
+      cell: ({ row, getValue }) => {
+        const date = ((row.original as any).interview_date ?? getValue()) as string;
         if (!date || !isValid(new Date(date))) return "N/A";
         return format(new Date(date), "MMM dd, yyyy");
       },
@@ -323,18 +300,6 @@ export default function InterviewedApplicants() {
       cell: ({ row }) => {
         const applicant = row.original as any;
 
-        console.log("Interview Score Cell Debug:", {
-          applicant_id: applicant.id,
-          name: `${applicant.first_name} ${applicant.last_name}`,
-          status: applicant.status,
-          total_score: applicant.total_score,
-          average_score: applicant.average_score,
-          interview_scores: applicant.interview_scores,
-          interview_data: applicant.interview_data,
-          all_score_keys: Object.keys(applicant).filter(key =>
-            key.toLowerCase().includes('score') || key.toLowerCase().includes('interview')
-          )
-        });
 
         // Method 1: Check direct scores from merged interview data
         const directScore = applicant.total_score || applicant.average_score;
