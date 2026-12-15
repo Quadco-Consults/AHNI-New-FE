@@ -65,7 +65,10 @@ export const useDownloadActivities = () => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "activities.csv");
+      // the server names the file with its dates (activity_logs_2026-12-01_to_2026-12-15_....csv)
+      const disposition = String(response.headers?.["content-disposition"] || "");
+      const named = /filename="?([^";]+)"?/.exec(disposition)?.[1];
+      link.setAttribute("download", named || "activity_logs.csv");
       document.body.appendChild(link);
       link.click();
       link.remove();
