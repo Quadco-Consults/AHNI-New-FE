@@ -1,4 +1,5 @@
 import DataTable from "@/components/DataTable";
+import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import {
   useDownloadActivitiesMutation,
@@ -145,18 +146,13 @@ const AuditLog = () => {
 
   const handleDownload = async () => {
     try {
-      const blob = await downloadActivities({
+      // the hook saves the file itself (saving it here too downloaded it twice)
+      await downloadActivities({
         search: debounceSearchQuery,
         ...filters,
       });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "activities.csv"; // Or correct extension
-      link.click();
-      window.URL.revokeObjectURL(url);
     } catch (err) {
-      console.error("Download failed", err);
+      toast.error("The activities could not be downloaded");
     }
   };
 

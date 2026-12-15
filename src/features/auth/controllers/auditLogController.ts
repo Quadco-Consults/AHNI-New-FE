@@ -11,18 +11,22 @@ export const useGetAllActivities = ({
   size = 20,
   search = "",
   enabled = true,
+  ...filters
 }: {
   page?: number;
   size?: number;
   search?: string;
   enabled?: boolean;
+  // the filter panel's choices (action_type, user); they were dropped before
+  [key: string]: any;
 }) => {
+  const active = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== undefined && v !== null && v !== ""));
   return useQuery({
-    queryKey: ["activities", page, size, search],
+    queryKey: ["activities", page, size, search, active],
     queryFn: async () => {
       try {
         const response = await AxiosWithToken.get("/activities/", {
-          params: { page, size, search },
+          params: { page, size, search, ...active },
         });
         return response.data;
       } catch (error) {
