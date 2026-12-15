@@ -217,7 +217,7 @@ export default function AssessmentDetailView() {
         </div>
         <div className="flex flex-col items-end gap-2">
           {getStatusBadge(assessment.status)}
-          {getRiskLevelBadge(assessment.risk_level)}
+          {getRiskLevelBadge((assessment as any).risk_level ?? (assessment as any).calculated_risk_level)}
         </div>
       </div>
 
