@@ -1,6 +1,8 @@
 import DataTable from "@/components/DataTable";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import {
   useDownloadActivitiesMutation,
   useGetAllActivitesQuery,
@@ -42,10 +44,18 @@ const AuditLog = () => {
   const { downloadActivities, isLoading: downloading } =
     useDownloadActivitiesMutation();
 
+  // everyone, for the User filter (it used the table's page number before, so page 2 changed the list)
   const { data: user } = useGetAllUsersQuery(
     // @ts-ignore
-    { page }
+    { page: 1, size: 1000 }
   );
+
+  // the kinds of record in the log, in words, for the Record filter
+  const { data: recordTypes } = useQuery({
+    queryKey: ["activity-record-types"],
+    queryFn: async () => (await AxiosWithToken.get("/activities/record-types/")).data?.data ?? [],
+    staleTime: 5 * 60 * 1000,
+  });
 
   const onViewAction = (item: any) => {
     dispatch(
@@ -93,6 +103,12 @@ const AuditLog = () => {
           { label: "Create", value: "CREATE" },
           { label: "Update", value: "UPDATE" },
           { label: "Delete", value: "DELETE" },
+          { label: "Submit", value: "SUBMIT" },
+          { label: "Review", value: "REVIEW" },
+          { label: "Approve", value: "APPROVE" },
+          { label: "Reject", value: "REJECT" },
+          { label: "Pay", value: "PAY" },
+          { label: "Cancel", value: "CANCEL" },
           { label: "View", value: "VIEW" },
           { label: "Login", value: "LOGIN" },
           { label: "Logout", value: "LOGOUT" },
@@ -105,8 +121,16 @@ const AuditLog = () => {
         type: "enum",
         enumValues: userOptions,
       },
+      {
+        name: "record_type",
+        label: "Record",
+        type: "enum",
+        enumValues: ((recordTypes as any[]) || []).map((r) => ({ label: r.label, value: String(r.value) })),
+      },
+      { name: "start_date", label: "From", type: "date" },
+      { name: "end_date", label: "To", type: "date" },
     ],
-    [userOptions]
+    [userOptions, recordTypes]
   );
 
   const audit_colum = [

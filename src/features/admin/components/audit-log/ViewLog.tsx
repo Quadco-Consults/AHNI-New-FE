@@ -26,8 +26,6 @@ const InfoRow = ({ label, value }: { label: string; value?: string }) => (
 );
 
 const ViewLog = ({ data }: ViewLogProps) => {
-  // console.log({ data });
-
   const fields = [
     { label: "User", value: data?.user?.full_name },
     { label: "IP Address", value: data?.ip_address },
@@ -38,11 +36,37 @@ const ViewLog = ({ data }: ViewLogProps) => {
     { label: "Content Type", value: data?.content_type },
   ];
 
+  // what an update changed, field by field (recorded from 15 Dec 2026 onwards)
+  const changes: { field: string; before: string; after: string }[] = (data as any)?.metadata?.changes || [];
+
   return (
     <CardContent>
       {fields.map(({ label, value }) => (
         <InfoRow key={label} label={label} value={value} />
       ))}
+      {changes.length > 0 && (
+        <div className='mt-4'>
+          <p className='text-[12px] font-bold text-gray-700 mb-2'>What changed</p>
+          <table className='w-full text-[12px] border border-gray-200'>
+            <thead className='bg-gray-50'>
+              <tr>
+                <th className='text-left p-2 border-b'>Field</th>
+                <th className='text-left p-2 border-b'>Before</th>
+                <th className='text-left p-2 border-b'>After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {changes.map((c, i) => (
+                <tr key={i} className='align-top'>
+                  <td className='p-2 border-b font-medium'>{c.field}</td>
+                  <td className='p-2 border-b text-gray-600 break-words'>{c.before || "—"}</td>
+                  <td className='p-2 border-b text-gray-900 break-words'>{c.after || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </CardContent>
   );
 };
