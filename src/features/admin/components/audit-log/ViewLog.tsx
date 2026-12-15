@@ -34,7 +34,7 @@ const ViewLog = ({ data }: ViewLogProps) => {
     { label: "Description", value: data?.description },
     { label: "User Agent", value: data?.user_agent },
     { label: "Action Type", value: data?.action_type_display },
-    { label: "Model", value: data?.metadata?.model },
+    { label: "Record", value: (data as any)?.record_type ?? data?.metadata?.model },
     { label: "Content Type", value: data?.content_type },
   ];
 

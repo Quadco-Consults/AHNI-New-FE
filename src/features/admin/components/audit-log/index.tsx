@@ -120,9 +120,10 @@ const AuditLog = () => {
       accessorKey: "action_type_display",
     },
     {
-      header: "Module",
-      id: "metadata.model",
-      accessorKey: "metadata.model",
+      header: "Record",
+      id: "record_type",
+      // plain words from the server ("Payment voucher"); older entries fall back to the model name
+      accessorFn: (row: any) => row.record_type ?? row.metadata?.model,
     },
     {
       header: "Details",
