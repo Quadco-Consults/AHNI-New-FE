@@ -46,7 +46,7 @@ const AddQuestionairs = () => {
             body: data,
           })
         : await questionairs(data);
-      toast.success("Questionairs Added Succesfully");
+      toast.success("Questionnaire saved");
       dispatch(closeDialog());
       form.reset();
     } catch (error: any) {

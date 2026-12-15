@@ -232,7 +232,7 @@ export const userColumns: ColumnDef<IUser>[] = [
   {
     header: "Full Name",
     id: "full_name",
-    accessorFn: ({ first_name, last_name }) => `${first_name} ${last_name}`,
+    accessorFn: ({ first_name, last_name }) => [first_name, last_name].filter(Boolean).join(" "),
   },
 
   {

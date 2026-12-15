@@ -54,7 +54,7 @@ export default function AllQuestionnaire() {
   return (
     <div>
       <div className='flex justify-between items-center py-6 mb-6'>
-        <h1 className='text-error font-semibold text-sm'>Questionairs</h1>
+        <h1 className='text-error font-semibold text-sm'>Questionnaires</h1>
         <div className='flex gap-2'>
           <Button
             onClick={() => setBulkUploadOpen(true)}
