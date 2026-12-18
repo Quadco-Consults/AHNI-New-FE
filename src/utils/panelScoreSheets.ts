@@ -5,6 +5,7 @@
  * (features/hr/utils/interviewScoreSheet.ts). Only submitted scores are included (the server leaves drafts out).
  */
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
+import { addRecommendationChecklist, recommendationText } from "@/utils/interviewRecommendation";
 import { AhniPdf, fileSafe } from "@/utils/ahniPdf";
 
 export type PanelKind = "consultancy" | "adhoc";
@@ -22,6 +23,9 @@ type InterviewerSheet = {
   ratings: Rating[];
   preferred?: boolean;
   recommendation?: string;
+  recommendation_choice?: string;
+  follow_up_with?: string;
+  refer_to_position?: string;
 };
 type Interview = {
   id: string;
@@ -57,21 +61,25 @@ export async function fetchPanelScoreSheet(kind: PanelKind, applicantId: string)
 
 function interviewerPage(pdf: AhniPdf, s: PanelScoreSheet, iv: Interview, i: InterviewerSheet) {
   pdf.heading("Candidate & interview");
-  pdf.details([
-    ["Candidate", s.candidate.name],
-    ["Email", s.candidate.email],
-    ["Position", s.candidate.position || s.candidate.advert],
-    ["Interview type", iv.type],
-    ["Interview date", fmt(iv.date)],
-    ["Location", iv.location],
-  ]);
+  pdf.details(
+    [
+      ["Candidate", s.candidate.name],
+      ["Position", s.candidate.position || s.candidate.advert],
+      ["Interview type", iv.type],
+      ["Interview date", fmt(iv.date)],
+    ],
+    2
+  );
   pdf.heading("Interviewer");
-  pdf.details([
-    ["Interviewer", `${i.name || "Interviewer"}${i.preferred ? " (preferred candidate)" : ""}`],
-    ["Submitted", fmt(i.submitted_at) || "Yes"],
-    ["Total", i.total == null ? "—" : `${i.total} / ${i.max_total}`],
-    ["Score", pct(i.percentage)],
-  ]);
+  pdf.details(
+    [
+      ["Interviewer", `${i.name || "Interviewer"}${i.preferred ? " (preferred)" : ""}`],
+      ["Submitted", fmt(i.submitted_at) || "Yes"],
+      ["Total", i.total == null ? "—" : `${i.total} / ${i.max_total}`],
+      ["Score", pct(i.percentage)],
+    ],
+    2
+  );
   pdf.heading(`Ratings (1 – ${i.ratings[0]?.max ?? 5})`);
   const withComments = i.ratings.some((r) => r.comment);
   pdf.table(
@@ -82,8 +90,9 @@ function interviewerPage(pdf: AhniPdf, s: PanelScoreSheet, iv: Interview, i: Int
     }),
     withComments ? { 0: { cellWidth: 48, fontStyle: "bold" }, 1: { cellWidth: 20 } } : { 0: { fontStyle: "bold" }, 1: { cellWidth: 30 } }
   );
-  if (i.comment) pdf.note("Comments", i.comment);
-  if (i.recommendation !== undefined) pdf.note("Recommendation", i.recommendation || "No recommendation given.");
+  addRecommendationChecklist(pdf, i as any);
+  const remarks = [i.comment, i.recommendation].filter(Boolean).join("\n");
+  if (remarks) pdf.note("Comments", remarks);
   pdf.signatures(["Interviewer", "Witness / HR"]);
 }
 
@@ -104,7 +113,7 @@ function summaryPage(pdf: AhniPdf, s: PanelScoreSheet) {
       ["Submitted", `${iv.interviewers.length} of ${iv.interviewers.length + iv.pending.length}`],
     ]);
     if (iv.interviewers.length) {
-      const hasRec = iv.interviewers.some((i) => i.recommendation !== undefined);
+      const hasRec = true;
       pdf.table(
         hasRec ? ["Interviewer", "Submitted", "Total", "Score", "Recommendation"] : ["Interviewer", "Submitted", "Total", "Score"],
         iv.interviewers.map((i) => {
@@ -114,7 +123,7 @@ function summaryPage(pdf: AhniPdf, s: PanelScoreSheet) {
             i.total == null ? "—" : `${i.total} / ${i.max_total}`,
             pct(i.percentage),
           ];
-          return hasRec ? [...row, i.recommendation || "—"] : row;
+          return hasRec ? [...row, recommendationText(i as any) || i.recommendation || "—"] : row;
         }),
         { 0: { cellWidth: 45 } }
       );

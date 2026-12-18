@@ -65,6 +65,10 @@ export interface SelectionDetail extends SelectionCandidate {
       score: number | null;
       preferred: boolean;
       recommendation: string;
+      /** the assessment sheet's checklist */
+      recommendation_choice?: string;
+      follow_up_with?: string;
+      refer_to_position?: string;
       ratings: SelectionRating[];
     }[];
   } | null;

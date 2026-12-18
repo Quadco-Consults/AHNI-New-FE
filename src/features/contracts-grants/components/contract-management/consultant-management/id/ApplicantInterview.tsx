@@ -1,6 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import RecommendationChecklist from "@/components/RecommendationChecklist";
+import { EMPTY_RECOMMENDATION, recommendationProblem, type RecommendationValue } from "@/utils/interviewRecommendation";
 import BackNavigation from "@/components/BackNavigation";
 import FormButton from "@/components/FormButton";
 import Card from "@/components/Card";
@@ -147,6 +149,10 @@ export default function ApplicantInterviewPage() {
         isCommitteeMember);
 
 
+    // the assessment sheet's recommendation checklist and comments (outside the form: its values are summed as scores)
+    const [checklist, setChecklist] = useState<RecommendationValue>(EMPTY_RECOMMENDATION);
+    const [overallComments, setOverallComments] = useState("");
+
     const form = useForm({
         defaultValues: {
             // Interview type - required field
@@ -184,10 +190,19 @@ export default function ApplicantInterviewPage() {
             return;
         }
 
+        const checklistProblem = recommendationProblem(checklist);
+        if (checklistProblem) {
+            toast.error(checklistProblem);
+            return;
+        }
+
         try {
             // Step 1: Submit interview scores
             const interviewPayload = {
                 ...data, // This contains all the scores with correct field names
+                ...checklist,
+                comments: overallComments,
+                recommendation: overallComments, // the ad hoc score's name for the same text
             };
 
 
@@ -751,6 +766,20 @@ export default function ApplicantInterviewPage() {
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                        </div>
+
+                        <div className="bg-gray-50 p-4 rounded-lg space-y-4">
+                            <RecommendationChecklist value={checklist} onChange={setChecklist} />
+                            <div className="space-y-1">
+                                <label className="text-sm font-semibold">Comments</label>
+                                <textarea
+                                    className="w-full rounded-md border px-3 py-2 text-sm"
+                                    rows={3}
+                                    placeholder="Comments on the candidate and your recommendation (optional)"
+                                    value={overallComments}
+                                    onChange={(e) => setOverallComments(e.target.value)}
+                                />
                             </div>
                         </div>
 

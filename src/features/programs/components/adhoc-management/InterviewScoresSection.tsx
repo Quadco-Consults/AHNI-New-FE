@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { recommendationText } from "@/utils/interviewRecommendation";
 import PdfDownloadButton from "@/components/PdfDownloadButton";
 import { downloadInterviewerSheet, downloadPanelScoreSheets } from "@/utils/panelScoreSheets";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
@@ -22,6 +23,10 @@ interface InterviewScore {
   total_score: number;
   percentage_score: number;
   submitted_at: string;
+  recommendation_choice?: string;
+  follow_up_with?: string;
+  refer_to_position?: string;
+  recommendation?: string;
 }
 
 interface Interview {
@@ -226,6 +231,22 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
                   );
                 })}
               </div>
+              {(score.recommendation_choice || score.recommendation) && (
+                <div className="mt-3 space-y-1 border-t pt-3 text-sm">
+                  {score.recommendation_choice && (
+                    <p>
+                      <span className="text-gray-500">Recommendation: </span>
+                      <span className="font-medium">{recommendationText(score as any)}</span>
+                    </p>
+                  )}
+                  {score.recommendation && (
+                    <p>
+                      <span className="text-gray-500">{score.recommendation_choice ? "Comments: " : "Recommendation: "}</span>
+                      {score.recommendation}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

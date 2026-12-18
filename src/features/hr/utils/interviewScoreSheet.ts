@@ -3,6 +3,7 @@
  * candidate, their comment per category and their recommendation.
  */
 import { AhniPdf, fileSafe } from '@/utils/ahniPdf';
+import { addRecommendationChecklist, recommendationText } from '@/utils/interviewRecommendation';
 import type { SelectionDetail } from '@/features/hr/controllers/selectionController';
 
 type Interview = NonNullable<SelectionDetail['interview']>;
@@ -45,7 +46,8 @@ function addSheet(pdf: AhniPdf, c: SelectionDetail, iv: Interview, i: Interviewe
     pdf.note('Ratings', 'This interviewer has not submitted scores.');
   }
 
-  pdf.note('Recommendation', i.recommendation || 'No recommendation given.');
+  addRecommendationChecklist(pdf, i as any);
+  if (i.recommendation) pdf.note('Comments', i.recommendation);
   pdf.signatures(['Interviewer', 'HR']);
 }
 
@@ -80,7 +82,7 @@ export async function downloadAllScoreSheets(c: SelectionDetail) {
       `${i.name || 'Interviewer'}${i.preferred ? ' (preferred)' : ''}`,
       i.submitted ? fmt(i.submitted_at) || 'Yes' : 'No',
       pct(i.score),
-      i.recommendation || '—',
+      recommendationText(i as any) || i.recommendation || '—',
     ]),
     { 0: { cellWidth: 45 }, 1: { cellWidth: 28 }, 2: { cellWidth: 18 } }
   );

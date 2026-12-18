@@ -17,6 +17,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "date-fns";
 import { useForm } from "react-hook-form";
+import { useState } from "react";
+import RecommendationChecklist from "@/components/RecommendationChecklist";
+import { EMPTY_RECOMMENDATION, recommendationProblem, type RecommendationValue } from "@/utils/interviewRecommendation";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { useCreateInterview, useGetInterviews, useUpdateInterview } from "@/features/hr/controllers/hrInterviewController";
@@ -93,6 +96,7 @@ const InterviewForm = () => {
   console.log("Current application data:", data?.data);
 
   const form = useForm();
+  const [checklist, setChecklist] = useState<RecommendationValue>(EMPTY_RECOMMENDATION);
 
   const {
     register,
@@ -103,6 +107,11 @@ const InterviewForm = () => {
   } = form;
 
   const onSubmit = async (formData: any) => {
+    const checklistProblem = recommendationProblem(checklist);
+    if (checklistProblem) {
+      toast.error(checklistProblem);
+      return;
+    }
     const payload = {
       // candidate_name: data?.data?.applicant_name,
       // position_applied: data?.data?.position_applied,
@@ -124,6 +133,7 @@ const InterviewForm = () => {
       is_preferred: formData.preference,
       // preferred_candidate: formData.preference,
       recommendation: formData.recommendations,
+      ...checklist,
       application: params?.appID as string,
     };
     try {
@@ -312,6 +322,7 @@ const InterviewForm = () => {
               </div>
             </Card>
           ))}
+          <RecommendationChecklist value={checklist} onChange={setChecklist} />
           <div className=''>
             <label htmlFor={`recommendations`} className='font-semibold'>
               Recommendations

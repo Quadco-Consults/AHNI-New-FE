@@ -6,6 +6,8 @@
  * consultant metric (11 different criteria), whose answers were silently dropped and saved as 0/35.
  */
 import { useMemo, useState } from "react";
+import RecommendationChecklist from "@/components/RecommendationChecklist";
+import { EMPTY_RECOMMENDATION, recommendationProblem, type RecommendationValue } from "@/utils/interviewRecommendation";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -80,6 +82,7 @@ export default function AdhocInterviewScoreForm() {
   const [comments, setComments] = useState<Record<string, string>>({});
   const [preferred, setPreferred] = useState(false);
   const [recommendation, setRecommendation] = useState("");
+  const [checklist, setChecklist] = useState<RecommendationValue>(EMPTY_RECOMMENDATION);
   const [saving, setSaving] = useState(false);
   const [loadedFrom, setLoadedFrom] = useState<string | null>(null);
 
@@ -95,6 +98,11 @@ export default function AdhocInterviewScoreForm() {
     setComments(c);
     setPreferred(!!myScore.preferred_candidate);
     setRecommendation(myScore.recommendation ?? "");
+    setChecklist({
+      recommendation_choice: myScore.recommendation_choice || "",
+      follow_up_with: myScore.follow_up_with || "",
+      refer_to_position: myScore.refer_to_position || "",
+    });
     setLoadedFrom(myScore.id);
   }
 
@@ -108,9 +116,14 @@ export default function AdhocInterviewScoreForm() {
       toast.error("Rate every criterion before submitting.");
       return;
     }
+    const problem = recommendationProblem(checklist);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
     setSaving(true);
     try {
-      const payload: Record<string, unknown> = { interview: interview.id, preferred_candidate: preferred, recommendation };
+      const payload: Record<string, unknown> = { interview: interview.id, preferred_candidate: preferred, recommendation, ...checklist };
       CRITERIA.forEach(({ key }) => {
         payload[`${key}_rating`] = ratings[key];
         payload[`${key}_comments`] = comments[key] ?? "";
@@ -193,6 +206,7 @@ export default function AdhocInterviewScoreForm() {
           </div>
 
           <div className="mt-4 space-y-3 border-t pt-4">
+            <RecommendationChecklist value={checklist} onChange={setChecklist} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={preferred} onChange={(e) => setPreferred(e.target.checked)} />
               Preferred candidate
@@ -200,7 +214,7 @@ export default function AdhocInterviewScoreForm() {
             <textarea
               className="w-full rounded-md border px-3 py-2 text-sm"
               rows={3}
-              placeholder="Overall recommendation (optional)"
+              placeholder="Comments on your recommendation (optional)"
               value={recommendation}
               onChange={(e) => setRecommendation(e.target.value)}
             />

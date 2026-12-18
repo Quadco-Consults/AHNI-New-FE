@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import RecommendationChecklist from "@/components/RecommendationChecklist";
+import { EMPTY_RECOMMENDATION, recommendationProblem, recommendationText, type RecommendationValue } from "@/utils/interviewRecommendation";
 import { useForm } from "react-hook-form";
 import Card from "@/components/Card";
 import FormButton from "@/components/FormButton";
@@ -47,6 +49,7 @@ const InterviewScoreCard = ({
   const [totalScore, setTotalScore] = useState(0);
   const [percentageScore, setPercentageScore] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  const [checklist, setChecklist] = useState<RecommendationValue>(EMPTY_RECOMMENDATION);
 
   // Fetch existing score for this interviewer
   const { data: myScoreData, isLoading: scoreLoading } = useGetMyInterviewScore(
@@ -116,6 +119,11 @@ const InterviewScoreCard = ({
       setValue("comments-7", existingScore.experience_comments || "");
       setValue("preferred_candidate", existingScore.preferred_candidate || false);
       setValue("recommendation", existingScore.recommendation || "");
+      setChecklist({
+        recommendation_choice: (existingScore as any).recommendation_choice || "",
+        follow_up_with: (existingScore as any).follow_up_with || "",
+        refer_to_position: (existingScore as any).refer_to_position || "",
+      });
     }
   }, [existingScore, setValue]);
 
@@ -148,6 +156,11 @@ const InterviewScoreCard = ({
         return;
       }
     }
+    const checklistProblem = recommendationProblem(checklist);
+    if (checklistProblem) {
+      toast.error(checklistProblem);
+      return;
+    }
 
     const scoreData: any = {
       interview: interviewId, // Backend expects 'interview' field (ForeignKey)
@@ -169,6 +182,7 @@ const InterviewScoreCard = ({
       experience_comments: formData["comments-7"],
       preferred_candidate: formData.preferred_candidate || false,
       recommendation: formData.recommendation,
+      ...checklist,
       status: "SUBMITTED",
     };
 
@@ -297,6 +311,9 @@ const InterviewScoreCard = ({
         <div className="space-y-4">
           <div>
             <p className="font-semibold mb-2">Recommendation</p>
+            {(existingScore as any).recommendation_choice && (
+              <p className="font-medium">{recommendationText(existingScore as any)}</p>
+            )}
             <p>{existingScore.recommendation || "No recommendation provided"}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -467,6 +484,8 @@ const InterviewScoreCard = ({
         ))}
 
         <Separator />
+
+        <RecommendationChecklist value={checklist} onChange={setChecklist} />
 
         <div>
           <label htmlFor="recommendation" className="font-semibold">

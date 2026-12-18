@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { recommendationText } from '@/utils/interviewRecommendation';
 import { ChevronDown, Download, FileText, Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -132,9 +133,15 @@ const Interviewer = ({
               ))}
             </TableBody>
           </Table>
-          {i.recommendation && (
+          {i.recommendation_choice && (
             <p className='text-sm'>
               <span className='text-muted-foreground'>Recommendation: </span>
+              <span className='font-medium'>{recommendationText(i as any)}</span>
+            </p>
+          )}
+          {i.recommendation && (
+            <p className='text-sm'>
+              <span className='text-muted-foreground'>{i.recommendation_choice ? "Comments: " : "Recommendation: "}</span>
               {i.recommendation}
             </p>
           )}
