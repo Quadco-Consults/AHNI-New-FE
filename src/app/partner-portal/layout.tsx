@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
@@ -64,28 +62,8 @@ export default function PartnerPortalLayout({ children }: { children: React.Reac
     router.replace("/partner-portal/login");
   };
 
-  // Sign-in, set-password and forgot-password pages: simple header, no navigation
-  if (open)
-    return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <header className="border-b bg-white">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <Link href="/opportunities" className="flex items-center gap-3">
-              <Image src="/imgs/logo.png" alt="AHNi" width={40} height={40} style={{ width: "auto", height: 40 }} />
-              <div className="leading-tight">
-                <p className="text-lg font-bold text-gray-900">AHNi Partner Portal</p>
-                <p className="hidden text-xs text-gray-500 sm:block">Sub-grant applicants and sub-recipients</p>
-              </div>
-            </Link>
-            <Link href="/opportunities" className="text-sm font-medium text-gray-700 hover:text-primary">
-              Opportunities
-            </Link>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-        <Footer />
-      </div>
-    );
+  // Sign-in, set-password and forgot-password pages use the system-wide sign-in design, full screen
+  if (open) return <>{children}</>;
 
   if (!ready)
     return (

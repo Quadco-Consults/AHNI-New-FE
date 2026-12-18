@@ -8,7 +8,7 @@ import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PublicCard } from "@/components/public/PublicShell";
+import AuthSplitLayout, { authButtonClass, authInputClass } from "@/components/auth/AuthSplitLayout";
 import { errorMessage, usePartnerLogin } from "@/features/partner-portal/api";
 
 function safeNext(next: string | null) {
@@ -28,43 +28,53 @@ function LoginForm() {
   };
 
   return (
-    <PublicCard className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold text-gray-900">Sign in</h1>
-      <p className="mt-1 text-sm text-gray-600">For organisations that have applied for an AHNi sub-grant.</p>
-      <form onSubmit={submit} className="mt-6 space-y-4">
+    <AuthSplitLayout
+      title="Partner Portal"
+      subtitle="Sign in with your organisation's e-mail"
+      footer={
+        <>
+          No account yet? Your organisation gets one when it first applies for a sub-grant.{" "}
+          <Link href="/opportunities" className="font-medium text-primary hover:underline">
+            See open sub-grants
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={submit} className="space-y-8">
         <div className="space-y-1.5">
-          <Label htmlFor="email">Organisation e-mail</Label>
-          <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Label htmlFor="email">
+            Organisation e-mail <span className="text-red-600">*</span>
+          </Label>
+          <Input id="email" type="email" autoComplete="email" placeholder="Enter email" className={authInputClass} value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
-            <Link href="/partner-portal/forgot-password" className="text-xs text-primary hover:underline">
-              Forgot password?
+        <div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password">
+              Password <span className="text-red-600">*</span>
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter password"
+              className={authInputClass}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <div className="mt-3 flex justify-end">
+            <Link href="/partner-portal/forgot-password" className="font-medium text-primary">
+              Forgot Password ?
             </Link>
           </div>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
         </div>
         {login.isError && <p className="text-sm text-red-600">{errorMessage(login.error, "Could not sign in. Try again.")}</p>}
-        <Button type="submit" className="w-full" disabled={login.isPending}>
-          {login.isPending ? "Signing in…" : "Sign in"}
+        <Button type="submit" className={authButtonClass} disabled={login.isPending}>
+          {login.isPending ? "Signing in…" : "Login"}
         </Button>
       </form>
-      <div className="mt-6 border-t pt-4 text-sm text-gray-600">
-        No account yet? Your organisation gets one when it first applies for a sub-grant.{" "}
-        <Link href="/opportunities" className="font-medium text-primary hover:underline">
-          See open sub-grants
-        </Link>
-        .
-      </div>
-    </PublicCard>
+    </AuthSplitLayout>
   );
 }
 

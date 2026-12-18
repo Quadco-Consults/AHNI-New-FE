@@ -2,15 +2,16 @@
 
 export const dynamic = "force-dynamic";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GRANTS_EMAIL, PublicCard, PublicLoading, PublicMessage } from "@/components/public/PublicShell";
+import { PublicLoading } from "@/components/public/PublicShell";
+import AuthSplitLayout, { authButtonClass, authInputClass } from "@/components/auth/AuthSplitLayout";
 import { errorMessage, fieldErrors, useCheckPasswordLink, useSetPassword } from "@/features/partner-portal/api";
-
-const CONTACT = { label: "AHNi Contracts & Grants", email: GRANTS_EMAIL };
 
 function SetPasswordForm() {
   const params = useSearchParams();
@@ -23,56 +24,74 @@ function SetPasswordForm() {
 
   if (!uid || !token || link.isError)
     return (
-      <PublicMessage
-        contact={CONTACT}
-        title="This link is no longer valid"
-        message="It has been used already or has expired. Ask for a new one below."
-        action={{ label: "Get a new link", href: "/partner-portal/forgot-password" }}
-      />
+      <AuthSplitLayout title="Link no longer valid">
+        <div className="space-y-4 text-center">
+          <AlertCircle className="mx-auto h-12 w-12 text-gray-300" />
+          <p className="text-[#667185]">It has been used already or has expired. Ask for a new one.</p>
+          <Button asChild className={authButtonClass}>
+            <Link href="/partner-portal/forgot-password">Get a new link</Link>
+          </Button>
+        </div>
+      </AuthSplitLayout>
     );
-  if (link.isLoading) return <PublicLoading />;
+  if (link.isLoading)
+    return (
+      <AuthSplitLayout title="Set your password">
+        <PublicLoading />
+      </AuthSplitLayout>
+    );
   if (save.isSuccess)
     return (
-      <PublicMessage
-        tone="success"
-        title="Password set"
-        message="You can now sign in to the partner portal."
-        action={{ label: "Sign in", href: "/partner-portal/login" }}
-      />
+      <AuthSplitLayout title="Password set">
+        <div className="space-y-4 text-center">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
+          <p className="text-[#667185]">You can now sign in to the partner portal.</p>
+          <Button asChild className={authButtonClass}>
+            <Link href="/partner-portal/login">Sign in</Link>
+          </Button>
+        </div>
+      </AuthSplitLayout>
     );
 
   const errs = save.error ? fieldErrors(save.error) : {};
   const mismatch = pw2.length > 0 && pw !== pw2;
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pw !== pw2) return;
-    save.mutate({ uid, token, password: pw, password_confirm: pw2 });
-  };
-
   return (
-    <PublicCard className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold text-gray-900">Set your password</h1>
-      <p className="mt-1 text-sm text-gray-600">
-        Partner portal account for <strong>{link.data?.organisation}</strong> ({link.data?.email}).
-      </p>
-      <form onSubmit={submit} className="mt-6 space-y-4">
+    <AuthSplitLayout
+      title="Set your password"
+      subtitle={
+        <>
+          Partner portal account for <strong>{link.data?.organisation}</strong> ({link.data?.email})
+        </>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (pw === pw2) save.mutate({ uid, token, password: pw, password_confirm: pw2 });
+        }}
+        className="space-y-8"
+      >
         <div className="space-y-1.5">
-          <Label htmlFor="pw">New password</Label>
-          <Input id="pw" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required />
+          <Label htmlFor="pw">
+            New password <span className="text-red-600">*</span>
+          </Label>
+          <Input id="pw" type="password" autoComplete="new-password" placeholder="Enter password" className={authInputClass} value={pw} onChange={(e) => setPw(e.target.value)} required />
           <p className="text-xs text-gray-500">At least 8 characters; not only numbers, not a common password, and not like your e-mail.</p>
           {errs.password && <p className="text-xs text-red-600">{errs.password}</p>}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="pw2">Repeat the password</Label>
-          <Input id="pw2" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+          <Label htmlFor="pw2">
+            Repeat the password <span className="text-red-600">*</span>
+          </Label>
+          <Input id="pw2" type="password" autoComplete="new-password" placeholder="Repeat password" className={authInputClass} value={pw2} onChange={(e) => setPw2(e.target.value)} required />
           {mismatch && <p className="text-xs text-red-600">The passwords do not match.</p>}
         </div>
         {save.isError && !errs.password && <p className="text-sm text-red-600">{errorMessage(save.error)}</p>}
-        <Button type="submit" className="w-full" disabled={save.isPending || mismatch || !pw}>
+        <Button type="submit" className={authButtonClass} disabled={save.isPending || mismatch || !pw}>
           {save.isPending ? "Saving…" : "Set password"}
         </Button>
       </form>
-    </PublicCard>
+    </AuthSplitLayout>
   );
 }
 
