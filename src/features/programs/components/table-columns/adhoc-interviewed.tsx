@@ -1,6 +1,8 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import PdfDownloadButton from "@/components/PdfDownloadButton";
+import { downloadPanelScoreSheets } from "@/utils/panelScoreSheets";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import MoreOptionsHorizontalIcon from "@/components/icons/MoreOptionsHorizontalIcon";
@@ -98,6 +100,12 @@ const TableMenu = (applicant: IAdhocApplicant) => {
               View Details
             </Button>
           </Link>
+          <PdfDownloadButton
+            label="Download score sheets"
+            variant="ghost"
+            className="w-full justify-start"
+            make={() => downloadPanelScoreSheets("adhoc", applicant.id)}
+          />
         </PopoverContent>
       </Popover>
     </div>

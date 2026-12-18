@@ -291,6 +291,9 @@ export class AhniPdf {
       margin: { left: MARGIN, right: MARGIN, bottom: 16 },
       theme: 'grid',
       styles: BASE_STYLES,
+      // move a row that does not fit to the next page instead of splitting it (a split note left an
+      // empty box at the top of the next page)
+      rowPageBreak: 'avoid',
       ...opts,
     });
     this.y = ((this.doc as any).lastAutoTable?.finalY ?? this.y) + 5;

@@ -206,6 +206,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
             data={applicantsWithScores.length > 0 ? applicantsWithScores : interviewedApplicants}
             isLoading={isFetching || loadingScores}
             pagination={(data?.data as any)?.pagination || (data?.data as any)?.paginator ? {
+              page: currentPage,
               total: ((data?.data as any)?.pagination?.count || (data?.data as any)?.paginator?.count) ?? interviewedApplicants.length,
               pageSize: ((data?.data as any)?.pagination?.page_size || (data?.data as any)?.paginator?.page_size) ?? 10,
               onChange: (page: number) => setCurrentPage(page),

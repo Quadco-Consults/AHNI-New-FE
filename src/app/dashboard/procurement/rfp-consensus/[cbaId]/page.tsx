@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import CbaEvaluationDownloads from "@/features/procurement/components/competitive-bid-analysis/CbaEvaluationDownloads";
 import { useParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -178,6 +179,8 @@ export default function RFPConsensusPage() {
           </div>
         </div>
       </div>
+
+      <CbaEvaluationDownloads cbaId={cbaId} />
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

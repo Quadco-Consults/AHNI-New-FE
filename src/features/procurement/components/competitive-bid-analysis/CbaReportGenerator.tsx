@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import CbaEvaluationDownloads from "@/features/procurement/components/competitive-bid-analysis/CbaEvaluationDownloads";
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -102,6 +103,7 @@ const CbaReportGenerator: React.FC<{ cbaId: string }> = ({ cbaId }) => {
     <div className="space-y-4">
       <div className="flex gap-3 print:hidden">
         <Button variant="outline" onClick={() => window.print()}><Printer size={16} /> Print / save as PDF</Button>
+        <CbaEvaluationDownloads cbaId={cbaId} compact />
       </div>
 
       <div className="bg-white p-8 text-black print:p-0" style={{ fontFamily: "Calibri, Carlito, Arial, Helvetica, sans-serif" }}>

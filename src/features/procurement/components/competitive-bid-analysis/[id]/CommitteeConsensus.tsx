@@ -1,5 +1,6 @@
 "use client";
 import { cbaBase, cbaRoute } from "@/features/procurement/utils/solicitationRoutes";
+import CbaEvaluationDownloads from "@/features/procurement/components/competitive-bid-analysis/CbaEvaluationDownloads";
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -117,6 +118,8 @@ export const CommitteeConsensus = ({ cbaId, onProgressToReview }: CommitteeConse
           )}
         </div>
       </div>
+
+      <CbaEvaluationDownloads cbaId={cbaId} />
 
       {/* Member Participation Status */}
       <Card>

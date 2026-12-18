@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PdfDownloadButton from "@/components/PdfDownloadButton";
+import { downloadInterviewerSheet, downloadPanelScoreSheets } from "@/utils/panelScoreSheets";
 import AxiosWithToken from "@/constants/api_management/MyHttpHelperWithToken";
 import { LoadingSpinner } from "@/components/Loading";
 
@@ -143,11 +145,16 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
 
   return (
     <div className="space-y-6 p-6 bg-white rounded-lg border">
-      <div className="border-b pb-4">
-        <h3 className="font-semibold text-lg">Interview Scores</h3>
-        <p className="text-sm text-gray-500 mt-1">
-          {scores.length} of {interview.committee_members?.length || 0} committee members have submitted scores
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
+        <div>
+          <h3 className="font-semibold text-lg">Interview Scores</h3>
+          <p className="text-sm text-gray-500 mt-1">
+            {scores.length} of {interview.committee_members?.length || 0} committee members have submitted scores
+          </p>
+        </div>
+        {scores.length > 0 && (
+          <PdfDownloadButton label="Download all score sheets" make={() => downloadPanelScoreSheets("adhoc", applicantId)} />
+        )}
       </div>
 
       {/* Average Scores Summary */}
@@ -185,9 +192,18 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
           return (
             <div key={score.id} className="border rounded-lg p-4">
               <div className="flex justify-between items-center mb-3">
-                <h5 className="font-medium">
-                  Interviewer {index + 1}: {score.interviewer_name || 'Anonymous'}
-                </h5>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h5 className="font-medium">
+                    Interviewer {index + 1}: {score.interviewer_name || 'Anonymous'}
+                  </h5>
+                  {score.interviewer_name && (
+                    <PdfDownloadButton
+                      label="Score sheet"
+                      variant="ghost"
+                      make={() => downloadInterviewerSheet("adhoc", applicantId, score.interviewer_name)}
+                    />
+                  )}
+                </div>
                 <div className="text-right">
                   <div className="font-bold text-lg">
                     {totalScore}/35

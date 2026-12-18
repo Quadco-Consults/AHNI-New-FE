@@ -1,5 +1,6 @@
 "use client";
 import { cbaBase, cbaRoute, soBase } from "@/features/procurement/utils/solicitationRoutes";
+import CbaEvaluationDownloads from "@/features/procurement/components/competitive-bid-analysis/CbaEvaluationDownloads";
 
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation";
@@ -437,6 +438,7 @@ const CompetitiveBidAnalysisDetail = () => {
                                     Download Report
                                 </Button>
                             </Link>
+                            <CbaEvaluationDownloads cbaId={id as string} compact />
                         </div>
                     </div>
                 </div>

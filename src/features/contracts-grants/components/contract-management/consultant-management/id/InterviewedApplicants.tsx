@@ -1,5 +1,8 @@
 "use client";
 import { confirmDialog } from "@/components/ConfirmDialogHost";
+import { useGetSingleConsultantManagement } from "@/features/contracts-grants/controllers/consultantManagementController";
+import PdfDownloadButton from "@/components/PdfDownloadButton";
+import { downloadPanelScoreSheets } from "@/utils/panelScoreSheets";
 
 import { useState } from "react";
 import { useParams, usePathname } from "next/navigation";
@@ -38,6 +41,9 @@ export default function InterviewedApplicants() {
 
   // Detect if we're in adhoc mode
   const isAdhoc = !!(pathname && pathname.includes("adhoc-management"));
+  // the advert's position, for applicants who didn't state one (the list is one advert's applicants)
+  const { data: advertData } = useGetSingleConsultantManagement(consultancyId, !isAdhoc && !!consultancyId);
+  const advertPosition = (advertData as any)?.data?.title || (advertData as any)?.data?.position || "";
 
   // Call appropriate API based on type
   const consultancyQuery = useGetAllConsultancyApplicants({
@@ -94,6 +100,7 @@ export default function InterviewedApplicants() {
               applicant.position ||
               applicant.job_title ||
               applicant.role ||
+              advertPosition ||
               'Position not specified',
     // Ensure consultant_id is present
     consultant_id: applicant.consultant_id || consultancyId,
@@ -377,6 +384,7 @@ export default function InterviewedApplicants() {
                 View
               </Button>
             </Link>
+            <PdfDownloadButton label="Score sheets" make={() => downloadPanelScoreSheets("consultancy", applicant.id)} />
             <Button
               size="sm"
               className="flex items-center gap-1 bg-green-600 hover:bg-green-700"
@@ -424,6 +432,7 @@ export default function InterviewedApplicants() {
           data={interviewedApplicants}
           isLoading={isFetching}
           pagination={{
+            page,
             total: interviewedApplicants.length,
             pageSize: 20,
             onChange: setPage,
