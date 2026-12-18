@@ -47,8 +47,25 @@ class ChatWebSocketClient {
 
   constructor(token: string) {
     // Determine WebSocket URL based on environment
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = process.env.NEXT_PUBLIC_WEBSOCKET_URL || window.location.host;
+    // The chat socket lives on the API server (its ASGI process behind /ws/), not on the site serving the
+    // front end: NEXT_PUBLIC_WEBSOCKET_URL when set, else the host of the API address the app already uses.
+    let protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    let host = window.location.host;
+    const configured = process.env.NEXT_PUBLIC_WEBSOCKET_URL;
+    const api = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
+    try {
+      if (configured) {
+        const u = new URL(configured.includes('://') ? configured : `${protocol}//${configured}`);
+        host = u.host;
+        protocol = u.protocol === 'https:' || u.protocol === 'wss:' ? 'wss:' : 'ws:';
+      } else if (api) {
+        const u = new URL(api);
+        host = u.host;
+        protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
+      }
+    } catch {
+      /* keep the page's own host */
+    }
 
     // WebSocket URL includes token as query parameter for authentication
     this.url = `${protocol}//${host}/ws/chat/?token=${token}`;

@@ -28,8 +28,8 @@ export const useChatService = () => {
   }, [isLoggedIn, currentConversationId, initializeChat]);
 
   const handleSendMessage = useCallback(async (text: string) => {
-    if (!text.trim()) return;
-    await sendMessage(text.trim());
+    if (!text.trim()) return undefined;
+    return sendMessage(text.trim());
   }, [sendMessage]);
 
   const handleCreateNewConversation = useCallback(async () => {

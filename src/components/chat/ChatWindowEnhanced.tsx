@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { X, Send, Bot, AlertCircle, Clock, Shield, CheckCircle2, Wifi, WifiOff, Volume2, VolumeX } from 'lucide-react';
+import { X, Send, Bot, AlertCircle, Clock, Shield, CheckCircle2, Wifi, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -46,7 +46,7 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
   // WebSocket integration for real-time updates
   const { isConnected, subscribeToSession, sendTypingIndicator } = useChatWebSocket({
     autoConnect: isAuthenticated,
-    sessionId: currentConversationId,
+    sessionId: currentConversationId ?? undefined,
     onNewMessage: (messageData, sessionId) => {
       // Message received via WebSocket - already added to store
       console.log('[ChatWindow] New message received:', messageData);
@@ -222,9 +222,6 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
   const renderConnectionStatus = () => {
     if (!isAuthenticated) return null;
 
-    // Check if using mock chat
-    const useMockChat = process.env.NEXT_PUBLIC_USE_MOCK_CHAT === 'true';
-
     return (
       <div className="flex items-center space-x-1 text-xs">
         {isConnected ? (
@@ -232,15 +229,12 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
             <Wifi size={12} className="text-green-500" />
             <span className="text-green-600">Live</span>
           </>
-        ) : useMockChat ? (
+        ) : (
+          // Answers come over ordinary requests; the live connection only adds instant updates
+          // (typing, an administrator's replies), so its absence is not shown as a fault
           <>
             <Bot size={12} className="text-blue-500" />
             <span className="text-blue-600">AI Assistant</span>
-          </>
-        ) : (
-          <>
-            <WifiOff size={12} className="text-amber-500" />
-            <span className="text-amber-600">Reconnecting...</span>
           </>
         )}
       </div>
@@ -437,8 +431,7 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
             </Button>
           </form>
           <p className="text-xs text-muted-foreground mt-2 text-center">
-            {isConnected ? 'Real-time updates enabled' :
-             process.env.NEXT_PUBLIC_USE_MOCK_CHAT === 'true' ? 'AI Assistant Mode' : 'Reconnecting...'}
+            {isConnected ? 'Real-time updates enabled' : 'Answers come from the AHNi department guides'}
           </p>
         </div>
       </Card>

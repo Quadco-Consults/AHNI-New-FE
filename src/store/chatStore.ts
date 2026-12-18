@@ -13,7 +13,8 @@ export interface ChatState {
 
 export interface ChatActions {
   initializeChat: () => Promise<void>;
-  sendMessage: (text: string) => Promise<void>;
+  /** Sends a message; resolves to the server's reply (e.g. its `transferred` flag), or undefined on failure */
+  sendMessage: (text: string) => Promise<any>;
   createNewConversation: () => Promise<void>;
   loadConversation: (conversationId: string) => Promise<void>;
   loadConversations: () => Promise<void>;
@@ -121,6 +122,7 @@ export const useChatStore = create<ChatStore>()(
           // Refresh conversations list to include new messages
           await get().loadConversations();
 
+          return response;
         } catch (error: any) {
           console.error('Chat send message error:', error);
 
