@@ -6,8 +6,8 @@ import { ChatWindowEnhanced } from './ChatWindowEnhanced';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 
-// The ERP assistant is for signed-in staff; candidates and the public never see it.
-const PUBLIC_PREFIXES = ['/opportunities', '/jobs', '/adhoc-jobs', '/consultant-jobs', '/apply', '/test', '/preboarding', '/careers', '/portal-setup'];
+// The ERP assistant is for signed-in staff; candidates, partners, the public and the sign-in pages never show it.
+const PUBLIC_PREFIXES = ['/opportunities', '/jobs', '/adhoc-jobs', '/consultant-jobs', '/apply', '/test', '/preboarding', '/careers', '/portal-setup', '/sub-grants', '/partner-portal', '/auth'];
 
 interface ChatButtonProps {
   className?: string;

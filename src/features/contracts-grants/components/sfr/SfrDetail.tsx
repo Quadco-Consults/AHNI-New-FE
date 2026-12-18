@@ -23,6 +23,7 @@ import {
   fmtDate,
   money,
 } from "@/components/workflow/RecordUi";
+import SfrPaymentPanel from "./SfrPaymentPanel";
 import { EDITABLE, RECIPIENT_TYPES, SFR_TONES, Sfr, monthLabel, sfrs, useSubAwardTracker } from "@/features/contracts-grants/controllers/sfrController";
 
 const ORDER = ["DRAFT", "RECEIVED", "PROGRAMS_REVIEWED", "FINANCE_REVIEWED", "DOF_APPROVED", "SIGNED"];
@@ -134,7 +135,10 @@ export default function SfrDetail() {
               <KV k="Recipient type" v={RECIPIENT_TYPES.find((t) => t.value === s.recipient_type)?.label} />
               <KV k="Currency" v={s.currency} />
               <KV k="Due date" v={fmtDate(s.due_date)} />
-              <KV k="Received" v={fmtDate(s.received_date)} />
+              <KV
+                k="Received"
+                v={s.received_date ? `${fmtDate(s.received_date)}${s.submitted_by_partner_at ? " (sent on the partner portal)" : ""}` : fmtDate(s.received_date)}
+              />
               <KV
                 k="Narrative report"
                 v={
@@ -222,6 +226,8 @@ export default function SfrDetail() {
               <dd className="border-t border-gray-200 pt-2 text-right font-semibold tabular-nums">{money(s.totals.closing_cash)}</dd>
             </dl>
           </SectionCard>
+
+          <SfrPaymentPanel sfr={s} />
         </div>
 
         <div className="space-y-5">

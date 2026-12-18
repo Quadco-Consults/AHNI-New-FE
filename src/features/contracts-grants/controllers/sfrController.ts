@@ -33,6 +33,18 @@ export type Sfr = {
   status: SfrStatus;
   status_display: string;
   received_date: string | null;
+  /** Set when the sub-recipient sent it on the partner portal */
+  submitted_by_partner_at?: string | null;
+  /** Paying back the approved spending (set when the DoF approves) */
+  payment?: {
+    state: "none" | "due" | "requested" | "paid";
+    due_ngn: string | null;
+    disbursement: string | null;
+    paid_date: string | null;
+    prefill: { amount_usd: string | null; amount_ngn: string; exchange_rate: string | null } | null;
+    sub_grant: string;
+    payee: string;
+  };
   funds_received_this_period: string;
   opening_cash: string;
   narrative_report: string | null;

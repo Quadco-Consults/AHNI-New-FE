@@ -262,6 +262,8 @@ AxiosWithToken.interceptors.response.use(
         '/rfq',
         '/rfp',
         '/vendor-portal',
+        '/partner-portal',
+        '/sub-grants',
         '/opportunities',
         '/jobs',
         '/consultant-jobs',

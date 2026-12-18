@@ -23,6 +23,16 @@ export const partnerSubmissionColumns: ColumnDef<ISubGrantSubmissionPaginatedDat
             id: "organisation_name",
             accessorKey: "organisation_name",
             size: 200,
+            cell: ({ row }) => (
+                <div>
+                    <p>{row.original.organisation_name}</p>
+                    {row.original.submitted_via_portal && (
+                        <span className="mt-1 inline-block rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                            Applied online
+                        </span>
+                    )}
+                </div>
+            ),
         },
         {
             header: "Address",

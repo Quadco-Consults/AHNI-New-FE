@@ -128,7 +128,17 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
     if (scrollAreaRef.current) {
       setTimeout(() => {
         if (scrollAreaRef.current) {
-          scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+          // the ref is the ScrollArea root; the element that scrolls is its Radix viewport inside
+          const viewport =
+            scrollAreaRef.current.querySelector<HTMLElement>('[data-radix-scroll-area-viewport]') || scrollAreaRef.current;
+          // A long answer is read from its top: show the start of the newest reply; otherwise go to the bottom
+          const items = viewport.querySelectorAll<HTMLElement>('[data-chat-message]');
+          const last = items[items.length - 1];
+          if (last && last.dataset.chatMessage === 'reply' && last.offsetHeight > viewport.clientHeight * 0.8) {
+            viewport.scrollTop = last.offsetTop - 8;
+          } else {
+            viewport.scrollTop = viewport.scrollHeight;
+          }
         }
       }, 100);
     }
@@ -379,7 +389,7 @@ export const ChatWindowEnhanced = ({ isOpen, onClose }: ChatWindowEnhancedProps)
             </div>
           ) : (
             messages.map((msg: any, index: number) => (
-              <div key={index} className="space-y-1">
+              <div key={index} className="space-y-1" data-chat-message={msg.role === 'user' || msg.sender === 'user' ? 'user' : 'reply'}>
                 <EnhancedMessageBubble message={msg} />
                 {msg.created_datetime && (
                   <p className={`text-xs text-muted-foreground ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>

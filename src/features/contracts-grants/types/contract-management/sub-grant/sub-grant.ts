@@ -146,6 +146,8 @@ export type TSubGrantSubmissionFormData = z.infer<
 
 export interface ISubGrantSubmissionPaginatedData {
     id: string;
+    /** True when the organisation applied on the partner portal */
+    submitted_via_portal?: boolean;
     partner: string;
     sub_grant: string | ISubGrantPaginatedData;
     sub_grant_id: string;

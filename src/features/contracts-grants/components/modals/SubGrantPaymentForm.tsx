@@ -18,14 +18,40 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: { subGrantId: string; payeeName?: string; onDone: () => void }) {
+export interface PaymentPrefill {
+  amount_usd?: string | null;
+  amount_ngn?: string | null;
+  exchange_rate?: string | null;
+  description?: string;
+}
+
+/**
+ * `prefill` and `link` are used when paying back an approved SFR or a partner's fund request: the amount
+ * comes from it, and the disbursement is linked to it so it shows as paid (partner_funds.link_new_disbursement).
+ */
+export default function SubGrantPaymentForm({
+  subGrantId,
+  payeeName,
+  onDone,
+  prefill,
+  link,
+  awardId,
+}: {
+  subGrantId: string;
+  payeeName?: string;
+  onDone: () => void;
+  prefill?: PaymentPrefill;
+  link?: { sfr?: string; fund_request?: string };
+  awardId?: string;
+}) {
   const { createSubGrantDisbursement, isLoading } = useCreateSubGrantDisbursement(subGrantId);
   // only staff with review / authorise / approve authority, as on the ordinary payment request
   const approval = useApprovalPeople();
   const lists = { reviewer: approval.reviewerOptions, authorizer: approval.authorizerOptions, approver: approval.approverOptions };
   const [f, setF] = useState({
-    amount: "", disbursement_date: today(), description: "", tranche_number: "", reference_number: "",
-    payment_to: payeeName || "", account_number: "", bank_name: "", exchange_rate: "",
+    amount: prefill?.amount_usd || "", disbursement_date: today(), description: prefill?.description || "",
+    tranche_number: "", reference_number: "",
+    payment_to: payeeName || "", account_number: "", bank_name: "", exchange_rate: prefill?.exchange_rate || "",
     reviewer: "", authorizer: "", approver: "",
   });
   const set = (k: keyof typeof f) => (e: any) => setF({ ...f, [k]: e?.target ? e.target.value : e });
@@ -48,6 +74,11 @@ export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: {
       return toast.error("Fill in the amount, description, the sub-recipient's bank details and the three approvers.");
     }
     const body = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== "")) as any;
+    // paying a known naira figure: send it so the payment request is for exactly that amount
+    if (prefill?.amount_ngn && f.amount === prefill.amount_usd && f.exchange_rate === prefill.exchange_rate) body.amount_ngn = prefill.amount_ngn;
+    if (link?.sfr) body.sfr = link.sfr;
+    if (link?.fund_request) body.fund_request = link.fund_request;
+    if (awardId) body.sub_grant_award = awardId;
     try {
       await createSubGrantDisbursement(body);
       toast.success("Payment requested: Finance pays it once the payment request is approved");
@@ -59,6 +90,12 @@ export default function SubGrantPaymentForm({ subGrantId, payeeName, onDone }: {
 
   return (
     <div className="space-y-4">
+      {prefill?.amount_ngn && (
+        <p className="rounded-md bg-blue-50 p-3 text-sm text-blue-900">
+          Paying ₦{Number(prefill.amount_ngn).toLocaleString("en-NG", { minimumFractionDigits: 2 })}
+          {prefill.exchange_rate ? ` (US$ amount at ₦${Number(prefill.exchange_rate).toLocaleString()} per US$)` : ""}.
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div><Label>Amount (US$) *</Label><Input type="number" step="0.01" value={f.amount} onChange={set("amount")} placeholder="e.g. 10000" /></div>
         <div><Label>Date *</Label><Input type="date" value={f.disbursement_date} onChange={set("disbursement_date")} /></div>

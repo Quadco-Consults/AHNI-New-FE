@@ -7,6 +7,7 @@ import SubGrantExpenditureHistory from "./_components/SubGrantExpenditureHistory
 import SubGrantObligationHistory from "./_components/SubGrantObligationHistory";
 import SubGrantModificationHistory from "./_components/SubGrantModificationHistory";
 import SubGrantDisbursementHistory from "./_components/SubGrantDisbursementHistory";
+import PartnerFundRequests from "./_components/PartnerFundRequests";
 import AwardDetailsTab from "./_components/AwardDetailsTab";
 import { useParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -117,6 +118,8 @@ const SubGrantAwardDetails = () => {
                     <TabsTrigger value="disbursements">Disbursements</TabsTrigger>
 
                     <TabsTrigger value="modifications">Modifications</TabsTrigger>
+
+                    <TabsTrigger value="partner-requests">Partner Requests</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="details">
@@ -144,6 +147,10 @@ const SubGrantAwardDetails = () => {
 
                 <TabsContent value="modifications">
                     <SubGrantModificationHistory subGrantId={subGrantId} />
+                </TabsContent>
+
+                <TabsContent value="partner-requests">
+                    <PartnerFundRequests subGrantId={subGrantId} />
                 </TabsContent>
             </Tabs>
         </section>

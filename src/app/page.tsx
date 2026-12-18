@@ -227,7 +227,24 @@ export default function HomePage() {
                       </div>
                       <div className="flex-1">
                         <div className="font-semibold text-base text-foreground">Consultant Portal</div>
-                        <div className="text-sm text-muted-foreground">For consultants and external partners</div>
+                        <div className="text-sm text-muted-foreground">For consultants, facilitators and ad hoc staff</div>
+                      </div>
+                    </div>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuItem
+                    onClick={() => router.push('/partner-portal/login')}
+                    className="cursor-pointer py-3 focus:bg-amber-50"
+                  >
+                    <div className="flex items-start space-x-3">
+                      <div className="bg-amber-100 rounded-full p-2 mt-0.5">
+                        <Building2 className="h-5 w-5 text-amber-700" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="font-semibold text-base text-foreground">Partner Portal</div>
+                        <div className="text-sm text-muted-foreground">For sub-grant applicants and sub-recipients</div>
                       </div>
                     </div>
                   </DropdownMenuItem>

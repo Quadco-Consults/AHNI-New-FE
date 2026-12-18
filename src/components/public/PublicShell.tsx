@@ -14,15 +14,33 @@ import { Button } from '@/components/ui/button';
 export const AHNI_NAME = 'Achieving Health Nigeria Initiative (AHNi)';
 export const CAREERS_EMAIL = 'careers@ahnigeria.org';
 
+export const GRANTS_EMAIL = 'grants@ahnigeria.org';
+
 export function PublicShell({
   children,
   width = 'max-w-5xl',
   nav = true,
+  brand = 'AHNi Careers',
+  contactEmail = CAREERS_EMAIL,
+  links,
+  footerNote = 'Equal Opportunity Employer. AHNi does not charge candidates any fee.',
 }: {
   children: ReactNode;
   width?: string;
   nav?: boolean;
+  /** Header title (sub-grant pages use "AHNi Partners") */
+  brand?: string;
+  /** Footer "Questions?" address */
+  contactEmail?: string;
+  /** Header links; defaults to Opportunities and Track application */
+  links?: { href: string; label: string }[];
+  /** First footer line after the copyright (careers wording by default) */
+  footerNote?: string;
 }) {
+  const navLinks = links ?? [
+    { href: '/opportunities', label: 'Opportunities' },
+    { href: '/opportunities/track', label: 'Track application' },
+  ];
   return (
     <div className='flex min-h-screen flex-col bg-gray-50'>
       <header className='sticky top-0 z-40 border-b bg-white/95 backdrop-blur-sm'>
@@ -30,18 +48,17 @@ export function PublicShell({
           <Link href='/opportunities' className='flex items-center gap-3'>
             <Image src='/imgs/logo.png' alt='AHNi' width={40} height={40} style={{ width: 'auto', height: 40 }} />
             <div className='leading-tight'>
-              <p className='text-lg font-bold text-gray-900'>AHNi Careers</p>
+              <p className='text-lg font-bold text-gray-900'>{brand}</p>
               <p className='hidden text-xs text-gray-500 sm:block'>Achieving Health Nigeria Initiative</p>
             </div>
           </Link>
           {nav && (
             <nav className='flex items-center gap-1 text-sm font-medium'>
-              <Link href='/opportunities' className='rounded-md px-3 py-2 text-gray-700 hover:bg-primary/10 hover:text-primary'>
-                Opportunities
-              </Link>
-              <Link href='/opportunities/track' className='rounded-md px-3 py-2 text-gray-700 hover:bg-primary/10 hover:text-primary'>
-                Track application
-              </Link>
+              {navLinks.map((l) => (
+                <Link key={l.href} href={l.href} className='rounded-md px-3 py-2 text-gray-700 hover:bg-primary/10 hover:text-primary'>
+                  {l.label}
+                </Link>
+              ))}
             </nav>
           )}
         </div>
@@ -52,15 +69,15 @@ export function PublicShell({
       <footer className='border-t bg-white'>
         <div className='mx-auto max-w-6xl px-4 py-6 text-center text-xs leading-relaxed text-gray-500 sm:px-6'>
           <p>
-            &copy; {new Date().getFullYear()} {AHNI_NAME}. Equal Opportunity Employer. AHNi does not charge candidates any fee.
+            &copy; {new Date().getFullYear()} {AHNI_NAME}. {footerNote}
           </p>
           <p className='mt-1'>
             AHNi has zero tolerance to sexual exploitation and abuse and is committed to safeguarding and child protection.
           </p>
           <p className='mt-1'>
             Questions?{' '}
-            <a href={`mailto:${CAREERS_EMAIL}`} className='text-primary hover:underline'>
-              {CAREERS_EMAIL}
+            <a href={`mailto:${contactEmail}`} className='text-primary hover:underline'>
+              {contactEmail}
             </a>
           </p>
         </div>
@@ -81,12 +98,15 @@ export function PublicMessage({
   tone = 'error',
   action,
   children,
+  contact = { label: 'AHNi HR', email: CAREERS_EMAIL },
 }: {
   title: string;
   message?: ReactNode;
   tone?: 'error' | 'success';
   action?: { label: string; href: string };
   children?: ReactNode;
+  /** Who to write to if this looks wrong (default AHNi HR) */
+  contact?: { label: string; email: string };
 }) {
   const Icon = tone === 'success' ? CheckCircle2 : AlertCircle;
   return (
@@ -109,9 +129,9 @@ export function PublicMessage({
       </div>
       {tone === 'error' && (
         <p className='mt-4 text-xs text-gray-500'>
-          If you believe this is a mistake, contact AHNi HR at{' '}
-          <a href={`mailto:${CAREERS_EMAIL}`} className='text-primary hover:underline'>
-            {CAREERS_EMAIL}
+          If you believe this is a mistake, contact {contact.label} at{' '}
+          <a href={`mailto:${contact.email}`} className='text-primary hover:underline'>
+            {contact.email}
           </a>
           .
         </p>

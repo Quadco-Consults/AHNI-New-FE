@@ -64,6 +64,7 @@ export default function OpportunitiesPage() {
       if (item.opportunity_type === "EOI") displayType = "EOI";
       if (item.opportunity_type === "RFQ") displayType = "RFQ";
       if (item.opportunity_type === "RFP") displayType = "RFP";
+      if (item.opportunity_type === "SUBGRANT") displayType = "Sub-grant";
 
       // Determine category
       let category = "Other";
@@ -73,6 +74,8 @@ export default function OpportunitiesPage() {
         category = "Employment";
       } else if (item.opportunity_type === "CONSULTANT" || item.opportunity_type === "ADHOC") {
         category = "Contract & Consulting";
+      } else if (item.opportunity_type === "SUBGRANT") {
+        category = "Grants & Partnerships";
       }
 
       // Determine application email
@@ -83,6 +86,8 @@ export default function OpportunitiesPage() {
         applicationEmail = "consultants@ahnigeria.org";
       } else if (item.opportunity_type === "ADHOC") {
         applicationEmail = "opportunities@ahnigeria.org";
+      } else if (item.opportunity_type === "SUBGRANT") {
+        applicationEmail = "grants@ahnigeria.org";
       }
 
       // Extract location from categories or use default
@@ -194,6 +199,9 @@ export default function OpportunitiesPage() {
         return `/rfq/${opportunity.id}`;
       case 'RFP':
         return `/rfp/${opportunity.id}`;
+      case 'Sub-grant':
+      case 'SUBGRANT':
+        return `/sub-grants/${opportunity.id}`;
       case 'EOI':
       default:
         return `/eoi/${opportunity.id}`;
@@ -581,6 +589,36 @@ export default function OpportunitiesPage() {
                   </Button>
                 </CardContent>
               </Card>
+
+              {/* Sub-grants */}
+              <Card className="hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group border-2 border-border hover:border-primary/20 bg-white">
+                <CardHeader className="text-center pb-3">
+                  <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-all duration-300 shadow-lg">
+                    <Building2 className="h-10 w-10 text-white" />
+                  </div>
+                  <CardTitle className="text-xl font-bold group-hover:text-primary transition-colors tracking-tight">
+                    Sub-grants
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-center">
+                  <CardDescription className="text-base leading-relaxed mb-6 font-medium">
+                    Funding for local organisations to deliver health programmes with AHNi. Apply online and follow your application in the partner portal.
+                  </CardDescription>
+                  <Button
+                    variant="outline"
+                    size="default"
+                    className="group-hover:bg-amber-500 group-hover:text-white transition-all font-semibold shadow-sm hover:shadow-md w-full"
+                    onClick={() => {
+                      setCategoryFilter("Grants & Partnerships");
+                      setJobTypeFilter("Sub-grant");
+                      setTimeout(scrollToResults, 100);
+                    }}
+                  >
+                    View Sub-grant Opportunities
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </section>
@@ -622,6 +660,7 @@ export default function OpportunitiesPage() {
                       <SelectItem value="Employment" className="font-medium">Employment</SelectItem>
                       <SelectItem value="Contract & Consulting" className="font-medium">Contract & Consulting</SelectItem>
                       <SelectItem value="Procurement & EOI" className="font-medium">Procurement & EOI</SelectItem>
+                      <SelectItem value="Grants & Partnerships" className="font-medium">Grants & Partnerships</SelectItem>
                     </SelectContent>
                   </Select>
 
@@ -638,6 +677,7 @@ export default function OpportunitiesPage() {
                       <SelectItem value="EOI" className="font-medium">Expression of Interest</SelectItem>
                       <SelectItem value="RFQ" className="font-medium">Request for Quote</SelectItem>
                       <SelectItem value="RFP" className="font-medium">Request for Proposal</SelectItem>
+                      <SelectItem value="Sub-grant" className="font-medium">Sub-grants</SelectItem>
                     </SelectContent>
                   </Select>
 
@@ -907,6 +947,12 @@ export default function OpportunitiesPage() {
                         <span className="text-muted-foreground">RFP (Proposals)</span>
                         <Badge variant="outline" className="font-bold">
                           {(publicOpportunitiesData as any)?.data?.counts?.RFP ?? 0}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">Sub-grants</span>
+                        <Badge variant="outline" className="font-bold">
+                          {(publicOpportunitiesData as any)?.data?.counts?.SUBGRANT ?? 0}
                         </Badge>
                       </div>
                     </CardContent>
