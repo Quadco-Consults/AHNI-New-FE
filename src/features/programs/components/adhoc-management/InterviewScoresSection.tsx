@@ -38,6 +38,8 @@ interface Interview {
   committee_members: Array<string | { id: string; name?: string }>;
   committee_member_names?: string[];
   interview_type?: string;
+  /** HR manager or system admin (server decides) */
+  can_edit_panel?: boolean;
   interview_date: string;
   status: string;
 }
@@ -176,7 +178,7 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
           {panel.length > 0 && <p className="text-xs text-gray-500 mt-1">Panel: {panel.map((m) => m.name).join(", ")}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isPanel && (
+          {isPanel && interview.can_edit_panel && (
             <EditInterviewPanelDialog
               interviewId={interview.id}
               members={panel}
