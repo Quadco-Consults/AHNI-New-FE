@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import EditInterviewPanelDialog from "./EditInterviewPanelDialog";
 import { recommendationText } from "@/utils/interviewRecommendation";
 import PdfDownloadButton from "@/components/PdfDownloadButton";
 import { downloadInterviewerSheet, downloadPanelScoreSheets } from "@/utils/panelScoreSheets";
@@ -9,6 +10,8 @@ import { LoadingSpinner } from "@/components/Loading";
 
 interface InterviewScore {
   id: string;
+  interviewer?: string | { id: string };
+  status?: string;
   interviewer_name: string;
   relevant_experience: number;
   project_management: number;
@@ -32,7 +35,9 @@ interface InterviewScore {
 interface Interview {
   id: string;
   applicant: string;
-  committee_members: Array<{ id: string; name: string }>;
+  committee_members: Array<string | { id: string; name?: string }>;
+  committee_member_names?: string[];
+  interview_type?: string;
   interview_date: string;
   status: string;
 }
@@ -90,9 +95,10 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
       const allScores = scoresResponse.data?.data?.results || scoresResponse.data?.data || [];
 
       // Filter scores for this interview
+      // submitted scores only: a member added to the panel has a pending (empty) score until they submit
       const interviewScores = allScores.filter((score: any) => {
         const scoreIntId = typeof score.interview === 'string' ? score.interview : score.interview?.id;
-        return scoreIntId === applicantInterview.id;
+        return scoreIntId === applicantInterview.id && (!score.status || score.status === 'SUBMITTED');
       });
 
       // Debug: Check if scores match expected format
@@ -107,6 +113,7 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
       }
 
       setScores(interviewScores);
+      if (!interviewScores.length) setAverageScores(null);
 
       // Calculate averages
       if (interviewScores.length > 0) {
@@ -144,9 +151,19 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
     );
   }
 
-  if (!interview || scores.length === 0) {
-    return null; // Don't show section if no interview or scores
+  if (!interview) {
+    return null; // no interview scheduled for this candidate
   }
+
+  const panel = (interview.committee_members || []).map((m, i) =>
+    typeof m === 'string'
+      ? { id: m, name: interview.committee_member_names?.[i] || 'Panel member' }
+      : { id: m.id, name: m.name || interview.committee_member_names?.[i] || 'Panel member' }
+  );
+  const submittedIds = scores
+    .map((sc) => (typeof sc.interviewer === 'string' ? sc.interviewer : sc.interviewer?.id))
+    .filter(Boolean) as string[];
+  const isPanel = (interview.interview_type || 'COMMITTEE') === 'COMMITTEE';
 
   return (
     <div className="space-y-6 p-6 bg-white rounded-lg border">
@@ -154,13 +171,26 @@ export default function InterviewScoresSection({ applicantId }: InterviewScoresS
         <div>
           <h3 className="font-semibold text-lg">Interview Scores</h3>
           <p className="text-sm text-gray-500 mt-1">
-            {scores.length} of {interview.committee_members?.length || 0} committee members have submitted scores
+            {scores.length} of {panel.length} committee members have submitted scores
           </p>
+          {panel.length > 0 && <p className="text-xs text-gray-500 mt-1">Panel: {panel.map((m) => m.name).join(", ")}</p>}
         </div>
-        {scores.length > 0 && (
-          <PdfDownloadButton label="Download all score sheets" make={() => downloadPanelScoreSheets("adhoc", applicantId)} />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {isPanel && (
+            <EditInterviewPanelDialog
+              interviewId={interview.id}
+              members={panel}
+              submittedIds={submittedIds}
+              onSaved={fetchInterviewScores}
+            />
+          )}
+          {scores.length > 0 && (
+            <PdfDownloadButton label="Download all score sheets" make={() => downloadPanelScoreSheets("adhoc", applicantId)} />
+          )}
+        </div>
       </div>
+
+      {scores.length === 0 && <p className="text-sm text-gray-500">No panel member has submitted a score yet.</p>}
 
       {/* Average Scores Summary */}
       {averageScores && (
