@@ -52,8 +52,14 @@ export const adhocInterviewedColumns: ColumnDef<IAdhocApplicant>[] =
           );
         }
         // Fallback to legacy single-interviewer score
-        if (row.original.interview_score) {
-          return <span className="font-semibold">{row.original.interview_score}%</span>;
+        // the panel's average total, out of 35 (7 criteria × 5)
+        const avg = Number(row.original.interview_score);
+        if (avg > 0) {
+          return (
+            <span className="font-semibold">
+              {avg.toFixed(1)}/35 <span className="font-normal text-gray-500">({((avg / 35) * 100).toFixed(0)}%)</span>
+            </span>
+          );
         }
         return <span className="text-gray-400">Not scored</span>;
       },

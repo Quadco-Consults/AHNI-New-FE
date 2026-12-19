@@ -423,8 +423,13 @@ export default function CreateAdhocInterview() {
       return;
     }
 
-    // Validate and map committee member IDs to ensure they're valid user IDs
-    if (interview_data.interview_type === "COMMITTEE") {
+    if (interview_data.interview_type === "NON_COMMITTEE" && interview_data.interviewers?.length !== 1) {
+      toast.error("Choose the interviewer");
+      return;
+    }
+
+    // Validate and map the chosen IDs to ensure they're valid user IDs
+    if (interview_data.interview_type === "COMMITTEE" || interview_data.interview_type === "NON_COMMITTEE") {
       const validCommitteeIds = committeeEligibleUsers.map((user: any) => user.id);
       const invalidIds = interview_data.interviewers.filter((id: string) => !validCommitteeIds.includes(id));
 
@@ -628,7 +633,7 @@ export default function CreateAdhocInterview() {
               />
             </div>
 
-            {watch("interview_type") === "COMMITTEE" && (
+            {(watch("interview_type") === "COMMITTEE" || watch("interview_type") === "NON_COMMITTEE") && (
               <div className='flex items-center gap-2 flex-wrap'>
                 <div className='flex items-center gap-2 flex-wrap'>
                   {matchedUsers?.map((user: any) => {
@@ -654,7 +659,9 @@ export default function CreateAdhocInterview() {
                   <Dialog>
                     <DialogTrigger>
                       <div className='text-yellow-darker font-medium border shadow-sm py-2 px-5 rounded-lg text-sm'>
-                        Click to select team members to make up the committee
+                        {watch("interview_type") === "NON_COMMITTEE"
+                          ? "Click to choose the interviewer"
+                          : "Click to select team members to make up the committee"}
                       </div>
                     </DialogTrigger>
                     <DialogContent className='max-w-6xl max-h-[700px] overflow-auto'>
@@ -663,8 +670,9 @@ export default function CreateAdhocInterview() {
                           Team Members
                         </DialogTitle>
                         <DialogDescription className='text-center'>
-                          Please select all team members needed to make up the
-                          committee
+                          {watch("interview_type") === "NON_COMMITTEE"
+                            ? "Choose the one staff member who will interview and score the candidate"
+                            : "Please select all team members needed to make up the committee"}
                         </DialogDescription>
                       </DialogHeader>
                       <div className='flex justify-center'>
@@ -720,6 +728,10 @@ export default function CreateAdhocInterview() {
                                                 user?.id
                                               )}
                                               onCheckedChange={(checked) => {
+                                                // one interviewer: ticking someone replaces the previous choice
+                                                if (watch("interview_type") === "NON_COMMITTEE") {
+                                                  return field.onChange(checked ? [user?.id] : []);
+                                                }
                                                 return checked
                                                   ? field.onChange([
                                                       ...field.value,

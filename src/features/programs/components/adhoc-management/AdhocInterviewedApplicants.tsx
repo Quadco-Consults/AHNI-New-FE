@@ -85,7 +85,8 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
           const interviewScores = Array.isArray(allScores)
             ? allScores.filter((score: any) => {
                 const scoreIntId = typeof score.interview === 'string' ? score.interview : score.interview?.id;
-                return scoreIntId === interview.id;
+                // submitted only: a panel member who hasn't scored yet has an empty pending score
+                return scoreIntId === interview.id && (!score.status || score.status === 'SUBMITTED');
               })
             : [];
 
@@ -101,38 +102,16 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
             return applicant;
           }
 
-          // Calculate average scores
-          // The backend might not calculate total_score, so we calculate it from individual scores
-          const totalScores = interviewScores.reduce((sum: number, score: any) => {
-            // Try using total_score first, if it's 0 or missing, calculate from individual criteria
-            let scoreValue = score.total_score || 0;
-
-            // If total_score is 0, calculate from individual criteria scores
-            if (scoreValue === 0) {
-              const criteria = [
-                'relevant_experience',
-                'project_management',
-                'recent_experience',
-                'comparable_projects',
-                'communication_skills',
-                'technical_skill',
-                'relevant_qualification',
-                'academic_credentials',
-                'timeline_management',
-                'toolset_framework'
-              ];
-
-              scoreValue = criteria.reduce((criteriaSum, criterion) => {
-                const value = parseInt(score[criterion]) || 0;
-                return criteriaSum + value;
-              }, 0);
-            }
-
-            console.log(`  Score ${score.id}: ${scoreValue} (total_score: ${score.total_score})`);
-            return sum + scoreValue;
-          }, 0);
+          // Average of the panel's totals, each worked out from the 7 ad hoc ratings (1-5, so out of 35):
+          // a stored total can be stale, the ratings are what the interviewer gave.
+          const RATINGS = ['appearance_rating', 'communication_rating', 'teamwork_rating', 'ethics_rating',
+            'analytical_rating', 'knowledge_rating', 'experience_rating'];
+          const totalScores = interviewScores.reduce(
+            (sum: number, score: any) => sum + RATINGS.reduce((t, k) => t + (parseInt(score[k]) || 0), 0),
+            0
+          );
           const averageScore = totalScores / interviewScores.length;
-          const percentage = (averageScore / 50) * 100; // Assuming max score is 50
+          const percentage = (averageScore / 35) * 100;
 
           console.log(`Calculation for applicant ${applicant.id}:`, {
             totalScores,
@@ -148,7 +127,7 @@ export default function AdhocInterviewedApplicants({ advertisementId }: AdhocInt
               percentage: percentage,
             },
             completed_evaluations: interviewScores.length,
-            total_interviewers: interview.committee_members?.length || 1,
+            total_interviewers: interview.interview_type === 'COMMITTEE' ? interview.committee_members?.length || 1 : 1,
           };
         });
 
